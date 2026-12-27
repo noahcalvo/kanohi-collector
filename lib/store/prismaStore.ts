@@ -68,16 +68,13 @@ export function createPrismaStore(
         update: {},
       });
     } else {
-      user = await client.user.findFirst({ where: { clerkId: id } });
-      if (!user) {
-        // First-time registered user: create an internal user id and bind it to Clerk.
-        user = await client.user.create({
-          data: {
-            id: randomUUID(),
-            clerkId: id,
-          },
-        });
-      }
+      // First loads run in parallel, so this has to be one atomic statement.
+      // Prisma only uses ON CONFLICT when `update` is non-empty.
+      user = await client.user.upsert({
+        where: { clerkId: id },
+        create: { id: randomUUID(), clerkId: id },
+        update: { clerkId: id },
+      });
     }
 
     // Ensure the default pack progress exists so new users can play immediately.
