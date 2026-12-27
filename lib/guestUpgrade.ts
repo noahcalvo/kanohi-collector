@@ -8,7 +8,9 @@ export type GuestUpgradeOutcome =
   | "account_has_collection";
 
 export interface GuestUpgradeStore {
-  findGuest(id: string): Promise<{ clerkId: string | null } | null>;
+  findGuest(
+    id: string,
+  ): Promise<{ clerkId: string | null; hasCollection: boolean } | null>;
   findAccount(
     clerkId: string,
   ): Promise<{ id: string; hasCollection: boolean } | null>;
@@ -35,7 +37,12 @@ export async function upgradeGuest(
   // Opening Home while signed in creates an empty account row, which may be
   // replaced. One with masks may not.
   const account = await store.findAccount(clerkId);
-  if (account?.hasCollection) return "account_has_collection";
+  // A simultaneous request may have linked the guest since it was read.
+  if (account?.id === guestId) return "already_linked";
+  if (account?.hasCollection) {
+    // An empty guest has nothing to lose, so there is nothing to report.
+    return guest.hasCollection ? "account_has_collection" : "no_guest";
+  }
 
   const linked = await store.link({
     guestId,

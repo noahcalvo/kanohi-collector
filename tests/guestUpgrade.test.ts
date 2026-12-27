@@ -12,7 +12,9 @@ function memoryStore(rows: Record<string, Row>): GuestUpgradeStore {
   return {
     async findGuest(id) {
       const row = rows[id];
-      return row ? { clerkId: row.clerkId } : null;
+      return row
+        ? { clerkId: row.clerkId, hasCollection: row.hasCollection }
+        : null;
     },
     async findAccount(clerkId) {
       const id = Object.keys(rows).find((key) => rows[key].clerkId === clerkId);
@@ -97,5 +99,35 @@ describe("upgradeGuest", () => {
       await upgradeGuest(store, { guestId: GUEST_ID, clerkId: CLERK_ID }),
     ).toBe("claimed_by_other");
     expect(rows).toEqual({ [GUEST_ID]: guest() });
+  });
+
+  it("treats a row claimed by a simultaneous request as already linked", async () => {
+    const rows = { [GUEST_ID]: guest() };
+    const base = memoryStore(rows);
+    const store: GuestUpgradeStore = {
+      ...base,
+      async findAccount(clerkId) {
+        rows[GUEST_ID].clerkId = clerkId;
+        return base.findAccount(clerkId);
+      },
+    };
+    expect(
+      await upgradeGuest(store, { guestId: GUEST_ID, clerkId: CLERK_ID }),
+    ).toBe("already_linked");
+    expect(rows).toEqual({ [GUEST_ID]: guest(CLERK_ID) });
+  });
+
+  it("ignores an empty guest when the account has masks", async () => {
+    const empty = { clerkId: null, hasCollection: false };
+    const account = { clerkId: CLERK_ID, hasCollection: true };
+    const rows = { [GUEST_ID]: { ...empty }, [ACCOUNT_ID]: { ...account } };
+    expect(await run(rows, GUEST_ID)).toBe("no_guest");
+    expect(rows).toEqual({ [GUEST_ID]: empty, [ACCOUNT_ID]: account });
+  });
+
+  it("links a guest with no masks when there is no account yet", async () => {
+    const rows = { [GUEST_ID]: { clerkId: null, hasCollection: false } };
+    expect(await run(rows, GUEST_ID)).toBe("linked");
+    expect(rows[GUEST_ID].clerkId).toBe(CLERK_ID);
   });
 });

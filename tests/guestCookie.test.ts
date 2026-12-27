@@ -21,7 +21,7 @@ describe("guestCookieOptions", () => {
 });
 
 describe("shouldRefreshGuestCookie", () => {
-  const guest = { hasGuestCookie: true, hasClerkSession: false };
+  const guest = { hasGuestCookie: true };
 
   it("refreshes on page visits by guests", () => {
     expect(
@@ -39,16 +39,6 @@ describe("shouldRefreshGuestCookie", () => {
     ).toBe(false);
   });
 
-  it("does nothing for signed-in visitors", () => {
-    expect(
-      shouldRefreshGuestCookie({
-        ...guest,
-        pathname: "/",
-        hasClerkSession: true,
-      }),
-    ).toBe(false);
-  });
-
   it("leaves the cookie to the upgrade-guest route", () => {
     expect(
       shouldRefreshGuestCookie({ ...guest, pathname: "/api/upgrade-guest" }),
@@ -58,6 +48,16 @@ describe("shouldRefreshGuestCookie", () => {
   it("leaves the cookie to the me route", () => {
     expect(shouldRefreshGuestCookie({ ...guest, pathname: "/api/me" })).toBe(
       false,
+    );
+  });
+
+  it("leaves the bare /api path alone", () => {
+    expect(shouldRefreshGuestCookie({ ...guest, pathname: "/api" })).toBe(false);
+  });
+
+  it("refreshes pages that only start with the letters api", () => {
+    expect(shouldRefreshGuestCookie({ ...guest, pathname: "/apiary" })).toBe(
+      true,
     );
   });
 });

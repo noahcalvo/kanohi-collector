@@ -14,7 +14,7 @@ import {
  * - For API routes, return a 401 JSON response.
  * - Always allow /splash, /tutorial and the create-account endpoint (/api/me) to pass through.
  * - Always allow /api/upgrade-guest through, so it can redirect to sign-in itself.
- * - On page visits by guests, re-set the guest cookie so it lasts a year from the last visit.
+ * - On page visits with a guest cookie, re-set the guest cookie so it lasts a year from the last visit.
  */
 
 const isCreateAccountRoute = createRouteMatcher(["/api/me(.*)"]);
@@ -35,7 +35,6 @@ function proceed(req: NextRequest): NextResponse {
   const refresh = shouldRefreshGuestCookie({
     pathname: req.nextUrl.pathname,
     hasGuestCookie: Boolean(guestId),
-    hasClerkSession: hasClerkSessionCookie(req),
   });
   if (guestId && refresh) {
     res.cookies.set(GUEST_COOKIE, guestId, guestCookieOptions());

@@ -4,20 +4,31 @@ import type { GuestUpgradeStore } from "../guestUpgrade";
 // Thrown inside the transaction only to roll it back.
 class GuestAlreadyClaimed extends Error {}
 
-export const guestUpgradeStore: GuestUpgradeStore = {
-  async findGuest(id) {
-    return prisma.user.findUnique({ where: { id }, select: { clerkId: true } });
-  },
+// One mask is enough to know a player has a collection.
+const collectionSelect = {
+  clerkId: true,
+  id: true,
+  masks: { select: { id: true }, take: 1 },
+} as const;
 
-  async findAccount(clerkId) {
-    const account = await prisma.user.findUnique({
-      where: { clerkId },
-      select: { id: true, masks: { select: { id: true }, take: 1 } },
-    });
-    return account
-      ? { id: account.id, hasCollection: account.masks.length > 0 }
-      : null;
-  },
+async function findPlayer(where: { id: string } | { clerkId: string }) {
+  const player = await prisma.user.findUnique({
+    where,
+    select: collectionSelect,
+  });
+  return player
+    ? {
+        id: player.id,
+        clerkId: player.clerkId,
+        hasCollection: player.masks.length > 0,
+      }
+    : null;
+}
+
+export const guestUpgradeStore: GuestUpgradeStore = {
+  findGuest: (id) => findPlayer({ id }),
+
+  findAccount: (clerkId) => findPlayer({ clerkId }),
 
   async link({ guestId, clerkId, releaseUserId }) {
     try {

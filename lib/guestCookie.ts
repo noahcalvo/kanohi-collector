@@ -17,9 +17,10 @@ export function guestCookieOptions(
 export function shouldRefreshGuestCookie(req: {
   pathname: string;
   hasGuestCookie: boolean;
-  hasClerkSession: boolean;
 }): boolean {
-  if (!req.hasGuestCookie || req.hasClerkSession) return false;
+  // Signed-in visitors too: a guest cookie beside a Clerk session means an
+  // unlinked collection.
+  if (!req.hasGuestCookie) return false;
   // API routes own the cookie; a refresh could undo a route clearing it.
   return req.pathname !== "/api" && !req.pathname.startsWith("/api/");
 }
