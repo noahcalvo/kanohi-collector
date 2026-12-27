@@ -78,6 +78,7 @@ export function HomeClient({
   const {
     me,
     refreshMe,
+    applyColor,
     loading: meLoading,
     error: meError,
     clearError: clearMeError,
@@ -121,6 +122,7 @@ export function HomeClient({
   const { changeColor, changing, pending, changeError, clearChangeError } =
     useColorPicker({
       refreshMe,
+      onSaved: applyColor,
     });
   const combinedError = packOverlayOpen ? null : error ?? equipError ?? changeError;
 

@@ -13,6 +13,7 @@ export default function EquipMaskPopup({
   currentTuragaEquipped,
   above = false,
   canUnequip = false,
+  disabled = false,
 }: {
   item: DrawResultItem;
   equipping?: string | null;
@@ -39,13 +40,15 @@ export default function EquipMaskPopup({
   } | null;
   above?: boolean;
   canUnequip?: boolean;
+  /** Holds the choices while another write to the mask is in flight. */
+  disabled?: boolean;
 }) {
   const popupRef = useRef<HTMLDivElement>(null);
-  const busy = Boolean(equipping);
+  const busy = Boolean(equipping) || disabled;
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (busy) return;
+      if (equipping) return;
       if (
         popupRef.current &&
         !popupRef.current.contains(event.target as Node)
@@ -56,7 +59,7 @@ export default function EquipMaskPopup({
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [busy, onClose]);
+  }, [equipping, onClose]);
 
   // The popup can be wider than its card, which may sit in a sideways row.
   useEffect(() => {
@@ -168,6 +171,7 @@ export default function EquipMaskPopup({
           size="sm"
           className="mt-2 w-full"
           onClick={() => {
+            if (busy) return;
             onEquip(item.mask_id, "NONE");
             onClose();
           }}

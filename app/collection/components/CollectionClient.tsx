@@ -25,6 +25,7 @@ export function CollectionClient({
   const {
     me,
     refreshMe,
+    applyColor,
     loading: meLoading,
     error: meError,
     clearError: clearMeError,
@@ -38,7 +39,7 @@ export function CollectionClient({
   });
 
   const { changeColor, changing, pending, changeError, clearChangeError } =
-    useColorPicker({ refreshMe });
+    useColorPicker({ refreshMe, onSaved: applyColor });
 
   const [expandedGenerations, setExpandedGenerations] = useState<Set<number>>(
     new Set([1]),

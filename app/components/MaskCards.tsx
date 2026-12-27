@@ -10,7 +10,7 @@ import {
 } from "../../lib/clientConstants";
 import { colorToHex } from "../../lib/colors";
 import { BUFF_LABELS, SLOT_LABELS, colorLabel, slotLine } from "../../lib/labels";
-import { selectableColors } from "../../lib/maskColors";
+import { colorToSendOnEquip, selectableColors } from "../../lib/maskColors";
 import type { BuffType, EquipSlot, Rarity } from "../../lib/types";
 import type { CollectionMask, DrawResultItem, PublicUserMask } from "../../lib/types";
 import { useTapGuard } from "../hooks/useTapGuard";
@@ -346,12 +346,13 @@ export function CollectionMaskCard({
               {
                 mask_id: mask.mask_id,
                 name: mask.name,
-                color: displayColor,
+                color: colorToSendOnEquip(mask),
                 transparent: mask.transparent,
                 offsetY: mask.offsetY,
               } as DrawResultItem
             }
             equipping={equipping}
+            disabled={Boolean(changing)}
             onEquip={onEquip}
             onClose={() => setShowEquipPopup(false)}
             currentToaEquipped={currentToaEquipped}

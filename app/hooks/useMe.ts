@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { applySavedColor } from "../../lib/maskColors";
 import type { MePayload } from "../../lib/types";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
@@ -28,6 +29,8 @@ export function useMe(options?: {
       const data = await fetchJson<MePayload>("/api/me", {
         signal: controller.signal,
       });
+      // A newer request or a saved change may have superseded this one.
+      if (controller.signal.aborted) return;
       setMe(data);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
@@ -45,5 +48,9 @@ export function useMe(options?: {
 
   const clearError = useCallback(() => setError(null), []);
 
-  return { me, refreshMe, loading, error, clearError };
+  const applyColor = useCallback((maskId: string, color: string) => {
+    setMe((prev) => prev && applySavedColor(prev, maskId, color));
+  }, []);
+
+  return { me, refreshMe, applyColor, loading, error, clearError };
 }

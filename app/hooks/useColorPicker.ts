@@ -5,8 +5,12 @@ import { useCallback, useState } from "react";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
 
-export function useColorPicker(args: { refreshMe: () => Promise<void> | void }) {
-  const { refreshMe } = args;
+export function useColorPicker(args: {
+  refreshMe: () => Promise<void> | void;
+  /** Shows the confirmed colour even if the refetch fails or is aborted. */
+  onSaved: (maskId: string, color: string) => void;
+}) {
+  const { refreshMe, onSaved } = args;
   const router = useRouter();
 
   // The pick being saved, so screens can show it before the server confirms.
@@ -25,11 +29,12 @@ export function useColorPicker(args: { refreshMe: () => Promise<void> | void }) 
       setChangeError(null);
 
       try {
-        await fetchJson(`/api/mask/${maskId}/color`, {
+        const saved = await fetchJson<{ equipped_color: string }>(`/api/mask/${maskId}/color`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ color }),
         });
+        onSaved(maskId, saved.equipped_color);
         // Refresh local state and invalidate Next.js router cache
         await refreshMe();
         router.refresh(); // Invalidate server component cache for next navigation
@@ -39,7 +44,7 @@ export function useColorPicker(args: { refreshMe: () => Promise<void> | void }) 
         setPending(null);
       }
     },
-    [changing, refreshMe, router],
+    [changing, onSaved, refreshMe, router],
   );
 
   return { changeColor, changing, pending, changeError, clearChangeError };
