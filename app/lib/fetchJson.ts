@@ -54,7 +54,9 @@ export async function fetchJson<T>(
   if (contentType.includes("application/json")) {
     try {
       body = await res.json();
-    } catch {
+    } catch (err) {
+      // An answer that was cut short is a lost one; an error still has its status.
+      if (res.ok) throw err;
       body = null;
     }
   } else {
