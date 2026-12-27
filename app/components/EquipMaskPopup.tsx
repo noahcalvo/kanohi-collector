@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { SLOT_LABELS } from "../../lib/labels";
+import { SLOT_LABELS, equipChoiceLabel } from "../../lib/labels";
 import type { EquipSlot, DrawResultItem } from "../../lib/types";
 import { Button } from "./Button";
 import { HeroImage } from "./HeroImage";
@@ -81,6 +81,8 @@ export default function EquipMaskPopup({
   }, []);
 
   const equipLabel = (maskId: string, slot: EquipSlot) => `${maskId}-${slot}`;
+  const choiceName = (slot: "TOA" | "TURAGA", current: typeof currentToaEquipped) =>
+    equipChoiceLabel(slot, current?.name ?? null, current?.maskId === item.mask_id);
 
   return (
     <div
@@ -110,6 +112,7 @@ export default function EquipMaskPopup({
             onEquip(item.mask_id, "TOA", item.color, item.transparent);
             onClose();
           }}
+          aria-label={choiceName("TOA", currentToaEquipped)}
           disabled={busy}
         >
           <div className="pointer-events-none absolute inset-0 bg-white/70 backdrop-blur-[2px] opacity-0 group-hover/equip:opacity-100 transition-opacity flex items-center justify-center z-raised">
@@ -149,6 +152,7 @@ export default function EquipMaskPopup({
             onEquip(item.mask_id, "TURAGA", item.color, item.transparent);
             onClose();
           }}
+          aria-label={choiceName("TURAGA", currentTuragaEquipped)}
           disabled={busy}
         >
           <div className="pointer-events-none absolute inset-0 bg-white/70 backdrop-blur-[2px] opacity-0 group-hover/equip:opacity-100 transition-opacity flex items-center justify-center z-raised">

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   BUFF_LABELS,
   colorLabel,
+  equipChoiceLabel,
   RARITY_LABELS,
   SLOT_LABELS,
   slotLine,
@@ -44,5 +45,11 @@ describe("player-facing labels", () => {
     expect(slotLine("TOA")).toBe("Toa · 100% power");
     expect(slotLine("TURAGA")).toBe("Turaga · 50% power");
     expect(slotLine("NONE")).toBe("Not equipped");
+  });
+
+  it("names an equip choice by its slot and what it replaces", () => {
+    expect(equipChoiceLabel("TOA", "Hau")).toBe("Equip as Toa, replacing Hau");
+    expect(equipChoiceLabel("TURAGA", null)).toBe("Equip as Turaga, empty slot");
+    expect(equipChoiceLabel("TOA", "Hau", true)).toBe("Equip as Toa, already equipped");
   });
 });

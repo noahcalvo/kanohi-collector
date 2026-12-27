@@ -51,3 +51,17 @@ export function colorLabel(color: string): string {
 export function slotLine(slot: EquipSlot): string {
   return [SLOT_LABELS[slot], buffPercent(slot)].filter(Boolean).join(" · ");
 }
+
+/** The accessible name of a slot in the equip popup. `current` is the mask it holds now. */
+export function equipChoiceLabel(
+  slot: Exclude<EquipSlot, "NONE">,
+  current: string | null,
+  isThisMask = false,
+): string {
+  const effect = isThisMask
+    ? "already equipped"
+    : current
+      ? `replacing ${current}`
+      : "empty slot";
+  return `Equip as ${SLOT_LABELS[slot]}, ${effect}`;
+}
