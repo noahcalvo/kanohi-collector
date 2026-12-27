@@ -15,7 +15,7 @@
 
 ### 2. Main screen
 
-- Top: timers / pack progress (1 free pack every 24 hours baseline).
+- Top: timers / pack progress (1 free pack every 6 hours baseline).
 - Middle: equip panel (Toa slot, Turaga slot) with currently equipped masks.
 - Large center: "Open Pack" button (enabled only when pack ready).
 - Bottom nav: Collection, Friends, Shop/Events (shop minimal, events minimal).
@@ -268,14 +268,14 @@ Friends are optional. Minimal integration:
 
 ## Timers & Pack Units (Invisible currency)
 
-**Default:** 1 free pack every 24 hours (86400 seconds). Implement as:
+**Default:** 1 free pack every 6 hours (21600 seconds). Implement as:
 
-- `user_pack_progress.fractional_units` & `pack_unit_rate_seconds` (e.g., 86400 seconds per pack unit * 5 units = 1 pack if modeled as units).
+- `user_pack_progress.fractional_units` & `pack_unit_rate_seconds` (e.g., 4320 seconds per pack unit * 5 units = 1 pack if modeled as units).
 
-**Simpler MVP:** store `last_pack_claim_ts`. When a user claims, set `last_pack_claim_ts = now` and compute `next_eligible_time = last_pack_claim_ts + 24h` (modified by TimerSpeed buffs).
+**Simpler MVP:** store `last_pack_claim_ts`. When a user claims, set `last_pack_claim_ts = now` and compute `next_eligible_time = last_pack_claim_ts + 6h` (modified by TimerSpeed buffs).
 
 But to support fractional/invisible units (for future currency), use the `fractional_units` approach where:
-- `pack_unit_tick`: the system grants 1 unit per `pack_unit_seconds` (e.g., base 86400/5 = 17280s per unit if a pack = 5 units). Store fractional progress to allow masks to speed timer by % (reduce seconds per unit).
+- `pack_unit_tick`: the system grants 1 unit per `pack_unit_seconds` (e.g., base 21600/5 = 4320s per unit if a pack = 5 units). Store fractional progress to allow masks to speed timer by % (reduce seconds per unit).
 
 **MVP implement:** single visible free pack + hidden fractional units to allow buffs like "+20% timer speed".
 
@@ -438,7 +438,7 @@ Release web MVP, gather metrics.
         }
     ],
     "pity_counter": 0,
-    "next_pack_ready_in_seconds": 86400
+    "next_pack_ready_in_seconds": 21600
 }
 ```
 
