@@ -1,15 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-
-function isInteractiveTarget(target: EventTarget | null) {
-  if (!(target instanceof Element)) return false;
-  return Boolean(
-    target.closest(
-      "button, a, input, select, textarea, [role='button'], [role='link'], [contenteditable='true']",
-    ),
-  );
-}
+import { isInteractiveTarget } from "../lib/interactiveTarget";
 
 export function ArtCard({
   badge,

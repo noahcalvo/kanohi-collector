@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { isInteractiveTarget } from "@/app/lib/interactiveTarget";
 import type { TutorialCopyBlock } from "@/lib/tutorial/copy";
 
 type TutorialSlide = NonNullable<TutorialCopyBlock["slides"]>[number];
@@ -34,15 +35,6 @@ function getPointerClientXY(e: React.PointerEvent) {
 const SWIPE_MIN_DISTANCE_PX = 44;
 const SWIPE_HORIZONTAL_RATIO = 1.2;
 const TAP_MAX_MOVEMENT_PX = 14;
-
-function isInteractiveEventTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) return false;
-  return Boolean(
-    target.closest(
-      "a,button,input,textarea,select,summary,[role='button'],[role='link']",
-    ),
-  );
-}
 
 export function TutorialSlideshow(props: {
   stepKey: string;
@@ -169,7 +161,7 @@ export function TutorialSlideshow(props: {
       } else if (behavior === "tap-advances") {
         const isTapLike =
           absDx <= TAP_MAX_MOVEMENT_PX && absDy <= TAP_MAX_MOVEMENT_PX;
-        if (isTapLike && !isInteractiveEventTarget(e.target)) goNext();
+        if (isTapLike && !isInteractiveTarget(e.target)) goNext();
       }
 
       setSwipe(createInitialSwipeState());
@@ -191,13 +183,7 @@ export function TutorialSlideshow(props: {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
-      const isTypingContext =
-        tag === "input" ||
-        tag === "textarea" ||
-        (target instanceof HTMLElement && target.isContentEditable);
-      if (isTypingContext) return;
+      if (isInteractiveTarget(e.target)) return;
 
       if (e.key === " " || e.code === "Space") {
         e.preventDefault();

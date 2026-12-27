@@ -1,57 +1,72 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { formatCountdown, secondsUntil } from "../../lib/countdown";
+
+/** Wait before asking again when the server itself says there is no time left. */
+const ZERO_RETRY_MS = 5000;
 
 interface TimeToReadyCountdownProps {
   seconds: number;
+  /** Changes on every server reply, even one with the same `seconds`. */
+  syncKey: unknown;
   onReady?: () => void;
 }
 
 export function TimeToReadyCountdown({
   seconds,
+  syncKey,
   onReady,
 }: TimeToReadyCountdownProps) {
   const [remaining, setRemaining] = useState(seconds);
-  const hasNotifiedRef = useRef(false);
-  const onReadyRef = useRef<TimeToReadyCountdownProps["onReady"]>(undefined);
+  const zeroRepliesRef = useRef<{ syncKey: unknown; count: number } | null>(
+    null,
+  );
+  const onReadyRef = useRef<TimeToReadyCountdownProps["onReady"]>(onReady);
 
   useEffect(() => {
     onReadyRef.current = onReady;
   }, [onReady]);
 
-  // Sync internal timer with server updates.
+  // Each server reply restarts the countdown from an end time, so a throttled
+  // or suspended tab catches up instead of drifting.
   useEffect(() => {
-    setRemaining(seconds);
-    hasNotifiedRef.current = false;
-  }, [seconds]);
+    const previous = zeroRepliesRef.current;
+    if (!previous || previous.syncKey !== syncKey) {
+      zeroRepliesRef.current = {
+        syncKey,
+        count: seconds > 0 ? 0 : (previous?.count ?? 0) + 1,
+      };
+    }
+    setRemaining(Math.max(0, seconds));
 
-  // Tick locally without forcing the whole page to re-render.
-  const active = remaining > 0;
-  useEffect(() => {
-    if (!active) return;
-    const interval = window.setInterval(() => {
-      setRemaining((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, [active]);
+    if (seconds <= 0) {
+      // Retry once. If the next reply is still zero, stop asking.
+      if ((zeroRepliesRef.current?.count ?? 0) > 1) return;
+      const retry = window.setTimeout(
+        () => onReadyRef.current?.(),
+        ZERO_RETRY_MS,
+      );
+      return () => window.clearTimeout(retry);
+    }
 
-  // When the countdown hits zero, ask the caller to refresh server state.
-  useEffect(() => {
-    if (remaining !== 0) return;
-    if (hasNotifiedRef.current) return;
-    hasNotifiedRef.current = true;
-    onReadyRef.current?.();
-  }, [remaining]);
-
-  // Format seconds as hh mm ss, always two digits, fixed width
-  const hours = Math.floor(remaining / 3600);
-  const minutes = Math.floor((remaining % 3600) / 60);
-  const secs = remaining % 60;
-
-  // Pad each unit to two digits
-  const pad = (n: number) => n.toString().padStart(2, "0");
-  // Always show all units for fixed width
-  const formatted = `${pad(hours)}h ${pad(minutes)}m ${pad(secs)}s`;
+    const endsAt = Date.now() + seconds * 1000;
+    let notified = false;
+    const tick = () => {
+      const left = secondsUntil(endsAt, Date.now());
+      setRemaining(left);
+      if (left > 0 || notified) return;
+      notified = true;
+      window.clearInterval(interval);
+      onReadyRef.current?.();
+    };
+    const interval = window.setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [syncKey, seconds]);
 
   return (
     <div className="mt-3 space-y-2">
@@ -68,7 +83,7 @@ export function TimeToReadyCountdown({
                 letterSpacing: "0.08em",
               }}
             >
-              {formatted}
+              {formatCountdown(remaining)}
             </span>
           </>
         )}

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { colorToHex } from "../../lib/colors";
 import type { EquipSlot, OpenResult } from "../../lib/types";
+import { isInteractiveTarget } from "../lib/interactiveTarget";
 import { InlineNotice } from "./InlineNotice";
 import { PackRevealCard } from "./PackRevealCard";
 
@@ -146,32 +147,22 @@ export function PackOpeningModal(props: {
     };
   }, [open]);
 
+  // Space only advances the reveal. A focused control keeps its own Space, and
+  // nothing here closes the dialog or spends another pack.
   useEffect(() => {
     if (!open) return;
 
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== " " && e.key !== "Spacebar") return;
+      if (isInteractiveTarget(e.target)) return;
+      if (stage !== "revealing_first" && stage !== "revealing_second") return;
       e.preventDefault();
-
-      // If we can advance, do that
-      if (stage === "revealing_first" || stage === "revealing_second") {
-        onAdvance?.();
-      }
-
-      // If there is another pack to open, do that
-      else if (stage === "done" && (packsRemaining ?? 0) > 0) {
-        onOpenNextPack?.();
-      }
-
-      // If we're done or in error state, close
-      else if (stage === "done" || stage === "error") {
-        onClose();
-      }
+      onAdvance?.();
     }
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, stage, packsRemaining, onOpenNextPack, onAdvance, onClose]);
+  }, [open, stage, onAdvance]);
 
   if (!open) return null;
 

@@ -112,8 +112,13 @@ export function HomeClient({
 
   const error = packError;
 
+  // Equipping can change the pack cap and timer, not just the loadout.
+  const refreshAfterEquip = useCallback(async () => {
+    await Promise.all([refreshMe(), refreshStatus()]);
+  }, [refreshMe, refreshStatus]);
+
   const { equip, equipping, equipError, clearEquipError } = useEquipMask({
-    refreshMe,
+    refreshMe: refreshAfterEquip,
   });
   const { changeColor, changing, changeError, clearChangeError } =
     useColorPicker({
@@ -342,6 +347,7 @@ export function HomeClient({
             {currentStatus ? (
               <TimeToReadyCountdown
                 seconds={secondsFromServer}
+                syncKey={currentStatus}
                 onReady={refreshStatus}
               />
             ) : (
