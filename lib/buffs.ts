@@ -1,4 +1,9 @@
-import { PACK_LUCK_CAP, PACK_CD_CAP, COLOR_BUFF_CAP } from "./constants";
+import {
+  PACK_LUCK_CAP,
+  PACK_CD_CAP,
+  COLOR_BUFF_CAP,
+  SLOT_BUFF_MULTIPLIER,
+} from "./constants";
 import { masks as maskDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
 import type { BuffTotals, UserMask } from "./types";
@@ -16,13 +21,8 @@ function maskBuffValue(mask: UserMask): BuffTotals {
       friend_bonus: 0,
       pack_stacking: 0,
     };
-  const slotMultiplier =
-    mask.equipped_slot === "TURAGA"
-      ? 0.5
-      : mask.equipped_slot === "TOA"
-        ? 1
-        : 0;
-  const value = def.buff_base_value * mask.level * slotMultiplier;
+  const value =
+    def.buff_base_value * mask.level * SLOT_BUFF_MULTIPLIER[mask.equipped_slot];
   const zero: BuffTotals = {
     rarity_odds: 0,
     cd_reduction: 0,

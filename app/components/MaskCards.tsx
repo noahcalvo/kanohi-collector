@@ -167,7 +167,7 @@ export function EquippedMaskCard({
   offsetY?: number;
 }) {
   const buffValue = buffBaseValue
-    ? computeMaskBuffValue(buffBaseValue, mask.level)
+    ? computeMaskBuffValue(buffBaseValue, mask.level, mask.equipped_slot)
     : 0;
   return (
     <ArtCard
@@ -285,7 +285,8 @@ export function CollectionMaskCard({
   // Compute buff value based on current level and equipped slot
   const buffValue = computeMaskBuffValue(
     mask.buff_base_value,
-    mask.level
+    mask.level,
+    mask.equipped_slot
   );
 
   return (

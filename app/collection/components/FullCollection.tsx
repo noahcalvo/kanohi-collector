@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { compareMaskIds } from "../../../lib/maskOrder";
 import { CollectionMask } from "../../../lib/types";
 import { HeroImage } from "../../components/HeroImage";
 
 export default function FullCollectionSection({ masks }: { masks: CollectionMask[] }) {
   const [visible, setVisible] = useState(false);
   // Sort masks by mask_id for consistent display
-  const sortedMasks = [...masks].sort((a, b) => a.mask_id.localeCompare(b.mask_id));
+  const sortedMasks = [...masks].sort((a, b) => compareMaskIds(a.mask_id, b.mask_id));
   // Sync with toggle via a simple event approach could be done; for simplicity keep local toggle here
   return (
     <section className="card">

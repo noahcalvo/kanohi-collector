@@ -13,6 +13,7 @@ import {
   RARITY_BASE_PROBS,
 } from "./constants";
 import { log } from "./logger";
+import { compareMaskIds } from "./maskOrder";
 import { masks as maskDefs, packs as packDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
 import { prismaStore } from "./store/prismaStore";
@@ -324,8 +325,12 @@ export function getAvailableColors(
 
   const setPalette = COLOR_PALETTES_BY_SET_AND_RARITY[setId]?.[rarity];
 
-  if (setPalette?.length) return setPalette;
-  return DEFAULT_COLORS_BY_RARITY[rarity];
+  const palette = setPalette?.length ? setPalette : DEFAULT_COLORS_BY_RARITY[rarity];
+  // A mask can always unlock the color it was originally worn in.
+  if (originalColor && !palette.includes(originalColor)) {
+    return [...palette, originalColor];
+  }
+  return palette;
 }
 
 function sampleColor(
@@ -833,7 +838,7 @@ export async function mePayload(
         offsetY: def?.maskOffsetY ?? 0,
       };
     })
-    .sort((a, b) => a.mask_id.localeCompare(b.mask_id));
+    .sort((a, b) => compareMaskIds(a.mask_id, b.mask_id));
 
   return {
     user: { created_at: user.created_at },

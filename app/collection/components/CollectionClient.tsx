@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { compareMaskIds } from "../../../lib/maskOrder";
 import type { CollectionMask, EquipSlot, Rarity, Mask, MePayload } from "../../../lib/types";
 
 import { InlineNotice } from "../../components/InlineNotice";
@@ -139,7 +140,7 @@ export function CollectionClient({
     // Sort masks within each rarity group by mask_id
     grouped.forEach((genMap) => {
       genMap.forEach((masks) => {
-        masks.sort((a, b) => a.mask_id.localeCompare(b.mask_id));
+        masks.sort((a, b) => compareMaskIds(a.mask_id, b.mask_id));
       });
     });
 

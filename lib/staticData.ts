@@ -66,7 +66,7 @@ export const masks: Mask[] = [
     max_level: 5,
     description: "Great Mask of X-Ray Vision. Its power isn't available yet.",
     original_color: "white",
-    origin: "Toa Kapaka",
+    origin: "Toa Kopaka",
     maskOffsetY: -10,
   },
   {
@@ -156,7 +156,7 @@ export const masks: Mask[] = [
     buff_type: "PACK_STACKING",
     buff_base_value: .5,
     max_level: 10,
-    description: "Noble Mask of Telekenisis allowing a larger storage of packs.",
+    description: "Noble Mask of Telekinesis allowing a larger storage of packs.",
     original_color: "white",
     origin: "Turaga Nuju",
     maskOffsetY: -14,
@@ -168,7 +168,7 @@ export const masks: Mask[] = [
     base_rarity: "MYTHIC",
     buff_type: "FRIEND_BONUS",
     buff_base_value: 0.2,
-    max_level: 15,
+    max_level: 3,
     description: "The Legendary Mask of Time. Its power isn't available yet.",
     original_color: "gold",
     origin: "Toa Metru Vakama",
@@ -178,7 +178,7 @@ export const masks: Mask[] = [
 export const packs: Pack[] = [
   {
     pack_id: "free_daily_v1",
-    name: "Daily Pack",
+    name: "Mask Pack",
     masks_per_pack: 2,
     guaranteed_min_rarity_floor: "COMMON",
     featured_generation: 1,
