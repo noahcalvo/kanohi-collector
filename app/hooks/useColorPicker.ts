@@ -9,7 +9,9 @@ export function useColorPicker(args: { refreshMe: () => Promise<void> | void }) 
   const { refreshMe } = args;
   const router = useRouter();
 
-  const [changing, setChanging] = useState<string | null>(null);
+  // The pick being saved, so screens can show it before the server confirms.
+  const [pending, setPending] = useState<{ maskId: string; color: string } | null>(null);
+  const changing = pending?.maskId ?? null;
   const [changeError, setChangeError] = useState<string | null>(null);
 
   const clearChangeError = useCallback(() => {
@@ -19,7 +21,7 @@ export function useColorPicker(args: { refreshMe: () => Promise<void> | void }) 
   const changeColor = useCallback(
     async (maskId: string, color: string) => {
       if (changing) return;
-      setChanging(maskId);
+      setPending({ maskId, color });
       setChangeError(null);
 
       try {
@@ -34,11 +36,11 @@ export function useColorPicker(args: { refreshMe: () => Promise<void> | void }) 
       } catch (err) {
         setChangeError(formatApiErrorMessage(err));
       } finally {
-        setChanging(null);
+        setPending(null);
       }
     },
     [changing, refreshMe, router],
   );
 
-  return { changeColor, changing, changeError, clearChangeError };
+  return { changeColor, changing, pending, changeError, clearChangeError };
 }

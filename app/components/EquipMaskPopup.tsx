@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { SLOT_LABELS } from "../../lib/labels";
 import type { EquipSlot, DrawResultItem } from "../../lib/types";
+import { Button } from "./Button";
 import { HeroImage } from "./HeroImage";
 
 export default function EquipMaskPopup({
@@ -11,6 +12,7 @@ export default function EquipMaskPopup({
   currentToaEquipped,
   currentTuragaEquipped,
   above = false,
+  canUnequip = false,
 }: {
   item: DrawResultItem;
   equipping?: string | null;
@@ -36,6 +38,7 @@ export default function EquipMaskPopup({
     offsetY?: number;
   } | null;
   above?: boolean;
+  canUnequip?: boolean;
 }) {
   const popupRef = useRef<HTMLDivElement>(null);
   const busy = Boolean(equipping);
@@ -55,11 +58,17 @@ export default function EquipMaskPopup({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [busy, onClose]);
 
+  // The popup can be wider than its card, which may sit in a sideways row.
+  useEffect(() => {
+    popupRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, []);
+
   const equipLabel = (maskId: string, slot: EquipSlot) => `${maskId}-${slot}`;
 
   return (
     <div
       ref={popupRef}
+      data-popover-suppress="true"
       className={`absolute ${
         above ? "bottom-full mb-2" : "top-full mt-2"
       } left-1/2 -translate-x-1/2 bg-white rounded-xl shadow-float border border-slate-200 p-4 min-w-[252px] z-popover`}
@@ -153,6 +162,20 @@ export default function EquipMaskPopup({
           </div>
         </button>
       </div>
+      {canUnequip && (
+        <Button
+          variant="quiet"
+          size="sm"
+          className="mt-2 w-full"
+          onClick={() => {
+            onEquip(item.mask_id, "NONE");
+            onClose();
+          }}
+          disabled={busy}
+        >
+          Unequip
+        </Button>
+      )}
     </div>
   );
 }

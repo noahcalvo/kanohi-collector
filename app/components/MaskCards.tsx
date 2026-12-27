@@ -9,7 +9,8 @@ import {
   MAX_LEVEL_BY_RARITY,
 } from "../../lib/clientConstants";
 import { colorToHex } from "../../lib/colors";
-import { BUFF_LABELS, colorLabel, slotLine } from "../../lib/labels";
+import { BUFF_LABELS, SLOT_LABELS, colorLabel, slotLine } from "../../lib/labels";
+import { selectableColors } from "../../lib/maskColors";
 import type { BuffType, EquipSlot, Rarity } from "../../lib/types";
 import type { CollectionMask, DrawResultItem, PublicUserMask } from "../../lib/types";
 import { useTapGuard } from "../hooks/useTapGuard";
@@ -18,26 +19,25 @@ import { Button } from "./Button";
 import EquipMaskPopup from "./EquipMaskPopup";
 import { HeroImage } from "./HeroImage";
 
-// Color utilities centralized in lib/colors
-
-function InlineColorRow({
-  unlockedColors,
+function ColorPicker({
+  maskId,
+  colors,
   currentColor,
   onSelectColor,
-  isChanging,
-  maskId,
+  disabled,
 }: {
-  unlockedColors: string[];
-  currentColor?: string;
-  onSelectColor: (maskId: string, color: string) => void;
-  isChanging: boolean;
   maskId: string;
+  colors: string[];
+  currentColor: string;
+  onSelectColor: (maskId: string, color: string) => void;
+  disabled: boolean;
 }) {
   return (
-    <div className="flex gap-2 items-center h-6">
-      {unlockedColors.map((color) => (
+    <div className="flex flex-wrap justify-center gap-1">
+      {colors.map((color) => (
         <button
           key={color}
+          type="button"
           onPointerDown={(e) => {
             // Prevent focus (which can trigger group-focus-within popovers),
             // but allow the event to bubble so ArtCard can suppress hover popovers.
@@ -47,16 +47,21 @@ function InlineColorRow({
             e.stopPropagation();
             onSelectColor(maskId, color);
           }}
-          disabled={isChanging}
-          className={`w-6 h-6 rounded-full border transition-all hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 ${
-            currentColor === color
-              ? "border-slate-700 shadow-soft"
-              : "border-slate-300 hover:border-slate-400"
-          }`}
-          style={{ backgroundColor: colorToHex(color) }}
+          disabled={disabled}
+          className="group/swatch flex h-10 w-10 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
           title={colorLabel(color)}
           aria-label={colorLabel(color)}
-        />
+          aria-pressed={currentColor === color}
+        >
+          <span
+            className={`h-7 w-7 rounded-full border transition ease-out group-hover/swatch:scale-105 ${
+              currentColor === color
+                ? "border-white ring-2 ring-slate-500 shadow-soft"
+                : "border-slate-300"
+            }`}
+            style={{ backgroundColor: colorToHex(color) }}
+          />
+        </button>
       ))}
     </div>
   );
@@ -103,56 +108,12 @@ function LevelEssenceDisplay({
   );
 }
 
-// Color selector component with visual circles
-function ColorSelector({
-  colors,
-  currentColor,
-  onSelectColor,
-  isChanging,
-  maskId,
-}: {
-  colors: string[];
-  currentColor: string;
-  onSelectColor: (maskId: string, color: string) => void;
-  isChanging: boolean;
-  maskId: string;
-}) {
-  if (colors.length === 0) return null;
-
-  return (
-    <div className="flex gap-2 items-center">
-      {colors.map((color) => (
-        <button
-          key={color}
-          onPointerDown={(e) => {
-            // Prevent focus (which can trigger group-focus-within popovers),
-            // but allow the event to bubble so ArtCard can suppress hover popovers.
-            if (e.pointerType !== "touch") e.preventDefault();
-          }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelectColor(maskId, color);
-          }}
-          disabled={isChanging}
-          className={`w-6 h-6 rounded-full border transition-all hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 ${
-            currentColor === color
-              ? "border-slate-700 shadow-soft"
-              : "border-slate-300 hover:border-slate-400"
-          }`}
-          style={{ backgroundColor: colorToHex(color) }}
-          title={colorLabel(color)}
-          aria-label={colorLabel(color)}
-        />
-      ))}
-    </div>
-  );
-}
-
 export function EquippedMaskCard({
   mask,
   displayName,
   onChangeColor,
   changing,
+  pendingColor,
   rarity,
   transparent,
   buffType,
@@ -163,6 +124,7 @@ export function EquippedMaskCard({
   displayName: string;
   onChangeColor?: (maskId: string, color: string) => void;
   changing?: string | null;
+  pendingColor?: string;
   rarity: Rarity;
   transparent?: boolean;
   buffType?: BuffType;
@@ -172,6 +134,7 @@ export function EquippedMaskCard({
   const buffValue = buffBaseValue
     ? computeMaskBuffValue(buffBaseValue, mask.level, mask.equipped_slot)
     : 0;
+  const displayColor = pendingColor ?? mask.equipped_color;
   return (
     <ArtCard
       popover={
@@ -201,19 +164,13 @@ export function EquippedMaskCard({
             <div className="text-xs text-slate-500 uppercase tracking-wide mb-3">
               Select color
             </div>
-            {mask.unlocked_colors.length > 0 ? (
-              <ColorSelector
-                colors={mask.unlocked_colors}
-                currentColor={mask.equipped_color}
-                onSelectColor={onChangeColor || (() => {})}
-                isChanging={Boolean(changing)}
-                maskId={mask.mask_id}
-              />
-            ) : (
-              <div className="text-xs text-slate-500">
-                No colors unlocked yet
-              </div>
-            )}
+            <ColorPicker
+              maskId={mask.mask_id}
+              colors={selectableColors({ rarity, unlocked_colors: mask.unlocked_colors })}
+              currentColor={displayColor}
+              onSelectColor={onChangeColor ?? (() => {})}
+              disabled={Boolean(changing)}
+            />
           </div>
         </div>
       }
@@ -225,7 +182,7 @@ export function EquippedMaskCard({
         <HeroImage
           maskId={mask.mask_id}
           alt={displayName}
-          color={mask.equipped_color}
+          color={displayColor}
           transparent={transparent}
           maskOffsetY={offsetY}
           showBaseHead={true}
@@ -281,9 +238,14 @@ export function CollectionMaskCard({
   const [showEquipPopup, setShowEquipPopup] = useState(false);
   const equipTapGuard = useTapGuard();
   const busy = Boolean(equipping) || Boolean(changing);
+  const equipped = mask.equipped_slot !== "NONE";
+  const equipLabel = equipped ? "Change or unequip" : "Equip mask";
+  // `equipping` is "<maskId>-<slot>"; only this card reports progress.
+  const equippingThis = equipping?.startsWith(`${mask.mask_id}-`) ?? false;
+  const progressLabel = equipping?.endsWith("-NONE") ? "Unequipping…" : "Equipping…";
 
   const displayColor =
-    selectedColor ?? mask.equipped_color ?? mask.unlocked_colors[0];
+    selectedColor ?? mask.equipped_color;
 
   // Compute buff value based on current level and equipped slot
   const buffValue = computeMaskBuffValue(
@@ -295,9 +257,9 @@ export function CollectionMaskCard({
   return (
     <ArtCard
       badge={
-        mask.equipped_slot !== "NONE" ? (
+        equipped ? (
           <div className="absolute right-4 top-4 text-[11px] font-semibold text-emerald-700 border border-emerald-200/70 bg-emerald-50/80 px-2 py-0.5 rounded-full">
-            Equipped
+            {SLOT_LABELS[mask.equipped_slot]}
           </div>
         ) : null
       }
@@ -335,7 +297,7 @@ export function CollectionMaskCard({
         </div>
       }
     >
-      <div className="flex items-center justify-center py-6">
+      <div className="flex items-center justify-center pt-6 pb-2">
         <HeroImage
           maskId={mask.mask_id}
           alt={mask.name}
@@ -344,6 +306,7 @@ export function CollectionMaskCard({
           maskOffsetY={mask.offsetY}
         />
       </div>
+      <div className="text-center text-base font-semibold text-slate-900">{mask.name}</div>
       <div className="mt-3 px-3">
         <LevelEssenceDisplay
           level={mask.level}
@@ -351,20 +314,20 @@ export function CollectionMaskCard({
           rarity={mask.rarity}
         />
       </div>
-      {/* Inline unlocked color picker with undiscovered indicator */}
-      <div className="mt-3 flex justify-center" data-popover-suppress="true">
-        <InlineColorRow
-          unlockedColors={mask.unlocked_colors}
-          currentColor={displayColor}
-          onSelectColor={onChangeColor || (() => {})}
-          isChanging={busy}
+      <div className="mt-2" data-popover-suppress="true">
+        <ColorPicker
           maskId={mask.mask_id}
+          colors={selectableColors(mask)}
+          currentColor={displayColor}
+          onSelectColor={onChangeColor ?? (() => {})}
+          disabled={busy}
         />
       </div>
 
       {/* Equip button */}
-      <div className="mt-4 relative">
+      <div className="mt-3 relative">
         <Button
+          variant={equipped ? "secondary" : "primary"}
           size="sm"
           className="w-full"
           onClick={() => setShowEquipPopup(!showEquipPopup)}
@@ -374,7 +337,7 @@ export function CollectionMaskCard({
           onPointerCancel={equipTapGuard.onPointerCancel}
           disabled={busy}
         >
-          {equipping ? "Equipping…" : "Equip Mask"}
+          {equippingThis ? progressLabel : equipLabel}
         </Button>
 
         {showEquipPopup && (
@@ -394,6 +357,7 @@ export function CollectionMaskCard({
             currentToaEquipped={currentToaEquipped}
             currentTuragaEquipped={currentTuragaEquipped}
             above={true}
+            canUnequip={equipped}
           />
         )}
       </div>

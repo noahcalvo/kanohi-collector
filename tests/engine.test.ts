@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { BASE_PACK_STORAGE_CAP, PACK_UNIT_SECONDS, PACK_UNITS_PER_PACK } from "../lib/constants";
-import { openPack, equipMask, mePayload, packStatus } from "../lib/engine";
+import { openPack, equipMask, mePayload, packStatus, setMaskColor } from "../lib/engine";
 import { createMemoryStore } from "../lib/store/memoryStore";
 import { computeBuffs } from "../lib/buffs";
 import type { GameStore } from "../lib/store/gameStore";
@@ -56,6 +56,18 @@ describe("engine", () => {
     const maskB = await store.getUserMask(USER_ID, "1");
     expect(maskA?.equipped_slot).toBe("NONE");
     expect(maskB?.equipped_slot).toBe("TOA");
+  });
+
+  it("clears the slot when a mask is equipped to NONE", async () => {
+    await equipMask(true, USER_ID, "1", "TOA", store);
+    await equipMask(true, USER_ID, "1", "NONE", store);
+    expect((await store.getUserMask(USER_ID, "1"))?.equipped_slot).toBe("NONE");
+  });
+
+  it("sets a mask back to gray after another colour", async () => {
+    await setMaskColor(true, USER_ID, "1", "red", store);
+    await setMaskColor(true, USER_ID, "1", "standard", store);
+    expect((await store.getUserMask(USER_ID, "1"))?.equipped_color).toBe("standard");
   });
 
   it("does not crash when discovery reroll has no alternate candidates", async () => {
@@ -350,6 +362,8 @@ describe("engine", () => {
         excess_packs: 1,
       },
     });
+
+    expect((await store.getUserMask(USER_ID, "1"))?.equipped_slot).toBe("TOA");
 
     // Confirming should clamp down to the new cap.
     await equipMask(true, USER_ID, "1", "NONE", store, { confirm_pack_trim: true });

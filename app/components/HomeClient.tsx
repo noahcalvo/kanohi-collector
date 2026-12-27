@@ -118,7 +118,7 @@ export function HomeClient({
   const { equip, equipping, equipError, clearEquipError } = useEquipMask({
     refreshMe: refreshAfterEquip,
   });
-  const { changeColor, changing, changeError, clearChangeError } =
+  const { changeColor, changing, pending, changeError, clearChangeError } =
     useColorPicker({
       refreshMe,
     });
@@ -416,6 +416,9 @@ export function HomeClient({
                   }
                   onChangeColor={changeColorAndClear}
                   changing={changing}
+                  pendingColor={
+                    pending?.maskId === equippedToa.mask_id ? pending.color : undefined
+                  }
                   rarity={maskRarityById.get(equippedToa.mask_id) ?? "COMMON"}
                   transparent={maskTransparentById.get(equippedToa.mask_id)}
                   buffType={
@@ -440,6 +443,9 @@ export function HomeClient({
                   }
                   onChangeColor={changeColorAndClear}
                   changing={changing}
+                  pendingColor={
+                    pending?.maskId === equippedTuraga.mask_id ? pending.color : undefined
+                  }
                   rarity={
                     maskRarityById.get(equippedTuraga.mask_id) ?? "COMMON"
                   }

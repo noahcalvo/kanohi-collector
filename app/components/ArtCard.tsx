@@ -156,7 +156,7 @@ export function ArtCard({
           ref={popoverRef}
           className={(() => {
             const base =
-              "absolute top-0 left-0 right-0 opacity-0 pointer-events-none transition-all duration-200 ease-out z-popover rounded-t-3xl overflow-hidden flex items-center justify-center h-56 md:h-[240px] overflow-y-auto bg-white/90 rounded-3xl backdrop-blur-sm";
+              "absolute top-0 left-0 right-0 opacity-0 pointer-events-none transition-all duration-200 ease-out z-popover rounded-t-3xl overflow-hidden flex justify-center h-56 md:h-[240px] overflow-y-auto bg-white/90 rounded-3xl backdrop-blur-sm";
 
             const open = touchMode
               ? touchPopoverOpen
@@ -171,7 +171,8 @@ export function ArtCard({
             return base + open + suppressed;
           })()}
         >
-          <div className="w-full flex items-center justify-center">
+          {/* Auto margins centre short content and keep tall content scrollable. */}
+          <div className="my-auto w-full flex items-center justify-center">
             {popover}
           </div>
         </div>

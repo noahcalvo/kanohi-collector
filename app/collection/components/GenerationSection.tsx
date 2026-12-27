@@ -15,7 +15,8 @@ export function GenerationSection({
   onEquip,
   equipping,
   onChangeColor,
-  maskColors,
+  changing,
+  pendingColor,
   currentToaEquipped,
   currentTuragaEquipped,
 }: {
@@ -34,7 +35,8 @@ export function GenerationSection({
   ) => void;
   equipping: string | null;
   onChangeColor: (maskId: string, color: string) => void;
-  maskColors: Record<string, string>;
+  changing: string | null;
+  pendingColor: { maskId: string; color: string } | null;
   currentToaEquipped?: {
     maskId: string;
     name: string;
@@ -103,29 +105,35 @@ export function GenerationSection({
 
             return (
               <div key={rarity}>
-                <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3">
-                  {RARITY_LABELS[rarity]} ({owned}/{totalAvailable})
+                <h3 className="text-sm font-semibold text-slate-700 mb-3">
+                  {RARITY_LABELS[rarity]}
+                  <span className="ml-2 font-normal text-slate-500">
+                    {owned} of {totalAvailable}
+                  </span>
                 </h3>
                 {owned === 0 ? (
                   <p className="text-slate-500 text-sm italic">
-                    No {RARITY_LABELS[rarity].toLowerCase()} masks unlocked yet
+                    No {RARITY_LABELS[rarity].toLowerCase()} masks yet
                   </p>
                 ) : masks ? (
                   <div className="-mx-4 px-4 flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:grid md:grid-cols-2 lg:grid-cols-3">
                     {masks.map((m) => (
                       <div
                         key={m.mask_id}
-                        className="flex-none w-[260px] md:w-auto"
+                        className="flex-none w-[220px] md:w-auto"
                       >
                         <CollectionMaskCard
                           mask={{
                             ...m,
                             name: maskNameById.get(m.mask_id) ?? m.name,
                           }}
-                          selectedColor={maskColors[m.mask_id]}
+                          selectedColor={
+                            pendingColor?.maskId === m.mask_id ? pendingColor.color : undefined
+                          }
                           onEquip={onEquip}
                           equipping={equipping}
                           onChangeColor={onChangeColor}
+                          changing={changing}
                           currentToaEquipped={currentToaEquipped}
                           currentTuragaEquipped={currentTuragaEquipped}
                         />

@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { compareMaskIds } from "../../../lib/maskOrder";
-import type { CollectionMask, EquipSlot, Rarity, Mask, MePayload } from "../../../lib/types";
+import type { CollectionMask, Rarity, Mask, MePayload } from "../../../lib/types";
 
 import { InlineNotice } from "../../components/InlineNotice";
+import { useColorPicker } from "../../hooks/useColorPicker";
 import { useEquipMask } from "../../hooks/useEquipMask";
 import { useMe } from "../../hooks/useMe";
 import { CollectionStats } from "./CollectionStats";
@@ -36,11 +37,8 @@ export function CollectionClient({
     refreshMe,
   });
 
-  // Local state for mask color selection (client-side only)
-  // Map of maskId to selected color
-  const [maskColors, setMaskColors] = useState<Record<string, string>>({});
-
-  // Optionally, track which color picker is open, or expose a handler to update color
+  const { changeColor, changing, pending, changeError, clearChangeError } =
+    useColorPicker({ refreshMe });
 
   const [expandedGenerations, setExpandedGenerations] = useState<Set<number>>(
     new Set([1]),
@@ -57,24 +55,6 @@ export function CollectionClient({
       }
       return next;
     });
-  };
-
-  // Handler to update color locally (no API call)
-  const handleColorChange = (maskId: string, color: string) => {
-    setMaskColors((prev) => ({ ...prev, [maskId]: color }));
-  };
-
-  // When equipping, use the locally selected color (if any)
-  const equipAndClear = async (
-    maskId: string,
-    slot: EquipSlot,
-    color?: string,
-    transparent?: boolean,
-  ) => {
-    clearEquipError();
-    // Use the locally selected color if not provided
-    const selectedColor = color ?? maskColors[maskId];
-    await equip(maskId, slot, selectedColor, transparent);
   };
 
   const maskNameById = useMemo(
@@ -168,19 +148,6 @@ export function CollectionClient({
 
   return (
     <div className="space-y-6">
-      {meError && (
-        <InlineNotice
-          tone="error"
-          message={meError}
-          actionLabel={meLoading ? "Retrying…" : "Retry"}
-          actionDisabled={meLoading}
-          onAction={() => {
-            clearMeError();
-            refreshMe();
-          }}
-        />
-      )}
-
       <section className="card">
         {currentMe ? (
           currentMe.collection.length === 0 ? (
@@ -199,11 +166,11 @@ export function CollectionClient({
                   totalMasksByGenRarity={totalMasksByGenRarity}
                   rarityOrder={rarityOrder}
                   maskNameById={maskNameById}
-                  onEquip={equipAndClear}
+                  onEquip={equip}
                   equipping={equipping}
-                  // Pass local color state and handler to children
-                  maskColors={maskColors}
-                  onChangeColor={handleColorChange}
+                  onChangeColor={changeColor}
+                  changing={changing}
+                  pendingColor={pending}
                   currentToaEquipped={currentToaEquipped}
                   currentTuragaEquipped={currentTuragaEquipped}
                 />
@@ -214,15 +181,6 @@ export function CollectionClient({
           <p className="text-slate-500 text-sm mt-3">Loading...</p>
         )}
       </section>
-
-      {equipError && (
-        <InlineNotice
-          tone="error"
-          message={equipError}
-          actionLabel="Dismiss"
-          onAction={clearEquipError}
-        />
-      )}
 
       {currentMe?.collection && (
         <CollectionStats
@@ -235,6 +193,46 @@ export function CollectionClient({
       )}
 
       <FullCollectionSection masks={currentMe?.collection ?? []} />
+
+      {/* Floats above the nav, so errors are seen from anywhere in the list. */}
+      {(meError || equipError || changeError) && (
+        <div className="fixed inset-x-4 bottom-28 z-nav mx-auto max-w-md space-y-2">
+          {meError && (
+            <div className="rounded-2xl shadow-float">
+              <InlineNotice
+                tone="error"
+                message={meError}
+                actionLabel={meLoading ? "Retrying…" : "Retry"}
+                actionDisabled={meLoading}
+                onAction={() => {
+                  clearMeError();
+                  refreshMe();
+                }}
+              />
+            </div>
+          )}
+          {equipError && (
+            <div className="rounded-2xl shadow-float">
+              <InlineNotice
+                tone="error"
+                message={equipError}
+                actionLabel="Dismiss"
+                onAction={clearEquipError}
+              />
+            </div>
+          )}
+          {changeError && (
+            <div className="rounded-2xl shadow-float">
+              <InlineNotice
+                tone="error"
+                message={changeError}
+                actionLabel="Dismiss"
+                onAction={clearChangeError}
+              />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
