@@ -146,7 +146,7 @@ export default function SplashPage() {
           </p>
 
           <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <Link href="/tutorial" className="button-primary text-center">
+            <Link href="/tutorial" className="button-primary py-3 text-center">
               Enter tutorial
             </Link>
             <Link
