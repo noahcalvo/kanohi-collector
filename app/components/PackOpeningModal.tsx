@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { colorToHex } from "../../lib/colors";
 import type { EquipSlot, OpenResult } from "../../lib/types";
 import { InlineNotice } from "./InlineNotice";
@@ -70,6 +70,13 @@ export function PackOpeningModal(props: {
     currentToaEquipped,
     currentTuragaEquipped,
   } = props;
+
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  // Each stage starts at the top, so Close is never left scrolled off-screen.
+  useEffect(() => {
+    if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
+  }, [stage]);
 
   useEffect(() => {
     if (!open) return;
@@ -180,6 +187,7 @@ export function PackOpeningModal(props: {
 
   return (
     <div
+      ref={scrollerRef}
       className="fixed inset-0 z-[200] h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-black backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
