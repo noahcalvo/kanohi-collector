@@ -61,10 +61,6 @@ export function GenerationSection({
   const totalAvailableGen = totalsByRarity
     ? Array.from(totalsByRarity.values()).reduce((a, b) => a + b, 0)
     : totalCount;
-  const percent = totalAvailableGen
-    ? Math.round((totalCount / totalAvailableGen) * 100)
-    : 0;
-
   return (
     <div className="overflow-visible">
       <button
@@ -75,7 +71,9 @@ export function GenerationSection({
           <span className="text-lg font-semibold text-slate-900">
             Generation {gen}
           </span>
-          <span className="text-sm text-slate-600">{percent}% complete</span>
+          <span className="text-sm text-slate-600">
+            {totalCount} of {totalAvailableGen}
+          </span>
         </div>
         <Chevron open={isExpanded} />
       </button>

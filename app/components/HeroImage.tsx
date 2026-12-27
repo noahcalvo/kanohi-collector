@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { maskImageUrl } from "../lib/preloadImages";
+import { useMaskReady } from "../hooks/useMaskReady";
 import { ColoredMask } from "./ColoredMask";
 
 function heroSrc(maskId: string): string | null {
@@ -29,11 +29,9 @@ export function HeroImage({
   showBaseHead?: boolean; // Whether to show the base head underneath the mask
 }) {
   const [hidden, setHidden] = useState(false);
-  const [maskReady, setMaskReady] = useState(false);
+  const maskReady = useMaskReady(color ? maskId : null);
 
   const src = useMemo(() => heroSrc(maskId), [maskId]);
-
-  const maskPngSrc = useMemo(() => maskImageUrl(maskId), [maskId]);
 
   // If color is provided, use ColoredMask component
   if (color) {
@@ -53,22 +51,6 @@ export function HeroImage({
           backfaceVisibility: "hidden",
         }}
       >
-        {/*
-          iOS Safari sometimes computes drop-shadow before the CSS mask is ready
-          (and caches the rectangular raster). Preload the mask asset and only
-          enable drop-shadow once it has loaded.
-        */}
-        <Image
-          src={maskPngSrc}
-          alt=""
-          fill
-          unoptimized
-          className="absolute inset-0 opacity-0 pointer-events-none"
-          draggable={false}
-          priority={false}
-          onLoad={() => setMaskReady(true)}
-          onError={() => setMaskReady(true)}
-        />
         {showBaseHead && (
           <>
             {/* Layer 1: Eyes with color - bottom */}

@@ -5,16 +5,18 @@ import { RARITY_LABELS, colorLabel } from "../../../lib/labels";
 import { selectableColors } from "../../../lib/maskColors";
 import type { CollectionMask, Mask } from "../../../lib/types";
 import { ColoredMask, maskShapeStyle } from "../../components/ColoredMask";
+import { useMaskReady } from "../../hooks/useMaskReady";
 import { RARITY_STYLES } from "../../lib/rarityStyles";
 
 const ART_SIZE = "aspect-square w-full max-w-[5rem]";
 
 function FoundSlot({ mask }: { mask: CollectionMask }) {
+  const maskReady = useMaskReady(mask.mask_id);
   // Every mask can be gray, so only the colours that had to be unlocked get a dot.
   const colors = selectableColors(mask).filter((color) => color !== "standard");
   return (
     <>
-      <div className={`${ART_SIZE} drop-shadow-art`}>
+      <div className={`${ART_SIZE} ${maskReady ? "drop-shadow-art" : ""}`}>
         <ColoredMask
           maskId={mask.mask_id}
           color={mask.equipped_color}
@@ -33,7 +35,7 @@ function FoundSlot({ mask }: { mask: CollectionMask }) {
             <span
               key={color}
               aria-hidden="true"
-              className="h-2.5 w-2.5 rounded-full ring-1 ring-inset ring-slate-900/10"
+              className="h-2.5 w-2.5 rounded-full ring-1 ring-slate-400"
               style={{ backgroundColor: colorToHex(color) }}
             />
           ))}
@@ -92,11 +94,12 @@ export function Album({
               {page.owned} of {page.slots.length}
             </span>
           </h3>
-          <ul className="mt-6 grid grid-cols-3 gap-x-3 gap-y-8 md:grid-cols-6">
+          {/* Three or six to a row, like a grid, but a short row sits centred. */}
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-3 gap-y-8">
             {page.slots.map((slot) => (
               <li
                 key={slot.maskId}
-                className="flex min-w-0 flex-col items-center gap-2 text-center"
+                className="flex w-[calc((100%-1.5rem)/3)] min-w-0 flex-col items-center gap-2 text-center md:w-[calc((100%-3.75rem)/6)]"
               >
                 {slot.mask ? <FoundSlot mask={slot.mask} /> : <MissingSlot maskId={slot.maskId} />}
               </li>
