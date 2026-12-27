@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getUserId } from "../../lib/auth";
 import { mePayload } from "../../lib/engine";
 import { SignOutButton } from "../components/SignOutButton";
@@ -6,10 +7,9 @@ import { SignOutButton } from "../components/SignOutButton";
 export default async function SettingsPage() {
   const { userId, isGuest } = await getUserId();
   if (!userId) {
-    throw new Error("No userId found in SettingsPage");
+    redirect("/splash");
   }
   const me = await mePayload(isGuest, userId);
-  const username = me?.user?.username || userId;
   const createdAt = me?.user?.created_at ? new Date(me.user.created_at) : null;
   const now = new Date();
   const ageDays = createdAt ? Math.floor((now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)) : null;
@@ -18,7 +18,8 @@ export default async function SettingsPage() {
     <div className="card max-w-lg mx-auto mt-8">
       <h1 className="text-2xl font-bold mb-4">Settings</h1>
       <div className="mb-2">
-        <span className="font-semibold">ID:</span> {username}
+        <span className="font-semibold">Account:</span>{" "}
+        {isGuest ? "Guest" : "Registered"}
       </div>
       <div className="mb-2">
         <span className="font-semibold">Account Age:</span>{" "}

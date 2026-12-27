@@ -109,6 +109,28 @@ describe("engine", () => {
     expect(mythic?.unlocked_colors).toEqual(["gold"]);
   });
 
+  it("never exposes the player id in mePayload", async () => {
+    const me = await mePayload(true, USER_ID, store);
+    expect(me.equipped.length).toBeGreaterThan(0);
+    expect(JSON.stringify(me)).not.toContain(USER_ID);
+    expect(Object.keys(me.user)).toEqual(["created_at"]);
+  });
+
+  it("looks registered players up by their Clerk id only", async () => {
+    const seeded = await store.getOrCreateUser(true, USER_ID);
+    const requestedIds: string[] = [];
+    const wrapped: GameStore = {
+      ...store,
+      async getOrCreateUser(_guest, id) {
+        requestedIds.push(id);
+        return seeded;
+      },
+    };
+
+    await mePayload(false, "clerk-1", wrapped);
+    expect(new Set(requestedIds)).toEqual(new Set(["clerk-1"]));
+  });
+
   it("computes buff values with TOA slot multiplier (100%)", async () => {
     // mask_id "2" is Kaukau with buff_type DISCOVERY, buff_base_value 0.1, max_level 5
     await store.upsertUserMask({

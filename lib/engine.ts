@@ -786,7 +786,7 @@ export async function mePayload(
   if (!user) throw new Error("User not found");
   // Ensure user exists before upserting pack progress
   const buffs = await computeBuffs(user.id, store);
-  const status = await packStatus(kanohiId, user.id, "free_daily_v1", store, {
+  const status = await packStatus(kanohiId, userId, "free_daily_v1", store, {
     buffs,
   });
   const userMasks = await store.getUserMasks(user.id);
@@ -803,9 +803,9 @@ export async function mePayload(
     };
   });
 
-  const equipped = normalizedUserMasks.filter(
-    (m) => m.equipped_slot !== "NONE",
-  );
+  const equipped = normalizedUserMasks
+    .filter((m) => m.equipped_slot !== "NONE")
+    .map(({ user_id: _userId, ...mask }) => mask);
   const unlockedColors: Record<string, string[]> = {};
   normalizedUserMasks.forEach((m) => {
     unlockedColors[m.mask_id] = m.unlocked_colors;
@@ -836,7 +836,7 @@ export async function mePayload(
     .sort((a, b) => a.mask_id.localeCompare(b.mask_id));
 
   return {
-    user,
+    user: { created_at: user.created_at },
     equipped,
     total_buffs: buffs,
     next_pack_ready_in_seconds: status.time_to_ready,

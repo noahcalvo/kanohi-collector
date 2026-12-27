@@ -11,7 +11,7 @@ import {
 } from "../../lib/clientConstants";
 import { colorToHex } from "../../lib/colors";
 import type { EquipSlot, Rarity } from "../../lib/types";
-import type { CollectionMask, DrawResultItem, UserMask } from "../../lib/types";
+import type { CollectionMask, DrawResultItem, PublicUserMask } from "../../lib/types";
 import { useTapGuard } from "../hooks/useTapGuard";
 import { ArtCard } from "./ArtCard";
 import EquipMaskPopup from "./EquipMaskPopup";
@@ -156,7 +156,7 @@ export function EquippedMaskCard({
   buffBaseValue,
   offsetY,
 }: {
-  mask: UserMask;
+  mask: PublicUserMask;
   displayName: string;
   onChangeColor?: (maskId: string, color: string) => void;
   changing?: string | null;
