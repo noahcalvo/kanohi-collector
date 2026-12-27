@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formatCountdown, secondsUntil } from "../../lib/countdown";
+import { secondsUntil } from "../../lib/countdown";
+import { nextPackLine } from "../../lib/packCopy";
 
 /** Wait before asking again when the server itself says there is no time left. */
 const ZERO_RETRY_MS = 5000;
@@ -68,26 +69,6 @@ export function TimeToReadyCountdown({
     };
   }, [syncKey, seconds]);
 
-  return (
-    <div className="mt-3 space-y-2">
-      <div className="text-sm text-slate-600">
-        {remaining <= 0 ? (
-          <div className="text-sm text-slate-600">Ready now</div>
-        ) : (
-          <>
-            <span
-              className="inline-block text-3xl font-bold text-slate-800 pl-4 py-2 font-mono"
-              style={{
-                minWidth: "15ch",
-                textAlign: "center",
-                letterSpacing: "0.08em",
-              }}
-            >
-              {formatCountdown(remaining)}
-            </span>
-          </>
-        )}
-      </div>
-    </div>
-  );
+  // No live region: a screen reader shouldn't hear the countdown tick.
+  return <p className="text-sm text-slate-600">{nextPackLine(remaining)}</p>;
 }

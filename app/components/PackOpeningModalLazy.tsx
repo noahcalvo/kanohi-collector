@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { RefObject } from "react";
 import type { EquipSlot, OpenResult } from "../../lib/types";
 import { useReturnFocus } from "../hooks/useReturnFocus";
 import type { PackOverlayStage } from "./PackOpeningModal";
@@ -16,7 +17,12 @@ const PackOpeningModal = dynamic(
 
 export type { PackOverlayStage };
 
-export function PackOpeningModalLazy(props: {
+export function PackOpeningModalLazy({
+  returnFocusFallbackRef,
+  ...props
+}: {
+  /** Takes focus on close when the opener can't. */
+  returnFocusFallbackRef?: RefObject<HTMLElement>;
   open: boolean;
   stage: PackOverlayStage;
   results: OpenResult | null;
@@ -53,7 +59,7 @@ export function PackOpeningModalLazy(props: {
 }) {
   // Held here: on first open the dialog's code is still loading, too late to
   // see what had focus.
-  useReturnFocus(props.open);
+  useReturnFocus(props.open, returnFocusFallbackRef);
 
   // Only render when actually needed
   if (!props.open) return null;

@@ -148,7 +148,7 @@ export function EquippedMaskCard({
 
           {buffType && (
             <div className="mt-3 pt-3 border-t border-slate-200/70">
-              <div className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <div className="text-xs font-semibold text-slate-700">
                 Buff: {BUFF_LABELS[buffType]}
               </div>
               <div className="text-sm font-semibold text-emerald-600 mt-1">
@@ -161,7 +161,7 @@ export function EquippedMaskCard({
           )}
 
           <div className="mt-4">
-            <div className="text-xs text-slate-500 uppercase tracking-wide mb-3">
+            <div className="text-xs text-slate-500 mb-3">
               Select color
             </div>
             <ColorPicker
@@ -269,7 +269,7 @@ export function CollectionMaskCard({
             {mask.name}
           </div>
           <div className="mt-3 pt-3 border-t border-slate-200/70">
-            <div className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+            <div className="text-xs font-semibold text-slate-700">
               Buff: {BUFF_LABELS[mask.buff_type]}
             </div>
             <div className="text-sm font-semibold text-emerald-600 mt-1">
@@ -281,7 +281,7 @@ export function CollectionMaskCard({
           </div>
 
           <div className="mt-3 pt-3 border-t border-slate-200/70">
-            <div className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+            <div className="text-xs font-semibold text-slate-700">
               Description
             </div>
             <div className="text-xs text-slate-600 mt-1 italic">

@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import { forwardRef, type ButtonHTMLAttributes } from "react";
 
 type Variant = "primary" | "secondary" | "quiet";
 type Size = "sm" | "md" | "lg";
@@ -35,12 +35,11 @@ export function buttonClasses({ variant = "primary", size = "md", className }: B
     .join(" ");
 }
 
-export function Button({
-  variant,
-  size,
-  className,
-  type = "button",
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyle) {
-  return <button {...props} type={type} className={buttonClasses({ variant, size, className })} />;
-}
+export const Button = forwardRef<
+  HTMLButtonElement,
+  ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyle
+>(function Button({ variant, size, className, type = "button", ...props }, ref) {
+  return (
+    <button {...props} ref={ref} type={type} className={buttonClasses({ variant, size, className })} />
+  );
+});
