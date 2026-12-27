@@ -139,17 +139,20 @@ export function BottomNav() {
           </div>
         );
       })}
-      <Link
-        href="/settings"
-        aria-label="Settings"
-        aria-current={pathname === "/settings" ? "page" : undefined}
-        className={buttonClasses({
-          variant: pathname === "/settings" ? "primary" : "secondary",
-          className: "flex-1",
-        })}
-      >
-        <SettingsIcon aria-hidden="true" className="w-5 h-5" />
-      </Link>
+      {/* Wrapped like the other items, so the padding doesn't widen this one. */}
+      <div className="relative flex-1">
+        <Link
+          href="/settings"
+          aria-label="Settings"
+          aria-current={pathname === "/settings" ? "page" : undefined}
+          className={buttonClasses({
+            variant: pathname === "/settings" ? "primary" : "secondary",
+            className: "w-full",
+          })}
+        >
+          <SettingsIcon aria-hidden="true" className="w-5 h-5" />
+        </Link>
+      </div>
     </nav>
   );
 }

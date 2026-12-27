@@ -6,7 +6,7 @@ type Size = "sm" | "md" | "lg";
 interface ButtonStyle {
   variant?: Variant;
   size?: Size;
-  /** Layout classes only (width, margin, flex). */
+  /** Width, margin, flex item classes and overrides of the `.button-*` styles; not size or display utilities. */
   className?: string;
 }
 
