@@ -101,6 +101,7 @@ export function HomeClient({
 
     packError,
     clearPackError,
+    packLost,
 
     openPack: openPackInternal,
     closePackOverlay,
@@ -143,6 +144,8 @@ export function HomeClient({
   }, [clearPackError, clearEquipError, clearChangeError, openPackInternal]);
 
   const packsAvailable = currentStatus?.stored_packs ?? (currentStatus?.pack_ready ? 1 : 0);
+  // The last pack may be out of storage without the player having seen it.
+  const packsToOpen = Math.max(packsAvailable, packLost ? 1 : 0);
   const earningPaused = Boolean(currentStatus?.earning_paused);
 
   const equipAndClear = useCallback(async (
@@ -325,12 +328,12 @@ export function HomeClient({
 
         <PackArea
           areaRef={packAreaRef}
-          stored={packsAvailable}
+          stored={packsToOpen}
           earningPaused={earningPaused}
           secondsToNext={secondsFromServer}
           syncKey={currentStatus}
           onCountdownReady={refreshStatus}
-          canOpen={packsAvailable > 0 && !opening && !packOverlayOpen}
+          canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
           onOpen={openPack}
         />
 

@@ -5,6 +5,7 @@ import type { OpenResult } from "../../lib/types";
 import type { PackOverlayStage } from "../components/PackOpeningModal";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
+import { afterFailedOpen, type PackRequest } from "../lib/packRequest";
 import { MIN_PACK_WAIT_MS } from "../lib/packTiming";
 import { maskImageUrl, preloadImages } from "../lib/preloadImages";
 import { saveChange } from "../lib/savedChanges";
@@ -29,6 +30,8 @@ export function usePackOpening(args: {
   const toastTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
   const [packError, setPackError] = useState<string | null>(null);
+  // Outlives the dialog, so opening again after a lost answer shows that same pack.
+  const [unfinished, setUnfinished] = useState<PackRequest | null>(null);
 
   const closePackOverlay = useCallback(() => {
     const canClose =
@@ -43,8 +46,7 @@ export function usePackOpening(args: {
     setMinWaitDone(false);
     // Refresh user data after modal closes to avoid background updates during the reveal
     refreshMe();
-    // The pack may have been opened without its answer reaching us. Not sooner than
-    // this: a count of 0 would disable the dialog's Retry.
+    // The pack may have been opened without its answer reaching us.
     if (packOverlayStage === "error") refreshStatus();
   }, [packOverlayStage, refreshMe, refreshStatus]);
 
@@ -86,7 +88,9 @@ export function usePackOpening(args: {
   }, []);
 
   const openPack = useCallback(async () => {
-    if (!packReady || opening) return;
+    // An unfinished open may already have spent the last pack.
+    if ((!packReady && !unfinished) || opening) return;
+    const requestId = unfinished?.id ?? crypto.randomUUID();
 
     // Reset overlay + timers.
     packOverlayTimeoutsRef.current.forEach(clearTimeout);
@@ -113,24 +117,26 @@ export function usePackOpening(args: {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             pack_id: "free_daily_v1",
-            client_request_id: crypto.randomUUID(),
+            client_request_id: requestId,
           }),
         }),
       );
       await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id)));
+      setUnfinished(null);
       setResults(data);
       refreshStatus();
     } catch (err) {
       // A quick failure must not be overwritten by the pending stage timers.
       packOverlayTimeoutsRef.current.forEach(clearTimeout);
       packOverlayTimeoutsRef.current = [];
+      setUnfinished(afterFailedOpen(unfinished, requestId, err));
       setPackError(formatApiErrorMessage(err));
       setPackOverlayStage("error");
     } finally {
       setOpening(false);
     }
     // Don't refresh user data yet - wait until modal closes to avoid background updates
-  }, [opening, packReady, refreshStatus]);
+  }, [opening, packReady, refreshStatus, unfinished]);
 
   return {
     opening,
@@ -141,6 +147,8 @@ export function usePackOpening(args: {
 
     packError,
     clearPackError,
+    /** An opened pack may be waiting to be seen, even with none left in storage. */
+    packLost: Boolean(unfinished?.lost),
 
     openPack,
     closePackOverlay,
