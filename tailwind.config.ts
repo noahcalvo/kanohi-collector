@@ -5,19 +5,12 @@ const config: Config = {
   theme: {
     extend: {
       keyframes: {
-        "chest-shake": {
-          "0%, 100%": { transform: "translateX(0) rotate(0deg)" },
-          "10%": { transform: "translateX(-2px) rotate(-1deg)" },
-          "20%": { transform: "translateX(3px) rotate(1deg)" },
-          "30%": { transform: "translateX(-4px) rotate(-1.5deg)" },
-          "40%": { transform: "translateX(4px) rotate(1.5deg)" },
-          "50%": { transform: "translateX(-3px) rotate(-1deg)" },
-          "60%": { transform: "translateX(3px) rotate(1deg)" },
-          "70%": { transform: "translateX(-2px) rotate(-0.5deg)" },
-          "80%": { transform: "translateX(2px) rotate(0.5deg)" },
-        },
         shimmer: {
           "100%": { transform: "translateX(100%)" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" },
         },
         "reveal-in": {
           from: { opacity: "0", transform: "scale(0.96)" },
@@ -29,7 +22,7 @@ const config: Config = {
         },
       },
       animation: {
-        "chest-shake": "chest-shake 650ms ease-in-out 2",
+        float: "float 6s ease-in-out infinite",
         "reveal-in": "reveal-in 700ms ease-out both",
         "reveal-fade": "reveal-fade 700ms ease-out both",
       },
