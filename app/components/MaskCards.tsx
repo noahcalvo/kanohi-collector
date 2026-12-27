@@ -4,8 +4,6 @@ import {
   getBuffDescription,
   computeMaskBuffValue,
   formatBuffValue,
-  LEVEL_BASE,
-  MAX_LEVEL_BY_RARITY,
 } from "../../lib/clientConstants";
 import { colorToHex } from "../../lib/colors";
 import { BUFF_LABELS, SLOT_LABELS, colorLabel, slotLine } from "../../lib/labels";
@@ -18,6 +16,7 @@ import { ArtCard } from "./ArtCard";
 import { Button } from "./Button";
 import EquipMaskPopup from "./EquipMaskPopup";
 import { HeroImage } from "./HeroImage";
+import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
 
 function ColorPicker({
   maskId,
@@ -68,47 +67,6 @@ function ColorPicker({
   );
 }
 
-// Level and protodermis display component
-function LevelEssenceDisplay({
-  level,
-  essence,
-  rarity,
-}: {
-  level: number;
-  essence: number;
-  rarity: Rarity;
-}) {
-  const maxLevel = MAX_LEVEL_BY_RARITY[rarity];
-  const essenceForNextLevel =
-    level < maxLevel ? LEVEL_BASE * level : 0;
-  const progress =
-    essenceForNextLevel > 0 ? (essence / essenceForNextLevel) * 100 : 100;
-
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-semibold text-slate-700">Level {level}</span>
-        {level < maxLevel && (
-          <span className="text-slate-500">
-            {essence}/{essenceForNextLevel}
-          </span>
-        )}
-        {level >= maxLevel && (
-          <span className="text-emerald-600 font-medium">MAX</span>
-        )}
-      </div>
-      {level < maxLevel && (
-        <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-          <div
-            className="bg-gradient-to-r from-slate-600 to-slate-400 h-full transition-all duration-300"
-            style={{ width: `${Math.min(progress, 100)}%` }}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function EquippedMaskCard({
   mask,
   displayName,
@@ -153,7 +111,7 @@ export function EquippedMaskCard({
               <div className="text-xs font-semibold text-slate-700">
                 Buff: {BUFF_LABELS[buffType]}
               </div>
-              <div className="text-sm font-semibold text-emerald-600 mt-1">
+              <div className="text-sm font-semibold text-emerald-700 mt-1">
                 {formatBuffValue(buffType, buffValue)}
               </div>
               <div className="text-xs text-slate-600 mt-1">
@@ -191,9 +149,10 @@ export function EquippedMaskCard({
         />
       </div>
       <div className="mt-3 px-2">
-        <LevelEssenceDisplay
+        <ProtodermisProgressBar
+          name={displayName}
           level={mask.level}
-          essence={mask.essence}
+          protodermis={mask.essence}
           rarity={rarity}
         />
       </div>
@@ -275,7 +234,7 @@ export function CollectionMaskCard({
             <div className="text-xs font-semibold text-slate-700">
               Buff: {BUFF_LABELS[mask.buff_type]}
             </div>
-            <div className="text-sm font-semibold text-emerald-600 mt-1">
+            <div className="text-sm font-semibold text-emerald-700 mt-1">
               {formatBuffValue(mask.buff_type, buffValue)}
             </div>
             <div className="text-xs text-slate-600 mt-1">
@@ -311,9 +270,10 @@ export function CollectionMaskCard({
       </div>
       <div className="text-center text-base font-semibold text-slate-900">{mask.name}</div>
       <div className="mt-3 px-3">
-        <LevelEssenceDisplay
+        <ProtodermisProgressBar
+          name={mask.name}
           level={mask.level}
-          essence={mask.essence}
+          protodermis={mask.essence}
           rarity={mask.rarity}
         />
       </div>

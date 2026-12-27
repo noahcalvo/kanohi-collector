@@ -1,6 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { buffPercent, computeMaskBuffValue, formatBuffValue, getBuffDescription } from "../lib/clientConstants";
-import { COLOR_BUFF_CAP, PACK_CD_CAP, PACK_LUCK_CAP } from "../lib/constants";
+import {
+  buffPercent,
+  computeMaskBuffValue,
+  formatBuffValue,
+  getBuffDescription,
+  protodermisToNextLevel,
+} from "../lib/clientConstants";
+import {
+  COLOR_BUFF_CAP,
+  LEVEL_BASE,
+  MAX_LEVEL_BY_RARITY,
+  PACK_CD_CAP,
+  PACK_LUCK_CAP,
+} from "../lib/constants";
 import { masks } from "../lib/staticData";
 
 const maskById = (id: string) => {
@@ -73,8 +85,22 @@ describe("buff values match the engine", () => {
   });
 
   it("asks for a level when the storage bonus rounds down to nothing", () => {
+    expect(formatBuffValue("PACK_STACKING", 1)).toBe("+1 pack storage");
     expect(formatBuffValue("PACK_STACKING", computeMaskBuffValue(0.5, 1, "TURAGA"))).toBe(
-      "Level this mask to increase pack stack limit",
+      "Level this mask to increase pack storage",
     );
+  });
+});
+
+describe("protodermisToNextLevel", () => {
+  it("grows with the level", () => {
+    expect(protodermisToNextLevel(1, "COMMON")).toBe(LEVEL_BASE);
+    expect(protodermisToNextLevel(3, "RARE")).toBe(3 * LEVEL_BASE);
+  });
+
+  it.each(["COMMON", "RARE", "MYTHIC"] as const)("is null at the %s level cap", (rarity) => {
+    const max = MAX_LEVEL_BY_RARITY[rarity];
+    expect(protodermisToNextLevel(max - 1, rarity)).not.toBeNull();
+    expect(protodermisToNextLevel(max, rarity)).toBeNull();
   });
 });

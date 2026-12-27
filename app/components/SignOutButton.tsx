@@ -5,7 +5,7 @@ import { Button } from "./Button";
 export function SignOutButton() {
   return (
     <ClerkSignOutButton>
-      <Button variant="secondary">Sign Out</Button>
+      <Button variant="secondary">Sign out</Button>
     </ClerkSignOutButton>
   );
 }

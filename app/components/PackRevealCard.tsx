@@ -1,5 +1,6 @@
 "use client";
 
+import { protodermisGain } from "../../lib/revealCopy";
 import type { DrawResultItem, EquipSlot } from "../../lib/types";
 import { useEquipPopup } from "../hooks/useEquipPopup";
 import { useTapGuard } from "../hooks/useTapGuard";
@@ -54,7 +55,14 @@ export function PackRevealCard(props: {
       <NewBadges item={item} />
       {/* Pinned to the bottom, so cards of different content line up. */}
       <div className="mt-auto flex w-full flex-col items-center gap-3">
-        <ProtodermisProgressBar item={item} />
+        <ProtodermisProgressBar
+          name={item.name}
+          level={item.final_level_after}
+          protodermis={item.final_essence_remaining}
+          rarity={item.rarity}
+          gain={protodermisGain(item)}
+          leveledUp={item.final_level_after > item.level_before}
+        />
 
         {onEquip && item.is_new ? (
           <div className="relative">

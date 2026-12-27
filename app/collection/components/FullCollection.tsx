@@ -16,7 +16,7 @@ export default function FullCollectionSection({ masks }: { masks: CollectionMask
         onClick={() => setVisible((v) => !v)}
         className="w-full px-4 py-3 rounded-xl transition-colors flex items-center justify-between text-left hover:bg-white/50 active:bg-white/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
       >
-        <span className="text-lg font-semibold text-slate-900">Full Collection</span>
+        <span className="text-lg font-semibold text-slate-900">Full collection</span>
         <Chevron open={visible} />
       </button>
       {visible && (

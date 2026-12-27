@@ -321,7 +321,7 @@ export function HomeClient({
                 : "Continue the tutorial and claim your starter rewards."}
             </p>
             <Link href="/tutorial" className={buttonClasses({ className: "mt-4" })}>
-              {tutorialCta === "start" ? "Start Tutorial" : "Resume Tutorial"}
+              {tutorialCta === "start" ? "Start tutorial" : "Resume tutorial"}
             </Link>
           </div>
         )}
@@ -411,7 +411,7 @@ export function HomeClient({
               href="/sign-up"
               className={buttonClasses({ variant: "secondary", size: "sm", className: "mt-4" })}
             >
-              Create Account
+              Create account
             </Link>
           </div>
         )}

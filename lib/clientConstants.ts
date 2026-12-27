@@ -3,18 +3,25 @@
 
 import {
   COLOR_BUFF_CAP,
+  LEVEL_BASE,
+  MAX_LEVEL_BY_RARITY,
   PACK_CD_CAP,
   PACK_LUCK_CAP,
   PACK_UNITS_PER_PACK,
   PACK_UNIT_SECONDS,
   SLOT_BUFF_MULTIPLIER,
 } from "./constants";
-import type { BuffType, EquipSlot } from "./types";
+import type { BuffType, EquipSlot, Rarity } from "./types";
 
-export { LEVEL_BASE, MAX_LEVEL_BY_RARITY, PACK_UNITS_PER_PACK } from "./constants";
+export { PACK_UNITS_PER_PACK } from "./constants";
 
 // Pack cooldown constants (client-safe subset)
 export const TOTAL_PACK_COOLDOWN_SECONDS = PACK_UNIT_SECONDS * PACK_UNITS_PER_PACK;
+
+// Protodermis a mask needs for its next level, or null once it can't go higher
+export function protodermisToNextLevel(level: number, rarity: Rarity): number | null {
+  return level < MAX_LEVEL_BY_RARITY[rarity] ? LEVEL_BASE * level : null;
+}
 
 // How strong a mask's buff is in the slot it occupies
 export function buffPercent(slot: EquipSlot): string {
@@ -66,7 +73,7 @@ export function formatBuffValue(
     case "COLOR_VARIANTS":
       return `+${(Math.min(value, COLOR_BUFF_CAP) * 100).toFixed(0)}% color unlock`;
     case "PACK_STACKING":
-      return Math.floor(value) > 0 ? `+${Math.floor(value)} pack stack limit` : "Level this mask to increase pack stack limit";
+      return Math.floor(value) > 0 ? `+${Math.floor(value)} pack storage` : "Level this mask to increase pack storage";
     case "VISUAL":
       return "Cosmetic only";
     default:
