@@ -46,16 +46,3 @@ export default function FullCollectionSection({ masks }: { masks: CollectionMask
     </section>
   );
 }
-
-export function FullCollectionToggle() {
-  const [open, setOpen] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={() => setOpen((v) => !v)}
-      className="px-4 py-2 rounded-full bg-white/70 hover:bg-white/80 text-slate-900 border border-slate-200/70 shadow-sm transition"
-    >
-      {open ? "Hide Full Collection" : "View Full Collection"}
-    </button>
-  );
-}

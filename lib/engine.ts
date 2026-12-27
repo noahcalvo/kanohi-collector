@@ -848,43 +848,7 @@ export async function mePayload(
     fractional_units: status.fractional_units,
     unlocked_colors: unlockedColors,
     collection,
-    color_availability: calculateColorAvailability(normalizedUserMasks),
   };
-}
-
-const MASK_IDS_BY_COLOR: ReadonlyMap<string, readonly string[]> = (() => {
-  const out = new Map<string, string[]>();
-  for (const mask of db.masks) {
-    const colors = getAvailableColors(
-      mask.base_rarity,
-      mask.generation,
-      mask.original_color,
-    );
-    for (const color of colors) {
-      const existing = out.get(color);
-      if (existing) existing.push(mask.mask_id);
-      else out.set(color, [mask.mask_id]);
-    }
-  }
-  return out;
-})();
-
-function calculateColorAvailability(
-  userMasks: UserMask[],
-): Record<string, { owned: number; available: number }> {
-  const userMaskById = new Map(userMasks.map((um) => [um.mask_id, um] as const));
-  const colorStats: Record<string, { owned: number; available: number }> = {};
-
-  for (const [color, maskIds] of Array.from(MASK_IDS_BY_COLOR.entries())) {
-    let owned = 0;
-    for (const maskId of maskIds) {
-      const um = userMaskById.get(maskId);
-      if (um?.unlocked_colors.includes(color)) owned += 1;
-    }
-    colorStats[color] = { owned, available: maskIds.length };
-  }
-
-  return colorStats;
 }
 
 export async function equipMask(

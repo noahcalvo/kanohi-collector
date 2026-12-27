@@ -3,7 +3,7 @@
 ## Image Optimization
 
 ### GIF Compression (Manual Step)
-The project currently has 25MB of GIF files in `public/gifs/`. These should be optimized:
+The project currently has 25MB of GIF files in `docs/media/`. They are used by the README and no longer ship with the app, but should still be optimized to keep the repository small:
 
 ```bash
 # Install gifsicle for GIF optimization
@@ -12,7 +12,7 @@ brew install gifsicle  # macOS
 sudo apt-get install gifsicle  # Linux
 
 # Optimize GIFs (run from project root)
-cd public/gifs
+cd docs/media
 for file in *.gif; do
   gifsicle -O3 --colors 256 "$file" -o "optimized-$file"
   mv "optimized-$file" "$file"
@@ -129,7 +129,6 @@ yarn add next-pwa
 
 ### 3. CDN for Static Assets
 - Upload mask images to CDN
-- Use CDN for GIFs
 - Reduces server load
 
 ### 4. Progressive Web App (PWA)

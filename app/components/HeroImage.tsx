@@ -74,7 +74,7 @@ export function HeroImage({
               alt="Base head"
               width={dimensions}
               height={dimensions}
-              className="absolute inset-0 w-full h-full object-contain z-[5]"
+              className="absolute inset-0 w-full h-full object-contain"
               draggable={false}
               priority={false}
             />

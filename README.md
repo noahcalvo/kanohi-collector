@@ -26,8 +26,8 @@ It combines a **game-like loop** with **collection tracking mechanics** for pure
 View my mask pixel art in `public/masks`
 
 <p align="center">
-  <img src="public/gifs/claim-rare-mask.gif" alt="Claim Rare Mask" width="45%" />
-  <img src="public/gifs/open-bonus-pack.gif" alt="Open Bonus Pack" width="45%" />
+  <img src="docs/media/claim-rare-mask.gif" alt="Claim Rare Mask" width="45%" />
+  <img src="docs/media/open-bonus-pack.gif" alt="Open Bonus Pack" width="45%" />
 </p>
 
 
@@ -113,7 +113,7 @@ Focus for now: pack logic, rarity distribution, equip constraints. More tests (s
 | Route                       | Method | Purpose                     |
 | --------------------------- | ------ | --------------------------- |
 | `/api/packs/status`         | GET    | Pack readiness & pity state |
-| `/api/packs/open`           | POST   | Open a daily pack           |
+| `/api/packs/open`           | POST   | Open a mask pack            |
 | `/api/me`                   | GET    | User summary                |
 | `/api/mask/{mask_id}/equip` | POST   | Equip mask                  |
 
