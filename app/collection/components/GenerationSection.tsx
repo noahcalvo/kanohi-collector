@@ -3,6 +3,7 @@
 import { RARITY_LABELS } from "../../../lib/labels";
 import type { CollectionMask, EquipSlot, Rarity } from "../../../lib/types";
 import { CollectionMaskCard } from "../../components/MaskCards";
+import { Chevron } from "./Chevron";
 
 export function GenerationSection({
   gen,
@@ -76,21 +77,7 @@ export function GenerationSection({
           </span>
           <span className="text-sm text-slate-600">{percent}% complete</span>
         </div>
-        <svg
-          className={`w-5 h-5 text-slate-600 transition-transform ${
-            isExpanded ? "rotate-180" : ""
-          }`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 9l-7 7-7-7"
-          />
-        </svg>
+        <Chevron open={isExpanded} />
       </button>
 
       {isExpanded && (

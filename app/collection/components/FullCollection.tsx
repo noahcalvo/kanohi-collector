@@ -2,6 +2,7 @@ import { useState } from "react";
 import { compareMaskIds } from "../../../lib/maskOrder";
 import { CollectionMask } from "../../../lib/types";
 import { HeroImage } from "../../components/HeroImage";
+import { Chevron } from "./Chevron";
 
 export default function FullCollectionSection({ masks }: { masks: CollectionMask[] }) {
   const [visible, setVisible] = useState(false);
@@ -16,19 +17,7 @@ export default function FullCollectionSection({ masks }: { masks: CollectionMask
         className="w-full px-4 py-3 rounded-xl transition-colors flex items-center justify-between text-left hover:bg-white/50 active:bg-white/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
       >
         <span className="text-lg font-semibold text-slate-900">Full Collection</span>
-        <svg
-          className={`w-5 h-5 text-slate-600 transition-transform ${visible ? "rotate-180" : ""}`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 9l-7 7-7-7"
-          />
-        </svg>
+        <Chevron open={visible} />
       </button>
       {visible && (
         <div className="mt-4 grid grid-cols-3 md:grid-cols-6 gap-4">

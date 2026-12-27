@@ -16,6 +16,21 @@ interface ColoredMaskProps {
 
 // Color utilities centralized in lib/colors
 
+/** Clips an element to the shape of a mask. */
+export function maskShapeStyle(maskId: string): React.CSSProperties {
+  const url = `url(${maskImageUrl(maskId)})`;
+  return {
+    WebkitMaskImage: url,
+    WebkitMaskSize: "contain",
+    WebkitMaskRepeat: "no-repeat",
+    WebkitMaskPosition: "center",
+    maskImage: url,
+    maskSize: "contain",
+    maskRepeat: "no-repeat",
+    maskPosition: "center",
+  };
+}
+
 /**
  * Renders a mask image with runtime color recoloring using multiply blend mode + CSS mask.
  * For opaque masks (100% opacity), uses CSS mask technique.
@@ -42,14 +57,7 @@ export const ColoredMask = memo(function ColoredMask({
       className={`relative ${className}`}
       style={{
         isolation: "isolate",
-        WebkitMaskImage: `url(${imagePath})`,
-        WebkitMaskSize: "contain",
-        WebkitMaskRepeat: "no-repeat",
-        WebkitMaskPosition: "center",
-        maskImage: `url(${imagePath})`,
-        maskSize: "contain",
-        maskRepeat: "no-repeat",
-        maskPosition: "center",
+        ...maskShapeStyle(maskId),
         opacity: isTransparent ? 0.8 : 1,
         ...style,
       }}

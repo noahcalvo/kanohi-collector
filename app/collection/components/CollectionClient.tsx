@@ -8,7 +8,7 @@ import { InlineNotice } from "../../components/InlineNotice";
 import { useColorPicker } from "../../hooks/useColorPicker";
 import { useEquipMask } from "../../hooks/useEquipMask";
 import { useMe } from "../../hooks/useMe";
-import { CollectionStats } from "./CollectionStats";
+import { Album } from "./Album";
 import FullCollectionSection from "./FullCollection";
 import { GenerationSection } from "./GenerationSection";
 
@@ -44,7 +44,6 @@ export function CollectionClient({
   const [expandedGenerations, setExpandedGenerations] = useState<Set<number>>(
     new Set([1]),
   );
-  const [isStatsExpanded, setIsStatsExpanded] = useState(false);
 
   const toggleGeneration = (gen: number) => {
     setExpandedGenerations((prev) => {
@@ -183,15 +182,7 @@ export function CollectionClient({
         )}
       </section>
 
-      {currentMe?.collection && (
-        <CollectionStats
-          collection={currentMe.collection}
-          allMasks={allMasks}
-          colorAvailability={currentMe?.color_availability}
-          isExpanded={isStatsExpanded}
-          onToggle={() => setIsStatsExpanded(!isStatsExpanded)}
-        />
-      )}
+      <Album allMasks={allMasks} collection={currentMe.collection} />
 
       <FullCollectionSection masks={currentMe?.collection ?? []} />
 
