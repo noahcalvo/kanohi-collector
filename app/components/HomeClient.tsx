@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useMemo } from "react";
-import { buffPercent } from "../../lib/clientConstants";
+import { SLOT_LABELS, slotLine } from "../../lib/labels";
 import type { EquipSlot, MePayload, StatusPayload } from "../../lib/types";
 import { InlineNotice } from "../components/InlineNotice";
 import { EquippedMaskCard } from "../components/MaskCards";
@@ -32,7 +32,7 @@ const EmptySlotCard = memo(({ slot }: { slot: "TOA" | "TURAGA" }) => (
     popover={
       <div className="bg-white/90 border border-slate-200/70 rounded-2xl p-4 shadow-sm backdrop-blur-sm">
         <div className="text-xs text-slate-500 uppercase tracking-wide">
-          {slot} slot
+          {SLOT_LABELS[slot]} slot
         </div>
         <div className="text-sm text-slate-700 mt-2">Nothing equipped.</div>
         <Link href="/collection" className="text-sm text-slate-700 mt-2">
@@ -42,9 +42,7 @@ const EmptySlotCard = memo(({ slot }: { slot: "TOA" | "TURAGA" }) => (
       </div>
     }
   >
-    <div className="text-[11px] text-slate-500 uppercase tracking-wide">
-      {slot} <span className="lowercase">{buffPercent(slot)}</span>
-    </div>
+    <div className="text-[11px] text-slate-500 tracking-wide">{slotLine(slot)}</div>
     <div
       className="mt-4 flex items-center justify-center"
       style={{

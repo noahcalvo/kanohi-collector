@@ -5,8 +5,8 @@ import { prisma } from "../lib/db/prisma";
 import { mePayload, packStatus } from "../lib/engine";
 import { prismaStore } from "../lib/store/prismaStore";
 import { TUTORIAL_KEY } from "../lib/tutorial/constants";
-import { Header } from "./components/Header";
 import { HomeClient } from "./components/HomeClient";
+import { PageHeader } from "./components/PageHeader";
 import HomeLoading from "./loading";
 
 // Revalidate every 60 seconds for dynamic data
@@ -15,7 +15,7 @@ export const revalidate = 60;
 export default function Home() {
   return (
     <div className="space-y-6">
-      <Header />
+      <PageHeader title="Kanohi Collector" />
       <Suspense fallback={<HomeLoading />}>
         <MainContent />
       </Suspense>

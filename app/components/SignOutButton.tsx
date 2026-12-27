@@ -1,10 +1,11 @@
 "use client";
 import { SignOutButton as ClerkSignOutButton } from "@clerk/nextjs";
+import { Button } from "./Button";
 
 export function SignOutButton() {
   return (
     <ClerkSignOutButton>
-      <button className="button-secondary">Sign Out</button>
+      <Button variant="secondary">Sign Out</Button>
     </ClerkSignOutButton>
   );
 }

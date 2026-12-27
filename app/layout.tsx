@@ -48,7 +48,7 @@ export default function RootLayout({
           {children}
         </main>
 
-        <div className="fixed inset-x-0 bottom-0 z-[150] backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-nav backdrop-blur">
           <div className="w-full px-4 pb-6">
             <div className="max-w-5xl mx-auto">
               <Suspense fallback={null}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { RARITY_LABELS } from "../../../lib/labels";
 import type { CollectionMask, EquipSlot, Rarity } from "../../../lib/types";
 import { CollectionMaskCard } from "../../components/MaskCards";
 
@@ -103,11 +104,11 @@ export function GenerationSection({
             return (
               <div key={rarity}>
                 <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3">
-                  {rarity} ({owned}/{totalAvailable})
+                  {RARITY_LABELS[rarity]} ({owned}/{totalAvailable})
                 </h3>
                 {owned === 0 ? (
-                  <p className="text-slate-400 text-sm italic">
-                    No {rarity.toLowerCase()} masks unlocked yet
+                  <p className="text-slate-500 text-sm italic">
+                    No {RARITY_LABELS[rarity].toLowerCase()} masks unlocked yet
                   </p>
                 ) : masks ? (
                   <div className="-mx-4 px-4 flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:grid md:grid-cols-2 lg:grid-cols-3">

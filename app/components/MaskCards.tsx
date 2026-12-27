@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  buffPercent,
   getBuffDescription,
   computeMaskBuffValue,
   formatBuffValue,
@@ -10,10 +9,12 @@ import {
   MAX_LEVEL_BY_RARITY,
 } from "../../lib/clientConstants";
 import { colorToHex } from "../../lib/colors";
-import type { EquipSlot, Rarity } from "../../lib/types";
+import { BUFF_LABELS, colorLabel, slotLine } from "../../lib/labels";
+import type { BuffType, EquipSlot, Rarity } from "../../lib/types";
 import type { CollectionMask, DrawResultItem, PublicUserMask } from "../../lib/types";
 import { useTapGuard } from "../hooks/useTapGuard";
 import { ArtCard } from "./ArtCard";
+import { Button } from "./Button";
 import EquipMaskPopup from "./EquipMaskPopup";
 import { HeroImage } from "./HeroImage";
 
@@ -49,11 +50,12 @@ function InlineColorRow({
           disabled={isChanging}
           className={`w-6 h-6 rounded-full border transition-all hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 ${
             currentColor === color
-              ? "border-slate-700 shadow-sm"
+              ? "border-slate-700 shadow-soft"
               : "border-slate-300 hover:border-slate-400"
           }`}
           style={{ backgroundColor: colorToHex(color) }}
-          title={color}
+          title={colorLabel(color)}
+          aria-label={colorLabel(color)}
         />
       ))}
     </div>
@@ -134,11 +136,12 @@ function ColorSelector({
           disabled={isChanging}
           className={`w-6 h-6 rounded-full border transition-all hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 ${
             currentColor === color
-              ? "border-slate-700 shadow-sm"
+              ? "border-slate-700 shadow-soft"
               : "border-slate-300 hover:border-slate-400"
           }`}
           style={{ backgroundColor: colorToHex(color) }}
-          title={color}
+          title={colorLabel(color)}
+          aria-label={colorLabel(color)}
         />
       ))}
     </div>
@@ -162,7 +165,7 @@ export function EquippedMaskCard({
   changing?: string | null;
   rarity: Rarity;
   transparent?: boolean;
-  buffType?: string;
+  buffType?: BuffType;
   buffBaseValue?: number;
   offsetY?: number;
 }) {
@@ -183,13 +186,13 @@ export function EquippedMaskCard({
           {buffType && (
             <div className="mt-3 pt-3 border-t border-slate-200/70">
               <div className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
-                Buff: {buffType.replace("_", " ")}
+                Buff: {BUFF_LABELS[buffType]}
               </div>
               <div className="text-sm font-semibold text-emerald-600 mt-1">
-                {formatBuffValue(buffType as any, buffValue)}
+                {formatBuffValue(buffType, buffValue)}
               </div>
               <div className="text-xs text-slate-600 mt-1">
-                {getBuffDescription(buffType as any)}
+                {getBuffDescription(buffType)}
               </div>
             </div>
           )}
@@ -215,8 +218,8 @@ export function EquippedMaskCard({
         </div>
       }
     >
-      <div className="text-[11px] text-slate-500 uppercase tracking-wide">
-        {mask.equipped_slot} {buffPercent(mask.equipped_slot)}
+      <div className="text-[11px] text-slate-500 tracking-wide">
+        {slotLine(mask.equipped_slot)}
       </div>
       <div className="mt-4 flex items-center justify-center">
         <HeroImage
@@ -305,7 +308,7 @@ export function CollectionMaskCard({
           </div>
           <div className="mt-3 pt-3 border-t border-slate-200/70">
             <div className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
-              Buff: {mask.buff_type.replace("_", " ")}
+              Buff: {BUFF_LABELS[mask.buff_type]}
             </div>
             <div className="text-sm font-semibold text-emerald-600 mt-1">
               {formatBuffValue(mask.buff_type, buffValue)}
@@ -361,9 +364,9 @@ export function CollectionMaskCard({
 
       {/* Equip button */}
       <div className="mt-4 relative">
-        <button
-          type="button"
-          className="w-full button-primary text-sm py-2"
+        <Button
+          size="sm"
+          className="w-full"
           onClick={() => setShowEquipPopup(!showEquipPopup)}
           onClickCapture={equipTapGuard.onClickCapture}
           onPointerDown={equipTapGuard.onPointerDown}
@@ -372,7 +375,7 @@ export function CollectionMaskCard({
           disabled={busy}
         >
           {equipping ? "Equipping…" : "Equip Mask"}
-        </button>
+        </Button>
 
         {showEquipPopup && (
           <EquipMaskPopup
