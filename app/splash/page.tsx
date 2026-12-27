@@ -133,7 +133,7 @@ export default function SplashPage() {
 
       {/* Hero */}
       <section className="pt-10 pb-10">
-        <div className="opaque-card p-7 md:p-10 bg-white/75 border border-slate-200/70">
+        <div className="opaque-card p-7 md:p-10">
           <div className="text-xs text-slate-500 uppercase tracking-wide">
             Premium collectible album
           </div>
@@ -166,7 +166,7 @@ export default function SplashPage() {
       {/* Scroll content to showcase parallax */}
       <section className="space-y-4 pb-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="opaque-card p-5 bg-white/70 border border-slate-200/70">
+          <div className="opaque-card p-5">
             <div className="text-sm font-semibold text-slate-900">
               Two pulls per pack
             </div>
@@ -174,7 +174,7 @@ export default function SplashPage() {
               Quick opens with clear rarity reveals.
             </div>
           </div>
-          <div className="opaque-card p-5 bg-white/70 border border-slate-200/70">
+          <div className="opaque-card p-5">
             <div className="text-sm font-semibold text-slate-900">
               Pity protection
             </div>
@@ -182,7 +182,7 @@ export default function SplashPage() {
               Better drops after a streak of bad luck.
             </div>
           </div>
-          <div className="opaque-card p-5 bg-white/70 border border-slate-200/70">
+          <div className="opaque-card p-5">
             <div className="text-sm font-semibold text-slate-900">
               Upgrades from duplicates
             </div>
