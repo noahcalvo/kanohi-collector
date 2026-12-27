@@ -20,6 +20,7 @@ import { TUTORIAL_STEP_LABELS } from "@/lib/labels";
 import type { TutorialStep } from "@/lib/tutorial/constants";
 import { TUTORIAL_COPY } from "@/lib/tutorial/copy";
 import { STARTER_MASK_IDS } from "@/lib/tutorial/starterMasks";
+import { shouldCompleteTutorial } from "@/lib/tutorial/stepEngine";
 import type { OpenResult } from "@/lib/types";
 
 type ProgressResponse = {
@@ -118,8 +119,12 @@ export default function TutorialPage() {
   }, [refresh]);
 
   useEffect(() => {
-    if (effectiveStep !== "COMPLETE_REDIRECT") return;
-    if (didCompleteRef.current) return;
+    const ready = shouldCompleteTutorial({
+      step: effectiveStep,
+      packDialogOpen: packOverlayOpen,
+      alreadyStarted: didCompleteRef.current,
+    });
+    if (!ready) return;
     didCompleteRef.current = true;
 
     (async () => {
@@ -144,7 +149,7 @@ export default function TutorialPage() {
         router.replace(target);
       }
     })();
-  }, [effectiveStep, prefersReducedMotion, router]);
+  }, [effectiveStep, packOverlayOpen, prefersReducedMotion, router]);
 
   const advance = useCallback(async () => {
     if (screenBusy) return;
@@ -238,7 +243,8 @@ export default function TutorialPage() {
   }, [minWaitDone, packOverlayOpen, packOverlayStage, packResults]);
 
   const openStarterPack = useCallback(async () => {
-    if (packOverlayOpen) return;
+    // Not `packOverlayOpen`: Retry runs this with the dialog open.
+    if (openingStarterPack) return;
     setError(null);
     setOpeningStarterPack(true);
 
@@ -286,7 +292,15 @@ export default function TutorialPage() {
     setPackResults(data.results);
     await refreshAfterWrite();
     setOpeningStarterPack(false);
-  }, [advance, packOverlayOpen, refreshAfterWrite, resetPackOverlay]);
+  }, [advance, openingStarterPack, refreshAfterWrite, resetPackOverlay]);
+
+  // While the starter pack is unopened, as far as we know, a failure can only be the
+  // pack's. Asking for it again also shows one that was opened without us hearing back.
+  const packOwed =
+    effectiveStep === "OPEN_STARTER_PACK" &&
+    !reviewMode &&
+    !progress?.starter_pack_opened_at &&
+    !needsReload;
 
   const starterMaskIds = useMemo(
     () => progress?.starter_mask_ids ?? STARTER_MASK_IDS,
@@ -350,6 +364,8 @@ export default function TutorialPage() {
         stage={packOverlayStage}
         results={packResults}
         errorMessage={error}
+        onRetry={openStarterPack}
+        retrying={openingStarterPack}
         onClose={closePackOverlay}
         onAdvance={advancePackOverlay}
       />
@@ -368,9 +384,7 @@ export default function TutorialPage() {
                 message={error}
                 actionLabel={screenBusy ? "Retrying…" : "Retry"}
                 actionDisabled={screenBusy}
-                onAction={() => {
-                  refresh();
-                }}
+                onAction={packOwed ? openStarterPack : refresh}
               />
               {/* Not while a reload is owed: Retry is the way on. */}
               {!needsReload && (

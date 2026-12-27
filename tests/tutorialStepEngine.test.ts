@@ -3,6 +3,7 @@ import type { TutorialStep } from "../lib/tutorial/constants";
 import {
   computeEffectiveTutorialState,
   computeNextStep,
+  shouldCompleteTutorial,
 } from "../lib/tutorial/stepEngine";
 
 function progress(overrides?: Partial<any>) {
@@ -70,5 +71,28 @@ describe("tutorial step engine", () => {
       packOpened: false,
     });
     expect(next).toBe("CHOOSE_RARE_MASK");
+  });
+});
+
+describe("shouldCompleteTutorial", () => {
+  const signedInPackOpened = {
+    step: "COMPLETE_REDIRECT",
+    packDialogOpen: true,
+    alreadyStarted: false,
+  } as const;
+
+  it("waits while the pack dialog is open, so the reveal is seen", () => {
+    expect(shouldCompleteTutorial(signedInPackOpened)).toBe(false);
+  });
+
+  it("goes ahead once the dialog is closed, and only once", () => {
+    expect(shouldCompleteTutorial({ ...signedInPackOpened, packDialogOpen: false })).toBe(true);
+    expect(
+      shouldCompleteTutorial({ ...signedInPackOpened, packDialogOpen: false, alreadyStarted: true }),
+    ).toBe(false);
+  });
+
+  it.each(["OPEN_STARTER_PACK", "ACCOUNT_PROMPT"] as const)("does nothing on %s", (step) => {
+    expect(shouldCompleteTutorial({ step, packDialogOpen: false, alreadyStarted: false })).toBe(false);
   });
 });
