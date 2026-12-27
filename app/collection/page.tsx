@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getUserId } from "../../lib/auth";
 import { mePayload } from "../../lib/engine";
 import { masks } from "../../lib/staticData";
@@ -10,7 +11,7 @@ export default async function CollectionPage() {
   // Fetch data on the server
   const { userId, isGuest } = await getUserId();
   if (!userId) {
-    throw new Error("No userId found in CollectionPage");
+    redirect("/splash");
   }
   const initialMe = await mePayload(isGuest, userId);
   const allMasks = masks;

@@ -23,20 +23,22 @@ html {
   background-color: #f8fafc; /* slate-50 fallback */
 }
 
-.button-primary {
-  @apply px-5 py-2 rounded-full bg-slate-900/90 text-white font-semibold shadow-sm transition ease-out hover:bg-slate-900/80 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60;
-}
+@layer components {
+  .button-primary {
+    @apply px-5 py-2 rounded-full bg-slate-900/90 text-white font-semibold shadow-sm transition ease-out hover:bg-slate-900/80 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60;
+  }
 
-.button-secondary {
-  @apply px-5 py-2 rounded-full bg-white/70 text-slate-900 font-semibold shadow-sm border border-slate-200/70 transition ease-out hover:bg-white/80 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60;
-}
+  .button-secondary {
+    @apply px-5 py-2 rounded-full bg-white/70 text-slate-900 font-semibold shadow-sm border border-slate-200/70 transition ease-out hover:bg-white/80 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60;
+  }
 
-.card {
-  @apply bg-white/70 border border-slate-200/60 rounded-2xl p-6 shadow-sm;
-}
+  .card {
+    @apply bg-white/70 border border-slate-200/60 rounded-2xl p-6 shadow-sm;
+  }
 
-.opaque-card {
-  @apply bg-white/95 border border-slate-200/70 rounded-2xl p-6 shadow-sm;
+  .opaque-card {
+    @apply bg-white/95 border border-slate-200/70 rounded-2xl p-6 shadow-sm;
+  }
 }
 
 .pack-hero {

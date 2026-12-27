@@ -1,24 +1,47 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getUserId } from "../../lib/auth";
 import { mePayload } from "../../lib/engine";
 import { SignOutButton } from "../components/SignOutButton";
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}) {
   const { userId, isGuest } = await getUserId();
   if (!userId) {
-    throw new Error("No userId found in SettingsPage");
+    redirect("/splash");
   }
   const me = await mePayload(isGuest, userId);
-  const username = me?.user?.username || userId;
   const createdAt = me?.user?.created_at ? new Date(me.user.created_at) : null;
   const now = new Date();
   const ageDays = createdAt ? Math.floor((now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)) : null;
 
+  // Set by /api/upgrade-guest when a guest collection could not be added.
+  const upgrade = isGuest ? undefined : searchParams?.upgrade;
+
   return (
     <div className="card max-w-lg mx-auto mt-8">
       <h1 className="text-2xl font-bold mb-4">Settings</h1>
+      {upgrade === "account-has-collection" && (
+        <div className="mb-4 text-yellow-800 bg-yellow-50 border border-yellow-200 rounded p-3">
+          This account already has a collection, so your guest collection
+          wasn&apos;t added. Sign out to go back to it.
+        </div>
+      )}
+      {upgrade === "failed" && (
+        <div className="mb-4 text-yellow-800 bg-yellow-50 border border-yellow-200 rounded p-3">
+          We couldn&apos;t add your guest collection to this account.{" "}
+          {/* A plain anchor: next/link could prefetch and run the upgrade. */}
+          <a href="/api/upgrade-guest" className="underline">
+            Try again
+          </a>
+        </div>
+      )}
       <div className="mb-2">
-        <span className="font-semibold">ID:</span> {username}
+        <span className="font-semibold">Account:</span>{" "}
+        {isGuest ? "Guest" : "Registered"}
       </div>
       <div className="mb-2">
         <span className="font-semibold">Account Age:</span>{" "}

@@ -126,9 +126,14 @@ export interface CollectionMask {
   offsetY?: number;
 }
 
+// What the browser may see of a player. The player id is a guest's login
+// secret, so it never leaves the server.
+export type PublicUser = Pick<User, "created_at">;
+export type PublicUserMask = Omit<UserMask, "user_id">;
+
 export interface MePayload {
-  user: User;
-  equipped: UserMask[];
+  user: PublicUser;
+  equipped: PublicUserMask[];
   total_buffs: BuffTotals;
   next_pack_ready_in_seconds: number;
   fractional_units: number;

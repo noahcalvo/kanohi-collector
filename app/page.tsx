@@ -26,7 +26,7 @@ export default function Home() {
 async function MainContent() {
   const { userId, isGuest } = await getUserId();
   if (!userId) {
-    redirect("/tutorial");
+    redirect("/splash");
   }
 
   // Parallelize independent data fetching for better performance

@@ -34,13 +34,18 @@ export function computeMaskBuffValue(
   return buffBaseValue * level;
 }
 
+// Buffs whose power is planned but not built yet. They must not promise an effect.
+// todo: implement pack inspection (INSPECTION) and friend bonus (FRIEND_BONUS)
+const UNBUILT_BUFF_TYPES: readonly BuffType[] = ["INSPECTION", "FRIEND_BONUS"];
+
 // Format buff value as percentage or time reduction
 export function formatBuffValue(
   buffType: BuffType,
   value: number,
 ): string {
+  if (UNBUILT_BUFF_TYPES.includes(buffType)) return "No power yet";
   if (value === 0) return "No effect";
-  
+
   switch (buffType) {
     case "RARITY_ODDS":
       return `+${(value * 100).toFixed(1)}% rare rarity boost`;
@@ -57,14 +62,8 @@ export function formatBuffValue(
       return `+${(value * 100).toFixed(1)}% protodermis`;
     case "DISCOVERY":
       return `+${(value * 100).toFixed(1)}% discovery`;
-    case "INSPECTION":
-      // todo: implement pack inspection
-      return value > 0 ? "This effect has not been implemented yet" : "No effect";
     case "COLOR_VARIANTS":
       return `+${(value * 100).toFixed(0)}% color unlock`;
-    case "FRIEND_BONUS":
-      // todo: implement friend bonus
-      return `+${(value * 100).toFixed(1)}% friend buff`;
     case "PACK_STACKING":
       return Math.floor(value) > 0 ? `+${Math.floor(value)} pack stack limit` : "Level this mask to increase pack stack limit";
     case "VISUAL":
@@ -82,9 +81,11 @@ export function getBuffDescription(buffType: BuffType): string {
     PROTODERMIS: "Increases protodermis earned from duplicate masks",
     DISCOVERY: "Increases chance of discovering new masks you don't own",
     VISUAL: "Purely cosmetic - no gameplay buff",
-    INSPECTION: "Allows for occasional inspection of mask packs",
+    INSPECTION:
+      "Pack inspection isn't available yet, so equipping this mask does nothing for now.",
     COLOR_VARIANTS: "Increases chance of unlocking new mask colors",
-    FRIEND_BONUS: "Boosts benefits from having friends",
+    FRIEND_BONUS:
+      "Friend bonuses aren't available yet, so equipping this mask does nothing for now.",
     PACK_STACKING: "Enables accumulation of multiple packs",
   };
   return buffDescriptions[buffType] || "Unknown buff";

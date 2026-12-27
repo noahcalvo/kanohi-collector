@@ -1,5 +1,10 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  GUEST_COOKIE,
+  guestCookieOptions,
+  shouldRefreshGuestCookie,
+} from "./lib/guestCookie";
 
 /**
  * Behavior:
@@ -8,6 +13,8 @@ import { NextResponse, type NextRequest } from "next/server";
  *   - Next.js client-side navigations (/_next/data, x-nextjs-data, or accept: application/json)
  * - For API routes, return a 401 JSON response.
  * - Always allow /splash, /tutorial and the create-account endpoint (/api/me) to pass through.
+ * - Always allow /api/upgrade-guest through, so it can redirect to sign-in itself.
+ * - On page visits with a guest cookie, re-set the guest cookie so it lasts a year from the last visit.
  */
 
 const isCreateAccountRoute = createRouteMatcher(["/api/me(.*)"]);
@@ -15,6 +22,25 @@ const isTutorialRoute = createRouteMatcher(["/tutorial(.*)"]);
 const isAuthRoute = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
 const isTutorialApiRoute = createRouteMatcher(["/api/tutorial(.*)"]);
 const isSplashRoute = createRouteMatcher(["/splash(.*)"]);
+const isUpgradeGuestRoute = createRouteMatcher(["/api/upgrade-guest"]);
+
+function hasClerkSessionCookie(req: NextRequest): boolean {
+  return (req.headers.get("cookie") ?? "").includes("__session=");
+}
+
+// NextResponse.next(), re-setting the guest cookie where it needs refreshing.
+function proceed(req: NextRequest): NextResponse {
+  const res = NextResponse.next();
+  const guestId = req.cookies.get(GUEST_COOKIE)?.value;
+  const refresh = shouldRefreshGuestCookie({
+    pathname: req.nextUrl.pathname,
+    hasGuestCookie: Boolean(guestId),
+  });
+  if (guestId && refresh) {
+    res.cookies.set(GUEST_COOKIE, guestId, guestCookieOptions());
+  }
+  return res;
+}
 
 export default clerkMiddleware(async (_auth, req: NextRequest) => {
   // Allow tutorial and account-creation endpoints (avoid redirect loops / onboarding flow).
@@ -23,14 +49,14 @@ export default clerkMiddleware(async (_auth, req: NextRequest) => {
     isTutorialRoute(req) ||
     isTutorialApiRoute(req) ||
     isCreateAccountRoute(req) ||
-    isAuthRoute(req)
+    isAuthRoute(req) ||
+    isUpgradeGuestRoute(req)
   ) {
-    return NextResponse.next();
+    return proceed(req);
   }
 
-  const cookieHeader = req.headers.get("cookie") ?? "";
-  const hasGuestCookie = cookieHeader.includes("kanohi_guest_id=");
-  const hasClerkCookie = cookieHeader.includes("__session=");
+  const hasGuestCookie = Boolean(req.cookies.get(GUEST_COOKIE)?.value);
+  const hasClerkCookie = hasClerkSessionCookie(req);
 
   // If neither guest nor clerk session present, enforce redirect to /tutorial
   if (!hasGuestCookie && !hasClerkCookie) {
@@ -55,11 +81,11 @@ export default clerkMiddleware(async (_auth, req: NextRequest) => {
     }
 
     // conservative fallback
-    return NextResponse.next();
+    return proceed(req);
   }
 
   // has guest or clerk session -> proceed
-  return NextResponse.next();
+  return proceed(req);
 });
 
 export const config = {

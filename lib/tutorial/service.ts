@@ -44,7 +44,6 @@ export async function getTutorialProgressPayload(
   });
 
   return {
-    user_id: user.id,
     is_guest: actor.isGuest,
     ...computeTutorialStateForResponse(progress, actor.isGuest),
   };
@@ -99,7 +98,6 @@ export async function advanceTutorialPayload(
   });
 
   return {
-    user_id: user.id,
     is_guest: actor.isGuest,
     ...computeTutorialStateForResponse(updated, actor.isGuest),
     next_step: nextStep,
@@ -127,7 +125,6 @@ export async function claimRareMaskPayload(
   if (locked.completedAt || locked.rareMaskGrantedAt) {
     const effective = computeTutorialStateForResponse(locked, actor.isGuest);
     return {
-      user_id: user.id,
       is_guest: actor.isGuest,
       ...effective,
       next_step: effective.effective_step,
@@ -188,7 +185,6 @@ export async function claimRareMaskPayload(
   });
 
   return {
-    user_id: user.id,
     is_guest: actor.isGuest,
     granted: {
       mask_id: choice.maskId,
@@ -229,7 +225,6 @@ export async function completeTutorialPayload(
   });
 
   return {
-    user_id: user.id,
     is_guest: actor.isGuest,
     first_time_completed: firstTimeCompleted,
     ...computeTutorialStateForResponse(updated, actor.isGuest),
@@ -256,7 +251,6 @@ export async function openTutorialStarterPackPayload(
   if (progress.completedAt) {
     // Review mode: do not open a real pack.
     return {
-      user_id: user.id,
       is_guest: actor.isGuest,
       ...computeTutorialStateForResponse(progress, actor.isGuest),
       opened: false,
@@ -304,7 +298,6 @@ export async function openTutorialStarterPackPayload(
         });
 
     return {
-      user_id: user.id,
       is_guest: actor.isGuest,
       ...computeTutorialStateForResponse(updatedProgress, actor.isGuest),
       opened: true,
@@ -341,7 +334,6 @@ export async function openTutorialStarterPackPayload(
       where: { packOpenId: raced.id },
     });
     return {
-      user_id: user.id,
       is_guest: actor.isGuest,
       ...computeTutorialStateForResponse(progressWithRequestId, actor.isGuest),
       opened: true,
@@ -394,7 +386,6 @@ export async function openTutorialStarterPackPayload(
   });
 
   return {
-    user_id: user.id,
     is_guest: actor.isGuest,
     ...computeTutorialStateForResponse(updatedProgress, actor.isGuest),
     opened: true,

@@ -17,7 +17,6 @@ import { STARTER_MASK_IDS } from "@/lib/tutorial/starterMasks";
 import type { OpenResult } from "@/lib/types";
 
 type ProgressResponse = {
-  user_id: string;
   is_guest: boolean;
   tutorial_key: string;
 

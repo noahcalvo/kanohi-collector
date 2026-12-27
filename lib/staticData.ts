@@ -64,8 +64,7 @@ export const masks: Mask[] = [
     buff_type: "INSPECTION",
     buff_base_value: 0.1,
     max_level: 5,
-    description:
-      "Great Mask of X-Ray vision with ability to inspect packs before opening",
+    description: "Great Mask of X-Ray Vision. Its power isn't available yet.",
     original_color: "white",
     origin: "Toa Kapaka",
     maskOffsetY: -10,
@@ -170,7 +169,7 @@ export const masks: Mask[] = [
     buff_type: "FRIEND_BONUS",
     buff_base_value: 0.2,
     max_level: 15,
-    description: "The Legendary Mask of Time boosting friend benefits.",
+    description: "The Legendary Mask of Time. Its power isn't available yet.",
     original_color: "gold",
     origin: "Toa Metru Vakama",
   },
