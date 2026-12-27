@@ -7,18 +7,17 @@ import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
 import { isOutdated, trackPage } from "../lib/savedChanges";
 
-export function useMe(options?: {
-  initialMe?: MePayload;
-  autoFetch?: boolean;
+export function useMe(options: {
+  initialMe: MePayload;
+  /** The change id that came with `initialMe`, see savedChanges.ts. */
+  requestedAfter: string | undefined;
 }) {
-  const initialMe = options?.initialMe ?? null;
-  // Came back by back/forward with data from before a change: don't show it, fetch.
-  const [arrivedOutdated] = useState(() => initialMe != null && isOutdated(initialMe));
-  const [outdated, setOutdated] = useState(arrivedOutdated);
-  const autoFetch = options?.autoFetch ?? (initialMe == null || arrivedOutdated);
+  const { initialMe, requestedAfter } = options;
 
   const [me, setMe] = useState<MePayload | null>(initialMe);
-  const [loading, setLoading] = useState<boolean>(initialMe == null || arrivedOutdated);
+  // `me` may be from before a saved change. Show placeholders until it is fetched again.
+  const [outdated, setOutdated] = useState(() => isOutdated(requestedAfter));
+  const [loading, setLoading] = useState(outdated);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -48,15 +47,10 @@ export function useMe(options?: {
   }, []);
 
   useEffect(() => {
-    if (!autoFetch) return;
-    refreshMe();
-    return () => abortRef.current?.abort();
-  }, [autoFetch, refreshMe]);
-
-  useEffect(() => {
-    if (!initialMe) return;
-    return trackPage(initialMe, refreshMe);
-  }, [initialMe, refreshMe]);
+    // Asked again here, as a change may have been saved since the first render.
+    if (isOutdated(requestedAfter)) refreshMe();
+    return trackPage(refreshMe);
+  }, [requestedAfter, refreshMe]);
 
   const clearError = useCallback(() => setError(null), []);
 

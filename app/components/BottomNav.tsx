@@ -85,6 +85,8 @@ export function BottomNav() {
           <div key={item.href} className="relative flex-1">
             <Link
               href={item.href}
+              // A page prefetched from itself comes with its data, not just placeholders.
+              prefetch={active ? false : undefined}
               aria-label={item.label}
               aria-current={active ? "page" : undefined}
               className={buttonClasses({
@@ -132,6 +134,7 @@ export function BottomNav() {
       <div className="relative flex-1">
         <Link
           href="/settings"
+          prefetch={pathname === "/settings" ? false : undefined}
           aria-label="Settings"
           aria-current={pathname === "/settings" ? "page" : undefined}
           className={buttonClasses({

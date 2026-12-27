@@ -3,6 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { memo, useCallback, useMemo, useRef } from "react";
+import HomeLoading from "../(home)/loading";
 import { SLOT_LABELS, slotLine } from "../../lib/labels";
 import type { EquipSlot, MePayload, StatusPayload } from "../../lib/types";
 import { ArtCard } from "../components/ArtCard";
@@ -17,11 +18,12 @@ import { useEquipMask } from "../hooks/useEquipMask";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
 import { useStatus } from "../hooks/useStatus";
-import HomeLoading from "../loading";
 
 interface HomeClientProps {
   initialStatus: StatusPayload;
   initialMe: MePayload;
+  /** The change id that came with the server data, see savedChanges.ts. */
+  requestedAfter?: string;
   isGuest?: boolean;
   tutorialCta?: "start" | "resume" | null;
 }
@@ -61,6 +63,7 @@ EmptySlotCard.displayName = "EmptySlotCard";
 export function HomeClient({
   initialStatus,
   initialMe,
+  requestedAfter,
   isGuest,
   tutorialCta,
 }: HomeClientProps) {
@@ -72,7 +75,7 @@ export function HomeClient({
     loading: statusLoading,
     error: statusError,
     clearError: clearStatusError,
-  } = useStatus({ initialStatus });
+  } = useStatus({ initialStatus, requestedAfter });
   const {
     me,
     outdated: meOutdated,
@@ -81,7 +84,7 @@ export function HomeClient({
     loading: meLoading,
     error: meError,
     clearError: clearMeError,
-  } = useMe({ initialMe });
+  } = useMe({ initialMe, requestedAfter });
 
   const currentStatus = status ?? initialStatus;
   const currentMe = me ?? initialMe;

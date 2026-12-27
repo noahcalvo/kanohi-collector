@@ -6,18 +6,22 @@ import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
 import { isOutdated, trackPage } from "../lib/savedChanges";
 
-export function useStatus(options?: {
-  initialStatus?: StatusPayload;
-  autoFetch?: boolean;
+// Back and forward hand a page the very object it had before.
+const shownBefore = new WeakSet<StatusPayload>();
+
+export function useStatus(options: {
+  initialStatus: StatusPayload;
+  /** The change id that came with `initialStatus`, see savedChanges.ts. */
+  requestedAfter: string | undefined;
 }) {
-  const initialStatus = options?.initialStatus ?? null;
-  // Came back by back/forward with data from before a change: don't show it, fetch.
-  const [arrivedOutdated] = useState(() => initialStatus != null && isOutdated(initialStatus));
-  const [outdated, setOutdated] = useState(arrivedOutdated);
-  const autoFetch = options?.autoFetch ?? (initialStatus == null || arrivedOutdated);
+  const { initialStatus, requestedAfter } = options;
 
   const [status, setStatus] = useState<StatusPayload | null>(initialStatus);
-  const [loading, setLoading] = useState<boolean>(initialStatus == null || arrivedOutdated);
+  // `status` may be from before a saved change. Show placeholders until it is fetched again.
+  const [outdated, setOutdated] = useState(() => isOutdated(requestedAfter));
+  // The countdown in it has gone on since, so fetch it again without placeholders.
+  const [cameBack] = useState(() => shownBefore.has(initialStatus));
+  const [loading, setLoading] = useState(outdated);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -47,15 +51,14 @@ export function useStatus(options?: {
   }, []);
 
   useEffect(() => {
-    if (!autoFetch) return;
-    refreshStatus();
-    return () => abortRef.current?.abort();
-  }, [autoFetch, refreshStatus]);
+    // Asked again here, as a change may have been saved since the first render.
+    if (cameBack || isOutdated(requestedAfter)) refreshStatus();
+    return trackPage(refreshStatus);
+  }, [cameBack, requestedAfter, refreshStatus]);
 
   useEffect(() => {
-    if (!initialStatus) return;
-    return trackPage(initialStatus, refreshStatus);
-  }, [initialStatus, refreshStatus]);
+    shownBefore.add(initialStatus);
+  }, [initialStatus]);
 
   const clearError = useCallback(() => setError(null), []);
 

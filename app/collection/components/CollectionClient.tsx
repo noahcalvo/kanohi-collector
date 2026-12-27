@@ -15,11 +15,14 @@ import { GenerationSection } from "./GenerationSection";
 
 interface CollectionClientProps {
   initialMe: MePayload;
+  /** The change id that came with the server data, see savedChanges.ts. */
+  requestedAfter?: string;
   allMasks: Mask[];
 }
 
 export function CollectionClient({
   initialMe,
+  requestedAfter,
   allMasks,
 }: CollectionClientProps) {
   // Use the hook to get real-time updates, but start with server data
@@ -33,6 +36,7 @@ export function CollectionClient({
     clearError: clearMeError,
   } = useMe({
     initialMe,
+    requestedAfter,
   });
   const currentMe = me ?? initialMe;
 

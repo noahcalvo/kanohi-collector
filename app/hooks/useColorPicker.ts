@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
-import { startSave } from "../lib/savedChanges";
+import { latestChange, saveChange } from "../lib/savedChanges";
 
 export function useColorPicker(args: {
   refreshMe: () => Promise<void> | void;
@@ -26,19 +26,22 @@ export function useColorPicker(args: {
       if (changing) return;
       setPending({ maskId, color });
       setChangeError(null);
-      const markSaved = startSave();
+      const changeBefore = latestChange();
 
       try {
-        const saved = await fetchJson<{ equipped_color: string }>(`/api/mask/${maskId}/color`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ color }),
-        });
-        markSaved();
+        const saved = await saveChange(() =>
+          fetchJson<{ equipped_color: string }>(`/api/mask/${maskId}/color`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ color }),
+          }),
+        );
         onSaved(maskId, saved.equipped_color);
         await refreshMe();
       } catch (err) {
         setChangeError(formatApiErrorMessage(err));
+        // It may have been saved all the same.
+        if (latestChange() !== changeBefore) await refreshMe();
       } finally {
         setPending(null);
       }

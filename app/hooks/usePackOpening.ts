@@ -7,7 +7,7 @@ import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
 import { MIN_PACK_WAIT_MS } from "../lib/packTiming";
 import { maskImageUrl, preloadImages } from "../lib/preloadImages";
-import { startSave } from "../lib/savedChanges";
+import { saveChange } from "../lib/savedChanges";
 
 export function usePackOpening(args: {
   packReady: boolean;
@@ -43,7 +43,10 @@ export function usePackOpening(args: {
     setMinWaitDone(false);
     // Refresh user data after modal closes to avoid background updates during the reveal
     refreshMe();
-  }, [packOverlayStage, refreshMe]);
+    // The pack may have been opened without its answer reaching us. Not sooner than
+    // this: a count of 0 would disable the dialog's Retry.
+    if (packOverlayStage === "error") refreshStatus();
+  }, [packOverlayStage, refreshMe, refreshStatus]);
 
   const clearPackError = useCallback(() => {
     setPackError(null);
@@ -98,22 +101,22 @@ export function usePackOpening(args: {
     setOpening(true);
     setPackError(null);
     setResults(null);
-    const markSaved = startSave();
 
     packOverlayTimeoutsRef.current.push(
       setTimeout(() => setMinWaitDone(true), MIN_PACK_WAIT_MS)
     );
 
     try {
-      const data = await fetchJson<OpenResult>("/api/packs/open", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          pack_id: "free_daily_v1",
-          client_request_id: crypto.randomUUID(),
+      const data = await saveChange(() =>
+        fetchJson<OpenResult>("/api/packs/open", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pack_id: "free_daily_v1",
+            client_request_id: crypto.randomUUID(),
+          }),
         }),
-      });
-      markSaved();
+      );
       await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id)));
       setResults(data);
       refreshStatus();

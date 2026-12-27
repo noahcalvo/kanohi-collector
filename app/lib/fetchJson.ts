@@ -12,6 +12,20 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Whether the server definitely turned a change down. A lost connection, a timeout or
+ * a 5xx may hide a change that was saved. So may a 400: the routes answer that for
+ * any error they don't recognise.
+ */
+export function wasRejected(err: unknown): boolean {
+  return (
+    err instanceof ApiError &&
+    err.status > 400 &&
+    err.status < 500 &&
+    err.status !== 408
+  );
+}
+
 function extractErrorMessage(body: unknown): string | null {
   if (!body || typeof body !== "object") return null;
   if ("error" in body && typeof (body as any).error === "string") {
