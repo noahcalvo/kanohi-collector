@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/app/components/Button";
 import { InlineNotice } from "@/app/components/InlineNotice";
 import { PackOpeningModal } from "@/app/components/PackOpeningModal";
 import type { PackOverlayStage } from "@/app/components/PackOpeningModal";
@@ -13,6 +14,7 @@ import { ClaimGreatMaskSection } from "@/app/tutorial/components/ClaimGreatMaskS
 import { CreateAccountSection } from "@/app/tutorial/components/CreateAccountSection";
 import { OpenStarterPackSection } from "@/app/tutorial/components/OpenStarterPackSection";
 import { TutorialSlideshow } from "@/app/tutorial/components/TutorialSlideshow";
+import { TUTORIAL_STEP_LABELS } from "@/lib/labels";
 import type { TutorialStep } from "@/lib/tutorial/constants";
 import { TUTORIAL_COPY } from "@/lib/tutorial/copy";
 import { STARTER_MASK_IDS } from "@/lib/tutorial/starterMasks";
@@ -35,6 +37,10 @@ type ProgressResponse = {
 
   starter_mask_ids: string[];
 };
+
+const SURFACE_CLASSES = "bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100";
+// Covers the app's layout, nav included.
+const SCREEN_CLASSES = `fixed inset-0 z-screen text-slate-900 ${SURFACE_CLASSES}`;
 
 export default function TutorialPage() {
   const router = useRouter();
@@ -67,7 +73,9 @@ export default function TutorialPage() {
     [],
   );
 
-  useReturnFocus(packOverlayOpen);
+  // Takes focus if the button that opened the pack is gone when it closes.
+  const contentRef = useRef<HTMLDivElement>(null);
+  useReturnFocus(packOverlayOpen, contentRef);
 
   const effectiveStep = progress?.effective_step ?? "INTRO_BIONICLE";
   const isGuest = Boolean(progress?.is_guest);
@@ -169,15 +177,19 @@ export default function TutorialPage() {
     [refresh],
   );
 
-  const closePackOverlay = useCallback(() => {
-    const canClose = packOverlayStage === "done" || packOverlayStage === "error";
-    if (!canClose) return;
+  const resetPackOverlay = useCallback(() => {
     packOverlayTimeoutsRef.current.forEach(clearTimeout);
     packOverlayTimeoutsRef.current = [];
     setPackOverlayOpen(false);
     setPackOverlayStage("idle");
     setPackOverlayAnimationDone(false);
-  }, [packOverlayStage]);
+  }, []);
+
+  // The player can only close once the reveal is over or has failed.
+  const closePackOverlay = useCallback(() => {
+    const canClose = packOverlayStage === "done" || packOverlayStage === "error";
+    if (canClose) resetPackOverlay();
+  }, [packOverlayStage, resetPackOverlay]);
 
   const advancePackOverlay = useCallback(() => {
     if (packOverlayStage === "revealing_first")
@@ -241,7 +253,8 @@ export default function TutorialPage() {
     }
     if (!data.opened || !data.results) {
       // Review mode: nothing to show.
-      closePackOverlay();
+      resetPackOverlay();
+      setOpeningStarterPack(false);
       await advance();
       return;
     }
@@ -251,7 +264,7 @@ export default function TutorialPage() {
     setPackResults(data.results);
     await refresh();
     setOpeningStarterPack(false);
-  }, [advance, closePackOverlay, packOverlayOpen, refresh]);
+  }, [advance, packOverlayOpen, refresh, resetPackOverlay]);
 
   const starterMaskIds = useMemo(
     () => progress?.starter_mask_ids ?? STARTER_MASK_IDS,
@@ -260,8 +273,10 @@ export default function TutorialPage() {
 
   if (loading) {
     return (
-      <main className="fixed inset-0 z-[1000] bg-black text-slate-100 flex items-center justify-center p-8">
-        <div className="text-slate-200/80 animate-pulse">Loading tutorial…</div>
+      <main className={`${SCREEN_CLASSES} flex items-center justify-center p-8`}>
+        <div className="animate-pulse text-slate-600 motion-reduce:animate-none">
+          Loading tutorial…
+        </div>
       </main>
     );
   }
@@ -271,10 +286,10 @@ export default function TutorialPage() {
     effectiveStep === "INTRO_MASKS_PURPOSE"
   ) {
     return (
-      <main className="fixed inset-0 z-[1000] bg-black text-slate-100">
+      <main className={SCREEN_CLASSES}>
         <TutorialSlideshow
           stepKey={effectiveStep}
-          stepLabel={effectiveStep.replaceAll("_", " ")}
+          stepLabel={TUTORIAL_STEP_LABELS[effectiveStep]}
           copy={TUTORIAL_COPY[effectiveStep]}
           reviewMode={reviewMode}
           error={error}
@@ -286,28 +301,15 @@ export default function TutorialPage() {
   }
 
   return (
-    <main className="fixed inset-0 z-[1000] bg-black text-slate-100">
+    <main className={`${SCREEN_CLASSES} overflow-y-auto`}>
       <div
         aria-hidden
         className={
-          "fixed inset-0 z-[2000] pointer-events-none transition-opacity duration-300 " +
-          (leavingToHome ? "opacity-100" : "opacity-0")
+          "pointer-events-none fixed inset-0 z-veil transition-opacity duration-300 motion-reduce:transition-none " +
+          SURFACE_CLASSES +
+          (leavingToHome ? " opacity-100" : " opacity-0")
         }
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100" />
-      </div>
-
-      {screenBusy && (
-        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-blur-sm bg-black/50">
-          <div className="absolute inset-0" />
-          <div className="relative mx-auto w-full max-w-sm rounded-3xl p-6 text-center">
-            <div className="mx-auto h-10 w-10 rounded-full border-2 border-white/15 border-t-white/80 animate-spin" />
-            <div className="mt-4 text-base font-semibold tracking-tight text-white">
-              Updating…
-            </div>
-          </div>
-        </div>
-      )}
+      />
 
       <PackOpeningModal
         open={packOverlayOpen}
@@ -319,29 +321,28 @@ export default function TutorialPage() {
         onAdvance={advancePackOverlay}
       />
 
-      <div className="min-h-full flex items-center justify-center px-6 py-10 sm:py-14">
-        <div className="mx-auto w-full max-w-2xl space-y-6">
+      <div className="flex min-h-full items-center justify-center px-6 py-6 sm:py-10">
+        <div
+          ref={contentRef}
+          tabIndex={-1}
+          className="mx-auto w-full max-w-2xl space-y-6 rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+        >
           {error && (
-            <InlineNotice
-              tone="error"
-              message={error}
-              actionLabel={screenBusy ? "Retrying…" : "Retry"}
-              actionDisabled={screenBusy}
-              onAction={() => {
-                refresh();
-              }}
-            />
-          )}
-
-          {error && (
-            <div className="flex justify-end">
-              <button
-                type="button"
-                className="text-xs font-semibold underline underline-offset-2 text-slate-200/80 hover:text-slate-50"
-                onClick={() => setError(null)}
-              >
-                Dismiss
-              </button>
+            <div>
+              <InlineNotice
+                tone="error"
+                message={error}
+                actionLabel={screenBusy ? "Retrying…" : "Retry"}
+                actionDisabled={screenBusy}
+                onAction={() => {
+                  refresh();
+                }}
+              />
+              <div className="mt-2 flex justify-end">
+                <Button variant="quiet" size="sm" onClick={() => setError(null)}>
+                  Dismiss
+                </Button>
+              </div>
             </div>
           )}
 

@@ -184,7 +184,7 @@ export function PackOpeningModal(props: {
   return (
     <div
       ref={scrollerRef}
-      className="fixed inset-0 z-[200] h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-black backdrop-blur-sm focus:outline-none"
+      className="fixed inset-0 z-dialog h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-black backdrop-blur-sm focus:outline-none"
       tabIndex={-1}
       role="dialog"
       aria-modal="true"

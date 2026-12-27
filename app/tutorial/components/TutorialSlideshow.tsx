@@ -1,40 +1,25 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/app/components/Button";
+import { InlineNotice } from "@/app/components/InlineNotice";
 import { isInteractiveTarget } from "@/app/lib/interactiveTarget";
 import type { TutorialCopyBlock } from "@/lib/tutorial/copy";
+import { gestureAction, keyAction, type SlideAction } from "@/lib/tutorial/slideInput";
 
 type TutorialSlide = NonNullable<TutorialCopyBlock["slides"]>[number];
 
-type SwipeState = {
-  pointerId: number | null;
-  startX: number;
-  startY: number;
-  lastX: number;
-  lastY: number;
-  didSwipe: boolean;
-};
+const EMPTY_SLIDE: TutorialSlide = { quote: "", source: "", body: "" };
 
-function createInitialSwipeState(): SwipeState {
-  return {
-    pointerId: null,
-    startX: 0,
-    startY: 0,
-    lastX: 0,
-    lastY: 0,
-    didSwipe: false,
-  };
-}
-
-function getPointerClientXY(e: React.PointerEvent) {
-  return { x: e.clientX, y: e.clientY };
-}
-
-const SWIPE_MIN_DISTANCE_PX = 44;
-const SWIPE_HORIZONTAL_RATIO = 1.2;
-const TAP_MAX_MOVEMENT_PX = 14;
+// The copy is plain HTML; its look lives here.
+const BODY_CLASSES =
+  "text-base leading-relaxed text-slate-600 sm:text-lg [&_p]:mb-3 [&_p:last-child]:mb-0 " +
+  "[&_ul]:flex [&_ul]:gap-3 [&_li]:flex-1 [&_li]:rounded-2xl [&_li]:bg-slate-100/80 [&_li]:p-3 " +
+  "[&_li]:text-balance [&_b]:block [&_b]:text-xl [&_b]:text-slate-900";
+const CAPTION_CLASSES =
+  "max-w-sm text-pretty p-2 text-sm text-slate-600 [&_h2]:mb-1 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-slate-900";
 
 export function TutorialSlideshow(props: {
   stepKey: string;
@@ -47,18 +32,16 @@ export function TutorialSlideshow(props: {
 }) {
   const busy = props.busy;
   const onCompleteRecord = props.onCompleteRecord;
+  const reduceMotion = useReducedMotion();
 
   // Used to give immediate UX feedback when the last slide advances the server step.
   const [finishingStep, setFinishingStep] = useState(false);
-
-  const slides = useMemo<TutorialSlide[]>(() => {
-    const incoming = props.copy.slides ?? [];
-    return incoming.length
-      ? incoming
-      : [{ quote: "", source: "", body: "" } satisfies TutorialSlide];
-  }, [props.copy.slides]);
-
   const [index, setIndex] = useState(0);
+
+  const backRef = useRef<HTMLButtonElement>(null);
+  const continueRef = useRef<HTMLButtonElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const pressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
 
   useEffect(() => {
     setIndex(0);
@@ -70,351 +53,200 @@ export function TutorialSlideshow(props: {
     setFinishingStep(false);
   }, [props.error]);
 
-  const safeIndex = Math.min(index, Math.max(0, slides.length - 1));
-  const isLast = safeIndex >= slides.length - 1;
-  const current =
-    slides[safeIndex] ??
-    slides[slides.length - 1] ??
-    ({ quote: "", source: "", body: "" } satisfies TutorialSlide);
+  const slides = props.copy.slides?.length ? props.copy.slides : [EMPTY_SLIDE];
+  const safeIndex = Math.min(index, slides.length - 1);
+  const isLast = safeIndex === slides.length - 1;
+  const current = slides[safeIndex];
+  const waiting = Boolean(busy) || finishingStep;
 
-  const goBack = useCallback(() => {
-    setIndex((i) => Math.max(0, i - 1));
-  }, []);
-
-  const goNext = useCallback(() => {
-    if (busy || finishingStep) return;
-    if (!isLast) {
-      setIndex((i) => Math.min(slides.length - 1, i + 1));
-      return;
-    }
-
-    setFinishingStep(true);
-    onCompleteRecord();
-  }, [busy, finishingStep, isLast, onCompleteRecord, slides.length]);
-
-  const [overlaySwipe, setOverlaySwipe] = useState<SwipeState>(() =>
-    createInitialSwipeState(),
-  );
-  const [cardSwipe, setCardSwipe] = useState<SwipeState>(() =>
-    createInitialSwipeState(),
-  );
-
-  const handleSwipePointerDown = useCallback(
-    (
-      e: React.PointerEvent,
-      setSwipe: React.Dispatch<React.SetStateAction<SwipeState>>,
-    ) => {
-      const { x, y } = getPointerClientXY(e);
-
-      setSwipe({
-        pointerId: e.pointerId,
-        startX: x,
-        startY: y,
-        lastX: x,
-        lastY: y,
-        didSwipe: false,
-      });
-
-      try {
-        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-      } catch {
-        // ignore - pointer capture isn't always available
+  const act = useCallback(
+    (action: SlideAction) => {
+      if (action === "back") {
+        // Back is hidden on the first slide, so don't leave focus on it.
+        if (safeIndex <= 1 && document.activeElement === backRef.current) {
+          continueRef.current?.focus();
+        }
+        setIndex(Math.max(0, safeIndex - 1));
+        return;
       }
-    },
-    [],
-  );
-
-  const handleSwipePointerMove = useCallback(
-    (
-      e: React.PointerEvent,
-      swipe: SwipeState,
-      setSwipe: React.Dispatch<React.SetStateAction<SwipeState>>,
-    ) => {
-      if (swipe.pointerId == null || e.pointerId !== swipe.pointerId) return;
-      const { x, y } = getPointerClientXY(e);
-      setSwipe((prev) => ({ ...prev, lastX: x, lastY: y }));
-    },
-    [],
-  );
-
-  const handleSwipePointerUp = useCallback(
-    (
-      e: React.PointerEvent,
-      swipe: SwipeState,
-      setSwipe: React.Dispatch<React.SetStateAction<SwipeState>>,
-      behavior: "tap-advances" | "tap-ignored",
-    ) => {
-      if (swipe.pointerId == null || e.pointerId !== swipe.pointerId) return;
-      const dx = swipe.lastX - swipe.startX;
-      const dy = swipe.lastY - swipe.startY;
-
-      const absDx = Math.abs(dx);
-      const absDy = Math.abs(dy);
-      const isHorizontalSwipe =
-        absDx >= SWIPE_MIN_DISTANCE_PX &&
-        absDx >= absDy * SWIPE_HORIZONTAL_RATIO;
-
-      if (isHorizontalSwipe) {
-        setSwipe((prev) => ({ ...prev, didSwipe: true }));
-        if (dx < 0) goNext();
-        else goBack();
-      } else if (behavior === "tap-advances") {
-        const isTapLike =
-          absDx <= TAP_MAX_MOVEMENT_PX && absDy <= TAP_MAX_MOVEMENT_PX;
-        if (isTapLike && !isInteractiveTarget(e.target)) goNext();
+      if (waiting) return;
+      if (!isLast) {
+        setIndex(safeIndex + 1);
+        return;
       }
-
-      setSwipe(createInitialSwipeState());
+      setFinishingStep(true);
+      onCompleteRecord();
     },
-    [goBack, goNext],
-  );
-
-  const handleSwipePointerCancel = useCallback(
-    (
-      e: React.PointerEvent,
-      swipe: SwipeState,
-      setSwipe: React.Dispatch<React.SetStateAction<SwipeState>>,
-    ) => {
-      if (swipe.pointerId == null || e.pointerId !== swipe.pointerId) return;
-      setSwipe(createInitialSwipeState());
-    },
-    [],
+    [isLast, onCompleteRecord, safeIndex, waiting],
   );
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isInteractiveTarget(e.target)) return;
-
-      if (e.key === " " || e.code === "Space") {
-        e.preventDefault();
-        goNext();
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // A held key counts once, on a focused button too.
+      if (e.repeat) {
+        if (keyAction(e.key, false)) e.preventDefault();
         return;
       }
-
-      if (e.key === "ArrowRight" || e.key === "Enter") {
-        e.preventDefault();
-        goNext();
-        return;
-      }
-
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        goBack();
-      }
+      const action = keyAction(e.key, isInteractiveTarget(e.target));
+      if (!action) return;
+      e.preventDefault();
+      act(action);
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goBack, goNext]);
+  }, [act]);
 
-  const footerCta = isLast
-    ? (props.copy.finalCta ?? "Click to continue")
-    : "Click to continue";
-
-  const footerHint = isLast
-    ? "\u2190 Back / \u2192 Continue"
-    : "\u2190 Back / \u2192 Next";
+  const fade = (duration: number) => ({ duration: reduceMotion ? 0 : duration, ease: "easeOut" as const });
 
   return (
     <div
-      className="fixed inset-0 z-50 h-[100dvh] w-[100dvw] select-none"
+      className="absolute inset-0 flex select-none flex-col px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8"
       style={{ touchAction: "pan-y" }}
-      onPointerDown={(e) => handleSwipePointerDown(e, setOverlaySwipe)}
-      onPointerMove={(e) =>
-        handleSwipePointerMove(e, overlaySwipe, setOverlaySwipe)
-      }
-      onPointerUp={(e) =>
-        handleSwipePointerUp(e, overlaySwipe, setOverlaySwipe, "tap-advances")
-      }
-      onPointerCancel={(e) =>
-        handleSwipePointerCancel(e, overlaySwipe, setOverlaySwipe)
-      }
+      // A press on a button is the button's alone: it is never also a tap or swipe.
+      onPointerDown={(e) => {
+        if (!e.isPrimary || e.button !== 0 || isInteractiveTarget(e.target)) return;
+        pressRef.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
+      }}
+      onPointerUp={(e) => {
+        const press = pressRef.current;
+        if (!press || press.pointerId !== e.pointerId) return;
+        pressRef.current = null;
+        const action = gestureAction(e.clientX - press.x, e.clientY - press.y);
+        if (action) act(action);
+      }}
+      onPointerCancel={() => {
+        pressRef.current = null;
+      }}
       aria-label="Tutorial slideshow"
     >
-      <div className="relative flex h-full w-full flex-col px-5 pt-10 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-12">
-        <div className="mx-auto grid h-full w-full max-w-2xl grid-rows-[auto,minmax(0,1fr),auto]">
-          <header className="space-y-1 flex flex-col items-center md:block">
-            <div className="text-xs uppercase tracking-widest text-slate-300/70">
-              Tutorial • {props.stepLabel}
-            </div>
-            <h2 className="text-3xl font-semibold tracking-tight text-white text-center md:text-left">
-              {props.copy.heading}
-            </h2>
-            {/* {props.copy.subheading ? (
-              <div className="text-sm text-slate-200/75">
-                {props.copy.subheading}
-              </div>
-            ) : null} */}
-
-            {props.reviewMode ? (
-              <div className="pt-2 text-xs text-slate-300/70">
-                Review mode — rewards are not granted.
-              </div>
-            ) : null}
-
-            {props.error ? (
-              <div className="mt-4 rounded-2xl border border-rose-400/30 bg-rose-950/40 px-4 py-3 text-sm text-rose-100">
-                {props.error}
-              </div>
-            ) : null}
-          </header>
-
-          <div className="min-h-0 flex items-center py-6">
-            <div className="relative min-h-0 w-full max-h-[calc(100dvh-220px)] overflow-y-scroll">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={safeIndex}
-                  initial={{
-                    opacity: 0,
-                    y: 18,
-                    filter: "blur(6px)",
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                    filter: "blur(0px)",
-                  }}
-                  exit={{
-                    opacity: 0,
-                    y: -12,
-                    filter: "blur(8px)",
-                  }}
-                  transition={{
-                    duration: 0.7,
-                    ease: "easeOut",
-                  }}
-                  className="relative w-full max-h-full overflow-auto overscroll-contain rounded-3xl p-4 shadow-[0_30px_120px_rgba(0,0,0,0.65)] backdrop-blur-md sm:p-9"
-                  style={{ touchAction: "pan-y" }}
-                  onPointerDown={(e) => {
-                    e.stopPropagation();
-                    handleSwipePointerDown(e, setCardSwipe);
-                  }}
-                  onPointerMove={(e) => {
-                    e.stopPropagation();
-                    handleSwipePointerMove(e, cardSwipe, setCardSwipe);
-                  }}
-                  onPointerUp={(e) => {
-                    e.stopPropagation();
-                    handleSwipePointerUp(
-                      e,
-                      cardSwipe,
-                      setCardSwipe,
-                      "tap-advances",
-                    );
-                  }}
-                  onPointerCancel={(e) => {
-                    e.stopPropagation();
-                    handleSwipePointerCancel(e, cardSwipe, setCardSwipe);
-                  }}
-                >
-                  <div className="space-y-6">
-                    <figure className="space-y-4">
-                      <motion.blockquote
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.15, duration: 0.8 }}
-                        className="tutorial-drift text-lg italic tracking-wide text-slate-100"
-                      >
-                        &quot;{current.quote}&quot;
-                      </motion.blockquote>
-
-                      <figcaption className="text-xs text-slate-300/70">
-                        {current.source}
-                      </figcaption>
-                    </figure>
-
-                    {current.body ? (
-                      <div className="border-t border-white/10 pt-6">
-                        <div
-                          className="text-lg leading-relaxed text-slate-100/60 [&_p]:mb-3 [&_p:last-child]:mb-0"
-                          dangerouslySetInnerHTML={{ __html: current.body }}
-                        />
-                      </div>
-                    ) : null}
-
-                    {current.imagesrc && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5, duration: 0.8 }}
-                        className={`gap-x-2 ${
-                          current.imageFill
-                            ? "flex flex-col"
-                            : "flex flex-row items-start"
-                        }`}
-                      >
-                        {current.imageFill ? (
-                          // FULL-WIDTH IMAGE (fill)
-                          <div className="relative w-full aspect-[3/1]">
-                            <Image
-                              src={current.imagesrc}
-                              alt={current.imageDescription ?? current.imagesrc}
-                              fill
-                              sizes="100vw"
-                              className="object-contain"
-                            />
-                          </div>
-                        ) : (
-                          // SIDE-BY-SIDE IMAGE (fixed size)
-                          <Image
-                            src={current.imagesrc}
-                            alt={current.imageDescription ?? current.imagesrc}
-                            width={128}
-                            height={128}
-                            sizes="128px"
-                            className="object-contain shrink-0"
-                          />
-                        )}{" "}
-                        {current.imageDescription && (
-                          <div
-                            className="text-white/70 text-sm gap-y-4 flex flex-col max-w-sm text-pretty p-2"
-                            dangerouslySetInnerHTML={{
-                              __html: current.imageDescription,
-                            }}
-                          />
-                        )}
-                      </motion.div>
-                    )}
-                  </div>
-
-                  {(busy || finishingStep) && isLast ? (
-                    <div
-                      className="pointer-events-none absolute inset-0 rounded-3xl bg-black/25 backdrop-blur-[1px] flex items-center justify-center"
-                      aria-hidden
-                    >
-                      <div className="flex items-center gap-3 rounded-2xl bg-black/40 px-4 py-3 text-sm text-white/90">
-                        <div className="h-4 w-4 rounded-full border-2 border-white/20 border-t-white/80 animate-spin" />
-                        <div className="font-medium tracking-tight">
-                          Continuing…
-                        </div>
-                      </div>
-                    </div>
-                  ) : null}
-                </motion.div>
-              </AnimatePresence>
-            </div>
+      <header className="mx-auto w-full max-w-2xl text-center">
+        <div className="text-xs uppercase tracking-widest text-slate-500">
+          Tutorial • {props.stepLabel}
+        </div>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+          {props.copy.heading}
+        </h2>
+        {props.reviewMode ? (
+          <div className="mt-1 text-xs text-slate-500">
+            Review mode — rewards are not granted.
           </div>
+        ) : null}
+        {props.error ? (
+          <div className="mt-2">
+            <InlineNotice tone="error" message={props.error} />
+          </div>
+        ) : null}
+      </header>
 
-          <div className="mt-7 flex flex-col gap-y-4 md:flex-row items-center justify-between text-xs text-slate-300/70">
-            <div>
-              {Array.from({ length: slides.length }).map((_, i) => (
-                <span
-                  key={i}
-                  className={
-                    "inline-block h-1.5 w-1.5 rounded-full mr-1.5 " +
-                    (i === safeIndex ? "bg-white/70" : "bg-white/20")
-                  }
-                />
-              ))}
-            </div>
-            <div
-              className={busy || finishingStep ? "opacity-80" : "animate-pulse"}
+      <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="flex min-h-full items-center justify-center py-5" aria-live="polite">
+          <AnimatePresence
+            mode="wait"
+            onExitComplete={() => {
+              if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
+            }}
+          >
+            <motion.div
+              key={safeIndex}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: fade(0.25) }}
+              transition={fade(0.5)}
+              className="w-full max-w-2xl space-y-6 rounded-3xl bg-white/80 p-5 shadow-float sm:p-9"
             >
-              {busy || finishingStep ? "Continuing…" : footerCta}
-            </div>
-          </div>
+              <figure className="space-y-3">
+                <blockquote className="text-lg italic tracking-wide text-slate-800">
+                  &quot;{current.quote}&quot;
+                </blockquote>
+                <figcaption className="text-xs text-slate-500">{current.source}</figcaption>
+              </figure>
+
+              {current.body ? (
+                <div className="border-t border-slate-200/60 pt-6">
+                  <div className={BODY_CLASSES} dangerouslySetInnerHTML={{ __html: current.body }} />
+                </div>
+              ) : null}
+
+              {current.imagesrc && (
+                <div
+                  className={`gap-x-2 ${
+                    current.imageFill ? "flex flex-col items-center" : "flex flex-row items-start"
+                  }`}
+                >
+                  {current.imageFill ? (
+                    // FULL-WIDTH IMAGE (fill)
+                    <div className="relative aspect-[3/1] w-full">
+                      <Image
+                        src={current.imagesrc}
+                        alt=""
+                        fill
+                        sizes="100vw"
+                        className="object-contain"
+                        draggable={false}
+                      />
+                    </div>
+                  ) : (
+                    // SIDE-BY-SIDE IMAGE (fixed size)
+                    <Image
+                      src={current.imagesrc}
+                      alt=""
+                      width={128}
+                      height={128}
+                      sizes="128px"
+                      className="h-auto w-24 shrink-0 object-contain sm:w-32"
+                      draggable={false}
+                    />
+                  )}
+                  {current.imageDescription && (
+                    <div
+                      className={CAPTION_CLASSES}
+                      dangerouslySetInnerHTML={{ __html: current.imageDescription }}
+                    />
+                  )}
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
+
+      <footer className="mx-auto w-full max-w-md">
+        <div className="flex justify-center gap-1.5" aria-hidden="true">
+          {slides.map((_, i) => (
+            <span
+              key={i}
+              className={`h-1.5 w-1.5 rounded-full ${i === safeIndex ? "bg-slate-600" : "bg-slate-300"}`}
+            />
+          ))}
+        </div>
+        <span className="sr-only">
+          Slide {safeIndex + 1} of {slides.length}
+        </span>
+        <div className="mt-3 flex gap-3">
+          {/* Invisible rather than removed, so Continue never moves. */}
+          <Button
+            ref={backRef}
+            variant="quiet"
+            size="lg"
+            className={safeIndex === 0 ? "invisible" : undefined}
+            onClick={() => act("back")}
+          >
+            Back
+          </Button>
+          {/* aria-disabled, not disabled, so focus stays here while the step saves. */}
+          <Button
+            ref={continueRef}
+            size="lg"
+            className={`flex-1 ${waiting ? "opacity-60" : ""}`}
+            aria-disabled={waiting}
+            onClick={() => act("next")}
+          >
+            {waiting ? "Continuing…" : (isLast && props.copy.finalCta) || "Continue"}
+          </Button>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -21,7 +21,7 @@ export const TUTORIAL_COPY: Record<
   INTRO_BIONICLE: {
     heading: "Welcome to Mata Nui",
     subheading: "BIONICLE: origins, in brief",
-    finalCta: "Click to learn about the powers of the Kanohi",
+    finalCta: "Learn about mask powers",
     slides: [
       {
         quote:
@@ -46,7 +46,7 @@ export const TUTORIAL_COPY: Record<
   INTRO_MASKS_PURPOSE: {
     heading: "More than armor",
     subheading: "Kanohi: the keys to power",
-    finalCta: "Continue to learn how masks work in this game",
+    finalCta: "Choose your mask",
     slides: [
       {
         quote:
@@ -55,12 +55,12 @@ export const TUTORIAL_COPY: Record<
         body: "Masks known as Kanohi provide buffs in this game.",
         imagesrc: "/tutorial/colorless-mask.png",
         imageDescription:
-          "<h2 style='font-size:18px; font-weight:bold'>Kanohi Hau</h2><p>The Great Mask of Shielding, when equipped allows for larger storage of unopened mask packs.</p>",
+          "<h2>Kanohi Hau</h2><p>The Great Mask of Shielding, when equipped allows for larger storage of unopened mask packs.</p>",
       },
       {
         quote: "A Turaga carries wisdom, not strength.",
         source: "BIONICLE 4: Tales of the Masks",
-        body: "<p style='margin-bottom: 12px;'>You can equip two masks from your collection:</p><div style='display:flex; gap:8px;'><div style='border border-color:gray; border-width: 1px; padding:4px;'><b style='font-size:22px;'>Toa</b><p style='text-wrap:balance;'>Grants 100% of the mask's buff</p></div><div style='border border-color:gray; border-width: 1px; padding:4px;'><b style='font-size:22px'>Turaga</b><p style='text-wrap:balance;'>Grants only half of the masks original buff</p></div>",
+        body: "<p>You can equip two masks from your collection:</p><ul><li><b>Toa</b><p>Grants all of the mask's power</p></li><li><b>Turaga</b><p>Grants half of the mask's power</p></li></ul>",
       },
       {
         quote: "The new Kanohi looked gray and lifeless, lying in the snow.",
