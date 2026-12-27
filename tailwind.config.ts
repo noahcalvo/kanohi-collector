@@ -19,9 +19,19 @@ const config: Config = {
         shimmer: {
           "100%": { transform: "translateX(100%)" },
         },
+        "reveal-in": {
+          from: { opacity: "0", transform: "scale(0.96)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
+        "reveal-fade": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
       },
       animation: {
         "chest-shake": "chest-shake 650ms ease-in-out 2",
+        "reveal-in": "reveal-in 700ms ease-out both",
+        "reveal-fade": "reveal-fade 700ms ease-out both",
       },
       // Page content, then popovers, the bottom nav, full screens, dialogs, veils.
       zIndex: {

@@ -81,10 +81,10 @@ export default function EquipMaskPopup({
       </div>
       {/* Clickable options */}
       <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-        <div className="ml-2 text-[10px] uppercase font-semibold text-slate-500">
+        <div className="ml-2 text-[10px] font-semibold text-slate-500">
           {SLOT_LABELS.TOA}
         </div>
-        <div className="ml-2 text-[10px] uppercase font-semibold text-slate-500">
+        <div className="ml-2 text-[10px] font-semibold text-slate-500">
           {SLOT_LABELS.TURAGA}
         </div>
         <button

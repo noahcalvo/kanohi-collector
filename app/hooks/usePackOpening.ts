@@ -56,12 +56,10 @@ export function usePackOpening(args: {
   const advanceToNextStage = useCallback(() => {
     if (packOverlayStage === "revealing_first") {
       setPackOverlayStage("revealing_second");
-      const m = results?.masks[1];
-      // Color unlock now uses particles + popup in modal overlay
     } else if (packOverlayStage === "revealing_second") {
       setPackOverlayStage("revealing_both");
     }
-  }, [packOverlayStage, results]);
+  }, [packOverlayStage]);
 
   useEffect(() => {
     if (!results) {
@@ -95,20 +93,6 @@ export function usePackOpening(args: {
       packOverlayTimeoutsRef.current.push(timeout);
     }
   }, [packOverlayStage]);
-
-  useEffect(() => {
-    const canClose =
-      packOverlayStage === "done" || packOverlayStage === "error";
-    if (!packOverlayOpen || !canClose) return;
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
-      closePackOverlay();
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [closePackOverlay, packOverlayOpen, packOverlayStage]);
 
   useEffect(() => {
     return () => {

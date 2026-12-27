@@ -2,11 +2,17 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { colorToHex } from "../../lib/colors";
+import { revealAnnouncement } from "../../lib/revealCopy";
 import type { EquipSlot, OpenResult } from "../../lib/types";
+import { useFocusTrap } from "../hooks/useFocusTrap";
 import { isInteractiveTarget } from "../lib/interactiveTarget";
+import { Button } from "./Button";
 import { InlineNotice } from "./InlineNotice";
 import { PackRevealCard } from "./PackRevealCard";
+import { PackRevealStage } from "./PackRevealStage";
+
+// The app's page colour, for the root background and the browser's own chrome.
+const PAGE_COLOR = "#f8fafc";
 
 export type PackOverlayStage =
   | "idle"
@@ -84,6 +90,28 @@ export function PackOpeningModal(props: {
     if (open) scrollerRef.current?.focus({ preventScroll: true });
   }, [open]);
 
+  // A new stage can remove the focused button, which drops focus to the page.
+  useEffect(() => {
+    if (open && document.activeElement === document.body) {
+      scrollerRef.current?.focus({ preventScroll: true });
+    }
+  }, [open, stage]);
+
+  useFocusTrap(scrollerRef, open);
+
+  const canClose = stage === "done" || stage === "error";
+
+  useEffect(() => {
+    if (!open || !canClose) return;
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, canClose, onClose]);
+
   useEffect(() => {
     if (!open) return;
 
@@ -118,14 +146,14 @@ export function PackOpeningModal(props: {
 
     // iOS (especially standalone/black-translucent) can show the underlying page
     // behind the dynamic island/status bar. Force the root background + theme-color
-    // to a dark value while the modal is open.
-    html.style.backgroundColor = "#000";
-    body.style.backgroundColor = "#000";
+    // to the page colour while the modal is open.
+    html.style.backgroundColor = PAGE_COLOR;
+    body.style.backgroundColor = PAGE_COLOR;
     if (!hadThemeMeta) {
       metaEl.setAttribute("name", "theme-color");
       document.head.appendChild(metaEl);
     }
-    metaEl.setAttribute("content", "#000000");
+    metaEl.setAttribute("content", PAGE_COLOR);
 
     if (scrollbarWidth > 0) {
       body.style.paddingRight = `${scrollbarWidth}px`;
@@ -171,25 +199,28 @@ export function PackOpeningModal(props: {
 
   if (!open) return null;
 
-  const canClose = stage === "done" || stage === "error";
-
-  const showFirstOnly = stage === "revealing_first";
-  const showSecondOnly = stage === "revealing_second";
   const showBoth = stage === "revealing_both" || stage === "done";
-  const firstMask = results?.masks?.[0] ?? null;
-  const secondMask = results?.masks?.[1] ?? null;
-
-  // Color utilities centralized in lib/colors
+  const revealIndex =
+    stage === "revealing_first" ? 0 : stage === "revealing_second" ? 1 : null;
+  const revealed = revealIndex === null ? null : results?.masks[revealIndex] ?? null;
+  const opening = stage === "idle" || stage === "shaking" || stage === "waiting";
 
   return (
     <div
       ref={scrollerRef}
-      className="fixed inset-0 z-dialog h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-black backdrop-blur-sm focus:outline-none"
+      className="fixed inset-0 z-dialog h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 text-slate-900 focus:outline-none"
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Pack opening"
     >
+      {/* Stays mounted, so each new mask is a change screen readers hear. */}
+      <p className="sr-only" role="status">
+        {revealed && results
+          ? revealAnnouncement(revealed, (revealIndex ?? 0) + 1, results.masks.length)
+          : ""}
+      </p>
+
       <div
         className="flex min-h-full items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]"
         onMouseDown={() => {
@@ -214,308 +245,72 @@ export function PackOpeningModal(props: {
           )}
 
           {showBoth && (
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="text-xs text-slate-500 uppercase tracking-wide"></div>
-              </div>
-              <div className="flex items-center gap-2">
-                {stage === "done" && (packsRemaining ?? 0) > 0 && (
-                  <>
-                    <button
-                      className="button-primary text-xs"
-                      onClick={() => onOpenNextPack?.()}
-                    >
-                      Open next ({packsRemaining})
-                    </button>
-                  </>
-                )}
-                <button
-                  className="button-secondary text-xs"
-                  onClick={onClose}
-                  disabled={!canClose}
-                >
-                  Close
-                </button>
-              </div>
+            <div className="mb-4 flex items-center justify-end gap-2">
+              {stage === "done" && (packsRemaining ?? 0) > 0 && (
+                <Button size="sm" onClick={() => onOpenNextPack?.()}>
+                  Open next ({packsRemaining})
+                </Button>
+              )}
+              <Button variant="secondary" size="sm" onClick={onClose} disabled={!canClose}>
+                Close
+              </Button>
             </div>
           )}
 
           <div className="flex flex-col items-center pb-4">
-            {!showFirstOnly && !showSecondOnly && !showBoth && (
-              <>
-                {stage === "waiting" ? (
-                  <div className="relative h-[280px] w-[140px] flex flex-col items-center justify-center">
-                    <div
-                      className="absolute top-0 animate-pack-top-separate"
-                      style={{ transformOrigin: "center bottom" }}
-                    >
-                      <Image
-                        src="/pack/pack-top.png"
-                        alt="Pack top"
-                        width={140}
-                        height={140}
-                        priority
-                        className="rounded-t-md drop-shadow-[0_0_18px_rgba(255,255,255,0.35)]"
-                      />
-                    </div>
-                    <div
-                      className="absolute top-[140px] animate-pack-bottom-stay"
-                      style={{ transformOrigin: "center top" }}
-                    >
-                      <Image
-                        src="/pack/pack-bottom.png"
-                        alt="Pack bottom"
-                        width={140}
-                        height={140}
-                        priority
-                        className="rounded-b-md drop-shadow-[0_0_18px_rgba(255,255,255,0.35)]"
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div
-                    className={
-                      "text-slate-200 transition-all duration-500 ease-out transform-gpu will-change-transform " +
-                      (stage === "shaking"
-                        ? "animate-pack-wiggle motion-reduce:animate-pulse"
-                        : "")
-                    }
-                  >
-                    <Image
-                      src="/pack/pack.png"
-                      alt="Pack"
-                      width={140}
-                      height={140}
-                      priority
-                      className="rounded-md drop-shadow-[0_0_18px_rgba(255,255,255,0.35)]"
-                    />
-                  </div>
-                )}
-
-                {stage !== "error" &&
-                  (stage === "shaking" || stage === "waiting") && (
-                    <div className="mt-4 text-sm text-slate-300">Hold on…</div>
-                  )}
-              </>
+            {opening && (
+              <div className="flex animate-reveal-fade flex-col items-center">
+                <Image
+                  src="/pack/pack.png"
+                  alt=""
+                  width={256}
+                  height={192}
+                  priority
+                  className="h-auto w-52 drop-shadow-art"
+                />
+                <p className="mt-6 text-slate-600">Opening your pack…</p>
+              </div>
             )}
 
             {stage === "error" && (
-              <div className="mt-6 w-full max-w-md rounded-2xl border border-rose-200/70 bg-rose-50 px-4 py-3 text-sm text-rose-900">
-                <div className="font-semibold">Pack open failed</div>
-                <div className="mt-1 text-rose-800/90">
+              <div
+                role="alert"
+                className="w-full max-w-sm rounded-3xl bg-white/90 p-6 text-center shadow-float"
+              >
+                <h2 className="text-lg font-semibold text-slate-900">Pack open failed</h2>
+                <p className="mt-2 text-sm text-slate-600">
                   {errorMessage ?? "Something went wrong."}
-                </div>
-                <div className="mt-3 flex items-center justify-center gap-2">
+                </p>
+                <div className="mt-5 flex items-center justify-center gap-2">
                   {onRetry && (
-                    <button
-                      type="button"
-                      className="button-primary text-sm"
-                      onClick={onRetry}
-                      disabled={Boolean(retrying)}
-                    >
+                    <Button onClick={onRetry} disabled={Boolean(retrying)}>
                       {retrying ? "Retrying…" : "Retry"}
-                    </button>
+                    </Button>
                   )}
-                  <button
-                    type="button"
-                    className="button-secondary text-sm"
-                    onClick={onClose}
-                  >
+                  <Button variant="secondary" onClick={onClose}>
                     Close
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
 
-            {showFirstOnly && firstMask && (
-              <div className="w-full max-w-md mx-auto space-y-4">
-                <div className="relative">
-                  {firstMask.is_new && (
-                    <>
-                      <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl">
-                        {[...Array(20)].map((_, i) => (
-                          <div
-                            key={i}
-                            className="particle"
-                            style={
-                              {
-                                left: `${Math.random() * 100}%`,
-                                top: `${Math.random() * 100}%`,
-                                background: [
-                                  "#fbbf24",
-                                  "#f59e0b",
-                                  "#f97316",
-                                  "#a78bfa",
-                                  "#8b5cf6",
-                                ][Math.floor(Math.random() * 5)],
-                                animationDelay: `${Math.random() * 0.3}s`,
-                                animationDuration: `${
-                                  1.2 + Math.random() * 0.6
-                                }s`,
-                                "--drift": `${(Math.random() - 0.5) * 60}px`,
-                              } as React.CSSProperties
-                            }
-                          />
-                        ))}
-                      </div>
-                    </>
-                  )}
-                  {firstMask.was_color_new && firstMask.color !== "standard" && (
-                    <>
-                      <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl">
-                        {[...Array(16)].map((_, i) => (
-                          <div
-                            key={i}
-                            className="particle"
-                            style={
-                              {
-                                left: `${Math.random() * 100}%`,
-                                top: `${Math.random() * 100}%`,
-                                background: colorToHex(firstMask.color),
-                                animationDelay: `${Math.random() * 0.2}s`,
-                                animationDuration: `${
-                                  1.2 + Math.random() * 0.6
-                                }s`,
-                                "--drift": `${(Math.random() - 0.5) * 60}px`,
-                              } as React.CSSProperties
-                            }
-                          />
-                        ))}
-                      </div>
-                      <div className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap">
-                        <div className="px-4 py-1.5 rounded-full bg-white/90 border border-sky-200/60 text-sky-700 text-sm font-semibold shadow-sm animate-pop-expand-fade">
-                          Color unlocked
-                        </div>
-                      </div>
-                    </>
-                  )}
-                  <div className="animate-pop-in">
-                    <PackRevealCard
-                      item={firstMask}
-                      emphasis="focused"
-                      visible={true}
-                      alreadySeen={false}
-                      currentToaEquipped={currentToaEquipped}
-                      currentTuragaEquipped={currentTuragaEquipped}
-                    />
-                  </div>
-                </div>
-                <div className="flex justify-center">
-                  <button
-                    className="text-slate-300 font-bold animate-pulse"
-                    onClick={onAdvance}
-                  >
-                    Continue
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {showSecondOnly && secondMask && (
-              <div className="w-full max-w-md mx-auto space-y-4">
-                <div className="relative">
-                  {secondMask.is_new && (
-                    <>
-                      <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl">
-                        {[...Array(20)].map((_, i) => (
-                          <div
-                            key={i}
-                            className="particle"
-                            style={
-                              {
-                                left: `${Math.random() * 100}%`,
-                                top: `${Math.random() * 100}%`,
-                                background: [
-                                  "#fbbf24",
-                                  "#f59e0b",
-                                  "#f97316",
-                                  "#a78bfa",
-                                  "#8b5cf6",
-                                ][Math.floor(Math.random() * 5)],
-                                animationDelay: `${Math.random() * 0.3}s`,
-                                animationDuration: `${
-                                  1.2 + Math.random() * 0.6
-                                }s`,
-                                "--drift": `${(Math.random() - 0.5) * 60}px`,
-                              } as React.CSSProperties
-                            }
-                          />
-                        ))}
-                      </div>
-                    </>
-                  )}
-                  {secondMask.was_color_new &&
-                    secondMask.color !== "standard" && (
-                      <>
-                        <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl">
-                          {[...Array(16)].map((_, i) => (
-                            <div
-                              key={i}
-                              className="particle"
-                              style={
-                                {
-                                  left: `${Math.random() * 100}%`,
-                                  top: `${Math.random() * 100}%`,
-                                  background: colorToHex(secondMask.color),
-                                  animationDelay: `${Math.random() * 0.2}s`,
-                                  animationDuration: `${
-                                    1.2 + Math.random() * 0.6
-                                  }s`,
-                                  "--drift": `${(Math.random() - 0.5) * 60}px`,
-                                } as React.CSSProperties
-                              }
-                            />
-                          ))}
-                        </div>
-                        <div className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap">
-                          <div className="px-4 py-1.5 rounded-full bg-white/90 border border-sky-200/60 text-sky-700 text-sm font-semibold shadow-sm animate-pop-expand-fade">
-                            Color unlocked
-                          </div>
-                        </div>
-                      </>
-                    )}
-                  <div className="animate-pop-in">
-                    <PackRevealCard
-                      item={secondMask}
-                      emphasis="focused"
-                      visible={true}
-                      alreadySeen={false}
-                      currentToaEquipped={currentToaEquipped}
-                      currentTuragaEquipped={currentTuragaEquipped}
-                    />
-                  </div>
-                </div>
-                <div className="flex justify-center">
-                  <button
-                    className="text-slate-300 font-bold animate-pulse"
-                    onClick={onAdvance}
-                  >
-                    Continue
-                  </button>
-                </div>
-              </div>
+            {revealed && (
+              <PackRevealStage key={stage} item={revealed} onAdvance={onAdvance} />
             )}
 
             {showBoth && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
+              <div className="grid w-full grid-cols-1 items-start gap-4 md:grid-cols-2">
                 {results?.masks.map((m, idx) => (
-                  <div
-                    key={m.mask_id + m.color}
-                    className="animate-pop-in"
-                    style={{ animationDelay: `${idx * 0.1}s` }}
-                  >
-                    <PackRevealCard
-                      item={m}
-                      emphasis="focused"
-                      visible={true}
-                      alreadySeen={true}
-                      onEquip={onEquip}
-                      equipping={equipping}
-                      useFinalState={true}
-                      currentToaEquipped={currentToaEquipped}
-                      currentTuragaEquipped={currentTuragaEquipped}
-                    />
-                  </div>
+                  // A pack can hold the same mask twice, so position is part of the key.
+                  <PackRevealCard
+                    key={`${idx}-${m.mask_id}`}
+                    item={m}
+                    delayMs={idx * 150}
+                    onEquip={onEquip}
+                    equipping={equipping}
+                    currentToaEquipped={currentToaEquipped}
+                    currentTuragaEquipped={currentTuragaEquipped}
+                  />
                 ))}
               </div>
             )}
