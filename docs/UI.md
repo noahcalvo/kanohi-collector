@@ -62,5 +62,5 @@ Use these instead of writing a parallel version.
 - **Page titles:** `<PageHeader>` (`app/components/PageHeader.tsx`).
 - **Rarity colors:** `RARITY_STYLES` (`app/lib/rarityStyles.ts`).
 - **Player-facing names:** rarities, buffs and equipment slots come from `lib/labels.ts`, never the stored values.
-- **Stacking:** six `z-*` levels from `tailwind.config.ts`, lowest first: `raised` (within page content), `popover`, `nav` (bottom bar), `screen` (full screens), `dialog`, `veil`.
+- **Stacking:** six `z-*` levels from `tailwind.config.ts`, lowest first: `raised` (within page content), `popover`, `nav` (bottom bar), `screen` (full screens), `dialog`, `veil`. Plain `z-0` and `z-10` are fine for local layering inside one component.
 - **Shadows:** `shadow-soft` for cards and pills, `shadow-float` for what sits above them, and `drop-shadow-art` for mask and pack art (hold it back with `useMaskReady` on mask art).

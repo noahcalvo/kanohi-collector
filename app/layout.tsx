@@ -39,7 +39,7 @@ export default function RootLayout({
       lang="en"
       className={`${voyanui.variable} bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 bg-fixed`}
     >
-      <body className="antialiased bg-transparent text-slate-900 min-h-screen flex flex-col font-sans relative isolate">
+      <body className="antialiased bg-transparent text-slate-900 flex flex-col font-sans relative isolate">
         <div
           aria-hidden="true"
           className="fixed inset-0 -z-10 bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 pointer-events-none"
