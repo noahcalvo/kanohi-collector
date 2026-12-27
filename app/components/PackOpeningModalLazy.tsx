@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { EquipSlot, OpenResult } from "../../lib/types";
+import { useReturnFocus } from "../hooks/useReturnFocus";
 import type { PackOverlayStage } from "./PackOpeningModal";
 
 // Lazy load the heavy PackOpeningModal component
@@ -50,6 +51,10 @@ export function PackOpeningModalLazy(props: {
     transparent?: boolean;
   } | null;
 }) {
+  // Held here: on first open the dialog's code is still loading, too late to
+  // see what had focus.
+  useReturnFocus(props.open);
+
   // Only render when actually needed
   if (!props.open) return null;
   

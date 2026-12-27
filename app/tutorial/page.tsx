@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { InlineNotice } from "@/app/components/InlineNotice";
 import { PackOpeningModal } from "@/app/components/PackOpeningModal";
 import type { PackOverlayStage } from "@/app/components/PackOpeningModal";
+import { useReturnFocus } from "@/app/hooks/useReturnFocus";
 import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
 import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
@@ -65,6 +66,8 @@ export default function TutorialPage() {
   const packOverlayTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>(
     [],
   );
+
+  useReturnFocus(packOverlayOpen);
 
   const effectiveStep = progress?.effective_step ?? "INTRO_BIONICLE";
   const isGuest = Boolean(progress?.is_guest);
@@ -228,6 +231,9 @@ export default function TutorialPage() {
         body: JSON.stringify({}),
       });
     } catch (err) {
+      // A quick failure must not be overwritten by the pending stage timers.
+      packOverlayTimeoutsRef.current.forEach(clearTimeout);
+      packOverlayTimeoutsRef.current = [];
       setPackOverlayStage("error");
       setError(formatApiErrorMessage(err, "Starter pack open failed"));
       setOpeningStarterPack(false);

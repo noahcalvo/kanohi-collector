@@ -79,6 +79,11 @@ export function PackOpeningModal(props: {
     if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
   }, [stage]);
 
+  // Take focus off whatever opened the dialog, so keys act on the dialog.
+  useEffect(() => {
+    if (open) scrollerRef.current?.focus({ preventScroll: true });
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
 
@@ -179,7 +184,8 @@ export function PackOpeningModal(props: {
   return (
     <div
       ref={scrollerRef}
-      className="fixed inset-0 z-[200] h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-black backdrop-blur-sm"
+      className="fixed inset-0 z-[200] h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-black backdrop-blur-sm focus:outline-none"
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Pack opening"

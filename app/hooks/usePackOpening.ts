@@ -163,6 +163,9 @@ export function usePackOpening(args: {
       // Don't call router.refresh() here - it can cause the page to remount in stale PWA sessions,
       // which resets the modal state and closes it prematurely. We call it in closePackOverlay instead.
     } catch (err) {
+      // A quick failure must not be overwritten by the pending stage timers.
+      packOverlayTimeoutsRef.current.forEach(clearTimeout);
+      packOverlayTimeoutsRef.current = [];
       setPackError(formatApiErrorMessage(err));
       setPackOverlayStage("error");
     } finally {
