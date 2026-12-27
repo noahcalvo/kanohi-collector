@@ -13,6 +13,7 @@ import {
  *   - Next.js client-side navigations (/_next/data, x-nextjs-data, or accept: application/json)
  * - For API routes, return a 401 JSON response.
  * - Always allow /splash, /tutorial and the create-account endpoint (/api/me) to pass through.
+ * - Always allow /api/upgrade-guest through, so it can redirect to sign-in itself.
  * - On page visits by guests, re-set the guest cookie so it lasts a year from the last visit.
  */
 
@@ -21,6 +22,7 @@ const isTutorialRoute = createRouteMatcher(["/tutorial(.*)"]);
 const isAuthRoute = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
 const isTutorialApiRoute = createRouteMatcher(["/api/tutorial(.*)"]);
 const isSplashRoute = createRouteMatcher(["/splash(.*)"]);
+const isUpgradeGuestRoute = createRouteMatcher(["/api/upgrade-guest"]);
 
 function hasClerkSessionCookie(req: NextRequest): boolean {
   return (req.headers.get("cookie") ?? "").includes("__session=");
@@ -48,7 +50,8 @@ export default clerkMiddleware(async (_auth, req: NextRequest) => {
     isTutorialRoute(req) ||
     isTutorialApiRoute(req) ||
     isCreateAccountRoute(req) ||
-    isAuthRoute(req)
+    isAuthRoute(req) ||
+    isUpgradeGuestRoute(req)
   ) {
     return proceed(req);
   }
