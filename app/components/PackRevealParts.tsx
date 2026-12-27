@@ -19,7 +19,8 @@ export function RevealArt({ item, className }: { item: DrawResultItem; className
       {glows && (
         <div
           aria-hidden="true"
-          className={`absolute inset-[12%] rounded-full bg-white/70 ${RARITY_STYLES[item.rarity].glow}`}
+          // Behind the art and the words around it; the gradient ends before the box does.
+          className={`pointer-events-none absolute -inset-[20%] -z-10 ${RARITY_STYLES[item.rarity].glow}`}
         />
       )}
       {/* The shadow keeps white and light gray masks visible on the pale page. */}

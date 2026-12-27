@@ -1,8 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
-import { revealAnnouncement } from "../../lib/revealCopy";
+import { useEffect, useRef, useState } from "react";
+import {
+  OPENING_LINE,
+  packSummaryAnnouncement,
+  revealAnnouncement,
+} from "../../lib/revealCopy";
 import type { EquipSlot, OpenResult } from "../../lib/types";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { isInteractiveTarget } from "../lib/interactiveTarget";
@@ -16,7 +20,6 @@ const PAGE_COLOR = "#f8fafc";
 
 export type PackOverlayStage =
   | "idle"
-  | "shaking"
   | "waiting"
   | "revealing_first"
   | "revealing_second"
@@ -28,7 +31,6 @@ export function PackOpeningModal(props: {
   open: boolean;
   stage: PackOverlayStage;
   results: OpenResult | null;
-  revealedCount: number;
   packsRemaining?: number;
   errorMessage?: string | null;
   actionErrorMessage?: string | null;
@@ -44,7 +46,6 @@ export function PackOpeningModal(props: {
   equipping?: string | null;
   onClose: () => void;
   onOpenNextPack?: () => void;
-  onExitToCollection?: () => void;
   onAdvance?: () => void;
   currentToaEquipped?: {
     maskId: string;
@@ -180,6 +181,27 @@ export function PackOpeningModal(props: {
     };
   }, [open]);
 
+  const showBoth = stage === "revealing_both" || stage === "done";
+  const revealIndex =
+    stage === "revealing_first" ? 0 : stage === "revealing_second" ? 1 : null;
+  const revealed = revealIndex === null ? null : results?.masks[revealIndex] ?? null;
+  const opening = stage === "idle" || stage === "waiting";
+
+  let announcement = "";
+  if (open && opening) announcement = OPENING_LINE;
+  else if (open && revealed && results) {
+    announcement = revealAnnouncement(revealed, (revealIndex ?? 0) + 1, results.masks.length);
+  } else if (open && showBoth && results) {
+    announcement = packSummaryAnnouncement(results.masks);
+  }
+
+  // Filled a moment after the region appears: screen readers miss text it is born with.
+  const [announced, setAnnounced] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setAnnounced(announcement), 100);
+    return () => clearTimeout(timer);
+  }, [announcement]);
+
   // Space only advances the reveal. A focused control keeps its own Space, and
   // nothing here closes the dialog or spends another pack.
   useEffect(() => {
@@ -199,12 +221,6 @@ export function PackOpeningModal(props: {
 
   if (!open) return null;
 
-  const showBoth = stage === "revealing_both" || stage === "done";
-  const revealIndex =
-    stage === "revealing_first" ? 0 : stage === "revealing_second" ? 1 : null;
-  const revealed = revealIndex === null ? null : results?.masks[revealIndex] ?? null;
-  const opening = stage === "idle" || stage === "shaking" || stage === "waiting";
-
   return (
     <div
       ref={scrollerRef}
@@ -214,17 +230,16 @@ export function PackOpeningModal(props: {
       aria-modal="true"
       aria-label="Pack opening"
     >
-      {/* Stays mounted, so each new mask is a change screen readers hear. */}
+      {/* Stays mounted, so each new stage is a change screen readers hear. */}
       <p className="sr-only" role="status">
-        {revealed && results
-          ? revealAnnouncement(revealed, (revealIndex ?? 0) + 1, results.masks.length)
-          : ""}
+        {announced}
       </p>
 
       <div
         className="flex min-h-full items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]"
         onMouseDown={() => {
-          if (canClose) onClose();
+          // With the equip popup open, this press is for the popup.
+          if (canClose && !scrollerRef.current?.querySelector("[data-equip-popup]")) onClose();
         }}
       >
         <div
@@ -239,7 +254,11 @@ export function PackOpeningModal(props: {
                 tone="error"
                 message={actionErrorMessage}
                 actionLabel={onDismissActionError ? "Dismiss" : undefined}
-                onAction={onDismissActionError}
+                onAction={() => {
+                  // The button leaves with the notice.
+                  scrollerRef.current?.focus({ preventScroll: true });
+                  onDismissActionError?.();
+                }}
               />
             </div>
           )}
@@ -268,7 +287,7 @@ export function PackOpeningModal(props: {
                   priority
                   className="h-auto w-52 drop-shadow-art"
                 />
-                <p className="mt-6 text-slate-600">Opening your pack…</p>
+                <p className="mt-6 text-slate-600">{OPENING_LINE}</p>
               </div>
             )}
 
@@ -299,13 +318,14 @@ export function PackOpeningModal(props: {
             )}
 
             {showBoth && (
-              <div className="grid w-full grid-cols-1 items-start gap-4 md:grid-cols-2">
+              <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
                 {results?.masks.map((m, idx) => (
                   // A pack can hold the same mask twice, so position is part of the key.
                   <PackRevealCard
                     key={`${idx}-${m.mask_id}`}
                     item={m}
                     delayMs={idx * 150}
+                    alignWithEquip={Boolean(onEquip) && results.masks.some((x) => x.is_new)}
                     onEquip={onEquip}
                     equipping={equipping}
                     currentToaEquipped={currentToaEquipped}

@@ -2,7 +2,6 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { memo, useCallback, useMemo, useRef } from "react";
 import { SLOT_LABELS, slotLine } from "../../lib/labels";
 import type { EquipSlot, MePayload, StatusPayload } from "../../lib/types";
@@ -63,7 +62,6 @@ export function HomeClient({
   isGuest,
   tutorialCta,
 }: HomeClientProps) {
-  const router = useRouter();
   // Use hooks for real-time updates, but start with server data
   const {
     status,
@@ -90,7 +88,6 @@ export function HomeClient({
   const {
     opening,
     results,
-    revealedCount,
 
     packOverlayOpen,
     packOverlayStage,
@@ -223,7 +220,6 @@ export function HomeClient({
         open={packOverlayOpen}
         stage={packOverlayStage}
         results={results}
-        revealedCount={revealedCount}
         packsRemaining={packOverlayStage === "done" ? packsAvailable : 0}
         errorMessage={packError}
         actionErrorMessage={modalActionError}
@@ -237,10 +233,6 @@ export function HomeClient({
         onClose={closePackOverlay}
         onOpenNextPack={() => {
           openPack();
-        }}
-        onExitToCollection={() => {
-          closePackOverlay();
-          router.push("/collection");
         }}
         onAdvance={advanceToNextStage}
         currentToaEquipped={

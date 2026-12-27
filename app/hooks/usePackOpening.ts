@@ -6,6 +6,7 @@ import type { OpenResult } from "../../lib/types";
 import type { PackOverlayStage } from "../components/PackOpeningModal";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
+import { MIN_PACK_WAIT_MS } from "../lib/packTiming";
 import { maskImageUrl, preloadImages } from "../lib/preloadImages";
 
 export function usePackOpening(args: {
@@ -18,13 +19,11 @@ export function usePackOpening(args: {
 
   const [opening, setOpening] = useState(false);
   const [results, setResults] = useState<OpenResult | null>(null);
-  const [revealedCount, setRevealedCount] = useState(0);
 
   const [packOverlayOpen, setPackOverlayOpen] = useState(false);
   const [packOverlayStage, setPackOverlayStage] =
     useState<PackOverlayStage>("idle");
-  const [packOverlayAnimationDone, setPackOverlayAnimationDone] =
-    useState(false);
+  const [minWaitDone, setMinWaitDone] = useState(false);
   const packOverlayTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>(
     []
   );
@@ -42,8 +41,8 @@ export function usePackOpening(args: {
     toastTimeoutsRef.current = [];
     setPackOverlayOpen(false);
     setPackOverlayStage("idle");
-    setPackOverlayAnimationDone(false);
-    // Refresh user data after modal closes to avoid background updates during animation
+    setMinWaitDone(false);
+    // Refresh user data after modal closes to avoid background updates during the reveal
     refreshMe();
     // Invalidate Next.js router cache so next navigation gets fresh data
     router.refresh();
@@ -61,29 +60,12 @@ export function usePackOpening(args: {
     }
   }, [packOverlayStage]);
 
+  // Reveal once the masks are here and the pack has had its moment.
   useEffect(() => {
-    if (!results) {
-      setRevealedCount(0);
-    }
-  }, [results]);
-
-  useEffect(() => {
-    if (!packOverlayOpen) return;
-    if (!packOverlayAnimationDone) return;
-    if (!results) return;
+    if (!packOverlayOpen || !minWaitDone || !results) return;
     if (packOverlayStage !== "waiting") return;
-
-    const timeouts: Array<ReturnType<typeof setTimeout>> = [];
-
-    // Auto-show first mask after chest animation
-    timeouts.push(
-      setTimeout(() => {
-        setPackOverlayStage("revealing_first");
-      }, 250)
-    );
-
-    packOverlayTimeoutsRef.current.push(...timeouts);
-  }, [packOverlayAnimationDone, packOverlayOpen, packOverlayStage, results]);
+    setPackOverlayStage("revealing_first");
+  }, [minWaitDone, packOverlayOpen, packOverlayStage, results]);
 
   useEffect(() => {
     if (packOverlayStage === "revealing_both") {
@@ -113,23 +95,15 @@ export function usePackOpening(args: {
     toastTimeoutsRef.current = [];
 
     setPackOverlayOpen(true);
-    setPackOverlayStage("shaking");
-    setPackOverlayAnimationDone(false);
+    setPackOverlayStage("waiting");
+    setMinWaitDone(false);
 
     setOpening(true);
     setPackError(null);
     setResults(null);
-    setRevealedCount(0);
 
     packOverlayTimeoutsRef.current.push(
-      setTimeout(() => {
-        setPackOverlayStage("waiting");
-      }, 900)
-    );
-    packOverlayTimeoutsRef.current.push(
-      setTimeout(() => {
-        setPackOverlayAnimationDone(true);
-      }, 1250)
+      setTimeout(() => setMinWaitDone(true), MIN_PACK_WAIT_MS)
     );
 
     try {
@@ -161,11 +135,9 @@ export function usePackOpening(args: {
   return {
     opening,
     results,
-    revealedCount,
 
     packOverlayOpen,
     packOverlayStage,
-    packOverlayAnimationDone,
 
     packError,
     clearPackError,

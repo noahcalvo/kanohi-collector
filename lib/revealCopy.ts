@@ -3,6 +3,8 @@ import type { DrawResultItem } from "./types";
 
 // The words on a revealed mask.
 
+export const OPENING_LINE = "Opening your pack…";
+
 /** Null unless this pull unlocked a color. Gray comes with every mask. */
 export function newColorLabel(item: DrawResultItem): string | null {
   if (!item.was_color_new || item.color === "standard") return null;
@@ -20,4 +22,9 @@ export function revealAnnouncement(item: DrawResultItem, position: number, total
     .map((fact) => ` ${fact}.`)
     .join("");
   return `Mask ${position} of ${total}: ${item.name}, ${RARITY_LABELS[item.rarity]}.${facts}`;
+}
+
+/** For screen readers, when the final view appears. */
+export function packSummaryAnnouncement(items: DrawResultItem[]): string {
+  return `Your pack: ${items.map((i) => `${i.name}, ${RARITY_LABELS[i.rarity]}`).join("; ")}.`;
 }

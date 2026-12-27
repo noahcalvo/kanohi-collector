@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { SLOT_LABELS } from "../../lib/labels";
 import type { EquipSlot, DrawResultItem } from "../../lib/types";
 import { Button } from "./Button";
@@ -14,6 +14,7 @@ export default function EquipMaskPopup({
   above = false,
   canUnequip = false,
   disabled = false,
+  triggerRef,
 }: {
   item: DrawResultItem;
   equipping?: string | null;
@@ -42,6 +43,8 @@ export default function EquipMaskPopup({
   canUnequip?: boolean;
   /** Holds the choices while another write to the mask is in flight. */
   disabled?: boolean;
+  /** The button that toggles the popup; pressing it isn't a press outside. */
+  triggerRef: RefObject<HTMLElement>;
 }) {
   const popupRef = useRef<HTMLDivElement>(null);
   const busy = Boolean(equipping) || disabled;
@@ -49,17 +52,28 @@ export default function EquipMaskPopup({
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (equipping) return;
-      if (
-        popupRef.current &&
-        !popupRef.current.contains(event.target as Node)
-      ) {
+      const target = event.target as Node;
+      if (triggerRef.current?.contains(target)) return;
+      if (popupRef.current && !popupRef.current.contains(target)) {
         onClose();
       }
     }
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [equipping, onClose]);
+  }, [equipping, onClose, triggerRef]);
+
+  // Escape closes only the popup: stopped here, it never reaches a dialog's listener on window.
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      onClose();
+    }
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [onClose]);
 
   // The popup can be wider than its card, which may sit in a sideways row.
   useEffect(() => {
@@ -72,12 +86,13 @@ export default function EquipMaskPopup({
     <div
       ref={popupRef}
       data-popover-suppress="true"
+      data-equip-popup=""
       className={`absolute ${
         above ? "bottom-full mb-2" : "top-full mt-2"
       } left-1/2 -translate-x-1/2 bg-white rounded-xl shadow-float border border-slate-200 p-4 min-w-[252px] z-popover`}
     >
       <div className="text-xs font-semibold text-slate-700 mb-3 text-center">
-        Choose Slot
+        Choose a slot
       </div>
       {/* Clickable options */}
       <div className="grid grid-cols-2 gap-x-3 gap-y-1">

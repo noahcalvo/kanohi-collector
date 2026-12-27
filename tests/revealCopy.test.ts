@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newColorLabel, revealAnnouncement } from "../lib/revealCopy";
+import { newColorLabel, packSummaryAnnouncement, revealAnnouncement } from "../lib/revealCopy";
 import type { DrawResultItem } from "../lib/types";
 
 const item = (over: Partial<DrawResultItem> = {}): DrawResultItem => ({
@@ -43,5 +43,13 @@ describe("revealAnnouncement", () => {
     expect(revealAnnouncement(item({ essence_awarded: 50 }), 2, 2)).toBe(
       "Mask 2 of 2: Hau, Rare. +50 protodermis.",
     );
+  });
+});
+
+describe("packSummaryAnnouncement", () => {
+  it("names every mask in the final view", () => {
+    const masks = [item(), item({ name: "Kaukau", rarity: "COMMON" })];
+
+    expect(packSummaryAnnouncement(masks)).toBe("Your pack: Hau, Rare; Kaukau, Common.");
   });
 });

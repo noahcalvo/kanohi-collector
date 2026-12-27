@@ -134,7 +134,11 @@ export function ArtCard({
       <div
         tabIndex={0}
         onMouseMove={(e) => updateSuppressionFromTarget(e.target)}
-        onMouseLeave={() => setSuppressPopover(false)}
+        // Stays hidden while a control in the card keeps focus.
+        onMouseLeave={() => {
+          const active = document.activeElement;
+          updateSuppressionFromTarget(cardRef.current?.contains(active) ? active : null);
+        }}
         onFocusCapture={(e) => updateSuppressionFromTarget(e.target)}
         onBlurCapture={handleBlurCapture}
         onPointerDown={handlePointerDown}

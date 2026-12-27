@@ -26,7 +26,6 @@ export function PackOpeningModalLazy({
   open: boolean;
   stage: PackOverlayStage;
   results: OpenResult | null;
-  revealedCount: number;
   packsRemaining?: number;
   errorMessage?: string | null;
   actionErrorMessage?: string | null;
@@ -42,7 +41,6 @@ export function PackOpeningModalLazy({
   equipping?: string | null;
   onClose: () => void;
   onOpenNextPack?: () => void;
-  onExitToCollection?: () => void;
   onAdvance?: () => void;
   currentToaEquipped?: {
     maskId: string;

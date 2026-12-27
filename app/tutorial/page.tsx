@@ -9,6 +9,7 @@ import type { PackOverlayStage } from "@/app/components/PackOpeningModal";
 import { useReturnFocus } from "@/app/hooks/useReturnFocus";
 import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
+import { MIN_PACK_WAIT_MS } from "@/app/lib/packTiming";
 import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
 import { ClaimGreatMaskSection } from "@/app/tutorial/components/ClaimGreatMaskSection";
 import { CreateAccountSection } from "@/app/tutorial/components/CreateAccountSection";
@@ -67,8 +68,7 @@ export default function TutorialPage() {
   const [packOverlayOpen, setPackOverlayOpen] = useState(false);
   const [packOverlayStage, setPackOverlayStage] =
     useState<PackOverlayStage>("idle");
-  const [packOverlayAnimationDone, setPackOverlayAnimationDone] =
-    useState(false);
+  const [minWaitDone, setMinWaitDone] = useState(false);
   const [packResults, setPackResults] = useState<OpenResult | null>(null);
   const packOverlayTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>(
     [],
@@ -204,7 +204,7 @@ export default function TutorialPage() {
     packOverlayTimeoutsRef.current = [];
     setPackOverlayOpen(false);
     setPackOverlayStage("idle");
-    setPackOverlayAnimationDone(false);
+    setMinWaitDone(false);
   }, []);
 
   // The player can only close once the reveal is over or has failed.
@@ -227,14 +227,12 @@ export default function TutorialPage() {
     }
   }, [packOverlayStage]);
 
+  // Reveal once the masks are here and the pack has had its moment.
   useEffect(() => {
-    if (!packOverlayOpen) return;
-    if (!packOverlayAnimationDone) return;
-    if (!packResults) return;
+    if (!packOverlayOpen || !minWaitDone || !packResults) return;
     if (packOverlayStage !== "waiting") return;
-    const t = setTimeout(() => setPackOverlayStage("revealing_first"), 250);
-    packOverlayTimeoutsRef.current.push(t);
-  }, [packOverlayAnimationDone, packOverlayOpen, packOverlayStage, packResults]);
+    setPackOverlayStage("revealing_first");
+  }, [minWaitDone, packOverlayOpen, packOverlayStage, packResults]);
 
   const openStarterPack = useCallback(async () => {
     if (packOverlayOpen) return;
@@ -247,14 +245,11 @@ export default function TutorialPage() {
     setPackResults(null);
 
     setPackOverlayOpen(true);
-    setPackOverlayStage("shaking");
-    setPackOverlayAnimationDone(false);
+    setPackOverlayStage("waiting");
+    setMinWaitDone(false);
 
     packOverlayTimeoutsRef.current.push(
-      setTimeout(() => setPackOverlayStage("waiting"), 900),
-    );
-    packOverlayTimeoutsRef.current.push(
-      setTimeout(() => setPackOverlayAnimationDone(true), 1250),
+      setTimeout(() => setMinWaitDone(true), MIN_PACK_WAIT_MS),
     );
 
     let data: { opened: boolean; results: OpenResult | null };
@@ -349,7 +344,6 @@ export default function TutorialPage() {
         open={packOverlayOpen}
         stage={packOverlayStage}
         results={packResults}
-        revealedCount={0}
         errorMessage={error}
         onClose={closePackOverlay}
         onAdvance={advancePackOverlay}
@@ -361,7 +355,8 @@ export default function TutorialPage() {
           tabIndex={-1}
           className="mx-auto w-full max-w-2xl space-y-6 rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
         >
-          {error && (
+          {/* The open dialog reports its own errors. */}
+          {error && !packOverlayOpen && (
             <div>
               <InlineNotice
                 tone="error"

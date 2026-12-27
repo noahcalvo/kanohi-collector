@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import type { DrawResultItem, EquipSlot } from "../../lib/types";
+import { useEquipPopup } from "../hooks/useEquipPopup";
 import { useTapGuard } from "../hooks/useTapGuard";
 import { Button } from "./Button";
 import EquipMaskPopup from "./EquipMaskPopup";
@@ -13,6 +13,8 @@ export function PackRevealCard(props: {
   item: DrawResultItem;
   /** Milliseconds before the card fades in. */
   delayMs?: number;
+  /** Another card has an equip button: keep its space so the levels line up. */
+  alignWithEquip?: boolean;
   onEquip?: (
     maskId: string,
     slot: EquipSlot,
@@ -34,7 +36,7 @@ export function PackRevealCard(props: {
   } | null;
 }) {
   const { item, delayMs = 0, onEquip, equipping } = props;
-  const [showEquipPopup, setShowEquipPopup] = useState(false);
+  const equipPopup = useEquipPopup(Boolean(equipping));
   const equipTapGuard = useTapGuard();
 
   return (
@@ -42,7 +44,7 @@ export function PackRevealCard(props: {
       className={
         "relative flex animate-reveal-in flex-col items-center gap-3 rounded-3xl bg-white/80 p-5 text-center shadow-float motion-reduce:animate-reveal-fade" +
         // The fade makes each card its own layer; lift this one so its popup clears the next.
-        (showEquipPopup ? " z-popover" : "")
+        (equipPopup.open ? " z-popover" : "")
       }
       style={{ animationDelay: `${delayMs}ms` }}
     >
@@ -50,36 +52,44 @@ export function PackRevealCard(props: {
       <h3 className="text-lg font-semibold tracking-tight text-slate-900">{item.name}</h3>
       <RarityPill rarity={item.rarity} />
       <NewBadges item={item} />
-      <ProtodermisProgressBar item={item} />
+      {/* Pinned to the bottom, so cards of different content line up. */}
+      <div className="mt-auto flex w-full flex-col items-center gap-3">
+        <ProtodermisProgressBar item={item} />
 
-      {onEquip && item.is_new && (
-        <div className="relative">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setShowEquipPopup(!showEquipPopup)}
-            onClickCapture={equipTapGuard.onClickCapture}
-            onPointerDown={equipTapGuard.onPointerDown}
-            onPointerMove={equipTapGuard.onPointerMove}
-            onPointerCancel={equipTapGuard.onPointerCancel}
-            disabled={Boolean(equipping)}
-          >
-            {equipping ? "Equipping…" : "Equip mask"}
-          </Button>
+        {onEquip && item.is_new ? (
+          <div className="relative">
+            <Button
+              ref={equipPopup.triggerRef}
+              variant="secondary"
+              size="sm"
+              onClick={equipPopup.toggle}
+              onClickCapture={equipTapGuard.onClickCapture}
+              onPointerDown={equipTapGuard.onPointerDown}
+              onPointerMove={equipTapGuard.onPointerMove}
+              onPointerCancel={equipTapGuard.onPointerCancel}
+              disabled={Boolean(equipping)}
+            >
+              {equipping ? "Equipping…" : "Equip mask"}
+            </Button>
 
-          {showEquipPopup && (
-            <EquipMaskPopup
-              item={item}
-              equipping={equipping}
-              onEquip={onEquip}
-              onClose={() => setShowEquipPopup(false)}
-              currentToaEquipped={props.currentToaEquipped}
-              currentTuragaEquipped={props.currentTuragaEquipped}
-              above
-            />
-          )}
-        </div>
-      )}
+            {equipPopup.open && (
+              <EquipMaskPopup
+                item={item}
+                equipping={equipping}
+                onEquip={onEquip}
+                onClose={equipPopup.close}
+                triggerRef={equipPopup.triggerRef}
+                currentToaEquipped={props.currentToaEquipped}
+                currentTuragaEquipped={props.currentTuragaEquipped}
+                above
+              />
+            )}
+          </div>
+        ) : (
+          // Only side by side is there a neighbour to line up with.
+          props.alignWithEquip && <div aria-hidden="true" className="hidden h-9 md:block" />
+        )}
+      </div>
     </div>
   );
 }

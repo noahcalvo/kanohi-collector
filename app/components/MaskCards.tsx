@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   getBuffDescription,
   computeMaskBuffValue,
@@ -13,6 +12,7 @@ import { BUFF_LABELS, SLOT_LABELS, colorLabel, slotLine } from "../../lib/labels
 import { colorToSendOnEquip, selectableColors } from "../../lib/maskColors";
 import type { BuffType, EquipSlot, Rarity } from "../../lib/types";
 import type { CollectionMask, DrawResultItem, PublicUserMask } from "../../lib/types";
+import { useEquipPopup } from "../hooks/useEquipPopup";
 import { useTapGuard } from "../hooks/useTapGuard";
 import { ArtCard } from "./ArtCard";
 import { Button } from "./Button";
@@ -235,9 +235,9 @@ export function CollectionMaskCard({
     offsetY?: number;
   } | null;
 }) {
-  const [showEquipPopup, setShowEquipPopup] = useState(false);
   const equipTapGuard = useTapGuard();
   const busy = Boolean(equipping) || Boolean(changing);
+  const equipPopup = useEquipPopup(busy);
   const equipped = mask.equipped_slot !== "NONE";
   const equipLabel = equipped ? "Change or unequip" : "Equip mask";
   // `equipping` is "<maskId>-<slot>"; only this card reports progress.
@@ -327,10 +327,11 @@ export function CollectionMaskCard({
       {/* Equip button */}
       <div className="mt-3 relative">
         <Button
+          ref={equipPopup.triggerRef}
           variant={equipped ? "secondary" : "primary"}
           size="sm"
           className="w-full"
-          onClick={() => setShowEquipPopup(!showEquipPopup)}
+          onClick={equipPopup.toggle}
           onClickCapture={equipTapGuard.onClickCapture}
           onPointerDown={equipTapGuard.onPointerDown}
           onPointerMove={equipTapGuard.onPointerMove}
@@ -340,7 +341,7 @@ export function CollectionMaskCard({
           {equippingThis ? progressLabel : equipLabel}
         </Button>
 
-        {showEquipPopup && (
+        {equipPopup.open && (
           <EquipMaskPopup
             item={
               {
@@ -354,7 +355,8 @@ export function CollectionMaskCard({
             equipping={equipping}
             disabled={Boolean(changing)}
             onEquip={onEquip}
-            onClose={() => setShowEquipPopup(false)}
+            onClose={equipPopup.close}
+            triggerRef={equipPopup.triggerRef}
             currentToaEquipped={currentToaEquipped}
             currentTuragaEquipped={currentTuragaEquipped}
             above={true}
