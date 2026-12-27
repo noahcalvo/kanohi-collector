@@ -24,13 +24,13 @@ function ColorPicker({
   colors,
   currentColor,
   onSelectColor,
-  disabled,
+  busy,
 }: {
   maskId: string;
   colors: string[];
   currentColor: string;
   onSelectColor: (maskId: string, color: string) => void;
-  disabled: boolean;
+  busy: boolean;
 }) {
   return (
     <div className="flex flex-wrap justify-center gap-1">
@@ -45,10 +45,11 @@ function ColorPicker({
           }}
           onClick={(e) => {
             e.stopPropagation();
-            onSelectColor(maskId, color);
+            if (!busy) onSelectColor(maskId, color);
           }}
-          disabled={disabled}
-          className="group/swatch flex h-10 w-10 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+          // Not disabled: that drops the focus of the swatch just picked.
+          aria-disabled={busy || undefined}
+          className="group/swatch flex h-10 w-10 items-center justify-center rounded-full aria-disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
           title={colorLabel(color)}
           aria-label={colorLabel(color)}
           aria-pressed={currentColor === color}
@@ -170,7 +171,7 @@ export function EquippedMaskCard({
               colors={selectableColors({ rarity, unlocked_colors: mask.unlocked_colors })}
               currentColor={displayColor}
               onSelectColor={onChangeColor ?? (() => {})}
-              disabled={Boolean(changing)}
+              busy={Boolean(changing)}
             />
           </div>
         </div>
@@ -322,7 +323,7 @@ export function CollectionMaskCard({
           colors={selectableColors(mask)}
           currentColor={displayColor}
           onSelectColor={onChangeColor ?? (() => {})}
-          disabled={busy}
+          busy={busy}
         />
       </div>
 

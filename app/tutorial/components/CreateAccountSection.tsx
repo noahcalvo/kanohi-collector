@@ -13,7 +13,7 @@ export function CreateAccountSection(props: {
     return (
       <TutorialPanel title="All set.">
         <p>You’re signed in, so we’ll skip account setup.</p>
-        <Button size="lg" className="w-full" onClick={props.onAdvance} disabled={props.advancing}>
+        <Button size="lg" className="w-full" onClick={props.onAdvance} busy={props.advancing}>
           {props.advancing ? "Continuing…" : "Continue"}
         </Button>
       </TutorialPanel>
@@ -35,7 +35,7 @@ export function CreateAccountSection(props: {
           size="lg"
           className="w-full"
           onClick={props.onAdvance}
-          disabled={props.advancing}
+          busy={props.advancing}
         >
           {props.advancing ? "Continuing…" : "Not now"}
         </Button>

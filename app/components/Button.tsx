@@ -27,7 +27,7 @@ const SIZE_CLASSES: Record<Size, string> = {
 export function buttonClasses({ variant = "primary", size = "md", className }: ButtonStyle = {}): string {
   return [
     VARIANT_CLASSES[variant],
-    "inline-flex items-center justify-center text-center disabled:cursor-default disabled:opacity-60",
+    "inline-flex items-center justify-center text-center disabled:cursor-default disabled:opacity-60 aria-disabled:cursor-default aria-disabled:opacity-60",
     SIZE_CLASSES[size],
     className,
   ]
@@ -35,11 +35,23 @@ export function buttonClasses({ variant = "primary", size = "md", className }: B
     .join(" ");
 }
 
-export const Button = forwardRef<
-  HTMLButtonElement,
-  ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyle
->(function Button({ variant, size, className, type = "button", ...props }, ref) {
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonStyle {
+  /** Ignores presses for now. Unlike `disabled`, it keeps focus where it is. */
+  busy?: boolean;
+}
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant, size, className, type = "button", busy = false, onClick, ...props },
+  ref,
+) {
   return (
-    <button {...props} ref={ref} type={type} className={buttonClasses({ variant, size, className })} />
+    <button
+      {...props}
+      ref={ref}
+      type={type}
+      aria-disabled={busy || undefined}
+      onClick={busy ? undefined : onClick}
+      className={buttonClasses({ variant, size, className })}
+    />
   );
 });

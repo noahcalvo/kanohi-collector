@@ -145,7 +145,7 @@ export function ClaimGreatMaskSection(props: {
       </ul>
 
       {props.reviewMode && (
-        <Button size="lg" className="mt-8" onClick={props.onAdvance} disabled={props.advancing}>
+        <Button size="lg" className="mt-8" onClick={props.onAdvance} busy={props.advancing}>
           {props.advancing ? "Continuing…" : "Continue"}
         </Button>
       )}

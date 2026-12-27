@@ -237,17 +237,17 @@ export function TutorialSlideshow(props: {
           <Button
             ref={backRef}
             variant="quiet"
-            className={safeIndex === 0 ? "invisible" : waiting ? "opacity-60" : undefined}
-            aria-disabled={waiting}
+            className={safeIndex === 0 ? "invisible" : undefined}
+            busy={waiting}
             onClick={() => act("back")}
           >
             Back
           </Button>
-          {/* aria-disabled, not disabled, so focus stays here while the step saves. */}
+          {/* busy, not disabled, so focus stays here while the step saves. */}
           <Button
             ref={continueRef}
-            className={`flex-1 whitespace-nowrap ${waiting ? "opacity-60" : ""}`}
-            aria-disabled={waiting}
+            className="flex-1 whitespace-nowrap"
+            busy={waiting}
             onClick={() => act("next")}
           >
             {waiting ? "Continuing…" : (isLast && props.copy.finalCta) || "Continue"}
