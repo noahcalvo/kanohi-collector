@@ -23,6 +23,22 @@ const config: Config = {
       animation: {
         "chest-shake": "chest-shake 650ms ease-in-out 2",
       },
+      // Page content, then popovers, the bottom nav, full screens, dialogs, veils.
+      zIndex: {
+        raised: "10",
+        popover: "50",
+        nav: "100",
+        screen: "200",
+        dialog: "300",
+        veil: "400",
+      },
+      boxShadow: {
+        soft: "0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.06)",
+        float: "0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 40px rgba(15, 23, 42, 0.1)",
+      },
+      dropShadow: {
+        art: ["0 10px 18px rgba(15, 23, 42, 0.16)", "0 4px 6px rgba(15, 23, 42, 0.1)"],
+      },
       fontFamily: {
         "voya-nui": ["var(--font-voya-nui)"],
       },
