@@ -1,6 +1,7 @@
 import Image from "next/image";
 import React, { memo } from "react";
 import { colorToHex } from "../../lib/colors";
+import { maskImageUrl } from "../lib/preloadImages";
 
 interface ColoredMaskProps {
   maskId: string;
@@ -31,7 +32,7 @@ export const ColoredMask = memo(function ColoredMask({
   style = {},
   priority = false,
 }: ColoredMaskProps) {
-  const imagePath = `/masks/${maskId}.png`;
+  const imagePath = maskImageUrl(maskId);
   const hexColor = colorToHex(color);
   const isTransparent = transparent;
 
@@ -61,7 +62,7 @@ export const ColoredMask = memo(function ColoredMask({
         src={imagePath}
         alt={alt}
         fill
-        sizes="(max-width: 768px) 128px, 256px"
+        unoptimized
         className="absolute inset-0 w-full h-full object-contain"
         priority={priority}
         loading={priority ? undefined : "lazy"}

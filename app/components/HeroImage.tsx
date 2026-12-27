@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
+import { maskImageUrl } from "../lib/preloadImages";
 import { ColoredMask } from "./ColoredMask";
 
 function heroSrc(maskId: string): string | null {
@@ -32,7 +33,7 @@ export function HeroImage({
 
   const src = useMemo(() => heroSrc(maskId), [maskId]);
 
-  const maskPngSrc = useMemo(() => `/masks/${maskId}.png`, [maskId]);
+  const maskPngSrc = useMemo(() => maskImageUrl(maskId), [maskId]);
 
   // If color is provided, use ColoredMask component
   if (color) {
@@ -61,6 +62,7 @@ export function HeroImage({
           src={maskPngSrc}
           alt=""
           fill
+          unoptimized
           className="absolute inset-0 opacity-0 pointer-events-none"
           draggable={false}
           priority={false}

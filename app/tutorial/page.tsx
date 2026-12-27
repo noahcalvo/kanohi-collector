@@ -7,6 +7,7 @@ import { PackOpeningModal } from "@/app/components/PackOpeningModal";
 import type { PackOverlayStage } from "@/app/components/PackOpeningModal";
 import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
+import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
 import { ClaimGreatMaskSection } from "@/app/tutorial/components/ClaimGreatMaskSection";
 import { CreateAccountSection } from "@/app/tutorial/components/CreateAccountSection";
 import { OpenStarterPackSection } from "@/app/tutorial/components/OpenStarterPackSection";
@@ -238,6 +239,9 @@ export default function TutorialPage() {
       await advance();
       return;
     }
+    await preloadImages(
+      data.results.masks.map((m) => maskImageUrl(m.mask_id)),
+    );
     setPackResults(data.results);
     await refresh();
     setOpeningStarterPack(false);

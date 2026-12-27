@@ -1,5 +1,6 @@
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
+import { maskImageUrl } from "../lib/preloadImages";
 import { ColoredMask } from "./ColoredMask";
 
 interface ColoredMaskWithGlowProps {
@@ -21,7 +22,7 @@ export function ColoredMaskWithGlow({
   transparent,
 }: ColoredMaskWithGlowProps) {
   const [maskReady, setMaskReady] = useState(false);
-  const maskPngSrc = useMemo(() => `/masks/${maskId}.png`, [maskId]);
+  const maskPngSrc = useMemo(() => maskImageUrl(maskId), [maskId]);
 
   return (
     <div
@@ -39,6 +40,7 @@ export function ColoredMaskWithGlow({
         src={maskPngSrc}
         alt=""
         fill
+        unoptimized
         className="absolute inset-0 opacity-0 pointer-events-none"
         draggable={false}
         priority={false}

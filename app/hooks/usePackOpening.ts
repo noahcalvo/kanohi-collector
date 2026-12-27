@@ -6,6 +6,7 @@ import type { OpenResult } from "../../lib/types";
 import type { PackOverlayStage } from "../components/PackOpeningModal";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
+import { maskImageUrl, preloadImages } from "../lib/preloadImages";
 
 export function usePackOpening(args: {
   packReady: boolean;
@@ -156,6 +157,7 @@ export function usePackOpening(args: {
           client_request_id: crypto.randomUUID(),
         }),
       });
+      await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id)));
       setResults(data);
       refreshStatus();
       // Don't call router.refresh() here - it can cause the page to remount in stale PWA sessions,
