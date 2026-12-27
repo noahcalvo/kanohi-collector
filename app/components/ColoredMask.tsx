@@ -9,7 +9,6 @@ interface ColoredMaskProps {
   className?: string;
   alt?: string;
   transparent?: boolean;
-  withShading?: boolean;
   style?: React.CSSProperties;
   priority?: boolean;
 }
@@ -43,7 +42,6 @@ export const ColoredMask = memo(function ColoredMask({
   className = "",
   alt = "Mask",
   transparent = false,
-  withShading = false,
   style = {},
   priority = false,
 }: ColoredMaskProps) {
@@ -84,32 +82,6 @@ export const ColoredMask = memo(function ColoredMask({
           mixBlendMode: "multiply",
         }}
       />
-
-      {withShading && (
-        <>
-          {/* Highlight layer - top-left highlight */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 60%)",
-              mixBlendMode: "soft-light",
-              pointerEvents: "none",
-            }}
-          />
-
-          {/* Shadow layer - bottom-right shadow */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse at 70% 70%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.5) 100%)",
-              mixBlendMode: "multiply",
-              pointerEvents: "none",
-            }}
-          />
-        </>
-      )}
     </div>
   );
 });

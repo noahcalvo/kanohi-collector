@@ -27,7 +27,6 @@ export function usePackOpening(args: {
   const packOverlayTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>(
     []
   );
-  const toastTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
   const [packError, setPackError] = useState<string | null>(null);
   // Outlives the dialog, so opening again after a lost answer shows that same pack.
@@ -39,8 +38,6 @@ export function usePackOpening(args: {
     if (!canClose) return;
     packOverlayTimeoutsRef.current.forEach(clearTimeout);
     packOverlayTimeoutsRef.current = [];
-    toastTimeoutsRef.current.forEach(clearTimeout);
-    toastTimeoutsRef.current = [];
     setPackOverlayOpen(false);
     setPackOverlayStage("idle");
     setMinWaitDone(false);
@@ -82,8 +79,6 @@ export function usePackOpening(args: {
     return () => {
       packOverlayTimeoutsRef.current.forEach(clearTimeout);
       packOverlayTimeoutsRef.current = [];
-      toastTimeoutsRef.current.forEach(clearTimeout);
-      toastTimeoutsRef.current = [];
     };
   }, []);
 
@@ -95,8 +90,6 @@ export function usePackOpening(args: {
     // Reset overlay + timers.
     packOverlayTimeoutsRef.current.forEach(clearTimeout);
     packOverlayTimeoutsRef.current = [];
-    toastTimeoutsRef.current.forEach(clearTimeout);
-    toastTimeoutsRef.current = [];
 
     setPackOverlayOpen(true);
     setPackOverlayStage("waiting");

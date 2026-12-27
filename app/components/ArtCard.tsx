@@ -8,14 +8,12 @@ export function ArtCard({
   badge,
   popover,
   children,
-  visible = true,
 }: {
   /** Accessible name of the focusable card. */
   label: string;
   badge?: ReactNode;
   popover: ReactNode;
   children: ReactNode;
-  visible?: boolean;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -154,12 +152,7 @@ export function ArtCard({
   return (
     <div
       ref={cardRef}
-      className={
-        "relative h-full z-0 hover:z-popover focus-within:z-popover transition-all duration-500 ease-out " +
-        (visible
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-2 pointer-events-none")
-      }
+      className="relative h-full z-0 hover:z-popover focus-within:z-popover transition-all duration-500 ease-out"
     >
       <div
         tabIndex={0}
