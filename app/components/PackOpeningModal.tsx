@@ -237,9 +237,12 @@ export function PackOpeningModal(props: {
 
       <div
         className="flex min-h-full items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]"
-        onMouseDown={() => {
+        onMouseDown={(e) => {
           // With the equip popup open, this press is for the popup.
-          if (canClose && !scrollerRef.current?.querySelector("[data-equip-popup]")) onClose();
+          if (!canClose || scrollerRef.current?.querySelector("[data-equip-popup]")) return;
+          // The press's own focus move would run after focus is returned, leaving it on body.
+          e.preventDefault();
+          onClose();
         }}
       >
         <div

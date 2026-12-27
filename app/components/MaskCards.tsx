@@ -137,6 +137,7 @@ export function EquippedMaskCard({
   const displayColor = pendingColor ?? mask.equipped_color;
   return (
     <ArtCard
+      label={`${displayName}, ${slotLine(mask.equipped_slot)}`}
       popover={
         <div className="px-8 pt-0 w-full">
           <div className="text-base font-semibold text-slate-900">
@@ -256,6 +257,7 @@ export function CollectionMaskCard({
 
   return (
     <ArtCard
+      label={mask.name}
       badge={
         equipped ? (
           <div className="absolute right-4 top-4 text-[11px] font-semibold text-emerald-700 border border-emerald-200/70 bg-emerald-50/80 px-2 py-0.5 rounded-full">

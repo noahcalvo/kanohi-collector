@@ -4,11 +4,14 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { isInteractiveTarget } from "../lib/interactiveTarget";
 
 export function ArtCard({
+  label,
   badge,
   popover,
   children,
   visible = true,
 }: {
+  /** Accessible name of the focusable card. */
+  label: string;
   badge?: ReactNode;
   popover: ReactNode;
   children: ReactNode;
@@ -21,6 +24,8 @@ export function ArtCard({
   const [touchPopoverOpen, setTouchPopoverOpen] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchMovedRef = useRef(false);
+  // A tap just opened the panel; the click it is about to send must go nowhere.
+  const swallowClickRef = useRef(false);
 
   const isSuppressedTarget = useCallback((target: EventTarget | null) => {
     const targetNode = target instanceof Node ? target : null;
@@ -42,6 +47,27 @@ export function ArtCard({
     [isSuppressedTarget],
   );
 
+  const handleFocusCapture = useCallback(
+    (e: React.FocusEvent) => {
+      // Keyboard focus leaves touch mode, so that focus opens the panel again.
+      if (e.target.matches(":focus-visible")) {
+        setTouchMode(false);
+        setTouchPopoverOpen(false);
+      }
+      updateSuppressionFromTarget(e.target);
+    },
+    [updateSuppressionFromTarget],
+  );
+
+  const handleClickCapture = useCallback((e: React.MouseEvent) => {
+    const swallow = swallowClickRef.current;
+    swallowClickRef.current = false;
+    // A click made by the keyboard has no click count.
+    if (!swallow || e.detail === 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, []);
+
   const handleBlurCapture = useCallback(() => {
     // Wait for focus to settle, then re-check where it landed.
     queueMicrotask(() => {
@@ -52,6 +78,7 @@ export function ArtCard({
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent) => {
+      swallowClickRef.current = false;
       // Update suppression immediately (important for mouse clicks, not just hover).
       updateSuppressionFromTarget(e.target);
 
@@ -92,9 +119,12 @@ export function ArtCard({
       const targetNode = e.target instanceof Node ? e.target : null;
       if (targetNode && popoverRef.current?.contains(targetNode)) return;
 
-      setTouchPopoverOpen((v) => !v);
+      // The panel takes pointer events before the tap's click is dispatched, so
+      // that click could land on a link or swatch that appeared under the finger.
+      swallowClickRef.current = !touchPopoverOpen;
+      setTouchPopoverOpen(!touchPopoverOpen);
     },
-    [isSuppressedTarget],
+    [isSuppressedTarget, touchPopoverOpen],
   );
 
   useEffect(() => {
@@ -133,21 +163,24 @@ export function ArtCard({
     >
       <div
         tabIndex={0}
+        role="group"
+        aria-label={label}
         onMouseMove={(e) => updateSuppressionFromTarget(e.target)}
         // Stays hidden while a control in the card keeps focus.
         onMouseLeave={() => {
           const active = document.activeElement;
           updateSuppressionFromTarget(cardRef.current?.contains(active) ? active : null);
         }}
-        onFocusCapture={(e) => updateSuppressionFromTarget(e.target)}
+        onFocusCapture={handleFocusCapture}
         onBlurCapture={handleBlurCapture}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
+        onClickCapture={handleClickCapture}
         style={touchMode ? { touchAction: "pan-x pan-y" } : undefined}
         className={
-          "group relative h-full z-0 hover:z-popover rounded-3xl p-5 bg-white/60 shadow-soft transition-all duration-300 ease-out hover:shadow-float hover:-translate-y-0.5" +
+          "group relative h-full z-0 hover:z-popover rounded-3xl p-5 bg-white/60 shadow-soft transition-all duration-300 ease-out hover:shadow-float hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60" +
           (touchMode
             ? ""
             : " focus-within:z-popover focus-within:shadow-float focus-within:-translate-y-0.5")

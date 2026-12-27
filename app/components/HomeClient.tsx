@@ -28,6 +28,7 @@ interface HomeClientProps {
 // Memoized empty slot card component for better performance
 const EmptySlotCard = memo(({ slot }: { slot: "TOA" | "TURAGA" }) => (
   <ArtCard
+    label={`${SLOT_LABELS[slot]} slot, empty`}
     popover={
       <div className="w-full px-4 text-center">
         <div className="text-sm font-semibold text-slate-900">
