@@ -11,6 +11,7 @@ import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
 import { MIN_PACK_WAIT_MS } from "@/app/lib/packTiming";
 import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
+import { startSave, trackPage } from "@/app/lib/savedChanges";
 import { ClaimGreatMaskSection } from "@/app/tutorial/components/ClaimGreatMaskSection";
 import { CreateAccountSection } from "@/app/tutorial/components/CreateAccountSection";
 import { OpenStarterPackSection } from "@/app/tutorial/components/OpenStarterPackSection";
@@ -81,6 +82,9 @@ export default function TutorialPage() {
   const effectiveStep = progress?.effective_step ?? "INTRO_BIONICLE";
   const isGuest = Boolean(progress?.is_guest);
   const reviewMode = Boolean(progress?.review_mode);
+
+  // So Home can tell that data it asks for after this holds the rewards.
+  useEffect(() => trackPage({}, () => {}), []);
 
   const didCompleteRef = useRef(false);
 
@@ -184,12 +188,14 @@ export default function TutorialPage() {
   const claimMask = useCallback(
     async (maskId: string): Promise<string | null> => {
       setError(null);
+      const markSaved = startSave();
       try {
         await fetchJson("/api/tutorial/claim-rare-mask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ selection: { maskId } }),
         });
+        markSaved();
       } catch (err) {
         return formatApiErrorMessage(err, "Could not claim mask");
       }
@@ -252,6 +258,7 @@ export default function TutorialPage() {
       setTimeout(() => setMinWaitDone(true), MIN_PACK_WAIT_MS),
     );
 
+    const markSaved = startSave();
     let data: { opened: boolean; results: OpenResult | null };
     try {
       data = await fetchJson("/api/tutorial/open-starter-pack", {
@@ -259,6 +266,7 @@ export default function TutorialPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
       });
+      markSaved();
     } catch (err) {
       // A quick failure must not be overwritten by the pending stage timers.
       packOverlayTimeoutsRef.current.forEach(clearTimeout);

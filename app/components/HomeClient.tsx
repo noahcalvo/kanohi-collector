@@ -17,6 +17,7 @@ import { useEquipMask } from "../hooks/useEquipMask";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
 import { useStatus } from "../hooks/useStatus";
+import HomeLoading from "../loading";
 
 interface HomeClientProps {
   initialStatus: StatusPayload;
@@ -66,6 +67,7 @@ export function HomeClient({
   // Use hooks for real-time updates, but start with server data
   const {
     status,
+    outdated: statusOutdated,
     refreshStatus,
     loading: statusLoading,
     error: statusError,
@@ -73,6 +75,7 @@ export function HomeClient({
   } = useStatus({ initialStatus });
   const {
     me,
+    outdated: meOutdated,
     refreshMe,
     applyColor,
     loading: meLoading,
@@ -213,6 +216,8 @@ export function HomeClient({
     currentMe?.equipped.find((m) => m.equipped_slot === "TOA") ?? null;
   const equippedTuraga =
     currentMe?.equipped.find((m) => m.equipped_slot === "TURAGA") ?? null;
+
+  if (meOutdated || statusOutdated) return <HomeLoading />;
 
   return (
     <div className="">

@@ -8,6 +8,7 @@ import { InlineNotice } from "../../components/InlineNotice";
 import { useColorPicker } from "../../hooks/useColorPicker";
 import { useEquipMask } from "../../hooks/useEquipMask";
 import { useMe } from "../../hooks/useMe";
+import CollectionLoading from "../loading";
 import { Album } from "./Album";
 import FullCollectionSection from "./FullCollection";
 import { GenerationSection } from "./GenerationSection";
@@ -24,6 +25,7 @@ export function CollectionClient({
   // Use the hook to get real-time updates, but start with server data
   const {
     me,
+    outdated,
     refreshMe,
     applyColor,
     loading: meLoading,
@@ -145,6 +147,8 @@ export function CollectionClient({
   }, [allMasks]);
 
   const rarityOrder: Rarity[] = ["MYTHIC", "RARE", "COMMON"];
+
+  if (outdated) return <CollectionLoading />;
 
   return (
     <div className="space-y-6">

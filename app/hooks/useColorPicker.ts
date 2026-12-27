@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
+import { startSave } from "../lib/savedChanges";
 
 export function useColorPicker(args: {
   refreshMe: () => Promise<void> | void;
@@ -11,7 +11,6 @@ export function useColorPicker(args: {
   onSaved: (maskId: string, color: string) => void;
 }) {
   const { refreshMe, onSaved } = args;
-  const router = useRouter();
 
   // The pick being saved, so screens can show it before the server confirms.
   const [pending, setPending] = useState<{ maskId: string; color: string } | null>(null);
@@ -27,6 +26,7 @@ export function useColorPicker(args: {
       if (changing) return;
       setPending({ maskId, color });
       setChangeError(null);
+      const markSaved = startSave();
 
       try {
         const saved = await fetchJson<{ equipped_color: string }>(`/api/mask/${maskId}/color`, {
@@ -34,17 +34,16 @@ export function useColorPicker(args: {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ color }),
         });
+        markSaved();
         onSaved(maskId, saved.equipped_color);
-        // Refresh local state and invalidate Next.js router cache
         await refreshMe();
-        router.refresh(); // Invalidate server component cache for next navigation
       } catch (err) {
         setChangeError(formatApiErrorMessage(err));
       } finally {
         setPending(null);
       }
     },
-    [changing, onSaved, refreshMe, router],
+    [changing, onSaved, refreshMe],
   );
 
   return { changeColor, changing, pending, changeError, clearChangeError };

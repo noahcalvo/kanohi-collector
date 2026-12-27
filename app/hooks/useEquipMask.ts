@@ -1,14 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import type { EquipSlot } from "../../lib/types";
 import { formatApiErrorMessage } from "../lib/errors";
 import { ApiError, fetchJson } from "../lib/fetchJson";
+import { startSave } from "../lib/savedChanges";
 
 export function useEquipMask(args: { refreshMe: () => Promise<void> | void }) {
   const { refreshMe } = args;
-  const router = useRouter();
 
   const [equipping, setEquipping] = useState<string | null>(null);
   const [equipError, setEquipError] = useState<string | null>(null);
@@ -29,6 +28,7 @@ export function useEquipMask(args: { refreshMe: () => Promise<void> | void }) {
       if (equipping) return;
       setEquipping(equipLabel(maskId, slot));
       setEquipError(null);
+      const markSaved = startSave();
 
       const tryEquip = async (confirmPackTrim: boolean) => {
         await fetchJson(`/api/mask/${maskId}/equip`, {
@@ -39,6 +39,7 @@ export function useEquipMask(args: { refreshMe: () => Promise<void> | void }) {
             ...(confirmPackTrim ? { confirm_pack_trim: true } : {}),
           }),
         });
+        markSaved();
       };
 
       try {
@@ -49,6 +50,7 @@ export function useEquipMask(args: { refreshMe: () => Promise<void> | void }) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ color }),
           });
+          markSaved();
         }
 
         try {
@@ -73,16 +75,14 @@ export function useEquipMask(args: { refreshMe: () => Promise<void> | void }) {
           }
         }
 
-        // Refresh local state and invalidate Next.js router cache
         await refreshMe();
-        router.refresh(); // Invalidate server component cache for next navigation
       } catch (err) {
         setEquipError(formatApiErrorMessage(err));
       } finally {
         setEquipping(null);
       }
     },
-    [equipLabel, equipping, refreshMe, router]
+    [equipLabel, equipping, refreshMe]
   );
 
   return { equip, equipping, equipError, clearEquipError };

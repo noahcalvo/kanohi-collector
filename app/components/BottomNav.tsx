@@ -67,13 +67,6 @@ export function BottomNav() {
     setShowCollectionTip(stored);
   }, [hideNav, npe, pathname, router]);
 
-  const handleNavigation = (href: string) => {
-    // Trigger router refresh to get fresh server data when navigating
-    if (pathname !== href) {
-      router.refresh();
-    }
-  };
-
   if (hideNav) return null;
 
   return (
@@ -102,10 +95,6 @@ export function BottomNav() {
                     : "w-full",
               })}
               onClick={() => {
-                // Refresh server data when navigating
-                handleNavigation(item.href);
-                
-                // Handle collection tip dismissal
                 if (!showTipForThisItem) return;
                 setShowCollectionTip(false);
                 try {

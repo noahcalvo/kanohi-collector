@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { OpenResult } from "../../lib/types";
 import type { PackOverlayStage } from "../components/PackOpeningModal";
@@ -8,6 +7,7 @@ import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
 import { MIN_PACK_WAIT_MS } from "../lib/packTiming";
 import { maskImageUrl, preloadImages } from "../lib/preloadImages";
+import { startSave } from "../lib/savedChanges";
 
 export function usePackOpening(args: {
   packReady: boolean;
@@ -15,7 +15,6 @@ export function usePackOpening(args: {
   refreshMe: () => void;
 }) {
   const { packReady, refreshStatus, refreshMe } = args;
-  const router = useRouter();
 
   const [opening, setOpening] = useState(false);
   const [results, setResults] = useState<OpenResult | null>(null);
@@ -44,9 +43,7 @@ export function usePackOpening(args: {
     setMinWaitDone(false);
     // Refresh user data after modal closes to avoid background updates during the reveal
     refreshMe();
-    // Invalidate Next.js router cache so next navigation gets fresh data
-    router.refresh();
-  }, [packOverlayStage, refreshMe, router]);
+  }, [packOverlayStage, refreshMe]);
 
   const clearPackError = useCallback(() => {
     setPackError(null);
@@ -101,6 +98,7 @@ export function usePackOpening(args: {
     setOpening(true);
     setPackError(null);
     setResults(null);
+    const markSaved = startSave();
 
     packOverlayTimeoutsRef.current.push(
       setTimeout(() => setMinWaitDone(true), MIN_PACK_WAIT_MS)
@@ -115,11 +113,10 @@ export function usePackOpening(args: {
           client_request_id: crypto.randomUUID(),
         }),
       });
+      markSaved();
       await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id)));
       setResults(data);
       refreshStatus();
-      // Don't call router.refresh() here - it can cause the page to remount in stale PWA sessions,
-      // which resets the modal state and closes it prematurely. We call it in closePackOverlay instead.
     } catch (err) {
       // A quick failure must not be overwritten by the pending stage timers.
       packOverlayTimeoutsRef.current.forEach(clearTimeout);
