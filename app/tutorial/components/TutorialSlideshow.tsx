@@ -22,13 +22,15 @@ const CAPTION_CLASSES =
   "max-w-sm text-pretty p-2 text-sm text-slate-600 [&_h2]:mb-1 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-slate-900";
 
 export function TutorialSlideshow(props: {
-  stepKey: string;
   stepLabel: string;
   copy: TutorialCopyBlock;
   reviewMode: boolean;
   error?: string | null;
   busy?: boolean;
   onCompleteRecord: () => void;
+  /** Set when the progress shown is missing or out of date. */
+  onRetry?: () => void;
+  focusOnMount?: boolean;
 }) {
   const busy = props.busy;
   const onCompleteRecord = props.onCompleteRecord;
@@ -43,10 +45,11 @@ export function TutorialSlideshow(props: {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const pressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
 
+  // Read once: it is about how this deck arrived.
+  const focusOnMountRef = useRef(props.focusOnMount);
   useEffect(() => {
-    setIndex(0);
-    setFinishingStep(false);
-  }, [props.stepKey]);
+    if (focusOnMountRef.current) continueRef.current?.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     if (!props.error) return;
@@ -61,6 +64,7 @@ export function TutorialSlideshow(props: {
 
   const act = useCallback(
     (action: SlideAction) => {
+      if (waiting) return;
       if (action === "back") {
         // Back is hidden on the first slide, so don't leave focus on it.
         if (safeIndex <= 1 && document.activeElement === backRef.current) {
@@ -69,7 +73,6 @@ export function TutorialSlideshow(props: {
         setIndex(Math.max(0, safeIndex - 1));
         return;
       }
-      if (waiting) return;
       if (!isLast) {
         setIndex(safeIndex + 1);
         return;
@@ -102,7 +105,7 @@ export function TutorialSlideshow(props: {
 
   return (
     <div
-      className="absolute inset-0 flex select-none flex-col px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8"
+      className="absolute inset-0 flex select-none flex-col pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8"
       style={{ touchAction: "pan-y" }}
       // A press on a button is the button's alone: it is never also a tap or swipe.
       onPointerDown={(e) => {
@@ -121,8 +124,8 @@ export function TutorialSlideshow(props: {
       }}
       aria-label="Tutorial slideshow"
     >
-      <header className="mx-auto w-full max-w-2xl text-center">
-        <div className="text-xs uppercase tracking-widest text-slate-500">
+      <header className="mx-auto w-full max-w-2xl px-5 text-center sm:px-8">
+        <div className="text-xs text-slate-500">
           Tutorial • {props.stepLabel}
         </div>
         <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
@@ -135,13 +138,18 @@ export function TutorialSlideshow(props: {
         ) : null}
         {props.error ? (
           <div className="mt-2">
-            <InlineNotice tone="error" message={props.error} />
+            <InlineNotice
+              tone="error"
+              message={props.error}
+              actionLabel="Retry"
+              onAction={props.onRetry}
+            />
           </div>
         ) : null}
       </header>
 
       <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="flex min-h-full items-center justify-center py-5" aria-live="polite">
+        <div className="flex min-h-full items-center justify-center px-5 pt-5 pb-10 sm:px-8" aria-live="polite">
           <AnimatePresence
             mode="wait"
             onExitComplete={() => {
@@ -212,7 +220,7 @@ export function TutorialSlideshow(props: {
         </div>
       </div>
 
-      <footer className="mx-auto w-full max-w-md">
+      <footer className="mx-auto w-full max-w-md px-5 sm:px-8">
         <div className="flex justify-center gap-1.5" aria-hidden="true">
           {slides.map((_, i) => (
             <span
@@ -229,8 +237,8 @@ export function TutorialSlideshow(props: {
           <Button
             ref={backRef}
             variant="quiet"
-            size="lg"
-            className={safeIndex === 0 ? "invisible" : undefined}
+            className={safeIndex === 0 ? "invisible" : waiting ? "opacity-60" : undefined}
+            aria-disabled={waiting}
             onClick={() => act("back")}
           >
             Back
@@ -238,8 +246,7 @@ export function TutorialSlideshow(props: {
           {/* aria-disabled, not disabled, so focus stays here while the step saves. */}
           <Button
             ref={continueRef}
-            size="lg"
-            className={`flex-1 ${waiting ? "opacity-60" : ""}`}
+            className={`flex-1 whitespace-nowrap ${waiting ? "opacity-60" : ""}`}
             aria-disabled={waiting}
             onClick={() => act("next")}
           >

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/app/components/Button";
 import { ColoredMask } from "@/app/components/ColoredMask";
+import { InlineNotice } from "@/app/components/InlineNotice";
+import { useFocusTrap } from "@/app/hooks/useFocusTrap";
 import { useMaskReady } from "@/app/hooks/useMaskReady";
 import { useReturnFocus } from "@/app/hooks/useReturnFocus";
 import { RARITY_STYLES } from "@/app/lib/rarityStyles";
@@ -33,7 +35,10 @@ export function ClaimGreatMaskSection(props: {
   starterMaskIds: readonly string[];
   reviewMode: boolean;
   advancing?: boolean;
-  onClaimMask: (maskId: string) => Promise<boolean>;
+  /** A mask was claimed, but the next step hasn't loaded. */
+  saved?: boolean;
+  /** Resolves to why the claim failed, or null once it is saved. */
+  onClaimMask: (maskId: string) => Promise<string | null>;
   onAdvance: () => void;
 }) {
   const [selectedMaskId, setSelectedMaskId] = useState<StarterMaskId | null>(
@@ -42,14 +47,21 @@ export function ClaimGreatMaskSection(props: {
   const pickButtonRef = useRef<HTMLButtonElement>(null);
   const mountedRef = useRef(true);
   const [claiming, setClaiming] = useState(false);
+  const [claimError, setClaimError] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const selectedInfo = useMemo(() => {
     if (!selectedMaskId) return null;
     return getStarterMaskRenderInfo(selectedMaskId);
   }, [selectedMaskId]);
 
-  const dialogOpen = selectedInfo !== null && !props.reviewMode;
-  useReturnFocus(dialogOpen);
+  // No more choosing: nothing is granted in review, and a saved claim is final.
+  const locked = props.reviewMode || Boolean(props.saved);
+  const dialogOpen = selectedInfo !== null && !locked;
+  // The section takes focus if the chosen mask can't have it back.
+  useReturnFocus(dialogOpen, sectionRef);
+  useFocusTrap(dialogRef, dialogOpen);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -59,11 +71,11 @@ export function ClaimGreatMaskSection(props: {
   }, []);
 
   useEffect(() => {
-    if (props.reviewMode) {
+    if (locked) {
       setSelectedMaskId(null);
       setClaiming(false);
     }
-  }, [props.reviewMode]);
+  }, [locked]);
 
   const busy = claiming || Boolean(props.advancing);
 
@@ -74,7 +86,7 @@ export function ClaimGreatMaskSection(props: {
       if (e.key === "Escape" && !busy) setSelectedMaskId(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    if (!busy) pickButtonRef.current?.focus();
+    if (!busy) pickButtonRef.current?.focus({ preventScroll: true });
 
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [busy, dialogOpen]);
@@ -85,9 +97,13 @@ export function ClaimGreatMaskSection(props: {
   };
 
   return (
-    <section className="select-none text-center">
+    <section
+      ref={sectionRef}
+      tabIndex={-1}
+      className="select-none rounded-3xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+    >
       <header className="space-y-1">
-        <div className="text-xs uppercase tracking-widest text-slate-500">
+        <div className="text-xs text-slate-500">
           Choose your starter mask
         </div>
         <h2 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
@@ -109,10 +125,11 @@ export function ClaimGreatMaskSection(props: {
               <button
                 type="button"
                 aria-label={`Choose ${info.name}`}
-                disabled={busy || props.reviewMode}
+                disabled={busy || locked}
                 onClick={(e) => {
                   // Safari doesn't focus a clicked button; the dialog returns focus here.
                   e.currentTarget.focus({ preventScroll: true });
+                  setClaimError(null);
                   setSelectedMaskId(maskId);
                 }}
                 className={`flex flex-col items-center gap-2 rounded-3xl p-3 transition duration-500 ease-out enabled:hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 motion-reduce:transform-none motion-reduce:transition-none ${
@@ -142,6 +159,7 @@ export function ClaimGreatMaskSection(props: {
             }}
           >
             <div
+              ref={dialogRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby="starter-mask-dialog-title"
@@ -181,6 +199,15 @@ export function ClaimGreatMaskSection(props: {
                 {selectedInfo.description}
               </p>
 
+              {/* Always present, so a message put into it is announced. */}
+              <div aria-live="assertive">
+                {claimError && (
+                  <div className="mt-4">
+                    <InlineNotice tone="error" message={claimError} />
+                  </div>
+                )}
+              </div>
+
               <Button
                 ref={pickButtonRef}
                 size="lg"
@@ -189,10 +216,14 @@ export function ClaimGreatMaskSection(props: {
                 onClick={async () => {
                   if (claiming) return;
                   setClaiming(true);
-                  const ok = await props.onClaimMask(selectedInfo.maskId);
-                  if (!ok && mountedRef.current) setClaiming(false);
-                  // On success, the button stays busy until the parent refresh
-                  // advances the tutorial step and unmounts this section.
+                  setClaimError(null);
+                  const failure = await props.onClaimMask(selectedInfo.maskId);
+                  if (failure && mountedRef.current) {
+                    setClaimError(failure);
+                    setClaiming(false);
+                  }
+                  // On success, the parent either moves to the next step, which
+                  // unmounts this section, or reports the claim as saved.
                 }}
               >
                 {claiming ? "Claiming…" : "Pick this mask"}

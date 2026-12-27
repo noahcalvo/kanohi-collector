@@ -38,7 +38,7 @@ export const TUTORIAL_COPY: Record<
       {
         quote: "I am Whenua, Turaga of this village. Welcome, Toa Onua.",
         source: "Turaga Whenua, BIONICLE Chronicles #1: Tale of the Toa",
-        body: "Elemental warriors called Toa washed onto the shore, sent to protect the island from evil.<br>Turaga, the elders of the island clans knew destiny of their arrival.",
+        body: "Elemental warriors called Toa washed onto the shore, sent to protect the island from evil.<br>Turaga, the elders of the island clans, knew their arrival was destined.",
       },
     ],
   },

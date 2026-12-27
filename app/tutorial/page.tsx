@@ -39,6 +39,7 @@ type ProgressResponse = {
 };
 
 const SURFACE_CLASSES = "bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100";
+const SAVED_NOT_LOADED = "Your progress is saved, but the next step didn’t load.";
 // Covers the app's layout, nav included.
 const SCREEN_CLASSES = `fixed inset-0 z-screen text-slate-900 ${SURFACE_CLASSES}`;
 
@@ -83,17 +84,33 @@ export default function TutorialPage() {
 
   const didCompleteRef = useRef(false);
 
+  // A write has landed that the screen doesn't show yet. Only a reload is safe then.
+  const unshownWriteRef = useRef(false);
+  const [needsReload, setNeedsReload] = useState(false);
+
   const refresh = useCallback(async () => {
     setError(null);
     try {
       const data = await fetchJson<ProgressResponse>("/api/tutorial/progress");
       setProgress(data);
+      unshownWriteRef.current = false;
+      setNeedsReload(false);
     } catch (err) {
-      setError(formatApiErrorMessage(err, "Failed to load tutorial"));
+      setError(
+        unshownWriteRef.current
+          ? SAVED_NOT_LOADED
+          : formatApiErrorMessage(err, "Failed to load tutorial"),
+      );
+      setNeedsReload(unshownWriteRef.current);
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const refreshAfterWrite = useCallback(async () => {
+    unshownWriteRef.current = true;
+    await refresh();
+  }, [refresh]);
 
   useEffect(() => {
     refresh();
@@ -133,18 +150,23 @@ export default function TutorialPage() {
     setError(null);
     setScreenBusy(true);
     try {
+      // Advancing a step the player hasn't seen would skip it.
+      if (!progress || unshownWriteRef.current) {
+        await refresh();
+        return;
+      }
       await fetchJson("/api/tutorial/advance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
       });
-      await refresh();
+      await refreshAfterWrite();
     } catch (err) {
       setError(formatApiErrorMessage(err, "Could not advance tutorial"));
     } finally {
       setScreenBusy(false);
     }
-  }, [refresh, screenBusy]);
+  }, [progress, refresh, refreshAfterWrite, screenBusy]);
 
   const [advancingIntro, setAdvancingIntro] = useState(false);
 
@@ -158,8 +180,9 @@ export default function TutorialPage() {
     }
   }, [advance, advancingIntro]);
 
+  // Returns why the claim failed, for the dialog to show, or null once it is saved.
   const claimMask = useCallback(
-    async (maskId: string): Promise<boolean> => {
+    async (maskId: string): Promise<string | null> => {
       setError(null);
       try {
         await fetchJson("/api/tutorial/claim-rare-mask", {
@@ -167,14 +190,13 @@ export default function TutorialPage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ selection: { maskId } }),
         });
-        await refresh();
-        return true;
       } catch (err) {
-        setError(formatApiErrorMessage(err, "Could not claim mask"));
-        return false;
+        return formatApiErrorMessage(err, "Could not claim mask");
       }
+      await refreshAfterWrite();
+      return null;
     },
-    [refresh],
+    [refreshAfterWrite],
   );
 
   const resetPackOverlay = useCallback(() => {
@@ -262,14 +284,23 @@ export default function TutorialPage() {
       data.results.masks.map((m) => maskImageUrl(m.mask_id)),
     );
     setPackResults(data.results);
-    await refresh();
+    await refreshAfterWrite();
     setOpeningStarterPack(false);
-  }, [advance, packOverlayOpen, refresh, resetPackOverlay]);
+  }, [advance, packOverlayOpen, refreshAfterWrite, resetPackOverlay]);
 
   const starterMaskIds = useMemo(
     () => progress?.starter_mask_ids ?? STARTER_MASK_IDS,
     [progress?.starter_mask_ids],
   );
+
+  // A second deck takes over the focus the first one's Continue had.
+  const deckShownRef = useRef(false);
+  const showingDeck =
+    !loading &&
+    (effectiveStep === "INTRO_BIONICLE" || effectiveStep === "INTRO_MASKS_PURPOSE");
+  useEffect(() => {
+    if (showingDeck) deckShownRef.current = true;
+  }, [showingDeck]);
 
   if (loading) {
     return (
@@ -288,13 +319,16 @@ export default function TutorialPage() {
     return (
       <main className={SCREEN_CLASSES}>
         <TutorialSlideshow
-          stepKey={effectiveStep}
+          // A fresh deck per step, and again once a failed first load comes through.
+          key={progress ? effectiveStep : "unloaded"}
+          focusOnMount={deckShownRef.current}
           stepLabel={TUTORIAL_STEP_LABELS[effectiveStep]}
           copy={TUTORIAL_COPY[effectiveStep]}
           reviewMode={reviewMode}
           error={error}
           busy={advancingIntro}
           onCompleteRecord={advanceIntroRecord}
+          onRetry={!progress || needsReload ? refresh : undefined}
         />
       </main>
     );
@@ -338,11 +372,14 @@ export default function TutorialPage() {
                   refresh();
                 }}
               />
-              <div className="mt-2 flex justify-end">
-                <Button variant="quiet" size="sm" onClick={() => setError(null)}>
-                  Dismiss
-                </Button>
-              </div>
+              {/* Not while a reload is owed: Retry is the way on. */}
+              {!needsReload && (
+                <div className="mt-2 flex justify-end">
+                  <Button variant="quiet" size="sm" onClick={() => setError(null)}>
+                    Dismiss
+                  </Button>
+                </div>
+              )}
             </div>
           )}
 
@@ -351,6 +388,7 @@ export default function TutorialPage() {
               starterMaskIds={starterMaskIds}
               reviewMode={reviewMode}
               advancing={screenBusy}
+              saved={needsReload}
               onClaimMask={claimMask}
               onAdvance={advance}
             />
@@ -360,6 +398,7 @@ export default function TutorialPage() {
             <OpenStarterPackSection
               reviewMode={reviewMode}
               starterPackOpenedAt={progress?.starter_pack_opened_at}
+              saved={needsReload}
               advancing={screenBusy}
               opening={openingStarterPack}
               onAdvance={advance}

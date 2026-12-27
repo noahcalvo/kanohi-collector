@@ -8,10 +8,13 @@ export function OpenStarterPackSection(props: {
   starterPackOpenedAt: string | null | undefined;
   advancing?: boolean;
   opening?: boolean;
+  /** The pack was opened, but the next step hasn't loaded. */
+  saved?: boolean;
   onAdvance: () => void;
   onOpenPack: () => void;
 }) {
-  const { reviewMode, starterPackOpenedAt } = props;
+  const { reviewMode } = props;
+  const opened = Boolean(props.starterPackOpenedAt) || Boolean(props.saved);
   const busy = Boolean(props.advancing) || Boolean(props.opening);
 
   return (
@@ -19,11 +22,11 @@ export function OpenStarterPackSection(props: {
       <p>
         {reviewMode
           ? "Tutorial pack already collected."
-          : starterPackOpenedAt
+          : opened
             ? "Already opened."
             : "Your first pack holds two common masks."}
       </p>
-      {reviewMode || starterPackOpenedAt ? (
+      {reviewMode || opened ? (
         <Button size="lg" className="w-full" onClick={props.onAdvance} disabled={busy}>
           {props.advancing ? "Continuing…" : "Continue"}
         </Button>
