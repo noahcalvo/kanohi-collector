@@ -11,6 +11,7 @@ import type { EquipSlot, OpenResult } from "../../lib/types";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { isInteractiveTarget } from "../lib/interactiveTarget";
 import { Button } from "./Button";
+import type { SlotOccupant } from "./EquipMaskPopup";
 import { InlineNotice } from "./InlineNotice";
 import { PackRevealCard } from "./PackRevealCard";
 import { PackRevealStage } from "./PackRevealStage";
@@ -47,18 +48,8 @@ export function PackOpeningModal(props: {
   onClose: () => void;
   onOpenNextPack?: () => void;
   onAdvance?: () => void;
-  currentToaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-  } | null;
-  currentTuragaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-  } | null;
+  currentToaEquipped?: SlotOccupant | null;
+  currentTuragaEquipped?: SlotOccupant | null;
 }) {
   const {
     open,

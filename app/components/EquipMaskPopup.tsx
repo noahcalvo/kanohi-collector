@@ -4,6 +4,15 @@ import type { EquipSlot, DrawResultItem } from "../../lib/types";
 import { Button } from "./Button";
 import { HeroImage } from "./HeroImage";
 
+/** The mask a slot holds now, as the popup draws it. */
+export interface SlotOccupant {
+  maskId: string;
+  name: string;
+  color: string;
+  transparent?: boolean;
+  offsetY?: number;
+}
+
 export default function EquipMaskPopup({
   item,
   equipping,
@@ -25,20 +34,8 @@ export default function EquipMaskPopup({
     transparent?: boolean
   ) => void;
   onClose: () => void;
-  currentToaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-    offsetY?: number;
-  } | null;
-  currentTuragaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-    offsetY?: number;
-  } | null;
+  currentToaEquipped?: SlotOccupant | null;
+  currentTuragaEquipped?: SlotOccupant | null;
   above?: boolean;
   canUnequip?: boolean;
   /** Holds the choices while another write to the mask is in flight. */
@@ -81,7 +78,7 @@ export default function EquipMaskPopup({
   }, []);
 
   const equipLabel = (maskId: string, slot: EquipSlot) => `${maskId}-${slot}`;
-  const choiceName = (slot: "TOA" | "TURAGA", current: typeof currentToaEquipped) =>
+  const choiceName = (slot: "TOA" | "TURAGA", current?: SlotOccupant | null) =>
     equipChoiceLabel(slot, current?.name ?? null, current?.maskId === item.mask_id);
 
   return (

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import type { RefObject } from "react";
 import type { EquipSlot, OpenResult } from "../../lib/types";
 import { useReturnFocus } from "../hooks/useReturnFocus";
+import type { SlotOccupant } from "./EquipMaskPopup";
 import type { PackOverlayStage } from "./PackOpeningModal";
 
 // Lazy load the heavy PackOpeningModal component
@@ -42,18 +43,8 @@ export function PackOpeningModalLazy({
   onClose: () => void;
   onOpenNextPack?: () => void;
   onAdvance?: () => void;
-  currentToaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-  } | null;
-  currentTuragaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-  } | null;
+  currentToaEquipped?: SlotOccupant | null;
+  currentTuragaEquipped?: SlotOccupant | null;
 }) {
   // Held here: on first open the dialog's code is still loading, too late to
   // see what had focus.

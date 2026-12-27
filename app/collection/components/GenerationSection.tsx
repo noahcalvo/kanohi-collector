@@ -1,7 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import { RARITY_LABELS } from "../../../lib/labels";
 import type { CollectionMask, EquipSlot, Rarity } from "../../../lib/types";
+import type { SlotOccupant } from "../../components/EquipMaskPopup";
 import { CollectionMaskCard } from "../../components/MaskCards";
 import { Chevron } from "./Chevron";
 
@@ -38,21 +40,10 @@ export function GenerationSection({
   onChangeColor: (maskId: string, color: string) => void;
   changing: string | null;
   pendingColor: { maskId: string; color: string } | null;
-  currentToaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-    offsetY?: number;
-  } | null;
-  currentTuragaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-    offsetY?: number;
-  } | null;
+  currentToaEquipped?: SlotOccupant | null;
+  currentTuragaEquipped?: SlotOccupant | null;
 }) {
+  const contentId = useId();
   const totalCount = Array.from(genMasks.values()).reduce(
     (sum, masks) => sum + masks.length,
     0,
@@ -65,6 +56,8 @@ export function GenerationSection({
     <div className="overflow-visible">
       <button
         onClick={onToggle}
+        aria-expanded={isExpanded}
+        aria-controls={isExpanded ? contentId : undefined}
         className="w-full px-4 py-3 rounded-xl transition-colors flex items-center justify-between text-left hover:bg-white/50 active:bg-white/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
       >
         <div className="flex items-center gap-3">
@@ -79,7 +72,7 @@ export function GenerationSection({
       </button>
 
       {isExpanded && (
-        <div className="p-4 space-y-6">
+        <div id={contentId} className="p-4 space-y-6">
           {rarityOrder.map((rarity) => {
             const masks = genMasks.get(rarity);
             const totalAvailable =

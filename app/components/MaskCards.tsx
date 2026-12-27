@@ -14,7 +14,7 @@ import { useEquipPopup } from "../hooks/useEquipPopup";
 import { useTapGuard } from "../hooks/useTapGuard";
 import { ArtCard } from "./ArtCard";
 import { Button } from "./Button";
-import EquipMaskPopup from "./EquipMaskPopup";
+import EquipMaskPopup, { type SlotOccupant } from "./EquipMaskPopup";
 import { HeroImage } from "./HeroImage";
 import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
 
@@ -181,20 +181,8 @@ export function CollectionMaskCard({
   equipping: string | null;
   onChangeColor?: (maskId: string, color: string) => void;
   changing?: string | null;
-  currentToaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-    offsetY?: number;
-  } | null;
-  currentTuragaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-    offsetY?: number;
-  } | null;
+  currentToaEquipped?: SlotOccupant | null;
+  currentTuragaEquipped?: SlotOccupant | null;
 }) {
   const equipTapGuard = useTapGuard();
   const busy = Boolean(equipping) || Boolean(changing);
@@ -294,6 +282,7 @@ export function CollectionMaskCard({
           variant={equipped ? "secondary" : "primary"}
           size="sm"
           className="w-full"
+          aria-expanded={equipPopup.open}
           onClick={equipPopup.toggle}
           onClickCapture={equipTapGuard.onClickCapture}
           onPointerDown={equipTapGuard.onPointerDown}

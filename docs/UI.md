@@ -58,7 +58,7 @@ Explicitly avoid:
 
 Use these instead of writing a parallel version.
 
-- **Buttons:** `<Button>` (`app/components/Button.tsx`), or `buttonClasses()` for a link. Variants `primary`, `secondary`, `quiet`; sizes `sm` for cards and dialogs, `md` by default, `lg` for a screen's main action.
+- **Buttons:** `<Button>` (`app/components/Button.tsx`), or `buttonClasses()` for a link. Variants `primary`, `secondary`, `quiet`; sizes `sm` for cards and dialogs, `md` by default, `lg` for a screen's main action. While a press is being saved, set `busy` rather than `disabled`: a disabled button loses focus.
 - **Page titles:** `<PageHeader>` (`app/components/PageHeader.tsx`).
 - **Rarity colors:** `RARITY_STYLES` (`app/lib/rarityStyles.ts`).
 - **Player-facing names:** rarities, buffs and equipment slots come from `lib/labels.ts`, never the stored values.

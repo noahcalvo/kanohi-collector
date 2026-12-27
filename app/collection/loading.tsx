@@ -6,7 +6,7 @@ function ShimmerBox({ className }: { className?: string }) {
   );
 }
 
-// A collapsed expandable section: its title and chevron.
+// An expandable section's title and chevron.
 function DrawerRow() {
   return (
     <div className="flex items-center justify-between px-4 py-3">
@@ -16,14 +16,50 @@ function DrawerRow() {
   );
 }
 
+// The same boxes as a CollectionMaskCard, so nothing jumps.
+function CardSkeleton() {
+  return (
+    <div className="w-[220px] flex-none rounded-3xl bg-white/60 p-5 shadow-soft md:w-auto">
+      <ShimmerBox className="mx-auto mb-2 mt-6 h-28 w-28 rounded-full md:h-32 md:w-32" />
+      <ShimmerBox className="mx-auto h-6 w-24 rounded" />
+      <ShimmerBox className="mx-3 mt-3 h-[30px] rounded" />
+      <div className="mt-2 flex h-10 items-center justify-center">
+        <ShimmerBox className="h-7 w-28 rounded-full" />
+      </div>
+      <ShimmerBox className="mt-3 h-9 rounded-full" />
+    </div>
+  );
+}
+
+function RaritySkeleton({ cards }: { cards: number }) {
+  return (
+    <div>
+      <ShimmerBox className="mb-3 h-5 w-24 rounded" />
+      {cards === 0 ? (
+        <ShimmerBox className="h-5 w-36 rounded" />
+      ) : (
+        <div className="-mx-4 flex gap-4 overflow-hidden px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
+          {Array.from({ length: cards }).map((_, i) => (
+            <CardSkeleton key={i} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function CollectionLoading() {
   return (
     <div className="space-y-6">
-      {/* Generations */}
+      {/* One generation, open, holding what a new player has: no Mythics yet. */}
       <section className="card">
-        <div className="mt-3 space-y-4">
+        <div className="mt-3">
           <DrawerRow />
-          <DrawerRow />
+          <div className="space-y-6 p-4">
+            <RaritySkeleton cards={0} />
+            <RaritySkeleton cards={1} />
+            <RaritySkeleton cards={2} />
+          </div>
         </div>
       </section>
 
@@ -46,7 +82,7 @@ export default function CollectionLoading() {
         </div>
       </section>
 
-      {/* Full Collection */}
+      {/* Full collection */}
       <section className="card">
         <DrawerRow />
       </section>

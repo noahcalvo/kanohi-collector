@@ -255,6 +255,7 @@ export function HomeClient({
                   maskNameById.get(equippedToa.mask_id) ?? equippedToa.mask_id,
                 color: equippedToa.equipped_color,
                 transparent: maskTransparentById.get(equippedToa.mask_id),
+                offsetY: maskOffsetYById.get(equippedToa.mask_id),
               }
             : null
         }
@@ -267,6 +268,7 @@ export function HomeClient({
                   equippedTuraga.mask_id,
                 color: equippedTuraga.equipped_color,
                 transparent: maskTransparentById.get(equippedTuraga.mask_id),
+                offsetY: maskOffsetYById.get(equippedTuraga.mask_id),
               }
             : null
         }

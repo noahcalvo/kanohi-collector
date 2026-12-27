@@ -5,7 +5,7 @@ import type { DrawResultItem, EquipSlot } from "../../lib/types";
 import { useEquipPopup } from "../hooks/useEquipPopup";
 import { useTapGuard } from "../hooks/useTapGuard";
 import { Button } from "./Button";
-import EquipMaskPopup from "./EquipMaskPopup";
+import EquipMaskPopup, { type SlotOccupant } from "./EquipMaskPopup";
 import { NewBadges, RarityPill, RevealArt } from "./PackRevealParts";
 import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
 
@@ -23,18 +23,8 @@ export function PackRevealCard(props: {
     transparent?: boolean
   ) => void;
   equipping?: string | null;
-  currentToaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-  } | null;
-  currentTuragaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-  } | null;
+  currentToaEquipped?: SlotOccupant | null;
+  currentTuragaEquipped?: SlotOccupant | null;
 }) {
   const { item, delayMs = 0, onEquip, equipping } = props;
   const equipPopup = useEquipPopup(Boolean(equipping));
@@ -70,6 +60,7 @@ export function PackRevealCard(props: {
               ref={equipPopup.triggerRef}
               variant="secondary"
               size="sm"
+              aria-expanded={equipPopup.open}
               onClick={equipPopup.toggle}
               onClickCapture={equipTapGuard.onClickCapture}
               onPointerDown={equipTapGuard.onPointerDown}
