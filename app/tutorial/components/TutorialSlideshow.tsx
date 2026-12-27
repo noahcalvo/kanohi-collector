@@ -105,7 +105,7 @@ export function TutorialSlideshow(props: {
 
   return (
     <div
-      className="absolute inset-0 flex select-none flex-col pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8"
+      className="absolute inset-0 flex select-none flex-col pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
       style={{ touchAction: "pan-y" }}
       // A press on a button is the button's alone: it is never also a tap or swipe.
       onPointerDown={(e) => {

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { restoreFocus } from "../lib/returnFocus";
 
 /**
  * When `open` ends, puts focus back where it was when it began.
  * Call it from a component that is mounted before `open` turns true.
- * `fallbackRef` takes focus if that element is gone or disabled by then.
+ * `fallbackRef` takes focus if nothing had it, or that element can't take it back.
  */
 export function useReturnFocus(open: boolean, fallbackRef?: RefObject<HTMLElement>) {
   const previousRef = useRef<Element | null>(null);
@@ -19,14 +20,6 @@ export function useReturnFocus(open: boolean, fallbackRef?: RefObject<HTMLElemen
   useEffect(() => {
     if (!open) return;
     const fallback = fallbackRef?.current;
-    return () => {
-      const previous = previousRef.current;
-      if (previous instanceof HTMLElement && previous.isConnected) {
-        previous.focus({ preventScroll: true });
-      }
-      if (document.activeElement !== previous) {
-        fallback?.focus({ preventScroll: true });
-      }
-    };
+    return () => restoreFocus(previousRef.current, fallback, document);
   }, [open, fallbackRef]);
 }
