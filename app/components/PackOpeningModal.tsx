@@ -49,6 +49,7 @@ export function PackOpeningModal(props: {
   onClose: () => void;
   onOpenNextPack?: () => void;
   onAdvance?: () => void;
+  onPackShaken?: () => void;
   currentToaEquipped?: SlotOccupant | null;
   currentTuragaEquipped?: SlotOccupant | null;
 }) {
@@ -67,6 +68,7 @@ export function PackOpeningModal(props: {
     onClose,
     onOpenNextPack,
     onAdvance,
+    onPackShaken,
     currentToaEquipped,
     currentTuragaEquipped,
   } = props;
@@ -272,7 +274,7 @@ export function PackOpeningModal(props: {
           )}
 
           <div className="flex flex-col items-center pb-4">
-            {opening && <OpeningPack lifting={stage === "opening"} />}
+            {opening && <OpeningPack lifting={stage === "opening"} onShaken={onPackShaken} />}
 
             {stage === "error" && (
               <div

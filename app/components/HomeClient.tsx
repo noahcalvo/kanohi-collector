@@ -106,6 +106,7 @@ export function HomeClient({
     openPack: openPackInternal,
     closePackOverlay,
     advanceToNextStage,
+    onPackShaken,
   } = usePackOpening({
     packReady: Boolean(currentStatus?.pack_ready),
     refreshStatus,
@@ -247,6 +248,7 @@ export function HomeClient({
           openPack();
         }}
         onAdvance={advanceToNextStage}
+        onPackShaken={onPackShaken}
         currentToaEquipped={
           equippedToa
             ? {

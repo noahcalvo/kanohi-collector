@@ -25,6 +25,10 @@ const config: Config = {
           "25%": { transform: "translateX(-3px) rotate(-2.5deg)" },
           "75%": { transform: "translateX(3px) rotate(2.5deg)" },
         },
+        // Moves nothing, but still marks time.
+        "pack-still": {
+          to: { transform: "none" },
+        },
         "pack-lift": {
           to: { opacity: "0", transform: "translateY(-64px) rotate(-6deg)" },
         },
@@ -55,7 +59,9 @@ const config: Config = {
         "reveal-in": "reveal-in 700ms ease-out both",
         "reveal-fade": "reveal-fade 700ms ease-out both",
         // OpeningPack sets how long the lift and its fade take.
+        // Two shakes. The pack opens at the end of a round, never during one.
         "pack-rock": "pack-rock 1800ms ease-in-out infinite",
+        "pack-still": "pack-still 900ms linear infinite",
         "pack-lift": "pack-lift 900ms ease-in-out both",
         "pack-fade": "pack-fade 900ms ease-in-out both",
         mote: "mote 3600ms ease-out both",

@@ -2,8 +2,15 @@ import Image from "next/image";
 import { OPENING_LINE } from "../../lib/revealCopy";
 import { PACK_LIFT_MS } from "../lib/packTiming";
 
-/** The pack: rocks gently while it waits, then its top lifts away and it fades. */
-export function OpeningPack({ lifting }: { lifting: boolean }) {
+/** The pack: shakes twice, again if it has to wait, then its top lifts away and it fades. */
+export function OpeningPack({
+  lifting,
+  onShaken,
+}: {
+  lifting: boolean;
+  /** Called after every two shakes, when the pack is upright again. */
+  onShaken?: () => void;
+}) {
   const liftTime = { animationDuration: `${PACK_LIFT_MS}ms` };
 
   return (
@@ -13,8 +20,12 @@ export function OpeningPack({ lifting }: { lifting: boolean }) {
       }
       style={lifting ? liftTime : undefined}
     >
-      {/* Keeps rocking as it lifts, so the pack never snaps straight. */}
-      <div className="animate-pack-rock motion-reduce:animate-none">
+      {/* The animation keeps the time, as it can start late: the dialog loads when first used.
+          Reduced motion gets one that only does that. */}
+      <div
+        className={lifting ? undefined : "animate-pack-rock motion-reduce:animate-pack-still"}
+        onAnimationIteration={onShaken}
+      >
         {/* The two halves together are the closed pack. */}
         <div className="relative w-52 drop-shadow-art">
           <Image

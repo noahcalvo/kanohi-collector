@@ -43,6 +43,7 @@ export function PackOpeningModalLazy({
   onClose: () => void;
   onOpenNextPack?: () => void;
   onAdvance?: () => void;
+  onPackShaken?: () => void;
   currentToaEquipped?: SlotOccupant | null;
   currentTuragaEquipped?: SlotOccupant | null;
 }) {
