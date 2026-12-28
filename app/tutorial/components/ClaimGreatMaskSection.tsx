@@ -17,7 +17,7 @@ import {
 } from "@/lib/tutorial/starterMasks";
 
 function StarterMaskArt({ info }: { info: StarterMaskRenderInfo }) {
-  const maskReady = useMaskReady(info.maskId);
+  const maskReady = useMaskReady(info.maskId, info.originalColor);
   return (
     <div className={`h-24 w-24 shrink-0 ${maskReady ? "drop-shadow-art" : ""}`}>
       <ColoredMask

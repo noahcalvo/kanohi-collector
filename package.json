@@ -11,7 +11,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "masks:bake": "vite-node scripts/bake-masks.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.22.0",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "22.5.4",
+    "@types/pngjs": "6.0.5",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
     "@typescript-eslint/eslint-plugin": "^6",
@@ -35,6 +37,7 @@
     "eslint-config-next": "^14.2.25",
     "eslint-plugin-import": "2.29.1",
     "eslint-plugin-unused-imports": "^3",
+    "pngjs": "7.0.0",
     "postcss": "8.4.41",
     "prisma": "^6.2.1",
     "tailwindcss": "3.4.10",

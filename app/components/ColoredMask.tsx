@@ -1,6 +1,5 @@
 import Image from "next/image";
 import React, { memo } from "react";
-import { colorToHex } from "../../lib/colors";
 import { maskImageUrl } from "../lib/preloadImages";
 
 interface ColoredMaskProps {
@@ -12,8 +11,6 @@ interface ColoredMaskProps {
   style?: React.CSSProperties;
   priority?: boolean;
 }
-
-// Color utilities centralized in lib/colors
 
 /** Clips an element to the shape of a mask. */
 export function maskShapeStyle(maskId: string): React.CSSProperties {
@@ -31,9 +28,7 @@ export function maskShapeStyle(maskId: string): React.CSSProperties {
 }
 
 /**
- * Renders a mask image with runtime color recoloring using multiply blend mode + CSS mask.
- * For opaque masks (100% opacity), uses CSS mask technique.
- * For transparent masks (80% opacity), overlays the colored image directly.
+ * A mask in one of its colors. The pictures are made from the drawings in art/masks.
  * Memoized for better performance when re-rendering with same props.
  */
 export const ColoredMask = memo(function ColoredMask({
@@ -42,45 +37,20 @@ export const ColoredMask = memo(function ColoredMask({
   className = "",
   alt = "Mask",
   transparent = false,
-  style = {},
+  style,
   priority = false,
 }: ColoredMaskProps) {
-  const imagePath = maskImageUrl(maskId);
-  const hexColor = colorToHex(color);
-  const isTransparent = transparent;
-
-  // Mask rendering with proper coloring and lighting
   return (
-    <div
-      className={`relative ${className}`}
-      style={{
-        isolation: "isolate",
-        ...maskShapeStyle(maskId),
-        opacity: isTransparent ? 0.8 : 1,
-        ...style,
-      }}
-    >
-      {/* White background layer */}
-      <div className="absolute inset-0 bg-white" />
-
-      {/* Grayscale mask image */}
+    <div className={`relative ${className}`} style={{ opacity: transparent ? 0.8 : 1, ...style }}>
       <Image
-        src={imagePath}
+        src={maskImageUrl(maskId, color)}
         alt={alt}
         fill
         unoptimized
-        className="absolute inset-0 w-full h-full object-contain"
+        className="object-contain"
+        draggable={false}
         priority={priority}
         loading={priority ? undefined : "lazy"}
-      />
-
-      {/* Color multiply layer */}
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundColor: hexColor,
-          mixBlendMode: "multiply",
-        }}
       />
     </div>
   );

@@ -11,7 +11,7 @@ import { ColoredMask } from "./ColoredMask";
 
 /** The art, with a still glow behind a new or Mythic mask. */
 export function RevealArt({ item, className }: { item: DrawResultItem; className: string }) {
-  const maskReady = useMaskReady(item.mask_id);
+  const maskReady = useMaskReady(item.mask_id, item.color);
   const glows = item.is_new || item.rarity === "MYTHIC";
 
   return (

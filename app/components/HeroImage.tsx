@@ -21,7 +21,7 @@ export function HeroImage({
   maskOffsetY?: number; // Vertical offset in pixels for mask positioning
   showBaseHead?: boolean; // Whether to show the base head underneath the mask
 }) {
-  const maskReady = useMaskReady(maskId);
+  const maskReady = useMaskReady(maskId, color);
   const sizeClass =
     size === "sm" ? "w-20 h-20 md:w-24 md:h-24" : "w-28 h-28 md:w-32 md:h-32";
   const dimensions = size === "sm" ? 96 : 128;

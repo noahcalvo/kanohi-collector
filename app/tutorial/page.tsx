@@ -287,7 +287,7 @@ export default function TutorialPage() {
       return;
     }
     await preloadImages(
-      data.results.masks.map((m) => maskImageUrl(m.mask_id)),
+      data.results.masks.map((m) => maskImageUrl(m.mask_id, m.color)),
     );
     setPackResults(data.results);
     await refreshAfterWrite();

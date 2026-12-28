@@ -114,7 +114,7 @@ export function usePackOpening(args: {
           }),
         }),
       );
-      await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id)));
+      await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id, m.color)));
       setUnfinished(null);
       setResults(data);
       refreshStatus();

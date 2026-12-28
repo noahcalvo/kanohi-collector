@@ -22,7 +22,7 @@ export function PackRevealStage({
     <div className="flex w-full max-w-md flex-col items-center gap-3 text-center">
       <div className="flex w-full animate-reveal-in flex-col items-center gap-3 motion-reduce:animate-reveal-fade">
         <div className="relative">
-          <RevealArt item={item} className="h-60 w-60 sm:h-64 sm:w-64" />
+          <RevealArt item={item} className="h-60 w-60 [image-rendering:pixelated] sm:h-64 sm:w-64" />
           {(item.is_new || item.rarity === "MYTHIC") && <RevealMotes rarity={item.rarity} />}
         </div>
         <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{item.name}</h2>

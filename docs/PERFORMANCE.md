@@ -25,17 +25,8 @@ Alternative: Use online tools like:
 - https://ezgif.com/optimize
 - https://www.iloveimg.com/compress-image/compress-gif
 
-### PNG Optimization
-Optimize mask PNGs for smaller file sizes:
-
-```bash
-# Install pngquant
-brew install pngquant  # macOS
-
-# Optimize all mask images
-cd public/masks
-pngquant --quality=80-95 --ext .png --force *.png
-```
+### Mask pictures
+The pictures in `public/masks` are generated and already small, about 1 KB each. Don't run an optimizer on them: `yarn masks:bake` would undo it. To change one, edit its drawing in `art/masks`.
 
 ## Performance Optimizations Applied
 
