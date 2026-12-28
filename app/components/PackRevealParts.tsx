@@ -5,7 +5,8 @@ import { newColorLabel } from "../../lib/revealCopy";
 import type { DrawResultItem } from "../../lib/types";
 import type { EquipMotion } from "../hooks/useEquipMotion";
 import { RARITY_STYLES } from "../lib/rarityStyles";
-import { HeroImage, maskOffset } from "./HeroImage";
+import { maskOffset } from "./ColoredMask";
+import { HeroImage } from "./HeroImage";
 
 // What a revealed mask looks like, on its own stage and on its final card.
 
