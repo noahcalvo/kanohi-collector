@@ -230,7 +230,11 @@ export function PackOpeningModal(props: {
       </p>
 
       <div
-        className="flex min-h-full items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        className={
+          "flex min-h-full items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]" +
+          // The reveal's effects reach past the page, which must not make it scroll.
+          (revealed ? " overflow-clip" : "")
+        }
         onMouseDown={(e) => {
           // With the equip popup open, this press is for the popup.
           if (!canClose || scrollerRef.current?.querySelector("[data-equip-popup]")) return;

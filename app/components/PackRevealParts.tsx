@@ -9,10 +9,18 @@ import { ColoredMask } from "./ColoredMask";
 
 // What a revealed mask looks like, on its own stage and on its final card.
 
-/** The art, with a still glow behind a new or Mythic mask. */
-export function RevealArt({ item, className }: { item: DrawResultItem; className: string }) {
+/** The art, with a still glow behind a new or Mythic mask unless `glow` is off. */
+export function RevealArt({
+  item,
+  className,
+  glow = true,
+}: {
+  item: DrawResultItem;
+  className: string;
+  glow?: boolean;
+}) {
   const maskReady = useMaskReady(item.mask_id);
-  const glows = item.is_new || item.rarity === "MYTHIC";
+  const glows = glow && (item.is_new || item.rarity === "MYTHIC");
 
   return (
     <div className={`relative shrink-0 ${className}`}>

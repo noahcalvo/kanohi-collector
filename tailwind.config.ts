@@ -36,10 +36,37 @@ const config: Config = {
           "0%, 55%": { opacity: "1" },
           "100%": { opacity: "0" },
         },
-        mote: {
-          "0%": { opacity: "0", transform: "translate(0, 0)" },
-          "30%": { opacity: "0.8" },
-          "100%": { opacity: "0", transform: "translate(var(--drift), -72px)" },
+        // These two end at the element's own opacity and size.
+        bloom: {
+          "0%": { opacity: "0", transform: "scale(0.4)" },
+          "45%": { opacity: "var(--bloom-peak)" },
+        },
+        "bloom-fade": {
+          from: { opacity: "0" },
+        },
+        burst: {
+          "0%": { opacity: "0", transform: "translate(-50%, -50%)" },
+          "8%": { opacity: "1" },
+          "55%": { opacity: "1", transform: "translate(var(--x), var(--y))" },
+          "100%": {
+            opacity: "0",
+            transform: "translate(calc(var(--x) * 1.15), calc(var(--y) + 90px))",
+          },
+        },
+        rays: {
+          "0%": { opacity: "0", transform: "rotate(0deg)" },
+          "10%": { opacity: "0.6" },
+          "100%": { transform: "rotate(90deg)" },
+        },
+        silhouette: {
+          "0%": { opacity: "0", filter: "brightness(0) opacity(0.75)", transform: "scale(0.9)" },
+          "25%, 55%": {
+            opacity: "1",
+            filter: "brightness(0) opacity(0.75)",
+            transform: "scale(0.95)",
+          },
+          "68%": { filter: "brightness(2.4) opacity(1)", transform: "scale(1.06)" },
+          "100%": { filter: "brightness(1) opacity(1)", transform: "scale(1)" },
         },
         "bar-grow": {
           from: { width: "var(--from, 0%)" },
@@ -64,15 +91,21 @@ const config: Config = {
         "pack-still": "pack-still 900ms linear infinite",
         "pack-lift": "pack-lift 900ms ease-in-out both",
         "pack-fade": "pack-fade 900ms ease-in-out both",
-        mote: "mote 3600ms ease-out both",
+        // A mask's reveal. With a silhouette, the rest waits --reveal-delay for its color.
+        silhouette: "silhouette 1500ms ease-in-out both",
+        "reveal-in-late": "reveal-in 700ms ease-out var(--reveal-delay, 0ms) both",
+        bloom: "bloom 1600ms ease-out var(--reveal-delay, 0ms) both",
+        "bloom-fade": "bloom-fade 700ms ease-out both",
+        burst: "burst 1500ms cubic-bezier(0.15, 0.7, 0.4, 1) var(--reveal-delay, 0ms) both",
+        rays: "rays 16s ease-out var(--reveal-delay, 0ms) both",
         // Protodermis: the bar fills once the mask is in. On a level up it reaches the end
-        // at 1500ms, then the level changes and the bar starts over.
-        "bar-fill": "bar-grow 900ms ease-out 600ms both",
+        // at 1500ms, then the level changes and the bar starts over. All after --reveal-delay.
+        "bar-fill": "bar-grow 900ms ease-out calc(600ms + var(--reveal-delay, 0ms)) both",
         "bar-fill-over":
-          "bar-grow 900ms ease-out 600ms both, fade-out 200ms ease-out 1500ms forwards",
-        "bar-refill": "bar-grow 700ms ease-out 1500ms both",
-        "level-in": "slide-up-in 500ms ease-out 1500ms both",
-        "level-out": "slide-up-out 500ms ease-out 1500ms both",
+          "bar-grow 900ms ease-out calc(600ms + var(--reveal-delay, 0ms)) both, fade-out 200ms ease-out calc(1500ms + var(--reveal-delay, 0ms)) forwards",
+        "bar-refill": "bar-grow 700ms ease-out calc(1500ms + var(--reveal-delay, 0ms)) both",
+        "level-in": "slide-up-in 500ms ease-out calc(1500ms + var(--reveal-delay, 0ms)) both",
+        "level-out": "slide-up-out 500ms ease-out calc(1500ms + var(--reveal-delay, 0ms)) both",
       },
       // Page content, then popovers, the bottom nav, full screens, dialogs, veils.
       zIndex: {
