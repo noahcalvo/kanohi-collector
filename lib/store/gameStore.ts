@@ -32,6 +32,14 @@ export type GameStore = {
   ) => Promise<UserPackProgress | undefined>;
   upsertUserPackProgress: (progress: UserPackProgress) => Promise<void>;
 
+  /** The masks of a pack that was looked into but not opened yet, or none. Read it under the lock. */
+  getWaitingLook: (userId: string, packId: string) => Promise<string[]>;
+  /**
+   * Only a look or an open may call this. No masks: nothing is waiting. It isn't part of
+   * UserPackProgress, as the status check saves that without a lock and could undo a look.
+   */
+  saveWaitingLook: (userId: string, packId: string, maskIds: string[]) => Promise<void>;
+
   /** Everyone who has joined, in cast order. */
   getCompany: (userId: string) => Promise<CompanyMember[]>;
   /** Fails if someone else already wears that mask in that color. */
