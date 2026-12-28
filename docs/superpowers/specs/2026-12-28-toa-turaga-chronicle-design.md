@@ -55,7 +55,7 @@ Only the same mask in the same color can't be worn twice. That can only come up 
 | Ko-Wahi, ice | Kopaka, white | Blue | Nuju, light gray | Pale blue |
 | Onu-Wahi, earth | Onua, black | Green | Whenua, dark gray | Pale green |
 
-Eye colors are placeholders until Noah corrects them: no reliable list of the originals was found.
+Noah approved the eye colors in the mockups. No reliable list of the originals was found.
 
 - **You** wear any mask in any unlocked color, or gray. Only you can wear Vahi.
 - **A Toa** wears any Rare you have unlocked in their color, and it always shows in that color. **A Turaga** does the same with Commons.
@@ -107,7 +107,7 @@ Eye colors are placeholders until Noah corrects them: no reliable list of the or
 
 ## Step 1: the arrivals
 
-**Home.** The two slots are replaced by your company. This is the proposed layout. **Step 1 starts with mockups of Home, the character view and the equip choice for Noah to pick from.**
+**Home.** The two slots are replaced by your company. Noah picked these layouts from the [mockups](2026-12-28-toa-turaga-chronicle/mockups.html): six villages for Home, a short card for one character, and a list for "Who wears it?".
 
 ```
             [ pack ]
@@ -115,10 +115,12 @@ Eye colors are placeholders until Noah corrects them: no reliable list of the or
 
               You
           [ old mask ]
-     Any mask · half power
+     Your old mask · No power
 
- Toa       [Tahu] [ ~ ] [ ~ ] [ ~ ] [ ~ ] [ ~ ]
- Turaga    [Vakama] [Matau] [ ~ ] [ ~ ] [ ~ ] [ ~ ]
+ Ta-Wahi             Ga-Wahi
+ [Tahu] [Vakama]     [ ~ ] [ ~ ]
+ Tahu and Vakama     Someone is out there
+ ... six villages, two in a row on a phone, three on a computer
            ~ a shape in the mist
 ```
 
