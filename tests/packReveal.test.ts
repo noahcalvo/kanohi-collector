@@ -21,6 +21,49 @@ const at = (stage: RevealStage, index = 0, rarities: Rarity[] = ["COMMON", "RARE
   stage,
   index,
   rarities,
+  choice: null,
+});
+
+describe("a look inside", () => {
+  const LOOK: RevealEvent = { type: "look" };
+  const KEEP: RevealEvent = { type: "open", choice: "keep" };
+  const looking = play([OPEN, LOOK]);
+
+  it("comes between asking for the pack and tearing it, and remembers the choice", () => {
+    const seen: string[] = [];
+    let state = CLOSED;
+    [OPEN, LOOK, KEEP, ready("COMMON", "RARE"), TORN, TIME_UP, TIME_UP, TIME_UP].forEach((event) => {
+      state = nextReveal(state, event);
+      seen.push(`${state.stage} ${state.choice}`);
+    });
+    expect(seen).toEqual([
+      "waiting null", "look null", "waiting keep", "sealed keep",
+      "rise keep", "guess keep", "turn keep", "shown keep",
+    ]);
+  });
+
+  it("only comes as an answer to opening a pack", () => {
+    (["idle", "sealed", "rise", "shown", "done", "error"] as const).forEach((stage) =>
+      expect(nextReveal(at(stage), LOOK)).toEqual(at(stage)),
+    );
+  });
+
+  it("waits for the player's choice, whatever else happens", () => {
+    const others: RevealEvent[] = [
+      TORN, TIME_UP, { type: "skip" }, CONTINUE, { type: "close" }, { type: "fail" },
+      ready("COMMON", "COMMON"),
+    ];
+    expect(looking.stage).toBe("look");
+    expect(play(others, looking)).toBe(looking);
+    expect(stageMs(looking)).toBeNull();
+  });
+
+  it("can fail to save the choice, then be sent again or started over", () => {
+    const failed = play([KEEP, { type: "fail" }], looking);
+    expect(failed).toMatchObject({ stage: "error", choice: "keep" });
+    expect(nextReveal(failed, KEEP)).toMatchObject({ stage: "waiting", choice: "keep" });
+    expect(nextReveal(failed, OPEN)).toMatchObject({ stage: "waiting", choice: null });
+  });
 });
 
 describe("nextReveal", () => {

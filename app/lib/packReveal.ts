@@ -1,4 +1,4 @@
-import type { Rarity } from "../../lib/types";
+import type { LookAction, Rarity } from "../../lib/types";
 
 // The stages of opening a pack, and what moves it from one to the next.
 
@@ -6,6 +6,8 @@ export type RevealStage =
   | "idle"
   /** The server hasn't answered. */
   | "waiting"
+  /** An Akaku sees into the pack, and the player looks for its masks, then keeps or swaps it. */
+  | "look"
   /** The masks are here, and the pack waits to be torn. */
   | "sealed"
   /** A mask comes out of the pack as a dark shape. */
@@ -24,10 +26,14 @@ export interface PackReveal {
   /** Which mask of the pack is being shown. */
   index: number;
   rarities: Rarity[];
+  /** What the player did with a pack they looked into. */
+  choice: LookAction | null;
 }
 
 export type RevealEvent =
-  | { type: "open" }
+  // With what the player chose, if they looked into it.
+  | { type: "open"; choice?: LookAction }
+  | { type: "look" }
   | { type: "ready"; rarities: Rarity[] }
   | { type: "fail" }
   // Calm: the player prefers reduced motion.
@@ -38,7 +44,7 @@ export type RevealEvent =
   | { type: "close" }
   | { type: "reset" };
 
-export const CLOSED: PackReveal = { stage: "idle", index: 0, rarities: [] };
+export const CLOSED: PackReveal = { stage: "idle", index: 0, rarities: [], choice: null };
 
 const AFTER_TIME: Partial<Record<RevealStage, RevealStage>> = {
   rise: "guess",
@@ -61,9 +67,13 @@ export function nextReveal(state: PackReveal, event: RevealEvent): PackReveal {
   const { stage, index, rarities } = state;
   switch (event.type) {
     case "open":
-      return { ...CLOSED, stage: "waiting" };
+      return { ...CLOSED, stage: "waiting", choice: event.choice ?? null };
+    case "look":
+      return stage === "waiting" ? { ...state, stage: "look" } : state;
     case "ready":
-      return stage === "waiting" ? { stage: "sealed", index: 0, rarities: event.rarities } : state;
+      return stage === "waiting"
+        ? { ...state, stage: "sealed", index: 0, rarities: event.rarities }
+        : state;
     case "fail":
       return stage === "waiting" ? { ...state, stage: "error" } : state;
     case "torn":

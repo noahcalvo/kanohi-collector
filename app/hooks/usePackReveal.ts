@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useState } from "react";
-import type { OpenResult } from "../../lib/types";
+import type { LookAction, OpenResult, PackLook } from "../../lib/types";
 import { CLOSED, nextReveal, stageMs } from "../lib/packReveal";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
@@ -10,6 +10,8 @@ export function usePackReveal() {
   const calm = usePrefersReducedMotion();
   const [reveal, dispatch] = useReducer(nextReveal, CLOSED);
   const [results, setResults] = useState<OpenResult | null>(null);
+  // Kept while the choice about it is on its way, and for a retry.
+  const [look, setLook] = useState<PackLook | null>(null);
 
   // A timer, not animation frames: these stop in a hidden tab, and the reveal must not.
   useEffect(() => {
@@ -19,9 +21,16 @@ export function usePackReveal() {
     return () => clearTimeout(timer);
   }, [reveal]);
 
-  const begin = useCallback(() => {
+  /** Asks for a pack, or for what was chosen about the one they looked into. */
+  const begin = useCallback((choice?: LookAction) => {
     setResults(null);
-    dispatch({ type: "open" });
+    if (!choice) setLook(null);
+    dispatch({ type: "open", choice });
+  }, []);
+
+  const showLook = useCallback((found: PackLook) => {
+    setLook(found);
+    dispatch({ type: "look" });
   }, []);
 
   const ready = useCallback((opened: OpenResult) => {
@@ -43,11 +52,12 @@ export function usePackReveal() {
     results,
     isOpen: reveal.stage !== "idle",
     begin,
+    showLook,
     ready,
     fail,
     close,
     reset,
     /** What the dialog needs to show the reveal and move it on. */
-    dialog: { reveal, results, calm, onTorn: torn, onSkip: skip, onAdvance: advance },
+    dialog: { reveal, results, look, calm, onTorn: torn, onSkip: skip, onAdvance: advance },
   };
 }
