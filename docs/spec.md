@@ -82,7 +82,7 @@ Use relational DB (Postgres) or document store with equivalent fields.
 - `base_rarity` (enum: COMMON, RARE, MYTHIC)
 - `base_color_distribution` (json — standard:80, others:4 each)
 - `base_image_ids` (dict of color -> asset ID, or sprite sheet reference)
-- `buff_type` (enum: PACK_LUCK, TIMER_SPEED, DUPLICATE_EFF, DISCOVERY, VISUAL)
+- `buff_type` (enum: PACK_LUCK, TIMER_SPEED, DUPLICATE_EFF, DISCOVERY, INSPECTION, VISUAL)
 - `buff_base_value` (float — base per level coefficient)
 - `max_level` (int) — see Level caps
 - `description`
@@ -131,6 +131,7 @@ Use relational DB (Postgres) or document store with equivalent fields.
 - `fractional_units` (int) — invisible units collected towards pack
 - `last_unit_ts` (timestamp)
 - `pity_counter` (int) — masks opened since last rare+
+- `waiting_look` (array) — ids of the two masks a look has found, until the player keeps or swaps that pack. Only a look or an open may write it.
 
 #### `events` (telemetry)
 
@@ -193,6 +194,16 @@ Buffs (pack luck / discovery) apply before draw by adjusting effective probabili
 - **Discovery** (new vs duplicate): use after-draw reroll that favors masks user doesn't own (see "Discovery logic" below).
 
 Every power has a limit for all of a player's masks together (`POWER_LIMITS` in `lib/constants.ts`).
+
+#### X-ray (Akaku)
+
+An Akaku sees into 10% of packs per level, at its wearer's full or half power. It's pure chance. The server rolls it when a pack is opened:
+
+1. A look draws which masks are in the pack, saves them, and shows them to the player with their rarity, level and how many colors are left to find. The pack isn't spent, and its colors aren't drawn yet, so a look can't give them away.
+2. The player keeps the pack, or swaps it for a new one with the normal odds, which can't be looked into.
+3. Until then the same look comes back, whatever else happens: at most one waits per player.
+
+Only the pack that's opened counts toward pity. The starter pack never gets a look.
 
 #### Example buff application (implementation detail)
 
@@ -270,7 +281,7 @@ Each mask defines `buff_type` and `buff_base_value` (per-level multiplier).
 
 So a RARE mask at level 4 gives 0.0025 * 4 = 0.01 = +1% pack luck.
 
-**Limits, for all masks together:** rare odds +20%, pack timer speed +60%, duplicate rerolls 50%, new color odds +150%, protodermis +100%, storage +10 packs.
+**Limits, for all masks together:** rare odds +20%, pack timer speed +60%, duplicate rerolls 50%, new color odds +150%, protodermis +100%, storage +10 packs, X-ray 50% of packs.
 
 *(Engineer: store `buff_base_value` in masks for direct calculation.)*
 
@@ -324,6 +335,9 @@ But to support fractional/invisible units (for future currency), use the `fracti
 
 - `GET /api/packs/status` -> {pack_ready: bool, time_to_ready: seconds, fractional_units}
 - `POST /api/packs/open` -> server validates eligibility, deducts units, runs draw algorithm, returns open_result with mask details, essence awarded, level changes, updated collection. Persists events.
+  - With `can_look: true` it may answer `{look: {by, masks}}` instead, and nothing is opened. The page then sends the same `client_request_id` with `choice: {action: "keep" | "swap", mask_ids}`, where `mask_ids` are the ones it was shown.
+  - If that pack isn't waiting anymore, it answers 409 with the code `LOOK_GONE`, and opens nothing.
+  - Without `can_look`, a waiting pack is opened as if it was kept.
 
 ### Collection
 

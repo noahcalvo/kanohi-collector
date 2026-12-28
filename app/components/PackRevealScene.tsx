@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { beforeGain } from "../../lib/levelGain";
 import type { Known } from "../../lib/company/choices";
+import { beforeGain } from "../../lib/levelGain";
 import { FRESH_LINE, guessLine } from "../../lib/lookCopy";
 import { packLight } from "../../lib/maskFinish";
 import { OPENING_LINE, TEAR_BUTTON, TEAR_LINE, protodermisGain } from "../../lib/revealCopy";
