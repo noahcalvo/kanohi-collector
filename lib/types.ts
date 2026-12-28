@@ -139,7 +139,6 @@ export interface MePayload {
   fractional_units: number;
   unlocked_colors: Record<string, string[]>;
   collection: CollectionMask[];
-  color_availability: Record<string, { owned: number; available: number }>;
 }
 
 export interface StatusPayload {

@@ -1,63 +1,61 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { memo, useCallback, useMemo } from "react";
-import { buffPercent } from "../../lib/clientConstants";
+import { memo, useCallback, useMemo, useRef } from "react";
+import HomeLoading from "../(home)/loading";
+import { SLOT_LABELS, slotLine } from "../../lib/labels";
 import type { EquipSlot, MePayload, StatusPayload } from "../../lib/types";
+import { ArtCard } from "../components/ArtCard";
+import { buttonClasses } from "../components/Button";
 import { InlineNotice } from "../components/InlineNotice";
 import { EquippedMaskCard } from "../components/MaskCards";
 import { NakedHead } from "../components/NakedHead";
+import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy } from "../components/PackOpeningModalLazy";
 import { useColorPicker } from "../hooks/useColorPicker";
 import { useEquipMask } from "../hooks/useEquipMask";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
 import { useStatus } from "../hooks/useStatus";
-import { EquippedCard } from "./EquippedCard";
-import { TimeToReadyCountdown } from "./TimeToReadyCountdown";
 
 interface HomeClientProps {
   initialStatus: StatusPayload;
   initialMe: MePayload;
+  /** The change id that came with the server data, see savedChanges.ts. */
+  requestedAfter?: string;
   isGuest?: boolean;
   tutorialCta?: "start" | "resume" | null;
 }
 
 // Memoized empty slot card component for better performance
 const EmptySlotCard = memo(({ slot }: { slot: "TOA" | "TURAGA" }) => (
-  <EquippedCard
+  <ArtCard
+    label={`${SLOT_LABELS[slot]} slot, empty`}
     popover={
-      <div className="bg-white/90 border border-slate-200/70 rounded-2xl p-4 shadow-sm backdrop-blur-sm">
-        <div className="text-xs text-slate-500 uppercase tracking-wide">
-          {slot} slot
+      <div className="w-full px-4 text-center">
+        <div className="text-sm font-semibold text-slate-900">
+          {SLOT_LABELS[slot]} slot
         </div>
-        <div className="text-sm text-slate-700 mt-2">Nothing equipped.</div>
-        <Link href="/collection" className="text-sm text-slate-700 mt-2">
-          Equip a mask from Collection
-          <ArrowRight size={16} className="inline-block ml-1 mb-[3px]" />
+        <div className="text-sm text-slate-600 mt-2">Nothing equipped.</div>
+        <Link
+          href="/collection"
+          className={buttonClasses({ variant: "secondary", size: "sm", className: "mt-4 gap-1" })}
+        >
+          Equip from Collection
+          <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
     }
   >
-    <div className="text-[11px] text-slate-500 uppercase tracking-wide">
-      {slot} <span className="lowercase">{buffPercent(slot)}</span>
-    </div>
-    <div
-      className="mt-4 flex items-center justify-center"
-      style={{
-        filter:
-          "drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.23))",
-      }}
-    >
+    <div className="text-[11px] text-slate-500 tracking-wide">{slotLine(slot)}</div>
+    <div className="mt-4 flex items-center justify-center">
       <NakedHead size="md" eyeColor="#FF0000" />
     </div>
     <div className="mt-3 px-2">
       <div className="h-[28px]"></div>
     </div>
-  </EquippedCard>
+  </ArtCard>
 ));
 
 EmptySlotCard.displayName = "EmptySlotCard";
@@ -65,41 +63,45 @@ EmptySlotCard.displayName = "EmptySlotCard";
 export function HomeClient({
   initialStatus,
   initialMe,
+  requestedAfter,
   isGuest,
   tutorialCta,
 }: HomeClientProps) {
-  const router = useRouter();
   // Use hooks for real-time updates, but start with server data
   const {
     status,
+    outdated: statusOutdated,
     refreshStatus,
     loading: statusLoading,
     error: statusError,
     clearError: clearStatusError,
-  } = useStatus({ initialStatus });
+  } = useStatus({ initialStatus, requestedAfter });
   const {
     me,
+    outdated: meOutdated,
     refreshMe,
+    applyColor,
     loading: meLoading,
     error: meError,
     clearError: clearMeError,
-  } = useMe({ initialMe });
+  } = useMe({ initialMe, requestedAfter });
 
   const currentStatus = status ?? initialStatus;
   const currentMe = me ?? initialMe;
+  const packAreaRef = useRef<HTMLElement>(null);
 
   const secondsFromServer = currentStatus?.time_to_next_pack ?? currentStatus?.time_to_ready ?? 0;
 
   const {
     opening,
     results,
-    revealedCount,
 
     packOverlayOpen,
     packOverlayStage,
 
     packError,
     clearPackError,
+    packLost,
 
     openPack: openPackInternal,
     closePackOverlay,
@@ -112,12 +114,18 @@ export function HomeClient({
 
   const error = packError;
 
+  // Equipping can change the pack cap and timer, not just the loadout.
+  const refreshAfterEquip = useCallback(async () => {
+    await Promise.all([refreshMe(), refreshStatus()]);
+  }, [refreshMe, refreshStatus]);
+
   const { equip, equipping, equipError, clearEquipError } = useEquipMask({
-    refreshMe,
+    refreshMe: refreshAfterEquip,
   });
-  const { changeColor, changing, changeError, clearChangeError } =
+  const { changeColor, changing, pending, changeError, clearChangeError } =
     useColorPicker({
       refreshMe,
+      onSaved: applyColor,
     });
   const combinedError = packOverlayOpen ? null : error ?? equipError ?? changeError;
 
@@ -136,7 +144,8 @@ export function HomeClient({
   }, [clearPackError, clearEquipError, clearChangeError, openPackInternal]);
 
   const packsAvailable = currentStatus?.stored_packs ?? (currentStatus?.pack_ready ? 1 : 0);
-  const packCap = currentStatus?.pack_cap ?? 3;
+  // The last pack may be out of storage without the player having seen it.
+  const packsToOpen = Math.max(packsAvailable, packLost ? 1 : 0);
   const earningPaused = Boolean(currentStatus?.earning_paused);
 
   const equipAndClear = useCallback(async (
@@ -214,13 +223,15 @@ export function HomeClient({
   const equippedTuraga =
     currentMe?.equipped.find((m) => m.equipped_slot === "TURAGA") ?? null;
 
+  if (meOutdated || statusOutdated) return <HomeLoading />;
+
   return (
     <div className="">
       <PackOpeningModalLazy
+        returnFocusFallbackRef={packAreaRef}
         open={packOverlayOpen}
         stage={packOverlayStage}
         results={results}
-        revealedCount={revealedCount}
         packsRemaining={packOverlayStage === "done" ? packsAvailable : 0}
         errorMessage={packError}
         actionErrorMessage={modalActionError}
@@ -235,10 +246,6 @@ export function HomeClient({
         onOpenNextPack={() => {
           openPack();
         }}
-        onExitToCollection={() => {
-          closePackOverlay();
-          router.push("/collection");
-        }}
         onAdvance={advanceToNextStage}
         currentToaEquipped={
           equippedToa
@@ -248,6 +255,7 @@ export function HomeClient({
                   maskNameById.get(equippedToa.mask_id) ?? equippedToa.mask_id,
                 color: equippedToa.equipped_color,
                 transparent: maskTransparentById.get(equippedToa.mask_id),
+                offsetY: maskOffsetYById.get(equippedToa.mask_id),
               }
             : null
         }
@@ -260,6 +268,7 @@ export function HomeClient({
                   equippedTuraga.mask_id,
                 color: equippedTuraga.equipped_color,
                 transparent: maskTransparentById.get(equippedTuraga.mask_id),
+                offsetY: maskOffsetYById.get(equippedTuraga.mask_id),
               }
             : null
         }
@@ -305,97 +314,30 @@ export function HomeClient({
           />
         )}
 
-        {isGuest && (
-          <div className="card bg-yellow-50 border-yellow-200 text-yellow-900 flex flex-col items-center">
-            <div className="mb-2 text-xs text-yellow-800 text-pretty">
-              Your progress is saved locally. Create an account to save your
-              collection and play across devices.
-            </div>
-            <Link
-              href="/sign-up"
-              className="text-slate-900 font-semibold underline text-sm"
-            >
-              Create Account
-            </Link>
-          </div>
-        )}
-
         {tutorialCta && (
-          <div className="card bg-sky-50 border-sky-200 text-sky-900 flex flex-col items-center">
-            <div className="font-semibold text-lg mb-1">Introduction</div>
-            <div className="mb-2 text-sm text-sky-800 text-pretty">
+          <div className="card text-center">
+            <h2 className="text-lg font-semibold text-slate-900">Introduction</h2>
+            <p className="mt-1 text-sm text-slate-600 text-pretty">
               {tutorialCta === "start"
                 ? "Learn how masks work and claim your starter rewards."
                 : "Continue the tutorial and claim your starter rewards."}
-            </div>
-            <Link href="/tutorial" className="button-primary mt-2">
-              {tutorialCta === "start" ? "Start Tutorial" : "Resume Tutorial"}
+            </p>
+            <Link href="/tutorial" className={buttonClasses({ className: "mt-4" })}>
+              {tutorialCta === "start" ? "Start tutorial" : "Resume tutorial"}
             </Link>
           </div>
         )}
 
-        {!earningPaused && (
-          <section className="card">
-            <h2 className="text-xl font-semibold text-slate-900 tracking-tight">
-              Next pack
-            </h2>
-            {currentStatus ? (
-              <TimeToReadyCountdown
-                seconds={secondsFromServer}
-                onReady={refreshStatus}
-              />
-            ) : (
-              <p className="text-slate-500 text-sm mt-3">Loading...</p>
-            )}
-          </section>
-        )}
-
-        <section className="flex flex-col items-center gap-3">
-          <button
-            onClick={openPack}
-            disabled={packsAvailable <= 0 || opening || packOverlayOpen}
-            className={
-              "relative group select-none transition-transform duration-500 ease-out " +
-              (packsAvailable > 0 && !opening && !packOverlayOpen
-                ? " hover:scale-[1.04] group-active:scale-[0.98]"
-                : " opacity-70")
-            }
-            aria-label="Open pack"
-          >
-            <div className="relative">
-              <Image
-                src="/pack/pack.png"
-                alt="Pack"
-                width={160}
-                height={160}
-                className="h-auto w-[160px] drop-shadow-[0_18px_28px_rgba(0,0,0,0.35)] rounded-md shadow-2xl"
-                priority
-              />
-
-              {packsAvailable > 0 && (
-                <div
-                  className="absolute -top-[10px] -right-[10px] py-1 px-[10px] rounded-full bg-red-500 text-white text-sm font-bold leading-[20px] text-center shadow-sm"
-                  aria-label={`${packsAvailable} packs available`}
-                >
-                  {packsAvailable}
-                </div>
-              )}
-            </div>
-          </button>
-
-          <div className="text-xs text-slate-500">
-            Packs:{" "}
-            <span className="font-semibold text-slate-700">
-              {packsAvailable}
-            </span>{" "}
-            / {packCap}
-            {earningPaused && packsAvailable >= packCap ? (
-              <span className="ml-2 text-rose-600 font-semibold">
-                Storage full
-              </span>
-            ) : null}
-          </div>
-        </section>
+        <PackArea
+          areaRef={packAreaRef}
+          stored={packsToOpen}
+          earningPaused={earningPaused}
+          secondsToNext={secondsFromServer}
+          syncKey={currentStatus}
+          onCountdownReady={refreshStatus}
+          canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
+          onOpen={openPack}
+        />
 
         {currentMe && (
           <section className="card">
@@ -412,6 +354,9 @@ export function HomeClient({
                   }
                   onChangeColor={changeColorAndClear}
                   changing={changing}
+                  pendingColor={
+                    pending?.maskId === equippedToa.mask_id ? pending.color : undefined
+                  }
                   rarity={maskRarityById.get(equippedToa.mask_id) ?? "COMMON"}
                   transparent={maskTransparentById.get(equippedToa.mask_id)}
                   buffType={
@@ -436,6 +381,9 @@ export function HomeClient({
                   }
                   onChangeColor={changeColorAndClear}
                   changing={changing}
+                  pendingColor={
+                    pending?.maskId === equippedTuraga.mask_id ? pending.color : undefined
+                  }
                   rarity={
                     maskRarityById.get(equippedTuraga.mask_id) ?? "COMMON"
                   }
@@ -453,6 +401,21 @@ export function HomeClient({
               )}
             </div>
           </section>
+        )}
+
+        {isGuest && (
+          <div className="card text-center">
+            <p className="text-sm text-slate-600 text-pretty">
+              You&apos;re playing as a guest. Create an account to keep your
+              collection on every device.
+            </p>
+            <Link
+              href="/sign-up"
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "mt-4" })}
+            >
+              Create account
+            </Link>
+          </div>
         )}
       </div>
     </div>

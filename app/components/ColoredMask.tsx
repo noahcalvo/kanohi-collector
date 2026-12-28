@@ -1,6 +1,7 @@
 import Image from "next/image";
 import React, { memo } from "react";
 import { colorToHex } from "../../lib/colors";
+import { maskImageUrl } from "../lib/preloadImages";
 
 interface ColoredMaskProps {
   maskId: string;
@@ -8,12 +9,26 @@ interface ColoredMaskProps {
   className?: string;
   alt?: string;
   transparent?: boolean;
-  withShading?: boolean;
   style?: React.CSSProperties;
   priority?: boolean;
 }
 
 // Color utilities centralized in lib/colors
+
+/** Clips an element to the shape of a mask. */
+export function maskShapeStyle(maskId: string): React.CSSProperties {
+  const url = `url(${maskImageUrl(maskId)})`;
+  return {
+    WebkitMaskImage: url,
+    WebkitMaskSize: "contain",
+    WebkitMaskRepeat: "no-repeat",
+    WebkitMaskPosition: "center",
+    maskImage: url,
+    maskSize: "contain",
+    maskRepeat: "no-repeat",
+    maskPosition: "center",
+  };
+}
 
 /**
  * Renders a mask image with runtime color recoloring using multiply blend mode + CSS mask.
@@ -27,11 +42,10 @@ export const ColoredMask = memo(function ColoredMask({
   className = "",
   alt = "Mask",
   transparent = false,
-  withShading = false,
   style = {},
   priority = false,
 }: ColoredMaskProps) {
-  const imagePath = `/masks/${maskId}.png`;
+  const imagePath = maskImageUrl(maskId);
   const hexColor = colorToHex(color);
   const isTransparent = transparent;
 
@@ -41,14 +55,7 @@ export const ColoredMask = memo(function ColoredMask({
       className={`relative ${className}`}
       style={{
         isolation: "isolate",
-        WebkitMaskImage: `url(${imagePath})`,
-        WebkitMaskSize: "contain",
-        WebkitMaskRepeat: "no-repeat",
-        WebkitMaskPosition: "center",
-        maskImage: `url(${imagePath})`,
-        maskSize: "contain",
-        maskRepeat: "no-repeat",
-        maskPosition: "center",
+        ...maskShapeStyle(maskId),
         opacity: isTransparent ? 0.8 : 1,
         ...style,
       }}
@@ -61,7 +68,7 @@ export const ColoredMask = memo(function ColoredMask({
         src={imagePath}
         alt={alt}
         fill
-        sizes="(max-width: 768px) 128px, 256px"
+        unoptimized
         className="absolute inset-0 w-full h-full object-contain"
         priority={priority}
         loading={priority ? undefined : "lazy"}
@@ -75,32 +82,6 @@ export const ColoredMask = memo(function ColoredMask({
           mixBlendMode: "multiply",
         }}
       />
-
-      {withShading && (
-        <>
-          {/* Highlight layer - top-left highlight */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 60%)",
-              mixBlendMode: "soft-light",
-              pointerEvents: "none",
-            }}
-          />
-
-          {/* Shadow layer - bottom-right shadow */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse at 70% 70%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.5) 100%)",
-              mixBlendMode: "multiply",
-              pointerEvents: "none",
-            }}
-          />
-        </>
-      )}
     </div>
   );
 });

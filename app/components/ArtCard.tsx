@@ -1,26 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-
-function isInteractiveTarget(target: EventTarget | null) {
-  if (!(target instanceof Element)) return false;
-  return Boolean(
-    target.closest(
-      "button, a, input, select, textarea, [role='button'], [role='link'], [contenteditable='true']",
-    ),
-  );
-}
+import { isInteractiveTarget } from "../lib/interactiveTarget";
 
 export function ArtCard({
+  label,
   badge,
   popover,
   children,
-  visible = true,
 }: {
+  /** Accessible name of the focusable card. */
+  label: string;
   badge?: ReactNode;
   popover: ReactNode;
   children: ReactNode;
-  visible?: boolean;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -29,6 +22,8 @@ export function ArtCard({
   const [touchPopoverOpen, setTouchPopoverOpen] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchMovedRef = useRef(false);
+  // A tap just opened the panel; the click it is about to send must go nowhere.
+  const swallowClickRef = useRef(false);
 
   const isSuppressedTarget = useCallback((target: EventTarget | null) => {
     const targetNode = target instanceof Node ? target : null;
@@ -50,6 +45,27 @@ export function ArtCard({
     [isSuppressedTarget],
   );
 
+  const handleFocusCapture = useCallback(
+    (e: React.FocusEvent) => {
+      // Keyboard focus leaves touch mode, so that focus opens the panel again.
+      if (e.target.matches(":focus-visible")) {
+        setTouchMode(false);
+        setTouchPopoverOpen(false);
+      }
+      updateSuppressionFromTarget(e.target);
+    },
+    [updateSuppressionFromTarget],
+  );
+
+  const handleClickCapture = useCallback((e: React.MouseEvent) => {
+    const swallow = swallowClickRef.current;
+    swallowClickRef.current = false;
+    // A click made by the keyboard has no click count.
+    if (!swallow || e.detail === 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, []);
+
   const handleBlurCapture = useCallback(() => {
     // Wait for focus to settle, then re-check where it landed.
     queueMicrotask(() => {
@@ -60,6 +76,7 @@ export function ArtCard({
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent) => {
+      swallowClickRef.current = false;
       // Update suppression immediately (important for mouse clicks, not just hover).
       updateSuppressionFromTarget(e.target);
 
@@ -100,9 +117,12 @@ export function ArtCard({
       const targetNode = e.target instanceof Node ? e.target : null;
       if (targetNode && popoverRef.current?.contains(targetNode)) return;
 
-      setTouchPopoverOpen((v) => !v);
+      // The panel takes pointer events before the tap's click is dispatched, so
+      // that click could land on a link or swatch that appeared under the finger.
+      swallowClickRef.current = !touchPopoverOpen;
+      setTouchPopoverOpen(!touchPopoverOpen);
     },
-    [isSuppressedTarget],
+    [isSuppressedTarget, touchPopoverOpen],
   );
 
   useEffect(() => {
@@ -132,29 +152,31 @@ export function ArtCard({
   return (
     <div
       ref={cardRef}
-      className={
-        "relative h-full z-0 hover:z-50 focus-within:z-50 transition-all duration-500 ease-out " +
-        (visible
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-2 pointer-events-none")
-      }
+      className="relative h-full z-0 hover:z-popover focus-within:z-popover transition-all duration-500 ease-out"
     >
       <div
         tabIndex={0}
+        role="group"
+        aria-label={label}
         onMouseMove={(e) => updateSuppressionFromTarget(e.target)}
-        onMouseLeave={() => setSuppressPopover(false)}
-        onFocusCapture={(e) => updateSuppressionFromTarget(e.target)}
+        // Stays hidden while a control in the card keeps focus.
+        onMouseLeave={() => {
+          const active = document.activeElement;
+          updateSuppressionFromTarget(cardRef.current?.contains(active) ? active : null);
+        }}
+        onFocusCapture={handleFocusCapture}
         onBlurCapture={handleBlurCapture}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
+        onClickCapture={handleClickCapture}
         style={touchMode ? { touchAction: "pan-x pan-y" } : undefined}
         className={
-          "group relative h-full z-0 hover:z-50 rounded-3xl p-5 bg-white/60 shadow-sm transition-all duration-300 ease-out hover:shadow-md hover:-translate-y-0.5" +
+          "group relative h-full z-0 hover:z-popover rounded-3xl p-5 bg-white/60 shadow-soft transition-all duration-300 ease-out hover:shadow-float hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60" +
           (touchMode
             ? ""
-            : " focus-within:z-50 focus-within:shadow-md focus-within:-translate-y-0.5")
+            : " focus-within:z-popover focus-within:shadow-float focus-within:-translate-y-0.5")
         }
       >
         {badge}
@@ -164,7 +186,7 @@ export function ArtCard({
           ref={popoverRef}
           className={(() => {
             const base =
-              "absolute top-0 left-0 right-0 opacity-0 pointer-events-none transition-all duration-200 ease-out z-[100] rounded-t-3xl overflow-hidden flex items-center justify-center h-56 md:h-[240px] overflow-y-auto bg-white/90 rounded-3xl backdrop-blur-sm";
+              "absolute top-0 left-0 right-0 opacity-0 pointer-events-none transition-all duration-200 ease-out z-popover rounded-t-3xl overflow-hidden flex justify-center h-56 md:h-[240px] overflow-y-auto bg-white/90 rounded-3xl backdrop-blur-sm";
 
             const open = touchMode
               ? touchPopoverOpen
@@ -179,7 +201,8 @@ export function ArtCard({
             return base + open + suppressed;
           })()}
         >
-          <div className="w-full flex items-center justify-center">
+          {/* Auto margins centre short content and keep tall content scrollable. */}
+          <div className="my-auto w-full flex items-center justify-center">
             {popover}
           </div>
         </div>

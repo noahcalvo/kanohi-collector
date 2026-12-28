@@ -1,37 +1,43 @@
 // Client-safe constants that can be imported in browser code
 // These are re-exported from constants.ts to avoid pulling in server-only dependencies
 
-import { PACK_UNIT_SECONDS } from "./constants";
-import type { BuffType, EquipSlot } from "./types";
+import {
+  COLOR_BUFF_CAP,
+  LEVEL_BASE,
+  MAX_LEVEL_BY_RARITY,
+  PACK_CD_CAP,
+  PACK_LUCK_CAP,
+  PACK_UNITS_PER_PACK,
+  PACK_UNIT_SECONDS,
+  SLOT_BUFF_MULTIPLIER,
+} from "./constants";
+import type { BuffType, EquipSlot, Rarity } from "./types";
 
-export const LEVEL_BASE = 500
-
-export const MAX_LEVEL_BY_RARITY = {
-  COMMON: 10,
-  RARE: 5,
-  MYTHIC: 3,
-};
+export { PACK_UNITS_PER_PACK } from "./constants";
 
 // Pack cooldown constants (client-safe subset)
-export const PACK_UNITS_PER_PACK = 5;
 export const TOTAL_PACK_COOLDOWN_SECONDS = PACK_UNIT_SECONDS * PACK_UNITS_PER_PACK;
 
-// Helper function for displaying buff percentages based on equip slot
-export function buffPercent(slot: EquipSlot): string {
-  if (slot === "TOA") {
-    return "(+100% buff)";
-  } else if (slot === "TURAGA") {
-    return "(+50% buff)";
-  }
-  return "";
+// Protodermis a mask needs for its next level, or null once it can't go higher
+export function protodermisToNextLevel(level: number, rarity: Rarity): number | null {
+  return level < MAX_LEVEL_BY_RARITY[rarity] ? LEVEL_BASE * level : null;
 }
 
-// Compute the actual buff value for a mask
+// How strong a mask's buff is in the slot it occupies
+export function buffPercent(slot: EquipSlot): string {
+  const multiplier = SLOT_BUFF_MULTIPLIER[slot];
+  return multiplier > 0 ? `${multiplier * 100}% power` : "";
+}
+
+// Compute the actual buff value for a mask. An unequipped mask shows what it
+// would give worn by the Toa.
 export function computeMaskBuffValue(
   buffBaseValue: number,
   level: number,
+  slot: EquipSlot = "NONE",
 ): number {
-  return buffBaseValue * level;
+  const multiplier = slot === "NONE" ? SLOT_BUFF_MULTIPLIER.TOA : SLOT_BUFF_MULTIPLIER[slot];
+  return buffBaseValue * level * multiplier;
 }
 
 // Buffs whose power is planned but not built yet. They must not promise an effect.
@@ -48,24 +54,26 @@ export function formatBuffValue(
 
   switch (buffType) {
     case "RARITY_ODDS":
-      return `+${(value * 100).toFixed(1)}% rare rarity boost`;
-    case "CD_REDUCTION":
-      const secondsSaved = TOTAL_PACK_COOLDOWN_SECONDS * value;
+      return `+${(Math.min(value, PACK_LUCK_CAP) * 100).toFixed(1)}% rare rarity boost`;
+    case "CD_REDUCTION": {
+      // The engine divides pack time by (1 + bonus).
+      const bonus = Math.min(value, PACK_CD_CAP);
+      const secondsSaved =
+        TOTAL_PACK_COOLDOWN_SECONDS - TOTAL_PACK_COOLDOWN_SECONDS / (1 + bonus);
       const hoursSaved = secondsSaved / 3600;
       if (hoursSaved >= 1) {
         return `-${hoursSaved.toFixed(1)}h cooldown`;
-      } else {
-        const minutesSaved = secondsSaved / 60;
-        return `-${minutesSaved.toFixed(0)}m cooldown`;
       }
+      return `-${(secondsSaved / 60).toFixed(0)}m cooldown`;
+    }
     case "PROTODERMIS":
       return `+${(value * 100).toFixed(1)}% protodermis`;
     case "DISCOVERY":
       return `+${(value * 100).toFixed(1)}% discovery`;
     case "COLOR_VARIANTS":
-      return `+${(value * 100).toFixed(0)}% color unlock`;
+      return `+${(Math.min(value, COLOR_BUFF_CAP) * 100).toFixed(0)}% color unlock`;
     case "PACK_STACKING":
-      return Math.floor(value) > 0 ? `+${Math.floor(value)} pack stack limit` : "Level this mask to increase pack stack limit";
+      return Math.floor(value) > 0 ? `+${Math.floor(value)} pack storage` : "Level this mask to increase pack storage";
     case "VISUAL":
       return "Cosmetic only";
     default:

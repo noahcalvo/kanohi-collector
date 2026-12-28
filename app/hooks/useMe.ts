@@ -1,19 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { applySavedColor } from "../../lib/maskColors";
 import type { MePayload } from "../../lib/types";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
+import { isOutdated, trackPage } from "../lib/savedChanges";
 
-export function useMe(options?: {
-  initialMe?: MePayload;
-  autoFetch?: boolean;
+export function useMe(options: {
+  initialMe: MePayload;
+  /** The change id that came with `initialMe`, see savedChanges.ts. */
+  requestedAfter: string | undefined;
 }) {
-  const initialMe = options?.initialMe ?? null;
-  const autoFetch = options?.autoFetch ?? (initialMe == null);
+  const { initialMe, requestedAfter } = options;
 
   const [me, setMe] = useState<MePayload | null>(initialMe);
-  const [loading, setLoading] = useState<boolean>(initialMe == null);
+  // `me` may be from before a saved change. Show placeholders until it is fetched again.
+  const [outdated, setOutdated] = useState(() => isOutdated(requestedAfter));
+  const [loading, setLoading] = useState(outdated);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -28,22 +32,31 @@ export function useMe(options?: {
       const data = await fetchJson<MePayload>("/api/me", {
         signal: controller.signal,
       });
+      // A newer request or a saved change may have superseded this one.
+      if (controller.signal.aborted) return;
       setMe(data);
+      setOutdated(false);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       setError(formatApiErrorMessage(err));
+      // Old data with a Retry beats endless placeholders.
+      setOutdated(false);
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (!autoFetch) return;
-    refreshMe();
-    return () => abortRef.current?.abort();
-  }, [autoFetch, refreshMe]);
+    // Asked again here, as a change may have been saved since the first render.
+    if (isOutdated(requestedAfter)) refreshMe();
+    return trackPage(refreshMe);
+  }, [requestedAfter, refreshMe]);
 
   const clearError = useCallback(() => setError(null), []);
 
-  return { me, refreshMe, loading, error, clearError };
+  const applyColor = useCallback((maskId: string, color: string) => {
+    setMe((prev) => prev && applySavedColor(prev, maskId, color));
+  }, []);
+
+  return { me, outdated, refreshMe, applyColor, loading, error, clearError };
 }

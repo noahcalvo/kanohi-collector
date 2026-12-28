@@ -1,11 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { OpenResult } from "../../lib/types";
 import type { PackOverlayStage } from "../components/PackOpeningModal";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
+import { afterFailedOpen, type PackRequest } from "../lib/packRequest";
+import { MIN_PACK_WAIT_MS } from "../lib/packTiming";
+import { maskImageUrl, preloadImages } from "../lib/preloadImages";
+import { saveChange } from "../lib/savedChanges";
 
 export function usePackOpening(args: {
   packReady: boolean;
@@ -13,23 +16,21 @@ export function usePackOpening(args: {
   refreshMe: () => void;
 }) {
   const { packReady, refreshStatus, refreshMe } = args;
-  const router = useRouter();
 
   const [opening, setOpening] = useState(false);
   const [results, setResults] = useState<OpenResult | null>(null);
-  const [revealedCount, setRevealedCount] = useState(0);
 
   const [packOverlayOpen, setPackOverlayOpen] = useState(false);
   const [packOverlayStage, setPackOverlayStage] =
     useState<PackOverlayStage>("idle");
-  const [packOverlayAnimationDone, setPackOverlayAnimationDone] =
-    useState(false);
+  const [minWaitDone, setMinWaitDone] = useState(false);
   const packOverlayTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>(
     []
   );
-  const toastTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
   const [packError, setPackError] = useState<string | null>(null);
+  // Outlives the dialog, so opening again after a lost answer shows that same pack.
+  const [unfinished, setUnfinished] = useState<PackRequest | null>(null);
 
   const closePackOverlay = useCallback(() => {
     const canClose =
@@ -37,16 +38,14 @@ export function usePackOpening(args: {
     if (!canClose) return;
     packOverlayTimeoutsRef.current.forEach(clearTimeout);
     packOverlayTimeoutsRef.current = [];
-    toastTimeoutsRef.current.forEach(clearTimeout);
-    toastTimeoutsRef.current = [];
     setPackOverlayOpen(false);
     setPackOverlayStage("idle");
-    setPackOverlayAnimationDone(false);
-    // Refresh user data after modal closes to avoid background updates during animation
+    setMinWaitDone(false);
+    // Refresh user data after modal closes to avoid background updates during the reveal
     refreshMe();
-    // Invalidate Next.js router cache so next navigation gets fresh data
-    router.refresh();
-  }, [packOverlayStage, refreshMe, router]);
+    // The pack may have been opened without its answer reaching us.
+    if (packOverlayStage === "error") refreshStatus();
+  }, [packOverlayStage, refreshMe, refreshStatus]);
 
   const clearPackError = useCallback(() => {
     setPackError(null);
@@ -55,36 +54,17 @@ export function usePackOpening(args: {
   const advanceToNextStage = useCallback(() => {
     if (packOverlayStage === "revealing_first") {
       setPackOverlayStage("revealing_second");
-      const m = results?.masks[1];
-      // Color unlock now uses particles + popup in modal overlay
     } else if (packOverlayStage === "revealing_second") {
       setPackOverlayStage("revealing_both");
     }
-  }, [packOverlayStage, results]);
+  }, [packOverlayStage]);
 
+  // Reveal once the masks are here and the pack has had its moment.
   useEffect(() => {
-    if (!results) {
-      setRevealedCount(0);
-    }
-  }, [results]);
-
-  useEffect(() => {
-    if (!packOverlayOpen) return;
-    if (!packOverlayAnimationDone) return;
-    if (!results) return;
+    if (!packOverlayOpen || !minWaitDone || !results) return;
     if (packOverlayStage !== "waiting") return;
-
-    const timeouts: Array<ReturnType<typeof setTimeout>> = [];
-
-    // Auto-show first mask after chest animation
-    timeouts.push(
-      setTimeout(() => {
-        setPackOverlayStage("revealing_first");
-      }, 250)
-    );
-
-    packOverlayTimeoutsRef.current.push(...timeouts);
-  }, [packOverlayAnimationDone, packOverlayOpen, packOverlayStage, results]);
+    setPackOverlayStage("revealing_first");
+  }, [minWaitDone, packOverlayOpen, packOverlayStage, results]);
 
   useEffect(() => {
     if (packOverlayStage === "revealing_both") {
@@ -96,90 +76,72 @@ export function usePackOpening(args: {
   }, [packOverlayStage]);
 
   useEffect(() => {
-    const canClose =
-      packOverlayStage === "done" || packOverlayStage === "error";
-    if (!packOverlayOpen || !canClose) return;
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
-      closePackOverlay();
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [closePackOverlay, packOverlayOpen, packOverlayStage]);
-
-  useEffect(() => {
     return () => {
       packOverlayTimeoutsRef.current.forEach(clearTimeout);
       packOverlayTimeoutsRef.current = [];
-      toastTimeoutsRef.current.forEach(clearTimeout);
-      toastTimeoutsRef.current = [];
     };
   }, []);
 
   const openPack = useCallback(async () => {
-    if (!packReady || opening) return;
+    // An unfinished open may already have spent the last pack.
+    if ((!packReady && !unfinished) || opening) return;
+    const requestId = unfinished?.id ?? crypto.randomUUID();
 
     // Reset overlay + timers.
     packOverlayTimeoutsRef.current.forEach(clearTimeout);
     packOverlayTimeoutsRef.current = [];
-    toastTimeoutsRef.current.forEach(clearTimeout);
-    toastTimeoutsRef.current = [];
 
     setPackOverlayOpen(true);
-    setPackOverlayStage("shaking");
-    setPackOverlayAnimationDone(false);
+    setPackOverlayStage("waiting");
+    setMinWaitDone(false);
 
     setOpening(true);
     setPackError(null);
     setResults(null);
-    setRevealedCount(0);
 
     packOverlayTimeoutsRef.current.push(
-      setTimeout(() => {
-        setPackOverlayStage("waiting");
-      }, 900)
-    );
-    packOverlayTimeoutsRef.current.push(
-      setTimeout(() => {
-        setPackOverlayAnimationDone(true);
-      }, 1250)
+      setTimeout(() => setMinWaitDone(true), MIN_PACK_WAIT_MS)
     );
 
     try {
-      const data = await fetchJson<OpenResult>("/api/packs/open", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          pack_id: "free_daily_v1",
-          client_request_id: crypto.randomUUID(),
+      const data = await saveChange(() =>
+        fetchJson<OpenResult>("/api/packs/open", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pack_id: "free_daily_v1",
+            client_request_id: requestId,
+          }),
         }),
-      });
+      );
+      await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id)));
+      setUnfinished(null);
       setResults(data);
       refreshStatus();
-      // Don't call router.refresh() here - it can cause the page to remount in stale PWA sessions,
-      // which resets the modal state and closes it prematurely. We call it in closePackOverlay instead.
     } catch (err) {
+      // A quick failure must not be overwritten by the pending stage timers.
+      packOverlayTimeoutsRef.current.forEach(clearTimeout);
+      packOverlayTimeoutsRef.current = [];
+      setUnfinished(afterFailedOpen(unfinished, requestId, err));
       setPackError(formatApiErrorMessage(err));
       setPackOverlayStage("error");
     } finally {
       setOpening(false);
     }
     // Don't refresh user data yet - wait until modal closes to avoid background updates
-  }, [opening, packReady, refreshStatus]);
+  }, [opening, packReady, refreshStatus, unfinished]);
 
   return {
     opening,
     results,
-    revealedCount,
 
     packOverlayOpen,
     packOverlayStage,
-    packOverlayAnimationDone,
 
     packError,
     clearPackError,
+    /** An opened pack may be waiting to be seen, even with none left in storage. */
+    packLost: Boolean(unfinished?.lost),
 
     openPack,
     closePackOverlay,

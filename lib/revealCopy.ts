@@ -1,0 +1,30 @@
+import { RARITY_LABELS, colorLabel } from "./labels";
+import type { DrawResultItem } from "./types";
+
+// The words on a revealed mask.
+
+export const OPENING_LINE = "Opening your pack…";
+
+/** Null unless this pull unlocked a color. Gray comes with every mask. */
+export function newColorLabel(item: DrawResultItem): string | null {
+  if (!item.was_color_new || item.color === "standard") return null;
+  return `New color: ${colorLabel(item.color)}`;
+}
+
+export function protodermisGain(item: DrawResultItem): string | null {
+  return item.essence_awarded > 0 ? `+${item.essence_awarded} protodermis` : null;
+}
+
+/** For screen readers. The position keeps two identical pulls from sounding like one. */
+export function revealAnnouncement(item: DrawResultItem, position: number, total: number): string {
+  const facts = [item.is_new ? "New mask" : null, newColorLabel(item), protodermisGain(item)]
+    .filter(Boolean)
+    .map((fact) => ` ${fact}.`)
+    .join("");
+  return `Mask ${position} of ${total}: ${item.name}, ${RARITY_LABELS[item.rarity]}.${facts}`;
+}
+
+/** For screen readers, when the final view appears. */
+export function packSummaryAnnouncement(items: DrawResultItem[]): string {
+  return `Your pack: ${items.map((i) => `${i.name}, ${RARITY_LABELS[i.rarity]}`).join("; ")}.`;
+}

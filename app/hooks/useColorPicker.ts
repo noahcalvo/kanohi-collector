@@ -1,15 +1,20 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
+import { latestChange, saveChange } from "../lib/savedChanges";
 
-export function useColorPicker(args: { refreshMe: () => Promise<void> | void }) {
-  const { refreshMe } = args;
-  const router = useRouter();
+export function useColorPicker(args: {
+  refreshMe: () => Promise<void> | void;
+  /** Shows the confirmed colour even if the refetch fails or is aborted. */
+  onSaved: (maskId: string, color: string) => void;
+}) {
+  const { refreshMe, onSaved } = args;
 
-  const [changing, setChanging] = useState<string | null>(null);
+  // The pick being saved, so screens can show it before the server confirms.
+  const [pending, setPending] = useState<{ maskId: string; color: string } | null>(null);
+  const changing = pending?.maskId ?? null;
   const [changeError, setChangeError] = useState<string | null>(null);
 
   const clearChangeError = useCallback(() => {
@@ -19,26 +24,30 @@ export function useColorPicker(args: { refreshMe: () => Promise<void> | void }) 
   const changeColor = useCallback(
     async (maskId: string, color: string) => {
       if (changing) return;
-      setChanging(maskId);
+      setPending({ maskId, color });
       setChangeError(null);
+      const changeBefore = latestChange();
 
       try {
-        await fetchJson(`/api/mask/${maskId}/color`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ color }),
-        });
-        // Refresh local state and invalidate Next.js router cache
+        const saved = await saveChange(() =>
+          fetchJson<{ equipped_color: string }>(`/api/mask/${maskId}/color`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ color }),
+          }),
+        );
+        onSaved(maskId, saved.equipped_color);
         await refreshMe();
-        router.refresh(); // Invalidate server component cache for next navigation
       } catch (err) {
         setChangeError(formatApiErrorMessage(err));
+        // It may have been saved all the same.
+        if (latestChange() !== changeBefore) await refreshMe();
       } finally {
-        setChanging(null);
+        setPending(null);
       }
     },
-    [changing, refreshMe, router],
+    [changing, onSaved, refreshMe],
   );
 
-  return { changeColor, changing, changeError, clearChangeError };
+  return { changeColor, changing, pending, changeError, clearChangeError };
 }

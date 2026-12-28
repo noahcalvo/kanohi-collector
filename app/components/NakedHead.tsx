@@ -16,10 +16,13 @@ export function NakedHead({
   className = "",
   size = "md",
 }: NakedHeadProps) {
+  // Same box as HeroImage, so an empty slot lines up with a filled one.
+  const sizeClass =
+    size === "sm" ? "w-20 h-20 md:w-24 md:h-24" : "w-28 h-28 md:w-32 md:h-32";
   const dimensions = size === "sm" ? 96 : 128;
 
   return (
-    <div className={`relative w-full h-full ${className}`}>
+    <div className={`relative ${sizeClass} ${className}`}>
       {/* Eyes layer with colored background - bottom layer */}
       <div
         className="absolute inset-0"

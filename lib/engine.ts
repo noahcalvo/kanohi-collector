@@ -13,6 +13,7 @@ import {
   RARITY_BASE_PROBS,
 } from "./constants";
 import { log } from "./logger";
+import { compareMaskIds } from "./maskOrder";
 import { masks as maskDefs, packs as packDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
 import { prismaStore } from "./store/prismaStore";
@@ -324,8 +325,12 @@ export function getAvailableColors(
 
   const setPalette = COLOR_PALETTES_BY_SET_AND_RARITY[setId]?.[rarity];
 
-  if (setPalette?.length) return setPalette;
-  return DEFAULT_COLORS_BY_RARITY[rarity];
+  const palette = setPalette?.length ? setPalette : DEFAULT_COLORS_BY_RARITY[rarity];
+  // A mask can always unlock the color it was originally worn in.
+  if (originalColor && !palette.includes(originalColor)) {
+    return [...palette, originalColor];
+  }
+  return palette;
 }
 
 function sampleColor(
@@ -833,7 +838,7 @@ export async function mePayload(
         offsetY: def?.maskOffsetY ?? 0,
       };
     })
-    .sort((a, b) => a.mask_id.localeCompare(b.mask_id));
+    .sort((a, b) => compareMaskIds(a.mask_id, b.mask_id));
 
   return {
     user: { created_at: user.created_at },
@@ -843,43 +848,7 @@ export async function mePayload(
     fractional_units: status.fractional_units,
     unlocked_colors: unlockedColors,
     collection,
-    color_availability: calculateColorAvailability(normalizedUserMasks),
   };
-}
-
-const MASK_IDS_BY_COLOR: ReadonlyMap<string, readonly string[]> = (() => {
-  const out = new Map<string, string[]>();
-  for (const mask of db.masks) {
-    const colors = getAvailableColors(
-      mask.base_rarity,
-      mask.generation,
-      mask.original_color,
-    );
-    for (const color of colors) {
-      const existing = out.get(color);
-      if (existing) existing.push(mask.mask_id);
-      else out.set(color, [mask.mask_id]);
-    }
-  }
-  return out;
-})();
-
-function calculateColorAvailability(
-  userMasks: UserMask[],
-): Record<string, { owned: number; available: number }> {
-  const userMaskById = new Map(userMasks.map((um) => [um.mask_id, um] as const));
-  const colorStats: Record<string, { owned: number; available: number }> = {};
-
-  for (const [color, maskIds] of Array.from(MASK_IDS_BY_COLOR.entries())) {
-    let owned = 0;
-    for (const maskId of maskIds) {
-      const um = userMaskById.get(maskId);
-      if (um?.unlocked_colors.includes(color)) owned += 1;
-    }
-    colorStats[color] = { owned, available: maskIds.length };
-  }
-
-  return colorStats;
 }
 
 export async function equipMask(

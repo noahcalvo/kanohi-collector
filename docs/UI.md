@@ -53,3 +53,14 @@ Explicitly avoid:
 - Sharp corners or heavy borders
 - Loud gradients, neon accents, or saturated UI chrome
 - Admin-dashboard or productivity-app aesthetics
+
+## Shared vocabulary
+
+Use these instead of writing a parallel version.
+
+- **Buttons:** `<Button>` (`app/components/Button.tsx`), or `buttonClasses()` for a link. Variants `primary`, `secondary`, `quiet`; sizes `sm` for cards and dialogs, `md` by default, `lg` for a screen's main action. While a press is being saved, set `busy` rather than `disabled`: a disabled button loses focus.
+- **Page titles:** `<PageHeader>` (`app/components/PageHeader.tsx`).
+- **Rarity colors:** `RARITY_STYLES` (`app/lib/rarityStyles.ts`).
+- **Player-facing names:** rarities, buffs and equipment slots come from `lib/labels.ts`, never the stored values.
+- **Stacking:** six `z-*` levels from `tailwind.config.ts`, lowest first: `raised` (within page content), `popover`, `nav` (bottom bar), `screen` (full screens), `dialog`, `veil`. Plain `z-0` and `z-10` are fine for local layering inside one component.
+- **Shadows:** `shadow-soft` for cards and pills, `shadow-float` for what sits above them, and `drop-shadow-art` for mask and pack art (hold it back with `useMaskReady` on mask art).

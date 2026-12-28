@@ -1,3 +1,5 @@
+import type { EquipSlot } from "./types";
+
 export const RARITY_BASE_PROBS = {
   MYTHIC: 0.005,
   RARE: 0.05,
@@ -13,6 +15,13 @@ export const PITY_THRESHOLD = 20;
 export const GLOBAL_SEED_SALT = "kanohi-server-salt";
 
 export const DUPLICATE_ESSENCE = 100
+
+// How much of a mask's buff applies in each slot.
+export const SLOT_BUFF_MULTIPLIER: Record<EquipSlot, number> = {
+  TOA: 1,
+  TURAGA: 0.5,
+  NONE: 0,
+};
 
 export const LEVEL_BASE = 500;
 

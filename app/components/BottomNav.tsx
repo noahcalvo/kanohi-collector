@@ -1,19 +1,14 @@
 "use client";
 
-import {
-  Home,
-  Package,
-  Users,
-  Settings as SettingsIcon,
-} from "lucide-react";
+import { Home, Package, Settings as SettingsIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { buttonClasses } from "./Button";
 
 const items = [
   { href: "/", label: "Home", Icon: Home },
   { href: "/collection", label: "Collection", Icon: Package },
-  { href: "/friends", label: "Friends", Icon: Users },
 ] as const;
 
 const NPE_COLLECTION_TIP_SESSION_KEY = "kc_npe_collection_tip";
@@ -72,13 +67,6 @@ export function BottomNav() {
     setShowCollectionTip(stored);
   }, [hideNav, npe, pathname, router]);
 
-  const handleNavigation = (href: string) => {
-    // Trigger router refresh to get fresh server data when navigating
-    if (pathname !== href) {
-      router.refresh();
-    }
-  };
-
   if (hideNav) return null;
 
   return (
@@ -97,18 +85,18 @@ export function BottomNav() {
           <div key={item.href} className="relative flex-1">
             <Link
               href={item.href}
+              // A page prefetched from itself comes with its data, not just placeholders.
+              prefetch={active ? false : undefined}
+              aria-label={item.label}
               aria-current={active ? "page" : undefined}
-              className={
-                "block text-center px-4 py-2 rounded-full text-sm font-semibold shadow-sm transition ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 " +
-                (active
-                  ? "bg-slate-900/90 text-white"
-                  : showTipForThisItem ? "bg-white text-slate-900 border border-slate-900 hover:bg-slate-100" : "bg-white/70 text-slate-900 border border-slate-200/70 hover:bg-white/80")
-              }
+              className={buttonClasses({
+                variant: active ? "primary" : "secondary",
+                className:
+                  !active && showTipForThisItem
+                    ? "w-full bg-white border-slate-900 hover:bg-slate-100"
+                    : "w-full",
+              })}
               onClick={() => {
-                // Refresh server data when navigating
-                handleNavigation(item.href);
-                
-                // Handle collection tip dismissal
                 if (!showTipForThisItem) return;
                 setShowCollectionTip(false);
                 try {
@@ -120,7 +108,7 @@ export function BottomNav() {
                 }
               }}
             >
-              <Icon className="block md:hidden w-5 h-5 mx-auto" />
+              <Icon aria-hidden="true" className="block md:hidden w-5 h-5" />
               <span className="hidden md:block">{item.label}</span>
             </Link>
 
@@ -128,7 +116,7 @@ export function BottomNav() {
               <div
                 role="status"
                 aria-live="polite"
-                className="absolute -top-20 left-1/2 z-20 w-60 -translate-x-1/2 rounded-2xl border border-sky-600/60 bg-white px-3 py-2 text-left text-xs font-semibold text-slate-900 shadow-[0_-18px_60px_rgba(2,132,199,0.22),0_0_18px_rgba(2,132,199,0.10)]"
+                className="absolute -top-20 left-1/2 z-raised w-60 -translate-x-1/2 rounded-2xl border border-sky-600/60 bg-white px-3 py-2 text-left text-xs font-semibold text-slate-900 shadow-float"
               >
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 p-2">
@@ -142,18 +130,21 @@ export function BottomNav() {
           </div>
         );
       })}
-      <Link
-        href="/settings"
-        aria-label="Settings"
-        className={
-          "flex-1 text-center px-4 py-2 rounded-full text-sm font-semibold shadow-sm transition ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 " +
-          (pathname === "/settings"
-            ? "bg-slate-900/90 text-white"
-            : "bg-white/70 text-slate-900 border border-slate-200/70 hover:bg-white/80")
-        }
-      >
-        <SettingsIcon className="block w-5 h-5 mx-auto" />
-      </Link>
+      {/* Wrapped like the other items, so the padding doesn't widen this one. */}
+      <div className="relative flex-1">
+        <Link
+          href="/settings"
+          prefetch={pathname === "/settings" ? false : undefined}
+          aria-label="Settings"
+          aria-current={pathname === "/settings" ? "page" : undefined}
+          className={buttonClasses({
+            variant: pathname === "/settings" ? "primary" : "secondary",
+            className: "w-full",
+          })}
+        >
+          <SettingsIcon aria-hidden="true" className="w-5 h-5" />
+        </Link>
+      </div>
     </nav>
   );
 }

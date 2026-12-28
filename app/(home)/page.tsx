@@ -1,12 +1,14 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getUserId } from "../lib/auth";
-import { prisma } from "../lib/db/prisma";
-import { mePayload, packStatus } from "../lib/engine";
-import { prismaStore } from "../lib/store/prismaStore";
-import { TUTORIAL_KEY } from "../lib/tutorial/constants";
-import { Header } from "./components/Header";
-import { HomeClient } from "./components/HomeClient";
+import { getUserId } from "../../lib/auth";
+import { prisma } from "../../lib/db/prisma";
+import { mePayload, packStatus } from "../../lib/engine";
+import { prismaStore } from "../../lib/store/prismaStore";
+import { TUTORIAL_KEY } from "../../lib/tutorial/constants";
+import { HomeClient } from "../components/HomeClient";
+import { PageHeader } from "../components/PageHeader";
+import { LAST_CHANGE_COOKIE } from "../lib/savedChanges";
 import HomeLoading from "./loading";
 
 // Revalidate every 60 seconds for dynamic data
@@ -15,7 +17,7 @@ export const revalidate = 60;
 export default function Home() {
   return (
     <div className="space-y-6">
-      <Header />
+      <PageHeader title="Kanohi Collector" />
       <Suspense fallback={<HomeLoading />}>
         <MainContent />
       </Suspense>
@@ -74,6 +76,7 @@ async function MainContent() {
     <HomeClient
       initialStatus={initialStatus}
       initialMe={initialMe}
+      requestedAfter={cookies().get(LAST_CHANGE_COOKIE)?.value}
       isGuest={isGuest}
       tutorialCta={tutorialCta}
     />

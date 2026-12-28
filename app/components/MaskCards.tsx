@@ -1,127 +1,42 @@
 "use client";
 
-import { useState } from "react";
 import {
-  buffPercent,
   getBuffDescription,
   computeMaskBuffValue,
   formatBuffValue,
-  LEVEL_BASE,
-  MAX_LEVEL_BY_RARITY,
 } from "../../lib/clientConstants";
 import { colorToHex } from "../../lib/colors";
-import type { EquipSlot, Rarity } from "../../lib/types";
+import { BUFF_LABELS, SLOT_LABELS, colorLabel, slotLine } from "../../lib/labels";
+import { colorToSendOnEquip, selectableColors } from "../../lib/maskColors";
+import type { BuffType, EquipSlot, Rarity } from "../../lib/types";
 import type { CollectionMask, DrawResultItem, PublicUserMask } from "../../lib/types";
+import { useEquipPopup } from "../hooks/useEquipPopup";
 import { useTapGuard } from "../hooks/useTapGuard";
 import { ArtCard } from "./ArtCard";
-import EquipMaskPopup from "./EquipMaskPopup";
+import { Button } from "./Button";
+import EquipMaskPopup, { type SlotOccupant } from "./EquipMaskPopup";
 import { HeroImage } from "./HeroImage";
+import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
 
-// Color utilities centralized in lib/colors
-
-function InlineColorRow({
-  unlockedColors,
-  currentColor,
-  onSelectColor,
-  isChanging,
+function ColorPicker({
   maskId,
-}: {
-  unlockedColors: string[];
-  currentColor?: string;
-  onSelectColor: (maskId: string, color: string) => void;
-  isChanging: boolean;
-  maskId: string;
-}) {
-  return (
-    <div className="flex gap-2 items-center h-6">
-      {unlockedColors.map((color) => (
-        <button
-          key={color}
-          onPointerDown={(e) => {
-            // Prevent focus (which can trigger group-focus-within popovers),
-            // but allow the event to bubble so ArtCard can suppress hover popovers.
-            if (e.pointerType !== "touch") e.preventDefault();
-          }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelectColor(maskId, color);
-          }}
-          disabled={isChanging}
-          className={`w-6 h-6 rounded-full border transition-all hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 ${
-            currentColor === color
-              ? "border-slate-700 shadow-sm"
-              : "border-slate-300 hover:border-slate-400"
-          }`}
-          style={{ backgroundColor: colorToHex(color) }}
-          title={color}
-        />
-      ))}
-    </div>
-  );
-}
-
-// Level and protodermis display component
-function LevelEssenceDisplay({
-  level,
-  essence,
-  rarity,
-}: {
-  level: number;
-  essence: number;
-  rarity: Rarity;
-}) {
-  const maxLevel = MAX_LEVEL_BY_RARITY[rarity];
-  const essenceForNextLevel =
-    level < maxLevel ? LEVEL_BASE * level : 0;
-  const progress =
-    essenceForNextLevel > 0 ? (essence / essenceForNextLevel) * 100 : 100;
-
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-semibold text-slate-700">Level {level}</span>
-        {level < maxLevel && (
-          <span className="text-slate-500">
-            {essence}/{essenceForNextLevel}
-          </span>
-        )}
-        {level >= maxLevel && (
-          <span className="text-emerald-600 font-medium">MAX</span>
-        )}
-      </div>
-      {level < maxLevel && (
-        <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-          <div
-            className="bg-gradient-to-r from-slate-600 to-slate-400 h-full transition-all duration-300"
-            style={{ width: `${Math.min(progress, 100)}%` }}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
-// Color selector component with visual circles
-function ColorSelector({
   colors,
   currentColor,
   onSelectColor,
-  isChanging,
-  maskId,
+  busy,
 }: {
+  maskId: string;
   colors: string[];
   currentColor: string;
   onSelectColor: (maskId: string, color: string) => void;
-  isChanging: boolean;
-  maskId: string;
+  busy: boolean;
 }) {
-  if (colors.length === 0) return null;
-
   return (
-    <div className="flex gap-2 items-center">
+    <div className="flex flex-wrap justify-center gap-1">
       {colors.map((color) => (
         <button
           key={color}
+          type="button"
           onPointerDown={(e) => {
             // Prevent focus (which can trigger group-focus-within popovers),
             // but allow the event to bubble so ArtCard can suppress hover popovers.
@@ -129,17 +44,24 @@ function ColorSelector({
           }}
           onClick={(e) => {
             e.stopPropagation();
-            onSelectColor(maskId, color);
+            if (!busy) onSelectColor(maskId, color);
           }}
-          disabled={isChanging}
-          className={`w-6 h-6 rounded-full border transition-all hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 ${
-            currentColor === color
-              ? "border-slate-700 shadow-sm"
-              : "border-slate-300 hover:border-slate-400"
-          }`}
-          style={{ backgroundColor: colorToHex(color) }}
-          title={color}
-        />
+          // Not disabled: that drops the focus of the swatch just picked.
+          aria-disabled={busy || undefined}
+          className="group/swatch flex h-10 w-10 items-center justify-center rounded-full aria-disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+          title={colorLabel(color)}
+          aria-label={colorLabel(color)}
+          aria-pressed={currentColor === color}
+        >
+          <span
+            className={`h-7 w-7 rounded-full border transition ease-out group-hover/swatch:scale-105 ${
+              currentColor === color
+                ? "border-white ring-2 ring-slate-500 shadow-soft"
+                : "border-slate-300"
+            }`}
+            style={{ backgroundColor: colorToHex(color) }}
+          />
+        </button>
       ))}
     </div>
   );
@@ -150,6 +72,7 @@ export function EquippedMaskCard({
   displayName,
   onChangeColor,
   changing,
+  pendingColor,
   rarity,
   transparent,
   buffType,
@@ -160,17 +83,20 @@ export function EquippedMaskCard({
   displayName: string;
   onChangeColor?: (maskId: string, color: string) => void;
   changing?: string | null;
+  pendingColor?: string;
   rarity: Rarity;
   transparent?: boolean;
-  buffType?: string;
+  buffType?: BuffType;
   buffBaseValue?: number;
   offsetY?: number;
 }) {
   const buffValue = buffBaseValue
-    ? computeMaskBuffValue(buffBaseValue, mask.level)
+    ? computeMaskBuffValue(buffBaseValue, mask.level, mask.equipped_slot)
     : 0;
+  const displayColor = pendingColor ?? mask.equipped_color;
   return (
     <ArtCard
+      label={`${displayName}, ${slotLine(mask.equipped_slot)}`}
       popover={
         <div className="px-8 pt-0 w-full">
           <div className="text-base font-semibold text-slate-900">
@@ -182,56 +108,51 @@ export function EquippedMaskCard({
 
           {buffType && (
             <div className="mt-3 pt-3 border-t border-slate-200/70">
-              <div className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
-                Buff: {buffType.replace("_", " ")}
+              <div className="text-xs font-semibold text-slate-700">
+                Buff: {BUFF_LABELS[buffType]}
               </div>
-              <div className="text-sm font-semibold text-emerald-600 mt-1">
-                {formatBuffValue(buffType as any, buffValue)}
+              <div className="text-sm font-semibold text-emerald-700 mt-1">
+                {formatBuffValue(buffType, buffValue)}
               </div>
               <div className="text-xs text-slate-600 mt-1">
-                {getBuffDescription(buffType as any)}
+                {getBuffDescription(buffType)}
               </div>
             </div>
           )}
 
           <div className="mt-4">
-            <div className="text-xs text-slate-500 uppercase tracking-wide mb-3">
+            <div className="text-xs text-slate-500 mb-3">
               Select color
             </div>
-            {mask.unlocked_colors.length > 0 ? (
-              <ColorSelector
-                colors={mask.unlocked_colors}
-                currentColor={mask.equipped_color}
-                onSelectColor={onChangeColor || (() => {})}
-                isChanging={Boolean(changing)}
-                maskId={mask.mask_id}
-              />
-            ) : (
-              <div className="text-xs text-slate-500">
-                No colors unlocked yet
-              </div>
-            )}
+            <ColorPicker
+              maskId={mask.mask_id}
+              colors={selectableColors({ rarity, unlocked_colors: mask.unlocked_colors })}
+              currentColor={displayColor}
+              onSelectColor={onChangeColor ?? (() => {})}
+              busy={Boolean(changing)}
+            />
           </div>
         </div>
       }
     >
-      <div className="text-[11px] text-slate-500 uppercase tracking-wide">
-        {mask.equipped_slot} {buffPercent(mask.equipped_slot)}
+      <div className="text-[11px] text-slate-500 tracking-wide">
+        {slotLine(mask.equipped_slot)}
       </div>
       <div className="mt-4 flex items-center justify-center">
         <HeroImage
           maskId={mask.mask_id}
           alt={displayName}
-          color={mask.equipped_color}
+          color={displayColor}
           transparent={transparent}
           maskOffsetY={offsetY}
           showBaseHead={true}
         />
       </div>
       <div className="mt-3 px-2">
-        <LevelEssenceDisplay
+        <ProtodermisProgressBar
+          name={displayName}
           level={mask.level}
-          essence={mask.essence}
+          protodermis={mask.essence}
           rarity={rarity}
         />
       </div>
@@ -260,40 +181,35 @@ export function CollectionMaskCard({
   equipping: string | null;
   onChangeColor?: (maskId: string, color: string) => void;
   changing?: string | null;
-  currentToaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-    offsetY?: number;
-  } | null;
-  currentTuragaEquipped?: {
-    maskId: string;
-    name: string;
-    color?: string;
-    transparent?: boolean;
-    offsetY?: number;
-  } | null;
+  currentToaEquipped?: SlotOccupant | null;
+  currentTuragaEquipped?: SlotOccupant | null;
 }) {
-  const [showEquipPopup, setShowEquipPopup] = useState(false);
   const equipTapGuard = useTapGuard();
   const busy = Boolean(equipping) || Boolean(changing);
+  const equipPopup = useEquipPopup(busy);
+  const equipped = mask.equipped_slot !== "NONE";
+  const equipLabel = equipped ? "Change or unequip" : "Equip mask";
+  // `equipping` is "<maskId>-<slot>"; only this card reports progress.
+  const equippingThis = equipping?.startsWith(`${mask.mask_id}-`) ?? false;
+  const progressLabel = equipping?.endsWith("-NONE") ? "Unequipping…" : "Equipping…";
 
   const displayColor =
-    selectedColor ?? mask.equipped_color ?? mask.unlocked_colors[0];
+    selectedColor ?? mask.equipped_color;
 
   // Compute buff value based on current level and equipped slot
   const buffValue = computeMaskBuffValue(
     mask.buff_base_value,
-    mask.level
+    mask.level,
+    mask.equipped_slot
   );
 
   return (
     <ArtCard
+      label={mask.name}
       badge={
-        mask.equipped_slot !== "NONE" ? (
+        equipped ? (
           <div className="absolute right-4 top-4 text-[11px] font-semibold text-emerald-700 border border-emerald-200/70 bg-emerald-50/80 px-2 py-0.5 rounded-full">
-            Equipped
+            {SLOT_LABELS[mask.equipped_slot]}
           </div>
         ) : null
       }
@@ -303,10 +219,10 @@ export function CollectionMaskCard({
             {mask.name}
           </div>
           <div className="mt-3 pt-3 border-t border-slate-200/70">
-            <div className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
-              Buff: {mask.buff_type.replace("_", " ")}
+            <div className="text-xs font-semibold text-slate-700">
+              Buff: {BUFF_LABELS[mask.buff_type]}
             </div>
-            <div className="text-sm font-semibold text-emerald-600 mt-1">
+            <div className="text-sm font-semibold text-emerald-700 mt-1">
               {formatBuffValue(mask.buff_type, buffValue)}
             </div>
             <div className="text-xs text-slate-600 mt-1">
@@ -315,7 +231,7 @@ export function CollectionMaskCard({
           </div>
 
           <div className="mt-3 pt-3 border-t border-slate-200/70">
-            <div className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+            <div className="text-xs font-semibold text-slate-700">
               Description
             </div>
             <div className="text-xs text-slate-600 mt-1 italic">
@@ -331,7 +247,7 @@ export function CollectionMaskCard({
         </div>
       }
     >
-      <div className="flex items-center justify-center py-6">
+      <div className="flex items-center justify-center pt-6 pb-2">
         <HeroImage
           maskId={mask.mask_id}
           alt={mask.name}
@@ -340,56 +256,63 @@ export function CollectionMaskCard({
           maskOffsetY={mask.offsetY}
         />
       </div>
+      <div className="text-center text-base font-semibold text-slate-900">{mask.name}</div>
       <div className="mt-3 px-3">
-        <LevelEssenceDisplay
+        <ProtodermisProgressBar
+          name={mask.name}
           level={mask.level}
-          essence={mask.essence}
+          protodermis={mask.essence}
           rarity={mask.rarity}
         />
       </div>
-      {/* Inline unlocked color picker with undiscovered indicator */}
-      <div className="mt-3 flex justify-center" data-popover-suppress="true">
-        <InlineColorRow
-          unlockedColors={mask.unlocked_colors}
-          currentColor={displayColor}
-          onSelectColor={onChangeColor || (() => {})}
-          isChanging={busy}
+      <div className="mt-2" data-popover-suppress="true">
+        <ColorPicker
           maskId={mask.mask_id}
+          colors={selectableColors(mask)}
+          currentColor={displayColor}
+          onSelectColor={onChangeColor ?? (() => {})}
+          busy={busy}
         />
       </div>
 
       {/* Equip button */}
-      <div className="mt-4 relative">
-        <button
-          type="button"
-          className="w-full button-primary text-sm py-2"
-          onClick={() => setShowEquipPopup(!showEquipPopup)}
+      <div className="mt-3 relative">
+        <Button
+          ref={equipPopup.triggerRef}
+          variant={equipped ? "secondary" : "primary"}
+          size="sm"
+          className="w-full"
+          aria-expanded={equipPopup.open}
+          onClick={equipPopup.toggle}
           onClickCapture={equipTapGuard.onClickCapture}
           onPointerDown={equipTapGuard.onPointerDown}
           onPointerMove={equipTapGuard.onPointerMove}
           onPointerCancel={equipTapGuard.onPointerCancel}
           disabled={busy}
         >
-          {equipping ? "Equipping…" : "Equip Mask"}
-        </button>
+          {equippingThis ? progressLabel : equipLabel}
+        </Button>
 
-        {showEquipPopup && (
+        {equipPopup.open && (
           <EquipMaskPopup
             item={
               {
                 mask_id: mask.mask_id,
                 name: mask.name,
-                color: displayColor,
+                color: colorToSendOnEquip(mask),
                 transparent: mask.transparent,
                 offsetY: mask.offsetY,
               } as DrawResultItem
             }
             equipping={equipping}
+            disabled={Boolean(changing)}
             onEquip={onEquip}
-            onClose={() => setShowEquipPopup(false)}
+            onClose={equipPopup.close}
+            triggerRef={equipPopup.triggerRef}
             currentToaEquipped={currentToaEquipped}
             currentTuragaEquipped={currentTuragaEquipped}
             above={true}
+            canUnequip={equipped}
           />
         )}
       </div>

@@ -2,6 +2,9 @@
 const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: [],
+    // Don't reuse the data of a page visited before when a link is followed.
+    // It doesn't cover back/forward or prefetched data: see docs/CACHE_STRATEGY.md.
+    staleTimes: { dynamic: 0 },
   },
   reactStrictMode: true,
   

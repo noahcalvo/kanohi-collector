@@ -2,18 +2,25 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/app/components/Button";
 import { InlineNotice } from "@/app/components/InlineNotice";
 import { PackOpeningModal } from "@/app/components/PackOpeningModal";
 import type { PackOverlayStage } from "@/app/components/PackOpeningModal";
+import { useReturnFocus } from "@/app/hooks/useReturnFocus";
 import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
+import { MIN_PACK_WAIT_MS } from "@/app/lib/packTiming";
+import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
+import { saveChange } from "@/app/lib/savedChanges";
 import { ClaimGreatMaskSection } from "@/app/tutorial/components/ClaimGreatMaskSection";
 import { CreateAccountSection } from "@/app/tutorial/components/CreateAccountSection";
 import { OpenStarterPackSection } from "@/app/tutorial/components/OpenStarterPackSection";
 import { TutorialSlideshow } from "@/app/tutorial/components/TutorialSlideshow";
+import { TUTORIAL_STEP_LABELS } from "@/lib/labels";
 import type { TutorialStep } from "@/lib/tutorial/constants";
 import { TUTORIAL_COPY } from "@/lib/tutorial/copy";
 import { STARTER_MASK_IDS } from "@/lib/tutorial/starterMasks";
+import { shouldCompleteTutorial } from "@/lib/tutorial/stepEngine";
 import type { OpenResult } from "@/lib/types";
 
 type ProgressResponse = {
@@ -33,6 +40,11 @@ type ProgressResponse = {
 
   starter_mask_ids: string[];
 };
+
+const SURFACE_CLASSES = "bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100";
+const SAVED_NOT_LOADED = "Your progress is saved, but the next step didn’t load.";
+// Covers the app's layout, nav included.
+const SCREEN_CLASSES = `fixed inset-0 z-screen text-slate-900 ${SURFACE_CLASSES}`;
 
 export default function TutorialPage() {
   const router = useRouter();
@@ -58,12 +70,15 @@ export default function TutorialPage() {
   const [packOverlayOpen, setPackOverlayOpen] = useState(false);
   const [packOverlayStage, setPackOverlayStage] =
     useState<PackOverlayStage>("idle");
-  const [packOverlayAnimationDone, setPackOverlayAnimationDone] =
-    useState(false);
+  const [minWaitDone, setMinWaitDone] = useState(false);
   const [packResults, setPackResults] = useState<OpenResult | null>(null);
   const packOverlayTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>(
     [],
   );
+
+  // Takes focus if the button that opened the pack is gone when it closes.
+  const contentRef = useRef<HTMLDivElement>(null);
+  useReturnFocus(packOverlayOpen, contentRef);
 
   const effectiveStep = progress?.effective_step ?? "INTRO_BIONICLE";
   const isGuest = Boolean(progress?.is_guest);
@@ -71,25 +86,45 @@ export default function TutorialPage() {
 
   const didCompleteRef = useRef(false);
 
+  // A write has landed that the screen doesn't show yet. Only a reload is safe then.
+  const unshownWriteRef = useRef(false);
+  const [needsReload, setNeedsReload] = useState(false);
+
   const refresh = useCallback(async () => {
     setError(null);
     try {
       const data = await fetchJson<ProgressResponse>("/api/tutorial/progress");
       setProgress(data);
+      unshownWriteRef.current = false;
+      setNeedsReload(false);
     } catch (err) {
-      setError(formatApiErrorMessage(err, "Failed to load tutorial"));
+      setError(
+        unshownWriteRef.current
+          ? SAVED_NOT_LOADED
+          : formatApiErrorMessage(err, "Failed to load tutorial"),
+      );
+      setNeedsReload(unshownWriteRef.current);
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const refreshAfterWrite = useCallback(async () => {
+    unshownWriteRef.current = true;
+    await refresh();
+  }, [refresh]);
 
   useEffect(() => {
     refresh();
   }, [refresh]);
 
   useEffect(() => {
-    if (effectiveStep !== "COMPLETE_REDIRECT") return;
-    if (didCompleteRef.current) return;
+    const ready = shouldCompleteTutorial({
+      step: effectiveStep,
+      packDialogOpen: packOverlayOpen,
+      alreadyStarted: didCompleteRef.current,
+    });
+    if (!ready) return;
     didCompleteRef.current = true;
 
     (async () => {
@@ -114,25 +149,30 @@ export default function TutorialPage() {
         router.replace(target);
       }
     })();
-  }, [effectiveStep, prefersReducedMotion, router]);
+  }, [effectiveStep, packOverlayOpen, prefersReducedMotion, router]);
 
   const advance = useCallback(async () => {
     if (screenBusy) return;
     setError(null);
     setScreenBusy(true);
     try {
+      // Advancing a step the player hasn't seen would skip it.
+      if (!progress || unshownWriteRef.current) {
+        await refresh();
+        return;
+      }
       await fetchJson("/api/tutorial/advance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
       });
-      await refresh();
+      await refreshAfterWrite();
     } catch (err) {
       setError(formatApiErrorMessage(err, "Could not advance tutorial"));
     } finally {
       setScreenBusy(false);
     }
-  }, [refresh, screenBusy]);
+  }, [progress, refresh, refreshAfterWrite, screenBusy]);
 
   const [advancingIntro, setAdvancingIntro] = useState(false);
 
@@ -146,34 +186,40 @@ export default function TutorialPage() {
     }
   }, [advance, advancingIntro]);
 
+  // Returns why the claim failed, for the dialog to show, or null once it is saved.
   const claimMask = useCallback(
-    async (maskId: string): Promise<boolean> => {
+    async (maskId: string): Promise<string | null> => {
       setError(null);
       try {
-        await fetchJson("/api/tutorial/claim-rare-mask", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ selection: { maskId } }),
-        });
-        await refresh();
-        return true;
+        await saveChange(() =>
+          fetchJson("/api/tutorial/claim-rare-mask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ selection: { maskId } }),
+          }),
+        );
       } catch (err) {
-        setError(formatApiErrorMessage(err, "Could not claim mask"));
-        return false;
+        return formatApiErrorMessage(err, "Could not claim mask");
       }
+      await refreshAfterWrite();
+      return null;
     },
-    [refresh],
+    [refreshAfterWrite],
   );
 
-  const closePackOverlay = useCallback(() => {
-    const canClose = packOverlayStage === "done" || packOverlayStage === "error";
-    if (!canClose) return;
+  const resetPackOverlay = useCallback(() => {
     packOverlayTimeoutsRef.current.forEach(clearTimeout);
     packOverlayTimeoutsRef.current = [];
     setPackOverlayOpen(false);
     setPackOverlayStage("idle");
-    setPackOverlayAnimationDone(false);
-  }, [packOverlayStage]);
+    setMinWaitDone(false);
+  }, []);
+
+  // The player can only close once the reveal is over or has failed.
+  const closePackOverlay = useCallback(() => {
+    const canClose = packOverlayStage === "done" || packOverlayStage === "error";
+    if (canClose) resetPackOverlay();
+  }, [packOverlayStage, resetPackOverlay]);
 
   const advancePackOverlay = useCallback(() => {
     if (packOverlayStage === "revealing_first")
@@ -189,17 +235,16 @@ export default function TutorialPage() {
     }
   }, [packOverlayStage]);
 
+  // Reveal once the masks are here and the pack has had its moment.
   useEffect(() => {
-    if (!packOverlayOpen) return;
-    if (!packOverlayAnimationDone) return;
-    if (!packResults) return;
+    if (!packOverlayOpen || !minWaitDone || !packResults) return;
     if (packOverlayStage !== "waiting") return;
-    const t = setTimeout(() => setPackOverlayStage("revealing_first"), 250);
-    packOverlayTimeoutsRef.current.push(t);
-  }, [packOverlayAnimationDone, packOverlayOpen, packOverlayStage, packResults]);
+    setPackOverlayStage("revealing_first");
+  }, [minWaitDone, packOverlayOpen, packOverlayStage, packResults]);
 
   const openStarterPack = useCallback(async () => {
-    if (packOverlayOpen) return;
+    // Not `packOverlayOpen`: Retry runs this with the dialog open.
+    if (openingStarterPack) return;
     setError(null);
     setOpeningStarterPack(true);
 
@@ -209,24 +254,26 @@ export default function TutorialPage() {
     setPackResults(null);
 
     setPackOverlayOpen(true);
-    setPackOverlayStage("shaking");
-    setPackOverlayAnimationDone(false);
+    setPackOverlayStage("waiting");
+    setMinWaitDone(false);
 
     packOverlayTimeoutsRef.current.push(
-      setTimeout(() => setPackOverlayStage("waiting"), 900),
-    );
-    packOverlayTimeoutsRef.current.push(
-      setTimeout(() => setPackOverlayAnimationDone(true), 1250),
+      setTimeout(() => setMinWaitDone(true), MIN_PACK_WAIT_MS),
     );
 
     let data: { opened: boolean; results: OpenResult | null };
     try {
-      data = await fetchJson("/api/tutorial/open-starter-pack", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
+      data = await saveChange(() =>
+        fetchJson<typeof data>("/api/tutorial/open-starter-pack", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        }),
+      );
     } catch (err) {
+      // A quick failure must not be overwritten by the pending stage timers.
+      packOverlayTimeoutsRef.current.forEach(clearTimeout);
+      packOverlayTimeoutsRef.current = [];
       setPackOverlayStage("error");
       setError(formatApiErrorMessage(err, "Starter pack open failed"));
       setOpeningStarterPack(false);
@@ -234,24 +281,47 @@ export default function TutorialPage() {
     }
     if (!data.opened || !data.results) {
       // Review mode: nothing to show.
-      closePackOverlay();
+      resetPackOverlay();
+      setOpeningStarterPack(false);
       await advance();
       return;
     }
+    await preloadImages(
+      data.results.masks.map((m) => maskImageUrl(m.mask_id)),
+    );
     setPackResults(data.results);
-    await refresh();
+    await refreshAfterWrite();
     setOpeningStarterPack(false);
-  }, [advance, closePackOverlay, packOverlayOpen, refresh]);
+  }, [advance, openingStarterPack, refreshAfterWrite, resetPackOverlay]);
+
+  // While the starter pack is unopened, as far as we know, a failure can only be the
+  // pack's. Asking for it again also shows one that was opened without us hearing back.
+  const packOwed =
+    effectiveStep === "OPEN_STARTER_PACK" &&
+    !reviewMode &&
+    !progress?.starter_pack_opened_at &&
+    !needsReload;
 
   const starterMaskIds = useMemo(
     () => progress?.starter_mask_ids ?? STARTER_MASK_IDS,
     [progress?.starter_mask_ids],
   );
 
+  // A second deck takes over the focus the first one's Continue had.
+  const deckShownRef = useRef(false);
+  const showingDeck =
+    !loading &&
+    (effectiveStep === "INTRO_BIONICLE" || effectiveStep === "INTRO_MASKS_PURPOSE");
+  useEffect(() => {
+    if (showingDeck) deckShownRef.current = true;
+  }, [showingDeck]);
+
   if (loading) {
     return (
-      <main className="fixed inset-0 z-[1000] bg-black text-slate-100 flex items-center justify-center p-8">
-        <div className="text-slate-200/80 animate-pulse">Loading tutorial…</div>
+      <main className={`${SCREEN_CLASSES} flex items-center justify-center p-8`}>
+        <div className="animate-pulse text-slate-600 motion-reduce:animate-none">
+          Loading tutorial…
+        </div>
       </main>
     );
   }
@@ -261,77 +331,69 @@ export default function TutorialPage() {
     effectiveStep === "INTRO_MASKS_PURPOSE"
   ) {
     return (
-      <main className="fixed inset-0 z-[1000] bg-black text-slate-100">
+      <main className={SCREEN_CLASSES}>
         <TutorialSlideshow
-          stepKey={effectiveStep}
-          stepLabel={effectiveStep.replaceAll("_", " ")}
+          // A fresh deck per step, and again once a failed first load comes through.
+          key={progress ? effectiveStep : "unloaded"}
+          focusOnMount={deckShownRef.current}
+          stepLabel={TUTORIAL_STEP_LABELS[effectiveStep]}
           copy={TUTORIAL_COPY[effectiveStep]}
           reviewMode={reviewMode}
           error={error}
           busy={advancingIntro}
           onCompleteRecord={advanceIntroRecord}
+          onRetry={!progress || needsReload ? refresh : undefined}
         />
       </main>
     );
   }
 
   return (
-    <main className="fixed inset-0 z-[1000] bg-black text-slate-100">
+    <main className={`${SCREEN_CLASSES} overflow-y-auto`}>
       <div
         aria-hidden
         className={
-          "fixed inset-0 z-[2000] pointer-events-none transition-opacity duration-300 " +
-          (leavingToHome ? "opacity-100" : "opacity-0")
+          "pointer-events-none fixed inset-0 z-veil transition-opacity duration-300 motion-reduce:transition-none " +
+          SURFACE_CLASSES +
+          (leavingToHome ? " opacity-100" : " opacity-0")
         }
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100" />
-      </div>
-
-      {screenBusy && (
-        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-blur-sm bg-black/50">
-          <div className="absolute inset-0" />
-          <div className="relative mx-auto w-full max-w-sm rounded-3xl p-6 text-center">
-            <div className="mx-auto h-10 w-10 rounded-full border-2 border-white/15 border-t-white/80 animate-spin" />
-            <div className="mt-4 text-base font-semibold tracking-tight text-white">
-              Updating…
-            </div>
-          </div>
-        </div>
-      )}
+      />
 
       <PackOpeningModal
         open={packOverlayOpen}
         stage={packOverlayStage}
         results={packResults}
-        revealedCount={0}
         errorMessage={error}
+        onRetry={openStarterPack}
+        retrying={openingStarterPack}
         onClose={closePackOverlay}
         onAdvance={advancePackOverlay}
       />
 
-      <div className="min-h-full flex items-center justify-center px-6 py-10 sm:py-14">
-        <div className="mx-auto w-full max-w-2xl space-y-6">
-          {error && (
-            <InlineNotice
-              tone="error"
-              message={error}
-              actionLabel={screenBusy ? "Retrying…" : "Retry"}
-              actionDisabled={screenBusy}
-              onAction={() => {
-                refresh();
-              }}
-            />
-          )}
-
-          {error && (
-            <div className="flex justify-end">
-              <button
-                type="button"
-                className="text-xs font-semibold underline underline-offset-2 text-slate-200/80 hover:text-slate-50"
-                onClick={() => setError(null)}
-              >
-                Dismiss
-              </button>
+      <div className="flex min-h-full items-center justify-center px-6 py-6 sm:py-10">
+        <div
+          ref={contentRef}
+          tabIndex={-1}
+          className="mx-auto w-full max-w-2xl space-y-6 rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+        >
+          {/* The open dialog reports its own errors. */}
+          {error && !packOverlayOpen && (
+            <div>
+              <InlineNotice
+                tone="error"
+                message={error}
+                actionLabel={screenBusy ? "Retrying…" : "Retry"}
+                actionDisabled={screenBusy}
+                onAction={packOwed ? openStarterPack : refresh}
+              />
+              {/* Not while a reload is owed: Retry is the way on. */}
+              {!needsReload && (
+                <div className="mt-2 flex justify-end">
+                  <Button variant="quiet" size="sm" onClick={() => setError(null)}>
+                    Dismiss
+                  </Button>
+                </div>
+              )}
             </div>
           )}
 
@@ -340,6 +402,7 @@ export default function TutorialPage() {
               starterMaskIds={starterMaskIds}
               reviewMode={reviewMode}
               advancing={screenBusy}
+              saved={needsReload}
               onClaimMask={claimMask}
               onAdvance={advance}
             />
@@ -349,6 +412,7 @@ export default function TutorialPage() {
             <OpenStarterPackSection
               reviewMode={reviewMode}
               starterPackOpenedAt={progress?.starter_pack_opened_at}
+              saved={needsReload}
               advancing={screenBusy}
               opening={openingStarterPack}
               onAdvance={advance}

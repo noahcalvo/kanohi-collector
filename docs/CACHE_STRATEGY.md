@@ -1,122 +1,43 @@
 # Cache Strategy
 
-## Problem
+Home and Collection render on the server for one player, so their HTML is never cached. What can go stale is the browser's copy: Next's router keeps the pages it has shown or prefetched and reuses them on navigation.
 
-In Next.js 14 App Router with Server Components, navigating between pages using `<Link>` components can show stale data because:
+## 1. After an action, the page refreshes its own data
 
-1. **Server Components cache data** during build/revalidation
-2. **Next.js router caches** server component responses for client-side navigation
-3. **Client-side hooks** don't automatically refresh when navigating back to a page
+Opening a pack, equipping and changing a colour call `refreshMe` and/or `refreshStatus`. The page stays mounted, with its focus, scroll and open panels.
 
-Example: User opens a pack on home page → navigates to collection → navigates back → pack count still shows old value.
+**Don't call `router.refresh()` for this.** Next discards it if the player navigates before it finishes, and the pages wouldn't show its data: the hooks read server data only when the page mounts.
 
-## Solution: Targeted Cache Invalidation
+## 2. Following a link fetches the page's data
 
-Instead of disabling caching entirely (which hurts performance), we invalidate the cache **only when mutations happen**.
+- `staleTimes: { dynamic: 0 }` in `next.config.mjs` stops the router reusing the data of a page visited before.
+- That setting doesn't cover the first use of a prefetched page, so a prefetch must carry placeholders only. It stops at the first `loading.tsx` below the part of the route both pages share. **Each page with player data needs its own `loading.tsx`, never one in `app/` itself.** That is why Home lives in `app/(home)/`.
+- A page prefetched from itself always comes with its data, so `BottomNav` doesn't prefetch the page you are on.
 
-### Implementation
+Data can still be older than a change, for example when the request was sent while the change was being saved. Rule 3 catches that.
 
-#### 1. Keep Server-Side Caching Enabled
+## 3. Server data says which change it was requested after
 
-```typescript
-// app/page.tsx, app/collection/page.tsx
-export const revalidate = 60; // Revalidate every 60 seconds
-```
+`app/lib/savedChanges.ts` gives each saved change an id and puts it in the `kanohi_last_change` cookie. A page request carries the cookie, and the page passes the id back with its data as `requestedAfter`. If it is the id of the latest change, the request was sent after that change was saved. If not, the data may be old: the hooks report `outdated`, and the page shows its placeholders and fetches, never the old data first. No clocks are compared, and any doubt means a refetch (another tab's change, blocked cookies).
 
-This allows fast page loads for users just browsing.
+This covers links, prefetches, and back/forward, which reuse the router's copy whatever `staleTimes` says. If a change is saved after the player has moved on, the page now showing refetches.
 
-#### 2. Invalidate Router Cache After Mutations
+With no change saved, back and forward show the page at once. Home then fetches the pack status quietly, because the countdown has gone on.
 
-In mutation hooks, call `router.refresh()` after successful API calls:
+## Adding an action that changes player data
 
-```typescript
-// app/hooks/usePackOpening.ts
-import { useRouter } from "next/navigation";
-
-export function usePackOpening(args) {
-  const router = useRouter();
-  
-  const openPack = async () => {
-    // ... API call to open pack
-    await fetchJson("/api/packs/open", { method: "POST" });
-    
-    // Refresh local state
-    refreshStatus();
-    
-    // Invalidate Next.js router cache for server components
-    router.refresh();
-  };
+```ts
+const before = latestChange();
+try {
+  await saveChange(() => fetchJson("/api/...", { method: "POST" }));
+} catch (err) {
+  setError(formatApiErrorMessage(err));
 }
+if (latestChange() !== before) await refreshMe();
 ```
 
-This pattern is used in:
-- `usePackOpening` - After opening a pack
-- `useEquipMask` - After equipping a mask
-- `useColorPicker` - After changing mask color
+`saveChange` also counts a failure that may hide a saved change: a lost connection, a 5xx, or a 400, which the routes answer for any error they don't recognise.
 
-#### 3. Refresh on Navigation
+## Adding a page that shows player data
 
-```typescript
-// app/components/BottomNav.tsx
-const handleNavigation = (href: string) => {
-  if (pathname !== href) {
-    router.refresh(); // Get fresh server data when navigating
-  }
-};
-```
-
-This ensures the destination page has fresh data from the server.
-
-### How It Works
-
-1. **User opens pack:**
-   - `usePackOpening` calls API
-   - `refreshStatus()` updates client state immediately
-   - `router.refresh()` invalidates Next.js router cache
-   - User sees updated pack count in UI immediately
-
-2. **User navigates to Collection:**
-   - `BottomNav` calls `router.refresh()`
-   - Server Component re-fetches user data
-   - Collection page shows updated masks
-
-3. **User navigates back to Home:**
-   - `BottomNav` calls `router.refresh()` 
-   - Server Component re-fetches pack status and user data
-   - Home page shows correct pack count
-
-4. **User just browses without mutations:**
-   - No `router.refresh()` called except on navigation
-   - Pages load fast from 60s cache
-   - No unnecessary network requests
-
-### Benefits vs Previous Approach
-
-**Previous (v1): Disable all caching**
-- ❌ Slow page loads (no cache, always fetch)
-- ❌ Unnecessary requests on focus/visibility changes
-- ❌ Poor user experience when just browsing
-- ✅ Always fresh data
-
-**Current (v2): Targeted invalidation**
-- ✅ Fast page loads when browsing (uses cache)
-- ✅ Fresh data after mutations (targeted invalidation)
-- ✅ No unnecessary requests
-- ✅ Better performance overall
-- ✅ Always fresh data
-
-### When to Use This Pattern
-
-Use targeted cache invalidation when:
-- You have user-specific data that changes based on actions
-- Users navigate between pages frequently
-- You want to balance freshness with performance
-
-Avoid if:
-- Data rarely changes (use longer revalidation)
-- Real-time updates are critical (use WebSockets/polling)
-- You have simple read-only pages (static generation is better)
-
-### Key Takeaway
-
-**Cache aggressively, invalidate surgically.** Keep caching enabled for performance, but invalidate strategically when data actually changes.
+Give it a `loading.tsx`, pass `requestedAfter={cookies().get(LAST_CHANGE_COOKIE)?.value}` along with the data, read the data through `useMe` or `useStatus`, and show the placeholders while they report `outdated`.
