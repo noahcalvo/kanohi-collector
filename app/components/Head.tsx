@@ -18,7 +18,7 @@ const EYE_SHAPE: CSSProperties = {
   WebkitMaskPosition: "center",
 };
 
-const EYE_COLOR = "bg-[linear-gradient(#ffd8c4_38%,#ff8a6b_48%)]";
+const EYE_COLOR = "bg-[linear-gradient(#ffd8c4_44%,#ff8a6b_54%)]";
 
 /**
  * The head a mask is worn on. Its eyes are pale and hot in the middle of a red glow:
@@ -94,10 +94,7 @@ export function EyeLight({ hidden = false, cover }: { hidden?: boolean; cover?: 
   const opacity = hidden ? 0 : 1;
 
   const eyes = (color: string) => {
-    // From the eyes only, not the row of studs above them.
-    const both = (
-      <div className={`h-full w-full [clip-path:inset(20%_0_0_0)] ${color}`} style={EYE_SHAPE} />
-    );
+    const both = <div className={`h-full w-full ${color}`} style={EYE_SHAPE} />;
     if (!cover) return both;
     // The outer box sits where the mask does, and the inner one back where the eyes are.
     return (

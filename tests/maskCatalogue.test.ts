@@ -28,8 +28,8 @@ describe("mask catalogue", () => {
 
   it.each(masks)("$name has a height on the head", (mask) => {
     // Missing, or far off, and the eyes wouldn't show through its eye holes.
-    expect(mask.maskOffsetY).toBeLessThan(0);
-    expect(mask.maskOffsetY).toBeGreaterThanOrEqual(-16);
+    expect(mask.maskOffsetY).toBeGreaterThanOrEqual(-8);
+    expect(mask.maskOffsetY).toBeLessThanOrEqual(4);
   });
 
   it("sends that height with a fresh pack and with its replay", async () => {

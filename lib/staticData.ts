@@ -14,7 +14,7 @@ export const masks: Mask[] = [
     description: "Great Mask of Shielding allowing larger storage of packs",
     original_color: "red",
     origin: "Toa Tahu",
-    maskOffsetY: -10,
+    maskOffsetY: -2,
   },
   {
     mask_id: "2",
@@ -28,7 +28,7 @@ export const masks: Mask[] = [
     transparent: true,
     original_color: "blue",
     origin: "Toa Gali",
-    maskOffsetY: -10,
+    maskOffsetY: -2,
   },
   {
     mask_id: "3",
@@ -41,7 +41,7 @@ export const masks: Mask[] = [
     description: "Great Mask of Levitation with protodermis gain boost",
     original_color: "green",
     origin: "Toa Lewa",
-    maskOffsetY: -12,
+    maskOffsetY: -4,
   },
   {
     mask_id: "4",
@@ -54,7 +54,7 @@ export const masks: Mask[] = [
     description: "Great Mask of Speed with cooldown reduction",
     original_color: "brown",
     origin: "Toa Pohatu",
-    maskOffsetY: -16,
+    maskOffsetY: -8,
   },
   {
     mask_id: "5",
@@ -67,7 +67,7 @@ export const masks: Mask[] = [
     description: "Great Mask of X-Ray Vision. Its power isn't available yet.",
     original_color: "white",
     origin: "Toa Kopaka",
-    maskOffsetY: -10,
+    maskOffsetY: -2,
   },
   {
     mask_id: "6",
@@ -80,7 +80,7 @@ export const masks: Mask[] = [
     description: "Great Mask of Strength empowering improved rarity odds.",
     original_color: "black",
     origin: "Toa Onua",
-    maskOffsetY: -10,
+    maskOffsetY: -2,
   },
   {
     mask_id: "7",
@@ -93,7 +93,7 @@ export const masks: Mask[] = [
     description: "Noble Mask of Concealment increasing discovery of color variants.",
     original_color: "orange",
     origin: "Turaga Vakama",
-    maskOffsetY: -6,
+    maskOffsetY: 4,
   },
   {
     mask_id: "8",
@@ -107,7 +107,7 @@ export const masks: Mask[] = [
       "Noble Mask of Translation increasing protodermis gain.",
     original_color: "perriwinkle",
     origin: "Turaga Nokama",
-    maskOffsetY: -14,
+    maskOffsetY: -6,
   },
   {
     mask_id: "9",
@@ -120,7 +120,7 @@ export const masks: Mask[] = [
     description: "Noble Mask of Illusion reducing pack cooldown.",
     original_color: "lime",
     origin: "Turaga Matau",
-    maskOffsetY: -16,
+    maskOffsetY: -8,
   },
   {
     mask_id: "10",
@@ -133,7 +133,7 @@ export const masks: Mask[] = [
     description: "Noble Mask of Mind Control empowering improved rarity odds.",
     original_color: "tan",
     origin: "Turaga Onewa",
-    maskOffsetY: -14,
+    maskOffsetY: -6,
   },
   {
     mask_id: "11",
@@ -146,7 +146,7 @@ export const masks: Mask[] = [
     description: "Noble Mask of Night Vision empowering mask discovery.",
     original_color: "dark gray",
     origin: "Turaga Whenua",
-    maskOffsetY: -16,
+    maskOffsetY: -8,
   },
   {
     mask_id: "12",
@@ -159,7 +159,7 @@ export const masks: Mask[] = [
     description: "Noble Mask of Telekinesis allowing a larger storage of packs.",
     original_color: "white",
     origin: "Turaga Nuju",
-    maskOffsetY: -14,
+    maskOffsetY: -6,
   },
   {
     mask_id: "13",
@@ -172,7 +172,7 @@ export const masks: Mask[] = [
     description: "The Legendary Mask of Time. Its power isn't available yet.",
     original_color: "gold",
     origin: "Toa Metru Vakama",
-    maskOffsetY: -4,
+    maskOffsetY: 4,
   },
 ];
 
