@@ -104,6 +104,14 @@ Vitest is configured to cover the critical game mechanics.
 npm test
 ```
 
+`tests/packOverlap.db.test.ts` sends overlapping pack requests and needs a real Postgres, so it is skipped unless `TEST_DATABASE_URL` is set. It only accepts a database on this computer. Use a throwaway one, as it leaves test players behind:
+
+```bash
+export TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/kanohi_test
+DATABASE_URL=$TEST_DATABASE_URL npx prisma db push --skip-generate
+npm test
+```
+
 Focus for now: pack logic, rarity distribution, equip constraints. More tests (stats, concurrency guards) coming. ([GitHub][5])
 
 ---

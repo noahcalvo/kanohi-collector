@@ -43,20 +43,20 @@ export async function upsertTutorialProgress(
     tutorialKey: string;
   },
 ): Promise<TutorialProgressRow> {
-  return (tx as any).tutorialProgress.upsert({
-    where: {
-      tutorialKey_userId: {
-        tutorialKey: args.tutorialKey,
-        userId: args.userId,
-      },
-    },
-    create: {
-      userId: args.userId,
-      tutorialKey: args.tutorialKey,
-      currentStep: "INTRO_BIONICLE",
-    },
-    update: {},
+  const { tutorialProgress } = tx as any;
+  const where = {
+    tutorialKey_userId: { tutorialKey: args.tutorialKey, userId: args.userId },
+  };
+  const existing = await tutorialProgress.findUnique({ where });
+  if (existing) return existing;
+
+  // Another request may be creating it too. Prisma's `upsert` with nothing to update
+  // reads, then inserts, so the slower of the two would fail on the unique key.
+  await tutorialProgress.createMany({
+    data: [{ ...args, currentStep: "INTRO_BIONICLE" }],
+    skipDuplicates: true,
   });
+  return tutorialProgress.findUniqueOrThrow({ where });
 }
 
 export async function lockTutorialProgress(

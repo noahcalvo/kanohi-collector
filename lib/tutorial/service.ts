@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { openTutorialCommonsOnlyPack } from "@/lib/engine";
-import { buildOpenResultReplay } from "@/lib/packs/replay";
+import { replayPackOpen, reservePackOpen } from "@/lib/packs/reserve";
 import { createPrismaStore } from "@/lib/store/prismaStore";
 import {
   computeTutorialStateForResponse,
@@ -267,20 +267,15 @@ export async function openTutorialStarterPackPayload(
       });
 
   // Idempotency: PackOpen is keyed by (user_id, client_request_id).
-  const existing = await tx.packOpen.findUnique({
-    where: {
-      userId_clientRequestId: {
-        userId: user.id,
-        clientRequestId,
-      },
-    },
-    select: { id: true, pityCounterAfter: true },
+  const key = { userId: user.id, clientRequestId };
+  const seed = `${user.id}-${Date.now()}-${process.env.GLOBAL_SEED_SALT ?? "kanohi-server-salt"}-tutorial`;
+  const packOpenId = await reservePackOpen(tx, {
+    ...key,
+    packId: TUTORIAL_STARTER_PACK_ID,
+    seed,
   });
 
-  if (existing) {
-    const pulls = await tx.packOpenPull.findMany({
-      where: { packOpenId: existing.id },
-    });
+  if (!packOpenId) {
     const now = new Date();
     const updatedProgress = progressWithRequestId.starterPackOpenedAt
       ? progressWithRequestId
@@ -301,43 +296,7 @@ export async function openTutorialStarterPackPayload(
       is_guest: actor.isGuest,
       ...computeTutorialStateForResponse(updatedProgress, actor.isGuest),
       opened: true,
-      results: buildOpenResultReplay(pulls, existing.pityCounterAfter ?? 0),
-    };
-  }
-
-  const seed = `${user.id}-${Date.now()}-${process.env.GLOBAL_SEED_SALT ?? "kanohi-server-salt"}-tutorial`;
-
-  let packOpenRow;
-  try {
-    packOpenRow = await tx.packOpen.create({
-      data: {
-        userId: user.id,
-        packId: TUTORIAL_STARTER_PACK_ID,
-        clientRequestId,
-        seed,
-      },
-      select: { id: true },
-    });
-  } catch (e) {
-    // Race: if another request created it first, replay.
-    const raced = await tx.packOpen.findUnique({
-      where: {
-        userId_clientRequestId: {
-          userId: user.id,
-          clientRequestId,
-        },
-      },
-      select: { id: true, pityCounterAfter: true },
-    });
-    if (!raced) throw e;
-    const pulls = await tx.packOpenPull.findMany({
-      where: { packOpenId: raced.id },
-    });
-    return {
-      is_guest: actor.isGuest,
-      ...computeTutorialStateForResponse(progressWithRequestId, actor.isGuest),
-      opened: true,
-      results: buildOpenResultReplay(pulls, raced.pityCounterAfter ?? 0),
+      results: await replayPackOpen(tx, key),
     };
   }
 
@@ -350,7 +309,7 @@ export async function openTutorialStarterPackPayload(
 
   await tx.packOpenPull.createMany({
     data: openResult.masks.map((m, idx) => ({
-      packOpenId: packOpenRow.id,
+      packOpenId,
       idx,
       maskId: m.mask_id,
       rarity: m.rarity,
@@ -367,7 +326,7 @@ export async function openTutorialStarterPackPayload(
     })),
   });
   await tx.packOpen.update({
-    where: { id: packOpenRow.id },
+    where: { id: packOpenId },
     data: { pityCounterAfter: openResult.pity_counter },
   });
 
