@@ -29,6 +29,16 @@ export function jsonError(
   );
 }
 
+/** The answer to a request that threw, with the status and details the error carries. */
+export function jsonThrown(err: unknown, requestId: string) {
+  const { statusCode = 400, extra } = (err ?? {}) as {
+    statusCode?: number;
+    extra?: Record<string, unknown>;
+  };
+  const message = err instanceof Error ? err.message : "Unknown error";
+  return jsonError(message, statusCode, requestId, extra);
+}
+
 export function startRouteSpan(routeName: string, requestId: string) {
   const start = Date.now();
   return {

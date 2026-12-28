@@ -1,10 +1,17 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { EyeLight } from "../app/components/Head";
+import { EyeLight, HEAD_IMAGES } from "../app/components/Head";
 import { HeroImage } from "../app/components/HeroImage";
+import { OLD_MASK } from "../lib/company/cast";
+import type { CharacterId } from "../lib/types";
 
-const worn = (props: { maskId: string; transparent?: boolean }) =>
+const worn = (props: {
+  maskId: string;
+  color?: string;
+  transparent?: boolean;
+  wearer?: CharacterId;
+}) =>
   renderToStaticMarkup(
     createElement(HeroImage, { alt: "", color: "white", maskOffsetY: -10, showBaseHead: true, ...props }),
   );
@@ -22,5 +29,57 @@ describe("the light of the eyes", () => {
 
   it("isn't cut on a bare head", () => {
     expect(renderToStaticMarkup(createElement(EyeLight))).not.toContain("/masks/");
+  });
+});
+
+describe("whose head it is", () => {
+  const TAHU_GLOW = "255 42 24";
+
+  it("is Tahu's unless it says otherwise", () => {
+    expect(worn({ maskId: "1" })).toBe(worn({ maskId: "1", wearer: "tahu" }));
+    expect(worn({ maskId: "1" })).toContain(`--eye-glow:${TAHU_GLOW}`);
+  });
+
+  it("lights the eyes in the wearer's own color", () => {
+    const html = worn({ maskId: "2", wearer: "gali" });
+    expect(html).toContain("/head/base.png");
+    // On the eyes behind the mask, and on both layers of light over it.
+    expect(html.match(/--eye-glow:255 205 30/g)).toHaveLength(3);
+    expect(html).not.toContain(TAHU_GLOW);
+    expect(html).not.toContain("#ff2a18");
+  });
+
+  it("is a Matoran's for you, with eyes of its own", () => {
+    const html = worn({ maskId: "1", wearer: "you" });
+    expect(html).toContain("/matoran-head/base.png");
+    // Behind the mask, and on both layers of light over it.
+    expect(html.match(/[";]mask-image:url\(\/matoran-head\/eyes\.png\)/g)).toHaveLength(3);
+    expect(html).not.toContain("/head/base.png\"");
+    expect(html).not.toContain("url(/head/");
+  });
+
+  it("sits higher when it's yours, and the mask stays where it is", () => {
+    // Its eyes are two of the drawing's 32 pixels lower.
+    const yours = worn({ maskId: "1", wearer: "you" });
+    expect(yours.match(/top:-6\.25%;bottom:6\.25%/g)).toHaveLength(3);
+    expect(yours).toContain("translateY(-7.8125%)");
+    // The holes in the light are the mask's, so they don't go up with the head.
+    expect(yours.match(/translateY\(-1\.5625%\)/g)).toHaveLength(2);
+    expect(worn({ maskId: "1" })).not.toContain("6.25%");
+  });
+
+  it("fades your old mask, and no other", () => {
+    const old = worn({ maskId: OLD_MASK.mask_id, color: OLD_MASK.color, wearer: "you" });
+    expect(old).toContain("saturate");
+    expect(worn({ maskId: OLD_MASK.mask_id, wearer: "you" })).not.toContain("saturate");
+  });
+
+  it("loads every head ahead of time", () => {
+    expect(HEAD_IMAGES).toEqual([
+      "/head/base.png",
+      "/head/eyes.png",
+      "/matoran-head/base.png",
+      "/matoran-head/eyes.png",
+    ]);
   });
 });

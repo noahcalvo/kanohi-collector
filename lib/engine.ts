@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
-import { computeBuffs, computeBuffsFromUserMasks, noBuffs } from "./buffs";
+import { companyPowers, noBuffs } from "./buffs";
 import {
-  BASE_PACK_STORAGE_CAP,
+  DAILY_PACK_ID,
   DISCOVERY_ATTEMPTS_LIMIT,
   DISCOVERY_REROLL_CAP,
   DUPLICATE_ESSENCE,
@@ -15,91 +15,29 @@ import {
 } from "./constants";
 import { log } from "./logger";
 import { compareMaskIds } from "./maskOrder";
+import { packCap, settleTimer } from "./packTimer";
 import { masks as maskDefs, packs as packDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
 import { prismaStore } from "./store/prismaStore";
+import { pendingScenes } from "./story/scenes";
+import { syncStory } from "./story/sync";
 import type {
+  BuffTotals,
   CollectionMask,
   DrawResultItem,
   Mask,
+  MePayload,
   OpenResult,
   Rarity,
   User,
   UserMask,
-  EquipSlot,
+  Worn,
 } from "./types";
 
 const db = {
   masks: maskDefs,
   packs: packDefs,
 };
-
-function nowSeconds(): number {
-  return Math.floor(Date.now() / 1000);
-}
-
-function refreshFractionalUnits<
-  T extends { fractional_units: number; last_unit_ts: Date },
->(progress: T, timerSpeedBonus: number, maxUnits: number = PACK_UNITS_PER_PACK): T {
-  if (PACK_UNIT_SECONDS <= 0) {
-    progress.fractional_units = maxUnits;
-    progress.last_unit_ts = new Date();
-    return progress;
-  }
-
-  const current = nowSeconds();
-  const last = Math.floor(progress.last_unit_ts.getTime() / 1000);
-  const elapsed = Math.max(current - last, 0);
-  const speedMultiplier = 1 + timerSpeedBonus;
-  const totalUnitsGained = (elapsed * speedMultiplier) / PACK_UNIT_SECONDS;
-  const unitsGained = Math.floor(totalUnitsGained);
-  if (unitsGained > 0) {
-    progress.fractional_units = Math.min(
-      progress.fractional_units + unitsGained,
-      maxUnits,
-    );
-    // Set last_unit_ts to the time when the most recent unit was earned
-    const newTimestampSeconds =
-      last + Math.floor((unitsGained * PACK_UNIT_SECONDS) / speedMultiplier);
-    progress.last_unit_ts = new Date(newTimestampSeconds * 1000);
-  }
-  // If no units were gained, do not update last_unit_ts
-  return progress;
-}
-
-function getPackStorageCapFromBuffs(buffs: Awaited<ReturnType<typeof computeBuffs>>): number {
-  // Storage buffs only count in whole packs.
-  // We floor the TOTAL aggregated buff (after TOA/TURAGA multipliers), matching
-  // how other buffs aggregate additively before clamping.
-  const bonus = Math.floor(buffs.pack_stacking ?? 0);
-  return Math.max(BASE_PACK_STORAGE_CAP + bonus, 0);
-}
-
-function refreshFractionalUnitsWithCap<
-  T extends { fractional_units: number; last_unit_ts: Date },
->(progress: T, timerSpeedBonus: number, capUnits: number): T {
-  const maxUnits = Math.max(capUnits, 0);
-  if (progress.fractional_units >= maxUnits) {
-    progress.fractional_units = maxUnits;
-    // Earning is paused at cap: reset the timer so no backlog accrues.
-    progress.last_unit_ts = new Date();
-    return progress;
-  }
-
-  const beforeUnits = progress.fractional_units;
-  const beforeTs = progress.last_unit_ts.getTime();
-  const refreshed = refreshFractionalUnits(progress, timerSpeedBonus, maxUnits);
-  if (refreshed.fractional_units >= maxUnits) {
-    refreshed.fractional_units = maxUnits;
-    refreshed.last_unit_ts = new Date();
-  }
-
-  // If we clamped or gained units, refreshed contains the updated timestamp/units.
-  // (Callers decide whether to persist.)
-  void beforeUnits;
-  void beforeTs;
-  return refreshed;
-}
 
 function seededRandom(seed: string): () => number {
   let h = 2166136261 >>> 0;
@@ -190,6 +128,11 @@ export async function openTutorialCommonsOnlyPack(
   const user = await store.getOrCreateUser(guest, userId);
   const pulls = Math.max(1, Math.min(opts?.pulls ?? 2, 10));
 
+  await syncStory(user.id, store);
+  // Tutorial pack does not affect daily pack pity/cooldown; we still return the current pity.
+  const progress = await store.lockUserPackProgress(user.id, DAILY_PACK_ID);
+  const pityCounter = progress?.pity_counter ?? 0;
+
   const userMasks = await store.getUserMasks(user.id);
   const userMaskByMaskId = new Map(
     userMasks.map((m) => [m.mask_id, m] as const),
@@ -198,15 +141,11 @@ export async function openTutorialCommonsOnlyPack(
     userMasks.filter((m) => m.owned_count > 0).map((m) => m.mask_id),
   );
 
-  const buffs = await noBuffs();
+  const buffs = noBuffs();
   const seed =
     opts?.seed ??
     `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}-tutorial-commons-only`;
   const rand = seededRandom(seed);
-
-  // Tutorial pack does not affect daily pack pity/cooldown; we still return the current pity.
-  const progress = await store.getUserPackProgress(user.id, "free_daily_v1");
-  const pityCounter = progress?.pity_counter ?? 0;
 
   const results: DrawResultItem[] = [];
   for (let i = 0; i < pulls; i += 1) {
@@ -311,7 +250,36 @@ export async function openTutorialCommonsOnlyPack(
     timestamp: new Date(),
   });
 
+  await syncStory(user.id, store, results.map(asWorn));
+
   return { masks: results, pity_counter: pityCounter };
+}
+
+/** Gives the Great Mask chosen in the tutorial, which brings its Toa. */
+export async function grantStarterMask(
+  userId: string,
+  { mask_id, color }: Worn,
+  store: GameStore,
+): Promise<void> {
+  await syncStory(userId, store);
+  await store.lockUserPackProgress(userId, DAILY_PACK_ID);
+  const mask = ensureUserMaskLocal(
+    userId,
+    mask_id,
+    new Map((await store.getUserMasks(userId)).map((m) => [m.mask_id, m] as const)),
+  );
+  await store.upsertUserMask({
+    ...mask,
+    owned_count: mask.owned_count + 1,
+    unlocked_colors: addColor(mask.unlocked_colors, color),
+    equipped_color: color,
+    last_acquired_at: new Date(),
+  });
+  await syncStory(userId, store, [{ mask_id, color }]);
+}
+
+function asWorn({ mask_id, color }: DrawResultItem): Worn {
+  return { mask_id, color };
 }
 
 // available colors depend on rarity and set id
@@ -506,8 +474,12 @@ export async function openPackForUser(
   const pack = db.packs.find((p) => p.pack_id === packId);
   if (!pack) throw new Error("Pack not found");
 
+  // Before the lock, as a first visit settles the timer.
+  await syncStory(user.id, store);
+
   // Pack opens must serialize per user to prevent concurrent double-spends.
-  // If the store supports row locking, take it here.
+  // If the store supports row locking, take it here. Everything the draw needs
+  // is read after it, so a change of masks can't leave us with old powers.
   let progress = await store.lockUserPackProgress(user.id, packId);
   if (!progress) {
     log.warn(
@@ -535,14 +507,8 @@ export async function openPackForUser(
     userMasks.filter((m) => m.owned_count > 0).map((m) => m.mask_id),
   );
 
-  const buffs = await computeBuffs(user.id, store);
-  const packCap = getPackStorageCapFromBuffs(buffs);
-  const capUnits = packCap * PACK_UNITS_PER_PACK;
-  const refreshed = refreshFractionalUnitsWithCap(
-    { ...progress },
-    buffs.cd_reduction,
-    capUnits,
-  );
+  const buffs = companyPowers(await store.getCompany(user.id), userMasks);
+  const refreshed = settleTimer(progress, buffs);
   if (refreshed.fractional_units < PACK_UNITS_PER_PACK) {
     throw Object.assign(new Error("Pack not ready"), {
       statusCode: 400,
@@ -679,6 +645,7 @@ export async function openPackForUser(
     last_pack_claim_ts: new Date(),
   };
   await store.upsertUserPackProgress(updatedProgress);
+  await syncStory(user.id, store, results.map(asWorn));
 
   await store.appendEvent({
     event_id: randomUUID(),
@@ -696,9 +663,11 @@ export async function packStatus(
   userId: string,
   packId: string,
   store: GameStore = prismaStore,
-  opts?: { buffs?: Awaited<ReturnType<typeof computeBuffs>> },
+  opts?: { buffs?: BuffTotals },
 ) {
   const user = await store.getOrCreateUser(guest, userId);
+  // Before the timer is read, as a first visit settles it.
+  const buffs = opts?.buffs ?? (await powersOf(user.id, store));
   let progress = await store.getUserPackProgress(user.id, packId);
   if (!progress) {
     log.warn(
@@ -714,14 +683,8 @@ export async function packStatus(
     };
     await store.upsertUserPackProgress(progress);
   }
-  const buffs = opts?.buffs ?? (await computeBuffs(user.id, store));
-  const packCap = getPackStorageCapFromBuffs(buffs);
-  const capUnits = packCap * PACK_UNITS_PER_PACK;
-  const refreshed = refreshFractionalUnitsWithCap(
-    { ...progress },
-    buffs.cd_reduction,
-    capUnits,
-  );
+  const cap = packCap(buffs);
+  const refreshed = settleTimer(progress, buffs);
 
   // Persist progress if we realized time-based earnings or if we paused at cap.
   // This is required so users can't accrue a backlog while capped.
@@ -733,74 +696,44 @@ export async function packStatus(
     progress = { ...progress, ...refreshed };
   }
 
-  if (PACK_UNIT_SECONDS <= 0) {
-    const storedPacks = Math.min(
-      Math.floor(refreshed.fractional_units / PACK_UNITS_PER_PACK),
-      packCap,
-    );
-    const earningPaused = refreshed.fractional_units >= capUnits;
-    return {
-      pack_ready: true,
-      time_to_ready: 0,
-      time_to_next_pack: earningPaused ? null : 0,
-      fractional_units: Math.min(refreshed.fractional_units, capUnits),
-      pity_counter: refreshed.pity_counter,
-      stored_packs: storedPacks,
-      pack_cap: packCap,
-      earning_paused: earningPaused,
-    };
-  }
+  const units = refreshed.fractional_units;
+  const storedPacks = Math.floor(units / PACK_UNITS_PER_PACK);
+  const earningPaused = units >= cap * PACK_UNITS_PER_PACK;
+  const secondsToNextPack = () => {
+    const unitsNeeded = (storedPacks + 1) * PACK_UNITS_PER_PACK - units;
+    const wait = Math.ceil((unitsNeeded * PACK_UNIT_SECONDS) / (1 + buffs.cd_reduction));
+    const waited = Math.floor((Date.now() - refreshed.last_unit_ts.getTime()) / 1000);
+    return Math.max(wait - waited, 0);
+  };
 
-  const timeSince = Math.floor(
-    (Date.now() - refreshed.last_unit_ts.getTime()) / 1000,
-  );
-  const speedMultiplier = 1 + buffs.cd_reduction;
-  const unitsNeeded = Math.max(
-    PACK_UNITS_PER_PACK - refreshed.fractional_units,
-    0,
-  );
-  const timeToReady =
-    Math.max(
-      Math.ceil((unitsNeeded * PACK_UNIT_SECONDS) / speedMultiplier),
-      0,
-    ) - timeSince;
-  const storedPacks = Math.floor(refreshed.fractional_units / PACK_UNITS_PER_PACK);
-  const earningPaused = refreshed.fractional_units >= capUnits;
-
-  const nextPackTargetUnits = Math.min(storedPacks + 1, packCap) * PACK_UNITS_PER_PACK;
-  const unitsNeededNextPack = Math.max(nextPackTargetUnits - refreshed.fractional_units, 0);
-  const timeToNextPack =
-    Math.max(
-      Math.ceil((unitsNeededNextPack * PACK_UNIT_SECONDS) / speedMultiplier),
-      0,
-    ) - timeSince;
-
-  const result = {
+  return {
     pack_ready: storedPacks >= 1,
-    time_to_ready: storedPacks >= 1 ? 0 : timeToReady,
-    time_to_next_pack: earningPaused ? null : Math.max(timeToNextPack, 0),
-    fractional_units: refreshed.fractional_units,
+    time_to_ready: storedPacks >= 1 ? 0 : secondsToNextPack(),
+    time_to_next_pack: earningPaused ? null : secondsToNextPack(),
+    fractional_units: units,
     pity_counter: refreshed.pity_counter,
     stored_packs: storedPacks,
-    pack_cap: packCap,
+    pack_cap: cap,
     earning_paused: earningPaused,
   };
-  return result;
+}
+
+async function powersOf(userId: string, store: GameStore): Promise<BuffTotals> {
+  const { company, masks } = await syncStory(userId, store);
+  return companyPowers(company, masks);
 }
 
 export async function mePayload(
   kanohiId: boolean,
   userId: string,
   store: GameStore = prismaStore,
-) {
+): Promise<MePayload> {
   const user = await store.getOrCreateUser(kanohiId, userId);
   if (!user) throw new Error("User not found");
   // Ensure user exists before upserting pack progress
-  const buffs = await computeBuffs(user.id, store);
-  const status = await packStatus(kanohiId, userId, "free_daily_v1", store, {
-    buffs,
-  });
-  const userMasks = await store.getUserMasks(user.id);
+  const { masks: userMasks, company, entries } = await syncStory(user.id, store);
+  const buffs = companyPowers(company, userMasks);
+  const status = await packStatus(kanohiId, userId, DAILY_PACK_ID, store, { buffs });
 
   // Ensure MYTHIC masks are never exposed in a colorless/"standard" state.
   const defById = new Map(db.masks.map((m) => [m.mask_id, m] as const));
@@ -814,9 +747,6 @@ export async function mePayload(
     };
   });
 
-  const equipped = normalizedUserMasks
-    .filter((m) => m.equipped_slot !== "NONE")
-    .map(({ user_id: _userId, ...mask }) => mask);
   const unlockedColors: Record<string, string[]> = {};
   normalizedUserMasks.forEach((m) => {
     unlockedColors[m.mask_id] = m.unlocked_colors;
@@ -833,7 +763,6 @@ export async function mePayload(
         level: um.level,
         essence: um.essence,
         owned_count: um.owned_count,
-        equipped_slot: um.equipped_slot,
         unlocked_colors: um.unlocked_colors,
         equipped_color: um.equipped_color,
         transparent: def?.transparent,
@@ -848,167 +777,16 @@ export async function mePayload(
 
   return {
     user: { created_at: user.created_at },
-    equipped,
+    company,
+    scenes: pendingScenes(entries),
+    // A page opened before the company arrived still reads this.
+    equipped: [],
     total_buffs: buffs,
     next_pack_ready_in_seconds: status.time_to_ready,
     fractional_units: status.fractional_units,
     unlocked_colors: unlockedColors,
     collection,
   };
-}
-
-export async function equipMask(
-  guest: boolean,
-  userId: string,
-  maskId: string,
-  slot: EquipSlot,
-  store: GameStore = prismaStore,
-  opts?: { confirm_pack_trim?: boolean },
-) {
-  const user = await store.getOrCreateUser(guest, userId);
-  const target = await store.getUserMask(user.id, maskId);
-  if (!target) throw new Error("User does not own mask");
-
-  const maskDef = db.masks.find((m) => m.mask_id === maskId);
-  if (!maskDef) throw new Error("Mask definition not found");
-
-  // Legendary (MYTHIC) masks must not be equipped in a colorless state.
-  if (maskDef.base_rarity === "MYTHIC" && slot !== "NONE") {
-    if (!maskDef.original_color) {
-      throw new Error(
-        `Invariant: MYTHIC mask missing original_color (mask_id=${maskId})`,
-      );
-    }
-    if (target.equipped_color !== maskDef.original_color) {
-      throw new Error(
-        "Legendary masks must be equipped in their original color.",
-      );
-    }
-  }
-
-  // If this equip action could reduce pack storage, enforce confirmation and
-  // keep pack progress consistent with the new cap.
-  // Today, only the daily pack exists; this logic is scoped to it.
-  const PACK_ID = "free_daily_v1";
-
-  // Load current state.
-  const masks = await store.getUserMasks(user.id);
-  const currentBuffs = computeBuffsFromUserMasks(masks);
-  const currentCap = getPackStorageCapFromBuffs(currentBuffs);
-  const currentCapUnits = currentCap * PACK_UNITS_PER_PACK;
-
-  // Lock progress so cap checks + trimming serialize with pack opens.
-  let progress = await store.lockUserPackProgress(user.id, PACK_ID);
-  if (!progress) {
-    progress = {
-      user_id: user.id,
-      pack_id: PACK_ID,
-      fractional_units: PACK_UNITS_PER_PACK,
-      last_unit_ts: new Date(),
-      pity_counter: 0,
-      last_pack_claim_ts: null,
-    };
-    await store.upsertUserPackProgress(progress);
-    progress = (await store.lockUserPackProgress(user.id, PACK_ID)) ?? progress;
-  }
-
-  // Safety: clamp any legacy overfill to the current cap before proceeding.
-  if (progress.fractional_units > currentCapUnits) {
-    progress = {
-      ...progress,
-      fractional_units: currentCapUnits,
-      last_unit_ts: new Date(),
-    };
-    await store.upsertUserPackProgress(progress);
-  }
-
-  const storedPacks = Math.floor(progress.fractional_units / PACK_UNITS_PER_PACK);
-
-  // Simulate the post-equip mask layout to compute the new cap.
-  const simulated = masks.map((m) => ({ ...m }));
-
-  // Clear slot occupancy if another mask is there.
-  if (slot !== "NONE") {
-    for (const m of simulated) {
-      if (m.equipped_slot === slot && m.mask_id !== maskId) {
-        m.equipped_slot = "NONE";
-      }
-    }
-  }
-
-  // Apply the target slot.
-  for (const m of simulated) {
-    if (m.mask_id === maskId) {
-      m.equipped_slot = slot;
-    }
-  }
-
-  const nextBuffs = computeBuffsFromUserMasks(simulated);
-  const nextCap = getPackStorageCapFromBuffs(nextBuffs);
-  const nextCapUnits = nextCap * PACK_UNITS_PER_PACK;
-
-  if (storedPacks > nextCap && !opts?.confirm_pack_trim) {
-    const excess = storedPacks - nextCap;
-    throw Object.assign(
-      new Error(
-        `Removing this mask reduces your pack storage to ${nextCap}. You currently have ${storedPacks} packs stored. Confirm to lose ${excess} pack${excess === 1 ? "" : "s"}.`,
-      ),
-      {
-        statusCode: 409,
-        extra: {
-          code: "PACK_STORAGE_TRIM_CONFIRM",
-          stored_packs: storedPacks,
-          next_pack_cap: nextCap,
-          excess_packs: excess,
-        },
-      },
-    );
-  }
-
-  // clear slot occupancy if another mask is there
-  if (slot !== "NONE") {
-    await Promise.all(
-      masks
-        .filter((m) => m.equipped_slot === slot && m.mask_id !== maskId)
-        .map(async (m) => {
-          await store.upsertUserMask({ ...m, equipped_slot: "NONE" });
-        }),
-    );
-  }
-
-  target.equipped_slot = slot;
-  await store.upsertUserMask(target);
-
-  // If confirmed and we are now over the new cap, trim units down to the new cap.
-  // This may discard partial progress above the cap, which is expected: earning
-  // is paused at cap and should not accumulate.
-  if (progress.fractional_units > nextCapUnits) {
-    await store.upsertUserPackProgress({
-      ...progress,
-      fractional_units: nextCapUnits,
-      last_unit_ts: new Date(),
-    });
-
-    await store.appendEvent({
-      event_id: randomUUID(),
-      user_id: user.id,
-      type: "pack_trim",
-      payload: {
-        pack_id: PACK_ID,
-        next_pack_cap: nextCap,
-      },
-      timestamp: new Date(),
-    });
-  }
-
-  await store.appendEvent({
-    event_id: randomUUID(),
-    user_id: user.id,
-    type: "equip",
-    payload: { mask_id: maskId, slot },
-    timestamp: new Date(),
-  });
-  return target;
 }
 
 export async function setMaskColor(

@@ -1,0 +1,89 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { GameStore } from "../lib/store/gameStore";
+import { createMemoryStore } from "../lib/store/memoryStore";
+
+const ANN = "ann";
+const BEN = "ben";
+const first = new Date("2026-12-28T10:00:00.000Z");
+const later = new Date("2026-12-29T10:00:00.000Z");
+
+describe("company and story storage", () => {
+  let store: GameStore;
+
+  beforeEach(async () => {
+    store = createMemoryStore({ seedUserId: ANN });
+    await store.getOrCreateUser(true, BEN);
+  });
+
+  it("starts with nobody and no moments", async () => {
+    expect(await store.getCompany(ANN)).toEqual([]);
+    expect(await store.getStoryEntries(ANN)).toEqual([]);
+  });
+
+  it("lists the company in cast order and keeps the last change", async () => {
+    await store.saveCompanyMember(ANN, { character: "vakama", worn: { mask_id: "7", color: "orange" } });
+    await store.saveCompanyMember(ANN, { character: "tahu", worn: { mask_id: "1", color: "red" } });
+    await store.saveCompanyMember(ANN, { character: "you", worn: null });
+    await store.saveCompanyMember(ANN, { character: "tahu", worn: { mask_id: "3", color: "red" } });
+    expect(await store.getCompany(ANN)).toEqual([
+      { character: "you", worn: null },
+      { character: "tahu", worn: { mask_id: "3", color: "red" } },
+      { character: "vakama", worn: { mask_id: "7", color: "orange" } },
+    ]);
+    expect(await store.getCompany(BEN)).toEqual([]);
+  });
+
+  it("refuses the same mask in the same color twice", async () => {
+    const red = { mask_id: "1", color: "red" };
+    await store.saveCompanyMember(ANN, { character: "tahu", worn: red });
+    await expect(store.saveCompanyMember(ANN, { character: "you", worn: red })).rejects.toThrow();
+    await store.saveCompanyMember(ANN, { character: "you", worn: { ...red, color: "standard" } });
+    await store.saveCompanyMember(BEN, { character: "tahu", worn: red });
+    // Saving what someone already wears isn't a clash with themselves.
+    await store.saveCompanyMember(ANN, { character: "tahu", worn: red });
+  });
+
+  it("lets every player wear the old mask", async () => {
+    await store.saveCompanyMember(ANN, { character: "you", worn: null });
+    await store.saveCompanyMember(BEN, { character: "you", worn: null });
+    expect(await store.getCompany(BEN)).toEqual([{ character: "you", worn: null }]);
+  });
+
+  it("keeps the date a moment was first saved with", async () => {
+    await store.addStoryEntries(ANN, ["joined:tahu"], first);
+    await store.addStoryEntries(ANN, ["joined:tahu", "joined:gali"], later);
+    await store.addStoryEntries(BEN, ["joined:tahu"], null);
+    expect(await store.getStoryEntries(ANN)).toEqual([
+      { key: "joined:tahu", reached_at: first, seen_at: null },
+      { key: "joined:gali", reached_at: later, seen_at: null },
+    ]);
+    await store.addStoryEntries(BEN, ["joined:tahu"], later);
+    expect(await store.getStoryEntries(BEN)).toEqual([
+      { key: "joined:tahu", reached_at: null, seen_at: null },
+    ]);
+  });
+
+  it("keeps the time a scene was first seen", async () => {
+    await store.addStoryEntries(ANN, ["joined:tahu", "joined:gali"], first);
+    await store.markStorySeen(ANN, ["joined:tahu"], first);
+    await store.markStorySeen(ANN, ["joined:tahu", "joined:gali", "joined:onua"], later);
+    expect((await store.getStoryEntries(ANN)).map((e) => [e.key, e.seen_at])).toEqual([
+      ["joined:tahu", first],
+      ["joined:gali", later],
+    ]);
+  });
+
+  it("hands out copies, so a change isn't saved by accident", async () => {
+    await store.saveCompanyMember(ANN, { character: "tahu", worn: { mask_id: "1", color: "red" } });
+    (await store.getCompany(ANN))[0].worn!.color = "blue";
+    expect((await store.getCompany(ANN))[0].worn!.color).toBe("red");
+  });
+
+  it("runs work given to atomically", async () => {
+    const company = await store.atomically(async (tx) => {
+      await tx.saveCompanyMember(ANN, { character: "you", worn: null });
+      return tx.getCompany(ANN);
+    });
+    expect(company).toEqual([{ character: "you", worn: null }]);
+  });
+});

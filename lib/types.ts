@@ -44,10 +44,67 @@ export interface UserMask {
   owned_count: number;
   essence: number;
   level: number;
+  // From before the company. Only a player's first visit reads it.
   equipped_slot: EquipSlot;
   unlocked_colors: string[];
   equipped_color: string;
   last_acquired_at: Date;
+}
+
+/** The parts of an owned mask that the company's rules look at. */
+export type OwnedMask = Pick<UserMask, "mask_id" | "level" | "owned_count" | "unlocked_colors">;
+
+export type CharacterId =
+  | "you"
+  | "tahu"
+  | "gali"
+  | "lewa"
+  | "pohatu"
+  | "kopaka"
+  | "onua"
+  | "vakama"
+  | "nokama"
+  | "matau"
+  | "onewa"
+  | "nuju"
+  | "whenua";
+
+export interface Character {
+  id: CharacterId;
+  name: string;
+  kind: "you" | "toa" | "turaga";
+  region: string | null;
+  color: string | null;
+  ownMaskId: string | null;
+  // The glow is three channels, such as "255 42 24".
+  eyes: { center: [string, string]; glow: string };
+}
+
+export interface Worn {
+  mask_id: string;
+  color: string;
+}
+
+export interface CompanyMember {
+  character: CharacterId;
+  // Null only for you, in your old mask.
+  worn: Worn | null;
+}
+
+/** A moment of the story that a player has reached. */
+export interface StoryEntry {
+  key: string;
+  // Null: reached before moments were saved.
+  reached_at: Date | null;
+  seen_at: Date | null;
+}
+
+/** Something to show a player: who arrived, or who now gives full power. */
+export interface Scene {
+  kind: "gathering" | "arrival" | "full-power";
+  // The moments it covers, to be marked as seen.
+  keys: string[];
+  characters: CharacterId[];
 }
 
 export interface Pack {
@@ -115,7 +172,6 @@ export interface CollectionMask {
   level: number;
   essence: number;
   owned_count: number;
-  equipped_slot: EquipSlot;
   unlocked_colors: string[];
   equipped_color: string;
   transparent?: boolean;
@@ -129,11 +185,13 @@ export interface CollectionMask {
 // What the browser may see of a player. The player id is a guest's login
 // secret, so it never leaves the server.
 export type PublicUser = Pick<User, "created_at">;
-export type PublicUserMask = Omit<UserMask, "user_id">;
 
 export interface MePayload {
   user: PublicUser;
-  equipped: PublicUserMask[];
+  company: CompanyMember[];
+  scenes: Scene[];
+  // Always empty. Pages opened before the company arrived still read it.
+  equipped: never[];
   total_buffs: BuffTotals;
   next_pack_ready_in_seconds: number;
   fractional_units: number;

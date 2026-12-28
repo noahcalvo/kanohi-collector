@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { createPrismaStore } from "../lib/store/prismaStore";
 
@@ -67,5 +68,53 @@ describe("getOrCreateUser", () => {
     );
     expect(rows).toHaveLength(1);
     expect(users.map((user) => user.id)).toEqual(Array(3).fill(rows[0].id));
+  });
+
+  // Setting a column that a foreign key could point at, even to the same value, takes a
+  // lock that stops every other request from adding rows for this player. A pack open
+  // would keep it while waiting for a swap, and the swap would be waiting for it.
+  it("sets nothing unique on an account that exists", async () => {
+    let update: object = {};
+    const client = {
+      user: {
+        async upsert(args: { update: object }) {
+          update = args.update;
+          return { id: "ann", clerkId: "clerk-1", createdAt: new Date(), updatedAt: new Date() };
+        },
+      },
+      userPackProgress: { async createMany() {} },
+    } as unknown as Parameters<typeof createPrismaStore>[0];
+    await createPrismaStore(client).getOrCreateUser(false, "clerk-1");
+
+    const { fields, uniqueFields } = Prisma.dmmf.datamodel.models.find(
+      (model) => model.name === "User",
+    )!;
+    const unique = fields
+      .filter((field) => field.isId || field.isUnique)
+      .map((field) => field.name)
+      .concat(...uniqueFields);
+    expect(unique).toContain("clerkId");
+    // An empty update would lose ON CONFLICT, so there has to be something.
+    expect(Object.keys(update)).not.toHaveLength(0);
+    expect(Object.keys(update).filter((name) => unique.includes(name))).toEqual([]);
+  });
+});
+
+describe("createPrismaStore atomically", () => {
+  it("opens one transaction, however deep it's called", async () => {
+    let opened = 0;
+    const tx = { userMask: { findMany: async () => [] } };
+    const client = {
+      $transaction: async (work: (inner: unknown) => Promise<unknown>) => {
+        opened += 1;
+        return work(tx);
+      },
+    } as unknown as Parameters<typeof createPrismaStore>[0];
+
+    const masks = await createPrismaStore(client).atomically((outer) =>
+      outer.atomically((inner) => inner.getUserMasks("ann")),
+    );
+    expect(masks).toEqual([]);
+    expect(opened).toBe(1);
   });
 });

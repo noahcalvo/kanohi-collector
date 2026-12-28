@@ -1,16 +1,27 @@
 "use client";
 
-import { useEffect } from "react";
-import { protodermisGain } from "../../lib/revealCopy";
+import { useEffect, useState } from "react";
+import { character } from "../../lib/company/cast";
+import type { CompanyView, WearChoice } from "../../lib/company/choices";
+import { newColorLabel, protodermisGain } from "../../lib/revealCopy";
 import type { DrawResultItem } from "../../lib/types";
-import type { EquipHandler } from "../hooks/useEquipMask";
 import { useEquipMotion } from "../hooks/useEquipMotion";
-import { useEquipPopup } from "../hooks/useEquipPopup";
-import { useTapGuard } from "../hooks/useTapGuard";
-import { Button } from "./Button";
-import EquipMaskPopup, { type SlotOccupant } from "./EquipMaskPopup";
+import type { WearHandler, Wearing } from "../hooks/useWear";
 import { NewBadges, RarityPill, RevealArt } from "./PackRevealParts";
 import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
+import { WearMaskButton } from "./WhoWearsIt";
+
+/** What the cards need to put a mask on someone. */
+export interface PackWear {
+  view: CompanyView;
+  onWear: WearHandler;
+  wearing: Wearing;
+}
+
+/** Whether a pull is a mask to wear that the player didn't have before. Each color is its own. */
+export function isWearNews(item: DrawResultItem): boolean {
+  return item.is_new || newColorLabel(item) !== null;
+}
 
 /** A mask's card in the final view of a pack. */
 export function PackRevealCard(props: {
@@ -19,38 +30,41 @@ export function PackRevealCard(props: {
   delayMs?: number;
   /** Another card has an equip button: keep its space so the levels line up. */
   alignWithEquip?: boolean;
-  onEquip?: EquipHandler;
-  equipping?: string | null;
-  currentToaEquipped?: SlotOccupant | null;
-  currentTuragaEquipped?: SlotOccupant | null;
+  wear?: PackWear;
 }) {
-  const { item, delayMs = 0, onEquip, equipping, currentToaEquipped, currentTuragaEquipped } = props;
+  const { item, delayMs = 0, wear } = props;
   const { motion, play, leave, waiting } = useEquipMotion({ stays: true });
-  const busy = Boolean(equipping) || waiting;
-  const equipPopup = useEquipPopup(busy);
-  const equipTapGuard = useTapGuard();
+  const [choice, setChoice] = useState<WearChoice | null>(null);
 
-  const toa = currentToaEquipped?.maskId;
-  const turaga = currentTuragaEquipped?.maskId;
-  const equipped = toa === item.mask_id || turaga === item.mask_id;
-  const equippingThis = waiting || (equipping?.startsWith(`${item.mask_id}-`) ?? false);
+  const wornNow = wear?.view.company.find((m) => m.character === choice?.character)?.worn;
+  const wornKey = wornNow ? `${wornNow.mask_id} ${wornNow.color}` : "";
+  const wearsIt = wornNow?.mask_id === item.mask_id;
+  // Until the page has heard who this pack brought, it can't say who's free to wear it.
+  const known = wear?.view.masks.some(
+    (m) =>
+      m.mask_id === item.mask_id &&
+      (item.color === "standard" || m.unlocked_colors.includes(item.color)),
+  );
 
-  // The mask stays on the head until another one takes its slot. Checked when the slots
-  // change, not when `equipped` does: it's still false between the snap and the refresh.
+  // The mask stays on the head until its wearer changes. Checked when what they wear
+  // changes, not when `wearsIt` does: it's still false between the snap and the refresh.
   useEffect(() => {
-    if (toa !== item.mask_id && turaga !== item.mask_id) leave();
-  }, [toa, turaga, item.mask_id, leave]);
+    if (!wornKey.startsWith(`${item.mask_id} `)) leave();
+  }, [wornKey, item.mask_id, leave]);
 
   return (
     <div
       className={
-        "relative flex animate-reveal-in flex-col items-center gap-3 rounded-3xl bg-white/80 p-5 pt-8 text-center shadow-float motion-reduce:animate-reveal-fade" +
-        // The fade makes each card its own layer; lift this one so its popup clears the next.
-        (equipPopup.open ? " z-popover" : "")
+        "relative flex animate-reveal-in flex-col items-center gap-3 rounded-3xl bg-white/80 p-5 pt-8 text-center shadow-float motion-reduce:animate-reveal-fade"
       }
       style={{ animationDelay: `${delayMs}ms` }}
     >
-      <RevealArt item={item} motion={motion} />
+      <RevealArt
+        // On someone, it's in the color they wear it in.
+        item={motion.active && choice ? { ...item, color: choice.next.color } : item}
+        wearer={choice?.character}
+        motion={motion}
+      />
       <h3 className="text-lg font-semibold tracking-tight text-slate-900">{item.name}</h3>
       <RarityPill rarity={item.rarity} />
       <NewBadges item={item} />
@@ -65,39 +79,29 @@ export function PackRevealCard(props: {
           leveledUp={item.final_level_after > item.level_before}
         />
 
-        {onEquip && item.is_new ? (
-          <div className="relative">
+        {wear && isWearNews(item) ? (
+          <div>
             {/* The head and eyes say it on screen. */}
             <p className="sr-only" role="status">
-              {equipped && !waiting ? `${item.name} equipped.` : ""}
+              {choice && wearsIt && !waiting
+                ? `${character(choice.character).name} ${choice.character === "you" ? "wear" : "wears"} ${item.name} now.`
+                : ""}
             </p>
-            <Button
-              ref={equipPopup.triggerRef}
+            <WearMaskButton
+              maskId={item.mask_id}
+              look={item.color}
+              view={wear.view}
+              busy={!known || wear.wearing !== null || waiting}
+              label={waiting ? "Equipping…" : "Equip mask"}
               variant="secondary"
-              size="sm"
-              aria-expanded={equipPopup.open}
-              onClick={equipPopup.toggle}
-              onClickCapture={equipTapGuard.onClickCapture}
-              onPointerDown={equipTapGuard.onPointerDown}
-              onPointerMove={equipTapGuard.onPointerMove}
-              onPointerCancel={equipTapGuard.onPointerCancel}
-              disabled={busy}
-            >
-              {equippingThis ? "Equipping…" : equipped ? "Change slot" : "Equip mask"}
-            </Button>
-
-            {equipPopup.open && (
-              <EquipMaskPopup
-                item={item}
-                equipping={equipping}
-                onEquip={(...args) => play(() => onEquip(...args))}
-                onClose={equipPopup.close}
-                triggerRef={equipPopup.triggerRef}
-                currentToaEquipped={currentToaEquipped}
-                currentTuragaEquipped={currentTuragaEquipped}
-                above
-              />
-            )}
+              onChoose={(picked) => {
+                setChoice(picked);
+                void play(() =>
+                  wear.onWear(picked.character, picked.next.mask_id, picked.next.color),
+                );
+              }}
+              onTakeOff={() => void wear.onWear("you", null)}
+            />
           </div>
         ) : (
           // Only side by side is there a neighbour to line up with.

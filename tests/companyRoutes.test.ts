@@ -1,0 +1,79 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { GameStore } from "../lib/store/gameStore";
+import { PLAYER, owned, playerWith } from "./fakePlayer";
+
+const who = vi.hoisted(() => ({ userId: null as string | null, store: null as unknown }));
+vi.mock("../lib/auth", () => ({
+  getUserId: async () => ({ userId: who.userId, isGuest: true }),
+}));
+vi.mock("../lib/store/prismaStore", () => ({
+  get prismaStore() {
+    return who.store;
+  },
+}));
+vi.mock("../lib/logger", () => ({
+  log: { debug() {}, info() {}, warn() {}, error() {} },
+}));
+
+const send = async (post: (req: Request) => Promise<Response>, body: unknown) => {
+  const res = await post(
+    new Request("http://localhost/", { method: "POST", body: JSON.stringify(body) }),
+  );
+  return { status: res.status, body: await res.json() };
+};
+
+describe("company routes", () => {
+  let store: GameStore;
+
+  beforeEach(async () => {
+    store = await playerWith([owned("1", { unlocked_colors: ["red"] })]);
+    Object.assign(who, { userId: PLAYER, store });
+  });
+
+  const wear = async (character: string, body: unknown) => {
+    const { POST } = await import("../app/api/company/[character]/wear/route");
+    return send((req) => POST(req, { params: { character } }), body);
+  };
+  const seen = async (body: unknown) => {
+    const { POST } = await import("../app/api/story/seen/route");
+    return send(POST, body);
+  };
+
+  it("changes a mask and answers with the company", async () => {
+    const { status, body } = await wear("you", { mask_id: "1" });
+    expect(status).toBe(200);
+    expect(body).toEqual({
+      company: [
+        { character: "you", worn: { mask_id: "1", color: "standard" } },
+        { character: "tahu", worn: { mask_id: "1", color: "red" } },
+      ],
+    });
+  });
+
+  it("says why it can't", async () => {
+    expect(await wear("you", { mask_id: "1", color: "red" })).toMatchObject({
+      status: 409,
+      body: { error: "Tahu is wearing the red one." },
+    });
+    expect((await wear("takua", { mask_id: "1" })).status).toBe(400);
+    expect((await wear("you", {})).status).toBe(400);
+    who.userId = null;
+    expect((await wear("you", { mask_id: "1" })).status).toBe(401);
+  });
+
+  it("marks scenes as seen", async () => {
+    await wear("you", { mask_id: "1" });
+    expect(await seen({ keys: ["joined:tahu"] })).toEqual({ status: 200, body: { ok: true } });
+    expect((await store.getStoryEntries(PLAYER))[0].seen_at).toBeInstanceOf(Date);
+    expect((await seen({ keys: Array(101).fill("light") })).status).toBe(400);
+    who.userId = null;
+    expect((await seen({ keys: ["joined:tahu"] })).status).toBe(401);
+  });
+
+  it("tells a page from before the switch to reload", async () => {
+    const { POST } = await import("../app/api/mask/[mask_id]/equip/route");
+    const { status, body } = await send(POST, { slot: "TOA" });
+    expect(status).toBe(410);
+    expect(body.error).toBe("Kanohi Collector has changed. Reload the page to go on.");
+  });
+});

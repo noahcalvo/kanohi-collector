@@ -8,17 +8,13 @@ import {
   revealAnnouncement,
 } from "../../lib/revealCopy";
 import type { DrawResultItem, OpenResult } from "../../lib/types";
-import type { EquipHandler } from "../hooks/useEquipMask";
 import { useFocusTrap } from "../hooks/useFocusTrap";
+import { useFullScreen } from "../hooks/useFullScreen";
 import { canClose as canCloseAt, type PackReveal } from "../lib/packReveal";
 import { Button } from "./Button";
-import type { SlotOccupant } from "./EquipMaskPopup";
 import { InlineNotice } from "./InlineNotice";
-import { PackRevealCard } from "./PackRevealCard";
+import { PackRevealCard, isWearNews, type PackWear } from "./PackRevealCard";
 import { PackRevealScene } from "./PackRevealScene";
-
-// The app's page colour, for the root background and the browser's own chrome.
-const PAGE_COLOR = "#f8fafc";
 
 const NO_MASKS: DrawResultItem[] = [];
 
@@ -36,12 +32,10 @@ export interface PackOpeningModalProps {
   onDismissActionError?: () => void;
   onRetry?: () => void;
   retrying?: boolean;
-  onEquip?: EquipHandler;
-  equipping?: string | null;
+  /** Lets the player put a new mask on someone. */
+  wear?: PackWear;
   onClose: () => void;
   onOpenNextPack?: () => void;
-  currentToaEquipped?: SlotOccupant | null;
-  currentTuragaEquipped?: SlotOccupant | null;
 }
 
 export function PackOpeningModal(props: PackOpeningModalProps) {
@@ -58,12 +52,9 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
     onDismissActionError,
     onRetry,
     retrying,
-    onEquip,
-    equipping,
+    wear,
     onClose,
     onOpenNextPack,
-    currentToaEquipped,
-    currentTuragaEquipped,
   } = props;
   const { stage, index } = reveal;
   const open = stage !== "idle";
@@ -102,73 +93,7 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, canClose, onClose]);
 
-  useEffect(() => {
-    if (!open) return;
-
-    const body = document.body;
-    const html = document.documentElement;
-
-    const themeMeta = document.querySelector<HTMLMetaElement>(
-      'meta[name="theme-color"]'
-    );
-    const hadThemeMeta = Boolean(themeMeta);
-    const metaEl = themeMeta ?? document.createElement("meta");
-    const prevThemeColor = metaEl.getAttribute("content");
-
-    const prevBodyOverflow = body.style.overflow;
-    const prevBodyPosition = body.style.position;
-    const prevBodyTop = body.style.top;
-    const prevBodyWidth = body.style.width;
-    const prevBodyPaddingRight = body.style.paddingRight;
-    const prevHtmlOverflow = html.style.overflow;
-    const prevBodyBackgroundColor = body.style.backgroundColor;
-    const prevHtmlBackgroundColor = html.style.backgroundColor;
-
-    const scrollY = window.scrollY;
-    const scrollbarWidth = window.innerWidth - html.clientWidth;
-
-    // Prevent background scroll (including iOS overscroll) while the modal is open.
-    html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-    body.style.position = "fixed";
-    body.style.top = `-${scrollY}px`;
-    body.style.width = "100%";
-
-    // iOS (especially standalone/black-translucent) can show the underlying page
-    // behind the dynamic island/status bar. Force the root background + theme-color
-    // to the page colour while the modal is open.
-    html.style.backgroundColor = PAGE_COLOR;
-    body.style.backgroundColor = PAGE_COLOR;
-    if (!hadThemeMeta) {
-      metaEl.setAttribute("name", "theme-color");
-      document.head.appendChild(metaEl);
-    }
-    metaEl.setAttribute("content", PAGE_COLOR);
-
-    if (scrollbarWidth > 0) {
-      body.style.paddingRight = `${scrollbarWidth}px`;
-    }
-
-    return () => {
-      html.style.overflow = prevHtmlOverflow;
-      body.style.overflow = prevBodyOverflow;
-      body.style.position = prevBodyPosition;
-      body.style.top = prevBodyTop;
-      body.style.width = prevBodyWidth;
-      body.style.paddingRight = prevBodyPaddingRight;
-      body.style.backgroundColor = prevBodyBackgroundColor;
-      html.style.backgroundColor = prevHtmlBackgroundColor;
-
-      if (hadThemeMeta) {
-        if (prevThemeColor == null) metaEl.removeAttribute("content");
-        else metaEl.setAttribute("content", prevThemeColor);
-      } else {
-        metaEl.remove();
-      }
-
-      window.scrollTo(0, scrollY);
-    };
-  }, [open]);
+  useFullScreen(open);
 
   const showBoth = stage === "both" || stage === "done";
   const masks = results?.masks ?? NO_MASKS;
@@ -211,8 +136,7 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
           (showBoth ? "" : " overflow-clip")
         }
         onMouseDown={(e) => {
-          // With the equip popup open, this press is for the popup.
-          if (!canClose || scrollerRef.current?.querySelector("[data-equip-popup]")) return;
+          if (!canClose) return;
           // The press's own focus move would run after focus is returned, leaving it on body.
           e.preventDefault();
           onClose();
@@ -294,11 +218,8 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
                     key={`${idx}-${m.mask_id}`}
                     item={m}
                     delayMs={idx * 150}
-                    alignWithEquip={Boolean(onEquip) && masks.some((x) => x.is_new)}
-                    onEquip={onEquip}
-                    equipping={equipping}
-                    currentToaEquipped={currentToaEquipped}
-                    currentTuragaEquipped={currentTuragaEquipped}
+                    alignWithEquip={Boolean(wear) && masks.some(isWearNews)}
+                    wear={wear}
                   />
                 ))}
               </div>

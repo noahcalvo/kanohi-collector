@@ -28,7 +28,6 @@ export function usePackOpening(args: {
   const closePackOverlay = useCallback(() => {
     if (!canClose(stage)) return;
     close();
-    // Refresh user data after modal closes to avoid background updates during the reveal
     refreshMe();
     // The pack may have been opened without its answer reaching us.
     if (stage === "error") refreshStatus();
@@ -58,6 +57,9 @@ export function usePackOpening(args: {
           }),
         }),
       );
+      // Whoever this pack brought is part of the choice of who wears its masks. The dialog
+      // covers the page, so the page can show them now without anyone seeing it.
+      refreshMe();
       await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id, m.color)));
       setUnfinished(null);
       ready(data);
@@ -69,8 +71,7 @@ export function usePackOpening(args: {
     } finally {
       setOpening(false);
     }
-    // Don't refresh user data yet - wait until modal closes to avoid background updates
-  }, [begin, fail, opening, packReady, ready, refreshStatus, unfinished]);
+  }, [begin, fail, opening, packReady, ready, refreshMe, refreshStatus, unfinished]);
 
   return {
     opening,

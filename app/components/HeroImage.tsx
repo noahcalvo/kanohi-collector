@@ -1,15 +1,22 @@
 "use client";
 
+import { OLD_MASK } from "../../lib/company/cast";
+import type { CharacterId } from "../../lib/types";
 import type { EquipMotion } from "../hooks/useEquipMotion";
 import { useMaskReady } from "../hooks/useMaskReady";
 import { ColoredMask, maskOffset, maskShapeStyle } from "./ColoredMask";
-import { EyeLight, Head } from "./Head";
+import { EyeLight, Head, headRaise } from "./Head";
 
 const SIZES = {
+  xs: "h-14 w-14 shrink-0",
   sm: "w-20 h-20 md:w-24 md:h-24",
   md: "w-28 h-28 md:w-32 md:h-32",
   lg: "w-32 h-32",
+  xl: "h-36 w-36",
+  /** As wide as the box it's in. */
+  fill: "w-full aspect-square",
 };
+export type HeroSize = keyof typeof SIZES;
 
 export function HeroImage({
   maskId,
@@ -19,16 +26,19 @@ export function HeroImage({
   transparent,
   maskOffsetY = 0,
   showBaseHead = false,
+  wearer,
   motion,
   priority,
 }: {
   maskId: string;
   alt: string;
-  size?: keyof typeof SIZES;
+  size?: HeroSize;
   color: string;
   transparent?: boolean;
   maskOffsetY?: number;
   showBaseHead?: boolean; // Whether to show the base head underneath the mask
+  /** Whose head it is, if there's one. Tahu's if left out. */
+  wearer?: CharacterId;
   /** Puts the mask on a head when it's equipped, see useEquipMotion. */
   motion?: EquipMotion;
   priority?: boolean;
@@ -37,6 +47,9 @@ export function HeroImage({
   const onHead = showBaseHead || motion?.active;
   // The motion fades these in, so they start out of sight.
   const hidden = !showBaseHead;
+  const raise = wearer ? headRaise(wearer, maskId) : 0;
+  // Periwinkle is a bright blue, but this one has been through a lot.
+  const old = maskId === OLD_MASK.mask_id && color === OLD_MASK.color;
 
   return (
     <div
@@ -48,13 +61,13 @@ export function HeroImage({
         backfaceVisibility: "hidden",
       }}
     >
-      {onHead && <Head hidden={hidden} />}
+      {onHead && <Head hidden={hidden} wearer={wearer} raise={raise} />}
       <div className="absolute inset-0 z-10" style={{ transform: maskOffset(maskOffsetY) }}>
         <div data-part="mask" className="relative h-full w-full">
           <ColoredMask
             maskId={maskId}
             color={color}
-            className="w-full h-full"
+            className={`w-full h-full ${old ? "saturate-[.45] brightness-[1.12] contrast-[.9]" : ""}`}
             alt={alt}
             transparent={transparent}
             priority={priority}
@@ -74,6 +87,8 @@ export function HeroImage({
       {onHead && (
         <EyeLight
           hidden={hidden}
+          wearer={wearer}
+          raise={raise}
           cover={transparent ? undefined : { maskId, offsetY: maskOffsetY }}
         />
       )}

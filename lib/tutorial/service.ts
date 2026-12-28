@@ -1,8 +1,10 @@
 import { randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
-import { openTutorialCommonsOnlyPack } from "@/lib/engine";
+import { grantStarterMask, openTutorialCommonsOnlyPack } from "@/lib/engine";
 import { replayPackOpen, reservePackOpen } from "@/lib/packs/reserve";
+import type { GameStore } from "@/lib/store/gameStore";
 import { createPrismaStore } from "@/lib/store/prismaStore";
+import { pendingScenes } from "@/lib/story/scenes";
 import {
   computeTutorialStateForResponse,
   lockTutorialProgress,
@@ -15,6 +17,7 @@ import {
   type StarterMaskId,
 } from "@/lib/tutorial/starterMasks";
 import { computeNextStep } from "@/lib/tutorial/stepEngine";
+import type { CompanyMember, Scene } from "@/lib/types";
 
 const TUTORIAL_STARTER_PACK_ID = "tutorial_starter_pack_v1";
 
@@ -32,20 +35,34 @@ async function getOrCreateTutorialUser(
   return { store, user };
 }
 
+/** Who is with the player, and the scenes to play before the tutorial goes on. */
+export async function tutorialStory(
+  userId: string,
+  reviewMode: boolean,
+  store: GameStore,
+): Promise<{ company: CompanyMember[]; scenes: Scene[] }> {
+  const company = await store.getCompany(userId);
+  // Playing a finished tutorial again brings nobody. Anything still waiting plays on Home.
+  const scenes = reviewMode ? [] : pendingScenes(await store.getStoryEntries(userId));
+  return { company, scenes };
+}
+
 export async function getTutorialProgressPayload(
   tx: Prisma.TransactionClient,
   actor: TutorialActor,
   tutorialKey: string,
 ) {
-  const { user } = await getOrCreateTutorialUser(tx, actor);
+  const { store, user } = await getOrCreateTutorialUser(tx, actor);
   const progress = await upsertTutorialProgress(tx, {
     userId: user.id,
     tutorialKey,
   });
+  const state = computeTutorialStateForResponse(progress, actor.isGuest);
 
   return {
     is_guest: actor.isGuest,
-    ...computeTutorialStateForResponse(progress, actor.isGuest),
+    ...state,
+    ...(await tutorialStory(user.id, state.review_mode, store)),
   };
 }
 
@@ -110,7 +127,7 @@ export async function claimRareMaskPayload(
   tutorialKey: string,
   selectionMaskId: string,
 ) {
-  const { user } = await getOrCreateTutorialUser(tx, actor);
+  const { store, user } = await getOrCreateTutorialUser(tx, actor);
 
   const base = await upsertTutorialProgress(tx, {
     userId: user.id,
@@ -141,39 +158,7 @@ export async function claimRareMaskPayload(
   const grantColor = choice.originalColor;
   const now = new Date();
 
-  const existing = await tx.userMask.findUnique({
-    where: {
-      userId_maskId: { userId: user.id, maskId: choice.maskId },
-    },
-    select: { unlockedColors: true },
-  });
-  const unlocked = existing?.unlockedColors ?? [];
-  const mergedUnlocked = unlocked.includes(grantColor)
-    ? unlocked
-    : [...unlocked, grantColor];
-
-  await tx.userMask.upsert({
-    where: {
-      userId_maskId: { userId: user.id, maskId: choice.maskId },
-    },
-    create: {
-      userId: user.id,
-      maskId: choice.maskId,
-      ownedCount: 1,
-      essence: 0,
-      level: 1,
-      equippedSlot: "NONE",
-      unlockedColors: [grantColor],
-      equippedColor: grantColor,
-      lastAcquiredAt: now,
-    },
-    update: {
-      ownedCount: { increment: 1 },
-      unlockedColors: mergedUnlocked,
-      equippedColor: grantColor,
-      lastAcquiredAt: now,
-    },
-  });
+  await grantStarterMask(user.id, { mask_id: choice.maskId, color: grantColor }, store);
 
   const updated = await (tx as any).tutorialProgress.update({
     where: { id: locked.id },

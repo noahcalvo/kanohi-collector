@@ -5,8 +5,9 @@ export type TutorialCopyBlock = {
   subheading?: string;
   finalCta?: string;
   slides?: Array<{
-    quote: string;
-    source: string;
+    /** Without a quote, the text tells the story itself. */
+    quote?: string;
+    source?: string;
     body?: string;
     imagesrc?: string;
     imageDescription?: string;
@@ -23,6 +24,9 @@ export const TUTORIAL_COPY: Record<
     subheading: "BIONICLE: origins, in brief",
     finalCta: "Learn about mask powers",
     slides: [
+      {
+        body: "<p>Salt. Sand. A sky you don't recognize. You sit up, and a mask slips down your nose: scuffed, pale blue, and yours. You're fairly sure.</p><p>Mist hides the rest of the island. Somewhere inside it, someone is calling.</p>",
+      },
       {
         quote:
           "In the time before time, the Great Spirit descended from the heavens.",
@@ -60,7 +64,7 @@ export const TUTORIAL_COPY: Record<
       {
         quote: "A Turaga carries wisdom, not strength.",
         source: "BIONICLE 4: Tales of the Masks",
-        body: "<p>You can equip two masks from your collection:</p><ul><li><b>Toa</b><p>Grants all of the mask's power</p></li><li><b>Turaga</b><p>Grants half of the mask's power</p></li></ul>",
+        body: "<p>You won't be alone for long. Everyone who joins you wears a mask of their own.</p><ul><li><b>You</b> wear any mask.</li><li><b>Toa</b> wear Rares in their color.</li><li><b>Turaga</b> wear Commons in their color.</li></ul><p>Find more masks in someone's color, and they'll trust you with their full power.</p>",
       },
       {
         quote: "The new Kanohi looked gray and lifeless, lying in the snow.",

@@ -1,4 +1,11 @@
-import type { EventRow, User, UserMask, UserPackProgress } from "../types";
+import type {
+  CompanyMember,
+  EventRow,
+  StoryEntry,
+  User,
+  UserMask,
+  UserPackProgress,
+} from "../types";
 
 export type GameStore = {
   getOrCreateUser: (kanohiId: boolean, userId: string) => Promise<User>;
@@ -24,6 +31,20 @@ export type GameStore = {
     packId: string,
   ) => Promise<UserPackProgress | undefined>;
   upsertUserPackProgress: (progress: UserPackProgress) => Promise<void>;
+
+  /** Everyone who has joined, in cast order. */
+  getCompany: (userId: string) => Promise<CompanyMember[]>;
+  /** Fails if someone else already wears that mask in that color. */
+  saveCompanyMember: (userId: string, member: CompanyMember) => Promise<void>;
+
+  getStoryEntries: (userId: string) => Promise<StoryEntry[]>;
+  /** Skips moments that are already saved. */
+  addStoryEntries: (userId: string, keys: string[], reachedAt: Date | null) => Promise<void>;
+  /** Skips moments that were already seen. */
+  markStorySeen: (userId: string, keys: string[], at: Date) => Promise<void>;
+
+  /** Runs the work in one transaction, or in the one this store is already part of. */
+  atomically: <T>(work: (store: GameStore) => Promise<T>) => Promise<T>;
 
   appendEvent: (evt: EventRow) => Promise<void>;
 };

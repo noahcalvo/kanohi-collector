@@ -78,6 +78,7 @@ describe("shouldCompleteTutorial", () => {
   const signedInPackOpened = {
     step: "COMPLETE_REDIRECT",
     packDialogOpen: true,
+    sceneShowing: false,
     alreadyStarted: false,
   } as const;
 
@@ -92,7 +93,20 @@ describe("shouldCompleteTutorial", () => {
     ).toBe(false);
   });
 
+  it("waits until everyone the pack brought has arrived", () => {
+    const arriving = { ...signedInPackOpened, packDialogOpen: false, sceneShowing: true };
+    expect(shouldCompleteTutorial(arriving)).toBe(false);
+    expect(shouldCompleteTutorial({ ...arriving, sceneShowing: false })).toBe(true);
+  });
+
   it.each(["OPEN_STARTER_PACK", "ACCOUNT_PROMPT"] as const)("does nothing on %s", (step) => {
-    expect(shouldCompleteTutorial({ step, packDialogOpen: false, alreadyStarted: false })).toBe(false);
+    expect(
+      shouldCompleteTutorial({
+        step,
+        packDialogOpen: false,
+        sceneShowing: false,
+        alreadyStarted: false,
+      }),
+    ).toBe(false);
   });
 });

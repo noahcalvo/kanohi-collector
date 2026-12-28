@@ -51,8 +51,9 @@ UI components should appear soft and touch-friendly:
   - A gray, black or white mask borrows the blue-green of protodermis, as its own color wouldn't show. The bloom only borrows it when the pull unlocks a new color, which plain gray never does.
 - A held mask's finish comes from its color: gray is brushed metal with a soft glint, any other color is glossy plastic with a clear band of light, and Vahi is molten gold that flows. Rarity adds sparkles on the edges: none for Common, now and then for Rare, more often for Mythic. Light only moves a pixel between its color's seven shades, so a lit mask is still pixel art.
 - Equipping a mask is the other exception. It should feel like clicking a plastic part into place: the mask lifts off, presses onto the head, sticks for a beat, then snaps shut and stops dead, with no bounce. It snaps only once the change is saved. If it can't be saved, the mask lowers again.
-- Every head has lit eyes: pale in the middle of a red glow, with a little red light on the mask, so they show behind a red mask too. Only the parts of the eyes that a mask's holes leave open are lit; Kaukau is see-through, so both show in full. When a mask is equipped they come on at the snap, with one flicker.
-- With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. Equipping only fades the head and eyes in.
+- Someone joining is an exception too. Pale mist covers the page and parts, they step out of it, their eyes come on, then the story appears, then their name. It's the one motion that takes seconds, so a press anywhere ends it at once, and the next press goes on. It never gets dark, and it's never shown over an open pack.
+- Every head has lit eyes: a pale center in a glow of the character's own color (`lib/company/cast.ts`), with a little of that light on the mask, so they show behind a mask of the same color too. Only the parts of the eyes that a mask's holes leave open are lit; Kaukau is see-through, so both show in full. When a mask is equipped they come on at the snap, with one flicker.
+- With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. Equipping only fades the head and eyes in. A scene fades in whole, with no mist.
 - The UI should feel like it’s inviting interaction, not demanding attention.
 
 ## Anti Patterns
@@ -72,6 +73,8 @@ Use these instead of writing a parallel version.
 - **Buttons:** `<Button>` (`app/components/Button.tsx`), or `buttonClasses()` for a link. Variants `primary`, `secondary`, `quiet`; sizes `sm` for cards and dialogs, `md` by default, `lg` for a screen's main action. While a press is being saved, set `busy` rather than `disabled`: a disabled button loses focus.
 - **Page titles:** `<PageHeader>` (`app/components/PageHeader.tsx`).
 - **Rarity colors:** `RARITY_STYLES` (`app/lib/rarityStyles.ts`).
-- **Player-facing names:** rarities, buffs and equipment slots come from `lib/labels.ts`, never the stored values.
+- **Player-facing names:** rarities, buffs, limits and colors come from `lib/labels.ts`, never the stored values. The thirteen characters' names, regions and colors come from `lib/company/cast.ts`, and what happens to them from `lib/story/text.ts`.
+- **Characters:** `<CharacterHead>` draws anyone in the mask they wear, with their own head and eyes. Anyone whose arrival hasn't been shown yet stays unnamed: "Someone", or a shape in the mist.
+- **Dialogs:** `<Sheet>` (`app/components/Sheet.tsx`) for a list or card over a page, with `usePopup` to open it. A dialog that fills the screen uses `useFullScreen`.
 - **Stacking:** six `z-*` levels from `tailwind.config.ts`, lowest first: `raised` (within page content), `popover`, `nav` (bottom bar), `screen` (full screens), `dialog`, `veil`. Plain `z-0` and `z-10` are fine for local layering inside one component.
 - **Shadows:** `shadow-soft` for cards and pills, `shadow-float` for what sits above them, and `drop-shadow-art` for mask and pack art (hold it back with `useMaskReady` on mask art).

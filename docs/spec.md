@@ -11,13 +11,13 @@
 ### 1. Onboarding (first run)
 
 - Create account / anonymous local guest option (persist to server when signed in).
-- Short tutorial (3 screens): what masks are, packs open, duplicates → levels, equip Toa/Turaga.
+- Short tutorial: you wake on the beach, learn what masks do and who wears them, claim a Great Mask, which brings its Toa, and open a starter pack, whose Turaga arrive after it.
 
 ### 2. Main screen
 
 - Top: timers / pack progress (1 free pack every 6 hours baseline).
-- Middle: equip panel (Toa slot, Turaga slot) with currently equipped masks.
 - Large center: "Open Pack" button (enabled only when pack ready).
+- Middle: your company. You, then six villages with their Toa and Turaga. Anyone you haven't met is a shape in the mist.
 - Bottom nav: Collection, Friends, Shop/Events (shop minimal, events minimal).
 
 ### 3. Pack opening
@@ -30,11 +30,27 @@
 ### 4. Collection page
 
 - Grid by generation/filter/sort (rarity, owned, new)
-- Mask detail page: stats (rarity, level, protodermis pool, buffs), visual (hero), equip button (Toa or Turaga), history of pulls.
+- Mask detail page: stats (rarity, level, protodermis pool, buffs), visual (hero), equip button ("Who wears it?"), history of pulls.
 
 ### 5. Equip
 
-- Equip only to Toa or Turaga slots. Turaga buffs apply at 50% formula. Cannot equip two of same mask? (Allow duplicates across slots but duplicate buff types blocked — see below.)
+Up to thirteen characters each wear one mask (`lib/company/`):
+
+| Who | When | Wears | Full power |
+|---|---|---|---|
+| You | From the start | Any mask, in any color you own | Once you own Vahi |
+| 6 Toa | With your first Rare in their color | Rares in their color | With 3 masks in their color, or always in their own Great Mask |
+| 6 Turaga | With your first Common in their color | Commons in their color | With all 6 masks in their color |
+
+- Without full power, a mask gives half of its power.
+- Each color counts as its own mask. Two characters can wear the same mask in different colors, never in the same one.
+- Toa and Turaga always wear something. Only you can take a mask off, which puts your old one back on: a pale blue Pakari without power.
+- If a friend takes the color you're wearing, your mask turns gray and keeps its power.
+- White Matatu counts as light gray for Nuju, as no other Common is white.
+- Powers add up, each to a limit: see "Buff scaling by level".
+- A change that lowers pack storage costs only the packs in the room it takes away, and only after the player confirms.
+
+Whoever joins gets a short scene, shown once. Every moment of the story is saved the first time it's reached (`lib/story/entries.ts`).
 
 ### 6. Friends page
 
@@ -80,9 +96,25 @@ Use relational DB (Postgres) or document store with equivalent fields.
 - `owned_count` (int) — how many copies pulled
 - `essence` (int) — accumulated protodermis (auto from duplicates)
 - `level` (int)
-- `equipped_slot` (enum: NONE, TOA, TURAGA)
+- `equipped_slot` (enum: NONE, TOA, TURAGA) — from before the company. Read once, on a player's first visit since, and never written.
 - `unlocked_colors` (array) — list of color variants unlocked for this mask
 - `last_acquired_at`
+
+#### `company_members`
+
+- `id`
+- `user_id`
+- `character` (string) — `you`, or a name from `lib/company/cast.ts`; one row per player and character
+- `mask_id`, `color` (both null when you wear your old mask) — one row per player, mask and color
+
+#### `story_entries`
+
+- `id`
+- `user_id`
+- `key` (string) — such as `joined:tahu`; one row per player and key
+- `reached_at` — null if it was reached before the story was saved
+- `seen_at` — null until its scene has been shown
+- `gift_opened_at` — for later use
 
 #### `packs` (catalog of pack types — MVP has one free pack type)
 
@@ -160,11 +192,11 @@ Buffs (pack luck / discovery) apply before draw by adjusting effective probabili
 - **Pack luck**: increase P(RARE) and P(MYTHIC) proportionally while decreasing P(COMMON) to keep sum=1.
 - **Discovery** (new vs duplicate): use after-draw reroll that favors masks user doesn't own (see "Discovery logic" below).
 
-Buff caps exist system-wide (no more than +20% effective relative boost for any user total across all sources).
+Every power has a limit for all of a player's masks together (`POWER_LIMITS` in `lib/constants.ts`).
 
 #### Example buff application (implementation detail)
 
-Compute `total_pack_luck_bonus` for user (sum of equipped Toa + half Turaga + friend contributions). This is an additive percentage applied to rare+ mass probability:
+Compute `total_pack_luck_bonus` for user (what the whole company wears, each mask at full or half power, + friend contributions). This is an additive percentage applied to rare+ mass probability:
 
 ```
 rare_plus_base = 0.055 (rare + mythic combined)
@@ -229,15 +261,16 @@ Implementation: Store current_level and check if protodermis (essence field) >= 
 Each mask defines `buff_type` and `buff_base_value` (per-level multiplier).
 
 **Effective buff value:**
-- For Toa slot: `effective = buff_base_value * level`
-- For Turaga slot: `effective = 0.5 * buff_base_value * level`
+- At full power: `effective = buff_base_value * level`
+- Otherwise: `effective = 0.5 * buff_base_value * level`
+- Pack storage works the same, added up over all masks and then rounded down.
 
 **Example buff base values:**
 - PACK_LUCK: COMMON base=0.1% (0.001), RARE base=0.25% (0.0025), MYTHIC base=1% (0.01)
 
 So a RARE mask at level 4 gives 0.0025 * 4 = 0.01 = +1% pack luck.
 
-Global caps: total pack luck from all sources <= 20% (0.20) to avoid extreme rates.
+**Limits, for all masks together:** rare odds +20%, pack timer speed +60%, duplicate rerolls 50%, new color odds +150%, protodermis +100%, storage +10 packs.
 
 *(Engineer: store `buff_base_value` in masks for direct calculation.)*
 
@@ -285,7 +318,7 @@ But to support fractional/invisible units (for future currency), use the `fracti
 
 ### Account
 
-- `GET /api/me` -> user payload + equipped masks + collection summary
+- `GET /api/me` -> user payload + company + scenes still to be shown + collection summary
 
 ### Packs
 
@@ -296,7 +329,13 @@ But to support fractional/invisible units (for future currency), use the `fracti
 
 - `GET /api/collection?filter=...` -> list of user_masks (paginated)
 - `GET /api/mask/{mask_id}` -> mask details + user-specific data
-- `POST /api/mask/{mask_id}/equip` {slot: TOA|TURAGA|NONE} -> server validates and sets equipped_slot
+- `POST /api/mask/{mask_id}/color` {color} -> sets the color shown in the collection
+- `POST /api/mask/{mask_id}/equip` -> always 410, telling a page from before the company to reload
+
+### Company and story
+
+- `POST /api/company/{character}/wear` {mask_id, color?, confirm_pack_trim?} -> puts a mask on someone and returns the company. `mask_id: null` takes yours off. 409 if it would cost stored packs and `confirm_pack_trim` isn't set.
+- `POST /api/story/seen` {keys} -> marks scenes as shown
 
 ### Friends
 
@@ -325,7 +364,7 @@ Over a large simulated sample, rarity frequencies match configured probabilities
 
 ### Equip
 
-Equipping a mask to Toa or Turaga updates effective buffs immediately (server-side), Turaga applies exactly 50% effect.
+Equipping a mask updates effective buffs immediately (server-side), at full or half power by the rules in "Equip" above.
 
 ### Buffs affect draws
 
@@ -453,6 +492,6 @@ Release web MVP, gather metrics.
 
 - **2 masks per pack** given your rarity rates preserves dopamine without making mythics trivial. It brings mythic-per-pack to ≈1% (nearly double single-mask baseline).
 - **No visible currency** keeps the core loop pure and lowers design surface; we still track fractional units internally to enable seamless currency later.
-- **Toa+Turaga equip** preserves lore and simple balancing (Toa=100%, Turaga=50%).
+- **The company** is the reason to keep opening packs: every color can bring someone, and every mask in their color earns their trust.
 - **Server-side draws** are non-negotiable for fairness and analytics.
 - **3D-ready asset model** stops you from reworking catalog logic later — swap art, keep IDs.

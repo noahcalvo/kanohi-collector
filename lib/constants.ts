@@ -1,4 +1,4 @@
-import type { EquipSlot } from "./types";
+import type { BuffType } from "./types";
 
 export const RARITY_BASE_PROBS = {
   MYTHIC: 0.005,
@@ -11,17 +11,19 @@ export const DISCOVERY_ATTEMPTS_LIMIT = 3;
 export const PACK_LUCK_CAP = 0.2; // 20%
 export const PACK_CD_CAP = 0.60; // 60%
 export const COLOR_BUFF_CAP = 1.5; // 150%
+// The most each power can add up to across the whole company.
+export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
+  RARITY_ODDS: PACK_LUCK_CAP,
+  CD_REDUCTION: PACK_CD_CAP,
+  DISCOVERY: DISCOVERY_REROLL_CAP,
+  COLOR_VARIANTS: COLOR_BUFF_CAP,
+  PROTODERMIS: 1,
+  PACK_STACKING: 10,
+};
 export const PITY_THRESHOLD = 20;
 export const GLOBAL_SEED_SALT = "kanohi-server-salt";
 
 export const DUPLICATE_ESSENCE = 100
-
-// How much of a mask's buff applies in each slot.
-export const SLOT_BUFF_MULTIPLIER: Record<EquipSlot, number> = {
-  TOA: 1,
-  TURAGA: 0.5,
-  NONE: 0,
-};
 
 export const LEVEL_BASE = 500;
 
@@ -36,6 +38,7 @@ const PACK_UNIT_SECONDS_ENV = process.env.PACK_UNIT_SECONDS ?? process.env.NEXT_
 const parsedPackUnitSeconds = PACK_UNIT_SECONDS_ENV ? Number(PACK_UNIT_SECONDS_ENV) : PACK_UNIT_SECONDS_DEFAULT;
 export const PACK_UNIT_SECONDS = Number.isFinite(parsedPackUnitSeconds) ? parsedPackUnitSeconds : PACK_UNIT_SECONDS_DEFAULT;
 export const PACK_UNITS_PER_PACK = 5;
+export const DAILY_PACK_ID = "free_daily_v1";
 // Error code of /api/packs/open when no pack is ready and this request opened none.
 export const PACK_NOT_READY = "PACK_NOT_READY";
 // Pack stacking: maximum number of full packs a player can store without opening.

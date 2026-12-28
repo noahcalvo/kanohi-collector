@@ -38,6 +38,8 @@ model User {
   packs     UserPackProgress[]
   events    EventRow[]
   packOpens PackOpen[]
+  company   CompanyMember[]
+  story     StoryEntry[]
 
   tutorialProgress TutorialProgress[]
 
@@ -101,6 +103,36 @@ model UserPackProgress {
 
   @@unique([userId, packId])
   @@index([userId])
+}
+
+// Who has joined a player, and the mask each one wears.
+model CompanyMember {
+  id        String  @id @default(cuid())
+  userId    String
+  character String
+  // Both null: the player, in their old mask
+  maskId    String?
+  color     String?
+
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, character])
+  @@unique([userId, maskId, color])
+}
+
+// The story moments a player has reached. The keys are listed in lib/story/entries.ts.
+model StoryEntry {
+  id           String    @id @default(cuid())
+  userId       String
+  key          String
+  // Null: reached before the story was saved
+  reachedAt    DateTime?
+  seenAt       DateTime?
+  giftOpenedAt DateTime?
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
 }
 
 model EventRow {

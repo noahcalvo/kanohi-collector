@@ -1,0 +1,44 @@
+import { CAST } from "../company/cast";
+import type { CharacterId, Scene, StoryEntry } from "../types";
+
+const has = (entries: StoryEntry[], key: string) => entries.some((entry) => entry.key === key);
+
+/**
+ * What still has to be shown, in order. Moments without a date were reached
+ * before the story was saved: their friends share one scene, and the rest is
+ * only for the Chronicle.
+ */
+export function pendingScenes(entries: StoryEntry[]): Scene[] {
+  const unseen = entries.filter((entry) => entry.seen_at === null);
+  const undated = unseen.filter((entry) => entry.reached_at === null);
+  const found = CAST.map((c) => c.id).filter((id) => has(undated, `joined:${id}`));
+  const first: Scene[] =
+    found.length > 1
+      ? [{ kind: "gathering", keys: found.map((id) => `joined:${id}`), characters: found }]
+      : found.map(arrival);
+
+  const times = unseen
+    .reduce<number[]>((list, { reached_at }) => {
+      const time = reached_at?.getTime();
+      return time === undefined || list.includes(time) ? list : [...list, time];
+    }, [])
+    .sort((a, b) => a - b);
+  return times.reduce<Scene[]>((scenes, time) => {
+    const reached = unseen.filter((entry) => entry.reached_at?.getTime() === time);
+    const friends = (kind: string) =>
+      CAST.map((c) => c.id).filter((id) => has(reached, `${kind}:${id}`));
+    return [
+      ...scenes,
+      ...friends("joined").map(arrival),
+      ...friends("full").map((id): Scene => ({
+        kind: "full-power",
+        keys: [`full:${id}`],
+        characters: [id],
+      })),
+    ];
+  }, first);
+}
+
+function arrival(id: CharacterId): Scene {
+  return { kind: "arrival", keys: [`joined:${id}`], characters: [id] };
+}

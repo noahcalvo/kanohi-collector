@@ -3,7 +3,7 @@
 import { RARITY_LABELS } from "../../lib/labels";
 import { newColorLabel } from "../../lib/revealCopy";
 import { hasStillGlow } from "../../lib/revealEffects";
-import type { DrawResultItem } from "../../lib/types";
+import type { CharacterId, DrawResultItem } from "../../lib/types";
 import type { EquipMotion } from "../hooks/useEquipMotion";
 import { RARITY_STYLES } from "../lib/rarityStyles";
 import { maskOffset } from "./ColoredMask";
@@ -12,7 +12,15 @@ import { HeroImage } from "./HeroImage";
 // What a revealed mask looks like, on its own stage and on its final card.
 
 /** The art, with a still glow behind a Mythic mask or a new Rare in a new color. `motion` can put it on a head. */
-export function RevealArt({ item, motion }: { item: DrawResultItem; motion?: EquipMotion }) {
+export function RevealArt({
+  item,
+  wearer,
+  motion,
+}: {
+  item: DrawResultItem;
+  wearer?: CharacterId;
+  motion?: EquipMotion;
+}) {
   return (
     <div className="relative shrink-0">
       {hasStillGlow(item) && (
@@ -30,6 +38,7 @@ export function RevealArt({ item, motion }: { item: DrawResultItem; motion?: Equ
         size="lg"
         alt=""
         maskOffsetY={item.offsetY}
+        wearer={wearer}
         motion={motion}
         priority
       />

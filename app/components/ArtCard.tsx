@@ -5,14 +5,12 @@ import { isInteractiveTarget } from "../lib/interactiveTarget";
 
 export function ArtCard({
   label,
-  badge,
   popover,
   holdClosed = false,
   children,
 }: {
   /** Accessible name of the focusable card. */
   label: string;
-  badge?: ReactNode;
   popover: ReactNode;
   /** Keeps the panel closed, so it can't cover something happening on the card. */
   holdClosed?: boolean;
@@ -189,7 +187,6 @@ export function ArtCard({
             : " focus-within:z-popover focus-within:shadow-float focus-within:-translate-y-0.5")
         }
       >
-        {badge}
         {children}
 
         <div
