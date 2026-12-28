@@ -51,7 +51,7 @@ UI components should appear soft and touch-friendly:
   - A gray, black or white mask borrows the blue-green of protodermis, as its own color wouldn't show.
 - A held mask's finish comes from its color: gray is brushed metal with a soft glint, any other color is glossy plastic with a clear band of light, and Vahi is molten gold that flows. Rarity adds sparkles on the edges: none for Common, now and then for Rare, more often for Mythic. Light only moves a pixel between its color's seven shades, so a lit mask is still pixel art.
 - Equipping a mask is the other exception. It should feel like clicking a plastic part into place: the mask lifts off, presses onto the head, sticks for a beat, then snaps shut and stops dead, with no bounce. It snaps only once the change is saved. If it can't be saved, the mask lowers again.
-- Every head has lit eyes: pale in the middle of a red glow, with a little red light on the mask, so they show behind a red mask too. When a mask is equipped they come on at the snap, with one flicker.
+- Every head has lit eyes: pale in the middle of a red glow, with a little red light on the mask, so they show behind a red mask too. Only the parts of the eyes that a mask's holes leave open are lit; Kaukau is see-through, so both show in full. When a mask is equipped they come on at the snap, with one flicker.
 - With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. Equipping only fades the head and eyes in.
 - The UI should feel like it’s inviting interaction, not demanding attention.
 

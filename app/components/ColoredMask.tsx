@@ -12,6 +12,9 @@ interface ColoredMaskProps {
   priority?: boolean;
 }
 
+/** Mask offsets are in pixels of a 128 pixel picture, so a head fits its mask at any size. */
+export const maskOffset = (offsetY: number) => `translateY(${(offsetY / 128) * 100}%)`;
+
 /** Clips an element to the shape of a mask. Pass a color if that picture is already loaded. */
 export function maskShapeStyle(maskId: string, color?: string): React.CSSProperties {
   const url = `url(${maskImageUrl(maskId, color)})`;

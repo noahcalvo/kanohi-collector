@@ -2,7 +2,7 @@
 
 import type { EquipMotion } from "../hooks/useEquipMotion";
 import { useMaskReady } from "../hooks/useMaskReady";
-import { ColoredMask, maskShapeStyle } from "./ColoredMask";
+import { ColoredMask, maskOffset, maskShapeStyle } from "./ColoredMask";
 import { EyeLight, Head } from "./Head";
 
 const SIZES = {
@@ -10,9 +10,6 @@ const SIZES = {
   md: "w-28 h-28 md:w-32 md:h-32",
   lg: "w-32 h-32",
 };
-
-/** Mask offsets are in pixels of a 128 pixel picture, so a head fits its mask at any size. */
-export const maskOffset = (offsetY: number) => `translateY(${(offsetY / 128) * 100}%)`;
 
 export function HeroImage({
   maskId,
@@ -74,7 +71,12 @@ export function HeroImage({
           )}
         </div>
       </div>
-      {onHead && <EyeLight hidden={hidden} />}
+      {onHead && (
+        <EyeLight
+          hidden={hidden}
+          cover={transparent ? undefined : { maskId, offsetY: maskOffsetY }}
+        />
+      )}
     </div>
   );
 }
