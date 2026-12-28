@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { openPackForUser } from "@/lib/engine";
 import { log } from "@/lib/logger";
+import { isLook } from "@/lib/packs/look";
 import { replayPackOpen, reservePackOpen } from "@/lib/packs/reserve";
 import { createPrismaStore } from "@/lib/store/prismaStore";
 import type { OpenResult } from "@/lib/types";
@@ -52,6 +53,7 @@ export async function openPackPayload(
 
   // 3) Run the server-side draw + persistence using the same transaction.
   const openResult = await openPackForUser(user, args.packId, { seed }, store);
+  if (isLook(openResult)) throw new Error("Got a look without asking for one");
 
   // 4) Persist pulls for deterministic replay.
   await tx.packOpenPull.createMany({

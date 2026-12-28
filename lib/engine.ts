@@ -7,6 +7,8 @@ import {
   DUPLICATE_ESSENCE,
   GLOBAL_SEED_SALT,
   LEVEL_BASE,
+  LOOK_GONE,
+  LOOK_GONE_LINE,
   PACK_NOT_READY,
   PACK_UNITS_PER_PACK,
   PACK_UNIT_SECONDS,
@@ -14,7 +16,9 @@ import {
   RARITY_BASE_PROBS,
 } from "./constants";
 import { log } from "./logger";
+import { getAvailableColors } from "./maskColors";
 import { compareMaskIds } from "./maskOrder";
+import { describeLook, isLook } from "./packs/look";
 import { packCap, settleTimer } from "./packTimer";
 import { masks as maskDefs, packs as packDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
@@ -25,9 +29,11 @@ import type {
   BuffTotals,
   CollectionMask,
   DrawResultItem,
+  LookChoice,
   Mask,
   MePayload,
   OpenResult,
+  PackAnswer,
   Rarity,
   User,
   UserMask,
@@ -85,39 +91,6 @@ function sampleRarityForceRarePlus(bonus: number, rand: () => number): Rarity {
   const weights = [mythic, rare];
   return weightedSample(["MYTHIC", "RARE"], weights, rand);
 }
-
-const COLOR_PALETTES_BY_SET_AND_RARITY: Record<
-  string,
-  Record<Rarity, string[]>
-> = {
-  "1": {
-    COMMON: [
-      "standard",
-      "orange",
-      "perriwinkle",
-      "lime",
-      "tan",
-      "light gray",
-      "dark gray",
-    ],
-    RARE: ["standard", "red", "blue", "green", "brown", "white", "black"],
-    MYTHIC: [],
-  },
-};
-
-const DEFAULT_COLORS_BY_RARITY: Record<Rarity, string[]> = {
-  COMMON: [
-    "standard",
-    "orange",
-    "perriwinkle",
-    "lime",
-    "tan",
-    "light gray",
-    "dark gray",
-  ],
-  RARE: ["standard", "red", "blue", "green", "brown", "white", "black"],
-  MYTHIC: [],
-};
 
 export async function openTutorialCommonsOnlyPack(
   guest: boolean,
@@ -282,27 +255,6 @@ function asWorn({ mask_id, color }: DrawResultItem): Worn {
   return { mask_id, color };
 }
 
-// available colors depend on rarity and set id
-export function getAvailableColors(
-  rarity: Rarity,
-  setId: number,
-  originalColor?: string,
-): string[] {
-  // MYTHIC masks are single-color only: their original color.
-  if (rarity === "MYTHIC") {
-    return originalColor ? [originalColor] : [];
-  }
-
-  const setPalette = COLOR_PALETTES_BY_SET_AND_RARITY[setId]?.[rarity];
-
-  const palette = setPalette?.length ? setPalette : DEFAULT_COLORS_BY_RARITY[rarity];
-  // A mask can always unlock the color it was originally worn in.
-  if (originalColor && !palette.includes(originalColor)) {
-    return [...palette, originalColor];
-  }
-  return palette;
-}
-
 function sampleColor(
   def: Mask,
   unlockedColors: string[],
@@ -462,15 +414,44 @@ export async function openPack(
   store: GameStore = prismaStore,
 ): Promise<OpenResult> {
   const user = await store.getOrCreateUser(guest, userId);
-  return openPackForUser(user, packId, opts, store);
+  const answer = await openPackForUser(user, packId, opts, store);
+  if (isLook(answer)) throw new Error("Got a look without asking for one");
+  return answer;
 }
 
+/** Which masks a pack holds. Their colors aren't drawn until it's opened. */
+function pickMasks(
+  count: number,
+  guaranteed: boolean,
+  buffs: BuffTotals,
+  owned: ReadonlySet<string>,
+  rand: () => number,
+): Mask[] {
+  const ownedByThen = new Set(Array.from(owned));
+  return Array.from({ length: count }, (_, i) => {
+    const rarity =
+      guaranteed && i === 0
+        ? sampleRarityForceRarePlus(buffs.rarity_odds, rand)
+        : sampleRarityWithPackLuck(buffs.rarity_odds, rand);
+    const drawn = sampleMaskByRarity(rarity, rand, new Set<string>(), ownedByThen);
+    const mask = discoveryReroll(rarity, rand, buffs.discovery, drawn, ownedByThen);
+    // By the next one, the player has this one.
+    ownedByThen.add(mask.mask_id);
+    return mask;
+  });
+}
+
+/**
+ * Opens a pack. If `canLook`, an Akaku may answer with a look inside instead, which spends
+ * nothing and waits until a `choice` is made about it. Without `canLook`, whatever is waiting
+ * is opened: a page from before looks couldn't show one.
+ */
 export async function openPackForUser(
   user: User,
   packId: string,
-  opts?: { seed?: string },
+  opts?: { seed?: string; canLook?: boolean; choice?: LookChoice },
   store: GameStore = prismaStore,
-): Promise<OpenResult> {
+): Promise<PackAnswer> {
   const pack = db.packs.find((p) => p.pack_id === packId);
   if (!pack) throw new Error("Pack not found");
 
@@ -507,7 +488,18 @@ export async function openPackForUser(
     userMasks.filter((m) => m.owned_count > 0).map((m) => m.mask_id),
   );
 
-  const buffs = companyPowers(await store.getCompany(user.id), userMasks);
+  const waiting = await store.getWaitingLook(user.id, packId);
+  const choice = opts?.choice;
+  // The pack may have been opened on another device, and a newer look may have come since.
+  if (choice && (waiting.length === 0 || choice.mask_ids.join() !== waiting.join())) {
+    throw Object.assign(new Error(LOOK_GONE_LINE), {
+      statusCode: 409,
+      extra: { code: LOOK_GONE },
+    });
+  }
+
+  const company = await store.getCompany(user.id);
+  const buffs = companyPowers(company, userMasks);
   const refreshed = settleTimer(progress, buffs);
   if (refreshed.fractional_units < PACK_UNITS_PER_PACK) {
     throw Object.assign(new Error("Pack not ready"), {
@@ -519,21 +511,45 @@ export async function openPackForUser(
   const seed = opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}`;
   const rand = seededRandom(seed);
 
-  let pityFlag = refreshed.pity_counter >= PITY_THRESHOLD;
+  if (waiting.length > 0 && opts?.canLook && !choice) {
+    return { look: describeLook(waiting, company, userMasks) };
+  }
+
+  const pick = () =>
+    pickMasks(
+      pack.masks_per_pack,
+      refreshed.pity_counter >= PITY_THRESHOLD,
+      buffs,
+      ownedMaskIds,
+      rand,
+    );
+
+  if (waiting.length === 0 && opts?.canLook && rand() < buffs.inspection) {
+    const found = pick().map((mask) => mask.mask_id);
+    await store.saveWaitingLook(user.id, packId, found);
+    return { look: describeLook(found, company, userMasks) };
+  }
+
+  const inside =
+    waiting.length > 0 && choice?.action !== "swap"
+      ? waiting.map((id) => db.masks.find((m) => m.mask_id === id)!)
+      : pick();
+  if (waiting.length > 0) await store.saveWaitingLook(user.id, packId, []);
+  if (choice) {
+    await store.appendEvent({
+      event_id: randomUUID(),
+      user_id: user.id,
+      type: "pack_choice",
+      payload: { ...choice },
+      timestamp: new Date(),
+    });
+  }
+
   const results: DrawResultItem[] = [];
-  let sawRarePlus = false;
+  const sawRarePlus = inside.some((mask) => mask.base_rarity !== "COMMON");
 
-  for (let i = 0; i < pack.masks_per_pack; i += 1) {
-    const rarity =
-      pityFlag && i === 0
-        ? sampleRarityForceRarePlus(buffs.rarity_odds, rand)
-        : sampleRarityWithPackLuck(buffs.rarity_odds, rand);
-    if (rarity !== "COMMON") sawRarePlus = true;
-
-    const exclude = new Set<string>();
-    let mask = sampleMaskByRarity(rarity, rand, exclude, ownedMaskIds);
-    mask = discoveryReroll(rarity, rand, buffs.discovery, mask, ownedMaskIds);
-
+  for (const mask of inside) {
+    const rarity = mask.base_rarity;
     let userMask = ensureUserMaskLocal(user.id, mask.mask_id, userMaskByMaskId);
     const color =
       mask.base_rarity === "MYTHIC"
@@ -613,7 +629,6 @@ export async function openPackForUser(
       offsetY: mask.maskOffsetY,
     });
 
-    if (pityFlag) pityFlag = false;
   }
 
   const maskStates = new Map<
