@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUserId } from "../../lib/auth";
 import { mePayload } from "../../lib/engine";
+import { MusicSwitch } from "../components/MusicControls";
 import { PageHeader } from "../components/PageHeader";
 import { SignOutButton } from "../components/SignOutButton";
 
@@ -62,6 +63,9 @@ export default async function SettingsPage({
             <SignOutButton />
           </div>
         )}
+      </div>
+      <div className="card max-w-lg mx-auto">
+        <MusicSwitch />
       </div>
     </div>
   );

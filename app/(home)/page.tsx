@@ -7,6 +7,7 @@ import { mePayload, packStatus } from "../../lib/engine";
 import { prismaStore } from "../../lib/store/prismaStore";
 import { TUTORIAL_KEY } from "../../lib/tutorial/constants";
 import { HomeClient } from "../components/HomeClient";
+import { MusicButton } from "../components/MusicControls";
 import { PageHeader } from "../components/PageHeader";
 import { LAST_CHANGE_COOKIE } from "../lib/savedChanges";
 import HomeLoading from "./loading";
@@ -17,7 +18,7 @@ export const revalidate = 60;
 export default function Home() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Kanohi Collector" />
+      <PageHeader title="Kanohi Collector" action={<MusicButton />} />
       <Suspense fallback={<HomeLoading />}>
         <MainContent />
       </Suspense>
