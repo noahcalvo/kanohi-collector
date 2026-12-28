@@ -136,12 +136,19 @@ export function computeNextStep(
 
 /**
  * Whether to finish the tutorial and go Home. A signed-in player's step is already
- * COMPLETE_REDIRECT when their starter pack arrives, so an open pack dialog holds it back.
+ * COMPLETE_REDIRECT when their starter pack arrives, so an open pack dialog holds it
+ * back, and so do the friends who arrive after it.
  */
 export function shouldCompleteTutorial(state: {
   step: TutorialStep;
   packDialogOpen: boolean;
+  sceneShowing: boolean;
   alreadyStarted: boolean;
 }): boolean {
-  return state.step === "COMPLETE_REDIRECT" && !state.packDialogOpen && !state.alreadyStarted;
+  return (
+    state.step === "COMPLETE_REDIRECT" &&
+    !state.packDialogOpen &&
+    !state.sceneShowing &&
+    !state.alreadyStarted
+  );
 }

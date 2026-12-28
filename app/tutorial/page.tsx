@@ -5,8 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/app/components/Button";
 import { InlineNotice } from "@/app/components/InlineNotice";
 import { PackOpeningModalLazy } from "@/app/components/PackOpeningModalLazy";
+import { SceneQueue } from "@/app/components/SceneQueue";
 import { usePackReveal } from "@/app/hooks/usePackReveal";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+import { useScenes } from "@/app/hooks/useScenes";
 import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
 import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
@@ -20,7 +22,7 @@ import type { TutorialStep } from "@/lib/tutorial/constants";
 import { TUTORIAL_COPY } from "@/lib/tutorial/copy";
 import { STARTER_MASK_IDS } from "@/lib/tutorial/starterMasks";
 import { shouldCompleteTutorial } from "@/lib/tutorial/stepEngine";
-import type { OpenResult } from "@/lib/types";
+import type { CompanyMember, OpenResult, Scene } from "@/lib/types";
 
 type ProgressResponse = {
   is_guest: boolean;
@@ -37,8 +39,13 @@ type ProgressResponse = {
   starter_pack_client_request_id: string | null;
   account_prompt_shown_at: string | null;
 
+  company: CompanyMember[];
+  scenes: Scene[];
+
   starter_mask_ids: string[];
 };
+
+const NO_SCENES: Scene[] = [];
 
 const SURFACE_CLASSES = "bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100";
 const SAVED_NOT_LOADED = "Your progress is saved, but the next step didn’t load.";
@@ -74,6 +81,10 @@ export default function TutorialPage() {
   const effectiveStep = progress?.effective_step ?? "INTRO_BIONICLE";
   const isGuest = Boolean(progress?.is_guest);
   const reviewMode = Boolean(progress?.review_mode);
+
+  // Whoever the claimed mask or the starter pack brought, before the next step.
+  const scenes = useScenes(progress?.scenes ?? NO_SCENES);
+  const sceneShowing = scenes.current !== null;
 
   const didCompleteRef = useRef(false);
 
@@ -113,6 +124,7 @@ export default function TutorialPage() {
     const ready = shouldCompleteTutorial({
       step: effectiveStep,
       packDialogOpen: packOverlayOpen,
+      sceneShowing,
       alreadyStarted: didCompleteRef.current,
     });
     if (!ready) return;
@@ -140,7 +152,7 @@ export default function TutorialPage() {
         router.replace(target);
       }
     })();
-  }, [effectiveStep, packOverlayOpen, prefersReducedMotion, router]);
+  }, [effectiveStep, packOverlayOpen, prefersReducedMotion, router, sceneShowing]);
 
   const advance = useCallback(async () => {
     if (screenBusy) return;
@@ -315,6 +327,15 @@ export default function TutorialPage() {
         onRetry={openStarterPack}
         retrying={openingStarterPack}
         onClose={closeReveal}
+      />
+
+      <SceneQueue
+        scene={packOverlayOpen ? null : scenes.current}
+        more={scenes.more}
+        company={progress?.company ?? []}
+        onDone={scenes.done}
+        onSkip={scenes.skipAll}
+        focusAfterRef={contentRef}
       />
 
       <div className="flex min-h-full items-center justify-center px-6 py-6 sm:py-10">

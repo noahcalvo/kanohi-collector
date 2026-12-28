@@ -11,13 +11,14 @@ import { gestureAction, keyAction, type SlideAction } from "@/lib/tutorial/slide
 
 type TutorialSlide = NonNullable<TutorialCopyBlock["slides"]>[number];
 
-const EMPTY_SLIDE: TutorialSlide = { quote: "", source: "", body: "" };
+const EMPTY_SLIDE: TutorialSlide = {};
 
 // The copy is plain HTML; its look lives here.
 const BODY_CLASSES =
-  "text-base leading-relaxed text-slate-600 sm:text-lg [&_p]:mb-3 [&_p:last-child]:mb-0 " +
-  "[&_ul]:flex [&_ul]:gap-3 [&_li]:flex-1 [&_li]:rounded-2xl [&_li]:bg-slate-100/80 [&_li]:p-3 " +
-  "[&_li]:text-balance [&_b]:block [&_b]:text-xl [&_b]:text-slate-900";
+  "space-y-4 text-base leading-relaxed text-slate-600 sm:text-lg " +
+  "[&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2 sm:[&_ul]:flex-row sm:[&_ul]:gap-3 " +
+  "[&_li]:flex-1 [&_li]:rounded-2xl [&_li]:bg-slate-100/80 [&_li]:px-4 [&_li]:py-2.5 sm:[&_li]:p-3 " +
+  "[&_li]:text-balance [&_b]:text-slate-900 sm:[&_b]:block sm:[&_b]:text-xl";
 const CAPTION_CLASSES =
   "max-w-sm text-pretty p-2 text-sm text-slate-600 [&_h2]:mb-1 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-slate-900";
 
@@ -164,15 +165,17 @@ export function TutorialSlideshow(props: {
               transition={fade(0.5)}
               className="w-full max-w-2xl space-y-6 rounded-3xl bg-white/80 p-5 shadow-float sm:p-9"
             >
-              <figure className="space-y-3">
-                <blockquote className="text-lg italic tracking-wide text-slate-800">
-                  &quot;{current.quote}&quot;
-                </blockquote>
-                <figcaption className="text-xs text-slate-500">{current.source}</figcaption>
-              </figure>
+              {current.quote && (
+                <figure className="space-y-3">
+                  <blockquote className="text-lg italic tracking-wide text-slate-800">
+                    &quot;{current.quote}&quot;
+                  </blockquote>
+                  <figcaption className="text-xs text-slate-500">{current.source}</figcaption>
+                </figure>
+              )}
 
               {current.body ? (
-                <div className="border-t border-slate-200/60 pt-6">
+                <div className={current.quote && "border-t border-slate-200/60 pt-6"}>
                   <div className={BODY_CLASSES} dangerouslySetInnerHTML={{ __html: current.body }} />
                 </div>
               ) : null}
