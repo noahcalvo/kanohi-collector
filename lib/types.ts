@@ -50,6 +50,46 @@ export interface UserMask {
   last_acquired_at: Date;
 }
 
+/** The parts of an owned mask that the company's rules look at. */
+export type OwnedMask = Pick<UserMask, "mask_id" | "level" | "owned_count" | "unlocked_colors">;
+
+export type CharacterId =
+  | "you"
+  | "tahu"
+  | "gali"
+  | "lewa"
+  | "pohatu"
+  | "kopaka"
+  | "onua"
+  | "vakama"
+  | "nokama"
+  | "matau"
+  | "onewa"
+  | "nuju"
+  | "whenua";
+
+export interface Character {
+  id: CharacterId;
+  name: string;
+  kind: "you" | "toa" | "turaga";
+  region: string | null;
+  color: string | null;
+  ownMaskId: string | null;
+  // The glow is three channels, such as "255 42 24".
+  eyes: { center: [string, string]; glow: string };
+}
+
+export interface Worn {
+  mask_id: string;
+  color: string;
+}
+
+export interface CompanyMember {
+  character: CharacterId;
+  // Null only for you, in your old mask.
+  worn: Worn | null;
+}
+
 export interface Pack {
   pack_id: string;
   name: string;

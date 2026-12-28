@@ -1,60 +1,19 @@
-import {
-  PACK_LUCK_CAP,
-  PACK_CD_CAP,
-  COLOR_BUFF_CAP,
-  SLOT_BUFF_MULTIPLIER,
-} from "./constants";
+import { powerShare } from "./company/rules";
+import { POWER_LIMITS, SLOT_BUFF_MULTIPLIER } from "./constants";
 import { masks as maskDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
-import type { BuffTotals, UserMask } from "./types";
+import type { BuffTotals, BuffType, CompanyMember, OwnedMask, UserMask } from "./types";
 
-function maskBuffValue(mask: UserMask): BuffTotals {
-  const def = maskDefs.find((m) => m.mask_id === mask.mask_id);
-  if (!def)
-    return {
-      rarity_odds: 0,
-      cd_reduction: 0,
-      protodermis: 0,
-      discovery: 0,
-      inspection: 0,
-      color_variants: 0,
-      friend_bonus: 0,
-      pack_stacking: 0,
-    };
-  const value =
-    def.buff_base_value * mask.level * SLOT_BUFF_MULTIPLIER[mask.equipped_slot];
-  const zero: BuffTotals = {
-    rarity_odds: 0,
-    cd_reduction: 0,
-    protodermis: 0,
-    discovery: 0,
-    inspection: 0,
-    color_variants: 0,
-    friend_bonus: 0,
-    pack_stacking: 0,
-  };
-  if (value === 0) return zero;
-  switch (def.buff_type) {
-    case "RARITY_ODDS":
-      return { ...zero, rarity_odds: value };
-    case "CD_REDUCTION":
-      return { ...zero, cd_reduction: value };
-    case "PROTODERMIS":
-      return { ...zero, protodermis: value };
-    case "DISCOVERY":
-      return { ...zero, discovery: value };
-    case "INSPECTION":
-      return { ...zero, inspection: value };
-    case "COLOR_VARIANTS":
-      return { ...zero, color_variants: value };
-    case "FRIEND_BONUS":
-      return { ...zero, friend_bonus: value };
-    case "PACK_STACKING":
-      return { ...zero, pack_stacking: value };
-    default:
-      return zero;
-  }
-}
+const TOTAL_FOR: Partial<Record<BuffType, keyof BuffTotals>> = {
+  RARITY_ODDS: "rarity_odds",
+  CD_REDUCTION: "cd_reduction",
+  PROTODERMIS: "protodermis",
+  DISCOVERY: "discovery",
+  INSPECTION: "inspection",
+  COLOR_VARIANTS: "color_variants",
+  FRIEND_BONUS: "friend_bonus",
+  PACK_STACKING: "pack_stacking",
+};
 
 export function noBuffs(): BuffTotals {
   return {
@@ -69,47 +28,37 @@ export function noBuffs(): BuffTotals {
   };
 }
 
-export function computeBuffsFromUserMasks(userMasks: UserMask[]): BuffTotals {
-  const masks = userMasks.filter((m) => m.equipped_slot !== "NONE");
-  const totals = masks.reduce<BuffTotals>(
-    (acc, mask) => {
-      const val = maskBuffValue(mask);
-      return {
-        rarity_odds: acc.rarity_odds + val.rarity_odds,
-        cd_reduction: acc.cd_reduction + val.cd_reduction,
-        protodermis: acc.protodermis + val.protodermis,
-        discovery: acc.discovery + val.discovery,
-        inspection: acc.inspection + val.inspection,
-        color_variants: (acc.color_variants || 0) + (val.color_variants || 0),
-        friend_bonus: (acc.friend_bonus || 0) + (val.friend_bonus || 0),
-        pack_stacking: (acc.pack_stacking || 0) + (val.pack_stacking || 0),
-      };
-    },
-    {
-      rarity_odds: 0,
-      cd_reduction: 0,
-      protodermis: 0,
-      discovery: 0,
-      inspection: 0,
-      color_variants: 0,
-      friend_bonus: 0,
-      pack_stacking: 0,
-    },
+/** Adds up what worn masks give, each at its share of full power, up to the limits. */
+function addPowers(worn: { mask_id: string; level: number; share: number }[]): BuffTotals {
+  const totals = noBuffs();
+  worn.forEach(({ mask_id, level, share }) => {
+    const def = maskDefs.find((m) => m.mask_id === mask_id);
+    const key = def && TOTAL_FOR[def.buff_type];
+    if (!key) return;
+    const limit = POWER_LIMITS[def.buff_type] ?? Infinity;
+    totals[key] = Math.min(totals[key] + def.buff_base_value * level * share, limit);
+  });
+  return totals;
+}
+
+/** The powers of everyone together. Your old mask has none. */
+export function companyPowers(company: CompanyMember[], masks: OwnedMask[]): BuffTotals {
+  return addPowers(
+    company.reduce<Parameters<typeof addPowers>[0]>((list, { character, worn }) => {
+      const mask = worn && masks.find((m) => m.mask_id === worn.mask_id);
+      if (!mask) return list;
+      const share = powerShare(character, mask.mask_id, masks);
+      return [...list, { mask_id: mask.mask_id, level: mask.level, share }];
+    }, []),
   );
+}
 
-  // Friends are not persisted yet in the DB-backed MVP.
-  const friendBuff = 0;
-
-  return {
-    rarity_odds: Math.min(totals.rarity_odds + friendBuff, PACK_LUCK_CAP),
-    cd_reduction: Math.min(totals.cd_reduction, PACK_CD_CAP),
-    protodermis: totals.protodermis,
-    discovery: totals.discovery,
-    inspection: totals.inspection,
-    color_variants: Math.min(totals.color_variants, COLOR_BUFF_CAP),
-    friend_bonus: totals.friend_bonus,
-    pack_stacking: totals.pack_stacking,
-  };
+export function computeBuffsFromUserMasks(userMasks: UserMask[]): BuffTotals {
+  return addPowers(
+    userMasks
+      .filter((m) => m.equipped_slot !== "NONE")
+      .map((m) => ({ ...m, share: SLOT_BUFF_MULTIPLIER[m.equipped_slot] })),
+  );
 }
 
 export async function computeBuffs(

@@ -1,4 +1,4 @@
-import type { EquipSlot } from "./types";
+import type { BuffType, EquipSlot } from "./types";
 
 export const RARITY_BASE_PROBS = {
   MYTHIC: 0.005,
@@ -11,6 +11,15 @@ export const DISCOVERY_ATTEMPTS_LIMIT = 3;
 export const PACK_LUCK_CAP = 0.2; // 20%
 export const PACK_CD_CAP = 0.60; // 60%
 export const COLOR_BUFF_CAP = 1.5; // 150%
+// The most each power can add up to across the whole company.
+export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
+  RARITY_ODDS: PACK_LUCK_CAP,
+  CD_REDUCTION: PACK_CD_CAP,
+  DISCOVERY: DISCOVERY_REROLL_CAP,
+  COLOR_VARIANTS: COLOR_BUFF_CAP,
+  PROTODERMIS: 1,
+  PACK_STACKING: 10,
+};
 export const PITY_THRESHOLD = 20;
 export const GLOBAL_SEED_SALT = "kanohi-server-salt";
 
