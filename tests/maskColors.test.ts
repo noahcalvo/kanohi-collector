@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applySavedColor, colorToSendOnEquip, selectableColors } from "../lib/maskColors";
+import { applySavedColor, selectableColors } from "../lib/maskColors";
 import type { MePayload } from "../lib/types";
 
 describe("selectableColors", () => {
@@ -23,17 +23,6 @@ describe("selectableColors", () => {
 
   it("offers a Mythic mask only its unlocked colour, never gray", () => {
     expect(selectableColors({ rarity: "MYTHIC", unlocked_colors: ["gold"] })).toEqual(["gold"]);
-  });
-});
-
-describe("colorToSendOnEquip", () => {
-  it("sends nothing for a colour that is already saved", () => {
-    expect(colorToSendOnEquip({ rarity: "COMMON", equipped_color: "red" })).toBeUndefined();
-    expect(colorToSendOnEquip({ rarity: "RARE", equipped_color: "standard" })).toBeUndefined();
-  });
-
-  it("sends a Mythic's colour, which an older row may not have stored", () => {
-    expect(colorToSendOnEquip({ rarity: "MYTHIC", equipped_color: "gold" })).toBe("gold");
   });
 });
 

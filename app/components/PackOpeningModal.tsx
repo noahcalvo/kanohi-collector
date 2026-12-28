@@ -8,13 +8,11 @@ import {
   revealAnnouncement,
 } from "../../lib/revealCopy";
 import type { DrawResultItem, OpenResult } from "../../lib/types";
-import type { EquipHandler } from "../hooks/useEquipMask";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { canClose as canCloseAt, type PackReveal } from "../lib/packReveal";
 import { Button } from "./Button";
-import type { SlotOccupant } from "./EquipMaskPopup";
 import { InlineNotice } from "./InlineNotice";
-import { PackRevealCard } from "./PackRevealCard";
+import { PackRevealCard, isWearNews, type PackWear } from "./PackRevealCard";
 import { PackRevealScene } from "./PackRevealScene";
 
 // The app's page colour, for the root background and the browser's own chrome.
@@ -36,12 +34,10 @@ export interface PackOpeningModalProps {
   onDismissActionError?: () => void;
   onRetry?: () => void;
   retrying?: boolean;
-  onEquip?: EquipHandler;
-  equipping?: string | null;
+  /** Lets the player put a new mask on someone. */
+  wear?: PackWear;
   onClose: () => void;
   onOpenNextPack?: () => void;
-  currentToaEquipped?: SlotOccupant | null;
-  currentTuragaEquipped?: SlotOccupant | null;
 }
 
 export function PackOpeningModal(props: PackOpeningModalProps) {
@@ -58,12 +54,9 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
     onDismissActionError,
     onRetry,
     retrying,
-    onEquip,
-    equipping,
+    wear,
     onClose,
     onOpenNextPack,
-    currentToaEquipped,
-    currentTuragaEquipped,
   } = props;
   const { stage, index } = reveal;
   const open = stage !== "idle";
@@ -211,8 +204,7 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
           (showBoth ? "" : " overflow-clip")
         }
         onMouseDown={(e) => {
-          // With the equip popup open, this press is for the popup.
-          if (!canClose || scrollerRef.current?.querySelector("[data-equip-popup]")) return;
+          if (!canClose) return;
           // The press's own focus move would run after focus is returned, leaving it on body.
           e.preventDefault();
           onClose();
@@ -294,11 +286,8 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
                     key={`${idx}-${m.mask_id}`}
                     item={m}
                     delayMs={idx * 150}
-                    alignWithEquip={Boolean(onEquip) && masks.some((x) => x.is_new)}
-                    onEquip={onEquip}
-                    equipping={equipping}
-                    currentToaEquipped={currentToaEquipped}
-                    currentTuragaEquipped={currentTuragaEquipped}
+                    alignWithEquip={Boolean(wear) && masks.some(isWearNews)}
+                    wear={wear}
                   />
                 ))}
               </div>

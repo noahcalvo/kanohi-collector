@@ -334,7 +334,7 @@ describe("the company in the game", () => {
     expect(me.total_buffs.pack_stacking).toBe(1);
     // An open tab from before the switch still reads these.
     expect(me.equipped).toEqual([]);
-    expect(me.collection.map((m) => m.equipped_slot)).toEqual(["NONE"]);
+    expect(me.collection[0]).not.toHaveProperty("equipped_slot");
   });
 
   it("meets the Toa of the Great Mask claimed in the tutorial", async () => {

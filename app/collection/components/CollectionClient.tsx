@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { unmet } from "../../../lib/company/choices";
 import { compareMaskIds } from "../../../lib/maskOrder";
 import type { CollectionMask, Rarity, Mask, MePayload } from "../../../lib/types";
 
 import { InlineNotice } from "../../components/InlineNotice";
 import { useColorPicker } from "../../hooks/useColorPicker";
-import { useEquipMask } from "../../hooks/useEquipMask";
 import { useMe } from "../../hooks/useMe";
+import { useWear } from "../../hooks/useWear";
 import CollectionLoading from "../loading";
 import { Album } from "./Album";
 import FullCollectionSection from "./FullCollection";
@@ -40,9 +41,7 @@ export function CollectionClient({
   });
   const currentMe = me ?? initialMe;
 
-  const { equip, equipping, equipError, clearEquipError } = useEquipMask({
-    refreshMe,
-  });
+  const { wear, wearing, wearError, clearWearError } = useWear({ refreshMe });
 
   const { changeColor, changing, pending, changeError, clearChangeError } =
     useColorPicker({ refreshMe, onSaved: applyColor });
@@ -71,37 +70,14 @@ export function CollectionClient({
     [currentMe?.collection],
   );
 
-  const currentToaEquipped = useMemo(() => {
-    const equipped = currentMe?.equipped.find((e) => e.equipped_slot === "TOA");
-    if (!equipped) return null;
-    return {
-      maskId: equipped.mask_id,
-      name: maskNameById.get(equipped.mask_id) ?? equipped.mask_id,
-      color: equipped.equipped_color,
-      transparent: currentMe?.collection.find(
-        (c) => c.mask_id === equipped.mask_id,
-      )?.transparent,
-      offsetY: currentMe?.collection.find((c) => c.mask_id === equipped.mask_id)
-        ?.offsetY,
-    };
-  }, [currentMe?.equipped, currentMe?.collection, maskNameById]);
-
-  const currentTuragaEquipped = useMemo(() => {
-    const equipped = currentMe?.equipped.find(
-      (e) => e.equipped_slot === "TURAGA",
-    );
-    if (!equipped) return null;
-    return {
-      maskId: equipped.mask_id,
-      name: maskNameById.get(equipped.mask_id) ?? equipped.mask_id,
-      color: equipped.equipped_color,
-      transparent: currentMe?.collection.find(
-        (c) => c.mask_id === equipped.mask_id,
-      )?.transparent,
-      offsetY: currentMe?.collection.find((c) => c.mask_id === equipped.mask_id)
-        ?.offsetY,
-    };
-  }, [currentMe?.equipped, currentMe?.collection, maskNameById]);
+  const view = useMemo(
+    () => ({
+      company: currentMe.company,
+      masks: currentMe.collection,
+      unmet: unmet(currentMe.scenes),
+    }),
+    [currentMe],
+  );
 
   // Group masks by generation, then by rarity, sorted by mask_id
   const masksByGeneration = useMemo(() => {
@@ -174,13 +150,12 @@ export function CollectionClient({
                   totalMasksByGenRarity={totalMasksByGenRarity}
                   rarityOrder={rarityOrder}
                   maskNameById={maskNameById}
-                  onEquip={equip}
-                  equipping={equipping}
+                  view={view}
+                  onWear={wear}
+                  wearing={wearing}
                   onChangeColor={changeColor}
                   changing={changing}
                   pendingColor={pending}
-                  currentToaEquipped={currentToaEquipped}
-                  currentTuragaEquipped={currentTuragaEquipped}
                 />
               ))}
             </div>
@@ -195,7 +170,7 @@ export function CollectionClient({
       <FullCollectionSection masks={currentMe?.collection ?? []} />
 
       {/* Floats above the nav, so errors are seen from anywhere in the list. */}
-      {(meError || equipError || changeError) && (
+      {(meError || wearError || changeError) && (
         <div className="fixed inset-x-4 bottom-28 z-nav mx-auto max-w-md space-y-2">
           {meError && (
             <div className="rounded-2xl shadow-float">
@@ -211,13 +186,13 @@ export function CollectionClient({
               />
             </div>
           )}
-          {equipError && (
+          {wearError && (
             <div className="rounded-2xl shadow-float">
               <InlineNotice
                 tone="error"
-                message={equipError}
+                message={wearError}
                 actionLabel="Dismiss"
-                onAction={clearEquipError}
+                onAction={clearWearError}
               />
             </div>
           )}

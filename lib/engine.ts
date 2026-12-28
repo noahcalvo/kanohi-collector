@@ -763,7 +763,6 @@ export async function mePayload(
         level: um.level,
         essence: um.essence,
         owned_count: um.owned_count,
-        equipped_slot: "NONE" as const,
         unlocked_colors: um.unlocked_colors,
         equipped_color: um.equipped_color,
         transparent: def?.transparent,

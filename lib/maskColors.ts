@@ -7,18 +7,6 @@ export function selectableColors(mask: { rarity: Rarity; unlocked_colors: string
   return ["standard", ...unlocked.filter((color) => color !== "standard")];
 }
 
-/**
- * The colour to write before equipping. Picks are saved as they're made, so
- * sending one again could overwrite a newer pick with a stale one. Mythics are
- * the exception: they have one colour, which an older row may not have stored.
- */
-export function colorToSendOnEquip(mask: {
-  rarity: Rarity;
-  equipped_color: string;
-}): string | undefined {
-  return mask.rarity === "MYTHIC" ? mask.equipped_color : undefined;
-}
-
 /** `me` with a colour the server has confirmed, without waiting for a refetch. */
 export function applySavedColor(me: MePayload, maskId: string, color: string): MePayload {
   return {

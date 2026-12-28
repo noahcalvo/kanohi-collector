@@ -44,6 +44,7 @@ export interface UserMask {
   owned_count: number;
   essence: number;
   level: number;
+  // From before the company. Only a player's first visit reads it.
   equipped_slot: EquipSlot;
   unlocked_colors: string[];
   equipped_color: string;
@@ -171,7 +172,6 @@ export interface CollectionMask {
   level: number;
   essence: number;
   owned_count: number;
-  equipped_slot: EquipSlot;
   unlocked_colors: string[];
   equipped_color: string;
   transparent?: boolean;
@@ -185,14 +185,13 @@ export interface CollectionMask {
 // What the browser may see of a player. The player id is a guest's login
 // secret, so it never leaves the server.
 export type PublicUser = Pick<User, "created_at">;
-export type PublicUserMask = Omit<UserMask, "user_id">;
 
 export interface MePayload {
   user: PublicUser;
   company: CompanyMember[];
   scenes: Scene[];
   // Always empty. Pages opened before the company arrived still read it.
-  equipped: PublicUserMask[];
+  equipped: never[];
   total_buffs: BuffTotals;
   next_pack_ready_in_seconds: number;
   fractional_units: number;

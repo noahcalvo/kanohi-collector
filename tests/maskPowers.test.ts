@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import {
-  buffPercent,
   computeMaskBuffValue,
   formatBuffValue,
   getBuffDescription,
@@ -52,20 +51,9 @@ describe("masks with unbuilt powers", () => {
 });
 
 describe("buff values match the engine", () => {
-  it("halves a mask worn by the Turaga", () => {
-    expect(computeMaskBuffValue(0.02, 1, "TURAGA")).toBe(0.01);
-  });
-
-  it("shows full strength for Toa and unequipped masks", () => {
-    expect(computeMaskBuffValue(0.02, 1, "TOA")).toBe(0.02);
-    expect(computeMaskBuffValue(0.02, 1, "NONE")).toBe(0.02);
-    expect(computeMaskBuffValue(0.02, 1)).toBe(0.02);
-  });
-
-  it("labels each slot's strength", () => {
-    expect(buffPercent("TOA")).toBe("100% power");
-    expect(buffPercent("TURAGA")).toBe("50% power");
-    expect(buffPercent("NONE")).toBe("");
+  it("takes the wearer's share, and is at full strength without one", () => {
+    expect(computeMaskBuffValue(0.02, 3, 0.5)).toBeCloseTo(0.03);
+    expect(computeMaskBuffValue(0.02, 3)).toBeCloseTo(0.06);
   });
 
   it("computes cooldown saved as the engine divides pack time", () => {
@@ -84,11 +72,12 @@ describe("buff values match the engine", () => {
     );
   });
 
-  it("asks for a level when the storage bonus rounds down to nothing", () => {
+  it("shows half a pack of storage, as the company's halves add up", () => {
     expect(formatBuffValue("PACK_STACKING", 1)).toBe("+1 pack storage");
-    expect(formatBuffValue("PACK_STACKING", computeMaskBuffValue(0.5, 1, "TURAGA"))).toBe(
-      "Level this mask to increase pack storage",
+    expect(formatBuffValue("PACK_STACKING", computeMaskBuffValue(1, 1, 0.5))).toBe(
+      "+0.5 pack storage",
     );
+    expect(formatBuffValue("PACK_STACKING", 25)).toBe("+10 pack storage");
   });
 });
 

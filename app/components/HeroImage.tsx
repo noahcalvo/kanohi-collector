@@ -8,10 +8,14 @@ import { ColoredMask, maskOffset, maskShapeStyle } from "./ColoredMask";
 import { EyeLight, Head } from "./Head";
 
 const SIZES = {
+  xs: "h-14 w-14 shrink-0",
   sm: "w-20 h-20 md:w-24 md:h-24",
   md: "w-28 h-28 md:w-32 md:h-32",
   lg: "w-32 h-32",
+  /** As wide as the box it's in. */
+  fill: "w-full aspect-square",
 };
+export type HeroSize = keyof typeof SIZES;
 
 export function HeroImage({
   maskId,
@@ -27,7 +31,7 @@ export function HeroImage({
 }: {
   maskId: string;
   alt: string;
-  size?: keyof typeof SIZES;
+  size?: HeroSize;
   color: string;
   transparent?: boolean;
   maskOffsetY?: number;

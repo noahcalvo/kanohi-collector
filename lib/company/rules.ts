@@ -1,3 +1,4 @@
+import { selectableColors } from "../maskColors";
 import { compareMaskIds } from "../maskOrder";
 import { masks as maskDefs } from "../staticData";
 import type { CharacterId, OwnedMask, Rarity, Worn } from "../types";
@@ -27,6 +28,15 @@ export function wearable(id: CharacterId, masks: OwnedMask[]): Worn[] {
       return color === null ? list : [...list, { mask_id: mask.mask_id, color }];
     }, [])
     .sort((a, b) => compareMaskIds(a.mask_id, b.mask_id));
+}
+
+/** The colors you can wear a mask in, gray first. A Mythic only has its own. */
+export function yourColors(mask: OwnedMask): string[] {
+  const def = maskDefs.find((m) => m.mask_id === mask.mask_id);
+  if (!def) return [];
+  // An older row may not have it stored.
+  if (def.base_rarity === "MYTHIC") return [def.original_color];
+  return selectableColors({ rarity: def.base_rarity, unlocked_colors: mask.unlocked_colors });
 }
 
 /** How many different masks you've found in a character's color, 0 to 6. */

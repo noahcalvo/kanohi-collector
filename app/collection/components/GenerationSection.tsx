@@ -1,11 +1,11 @@
 "use client";
 
 import { useId } from "react";
+import type { CompanyView } from "../../../lib/company/choices";
 import { RARITY_LABELS } from "../../../lib/labels";
 import type { CollectionMask, Rarity } from "../../../lib/types";
-import type { SlotOccupant } from "../../components/EquipMaskPopup";
 import { CollectionMaskCard } from "../../components/MaskCards";
-import type { EquipHandler } from "../../hooks/useEquipMask";
+import type { WearHandler, Wearing } from "../../hooks/useWear";
 import { Chevron } from "./Chevron";
 
 export function GenerationSection({
@@ -16,13 +16,12 @@ export function GenerationSection({
   totalMasksByGenRarity,
   rarityOrder,
   maskNameById,
-  onEquip,
-  equipping,
+  view,
+  onWear,
+  wearing,
   onChangeColor,
   changing,
   pendingColor,
-  currentToaEquipped,
-  currentTuragaEquipped,
 }: {
   gen: number;
   isExpanded: boolean;
@@ -31,13 +30,12 @@ export function GenerationSection({
   totalMasksByGenRarity: Map<number, Map<Rarity, number>>;
   rarityOrder: Rarity[];
   maskNameById: Map<string, string>;
-  onEquip: EquipHandler;
-  equipping: string | null;
+  view: CompanyView;
+  onWear: WearHandler;
+  wearing: Wearing;
   onChangeColor: (maskId: string, color: string) => void;
   changing: string | null;
   pendingColor: { maskId: string; color: string } | null;
-  currentToaEquipped?: SlotOccupant | null;
-  currentTuragaEquipped?: SlotOccupant | null;
 }) {
   const contentId = useId();
   const totalCount = Array.from(genMasks.values()).reduce(
@@ -104,12 +102,11 @@ export function GenerationSection({
                           selectedColor={
                             pendingColor?.maskId === m.mask_id ? pendingColor.color : undefined
                           }
-                          onEquip={onEquip}
-                          equipping={equipping}
+                          view={view}
+                          onWear={onWear}
+                          wearing={wearing}
                           onChangeColor={onChangeColor}
                           changing={changing}
-                          currentToaEquipped={currentToaEquipped}
-                          currentTuragaEquipped={currentTuragaEquipped}
                         />
                       </div>
                     ))}

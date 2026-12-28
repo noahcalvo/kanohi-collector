@@ -3,11 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   BUFF_LABELS,
   colorLabel,
-  equipChoiceLabel,
+  colorTakenLine,
+  limitLine,
+  listNames,
+  nowWearing,
   RARITY_LABELS,
-  SLOT_LABELS,
-  slotLine,
   TUTORIAL_STEP_LABELS,
+  wornByLine,
 } from "../lib/labels";
 import { masks } from "../lib/staticData";
 import { TUTORIAL_STEPS } from "../lib/tutorial/constants";
@@ -28,9 +30,8 @@ describe("player-facing labels", () => {
     expectReadable(TUTORIAL_STEP_LABELS[step]);
   });
 
-  it("names rarities and slots", () => {
+  it("names rarities", () => {
     expect(RARITY_LABELS).toEqual({ COMMON: "Common", RARE: "Rare", MYTHIC: "Mythic" });
-    expect(SLOT_LABELS).toEqual({ TOA: "Toa", TURAGA: "Turaga", NONE: "Not equipped" });
   });
 
   it.each([
@@ -41,15 +42,33 @@ describe("player-facing labels", () => {
     expect(colorLabel(color)).toBe(label);
   });
 
-  it("writes a slot line with its power", () => {
-    expect(slotLine("TOA")).toBe("Toa · 100% power");
-    expect(slotLine("TURAGA")).toBe("Turaga · 50% power");
-    expect(slotLine("NONE")).toBe("Not equipped");
+  it("lists people, with you in the middle of a sentence", () => {
+    expect(listNames(["tahu"])).toBe("Tahu");
+    expect(listNames(["tahu", "gali", "you"])).toBe("Tahu, Gali and you");
+    expect(listNames(["someone"])).toBe("someone");
+    expect(wornByLine(["tahu", "you"])).toBe("Worn by Tahu and you");
+    expect(wornByLine([])).toBe("");
   });
 
-  it("names an equip choice by its slot and what it replaces", () => {
-    expect(equipChoiceLabel("TOA", "Hau")).toBe("Equip as Toa, replacing Hau");
-    expect(equipChoiceLabel("TURAGA", null)).toBe("Equip as Turaga, empty slot");
-    expect(equipChoiceLabel("TOA", "Hau", true)).toBe("Equip as Toa, already equipped");
+  it("says who wears a color, without a name before you've met", () => {
+    expect(colorTakenLine("tahu", "red")).toBe("Tahu is wearing the red one.");
+    expect(colorTakenLine("someone", "light gray")).toBe(
+      "Someone is already wearing the light gray one.",
+    );
+  });
+
+  it("says who brought a power to its limit", () => {
+    expect(limitLine("PACK_STACKING", ["tahu", "gali"])).toBe(
+      "Pack storage is already at its limit, thanks to Tahu and Gali.",
+    );
+    expect(limitLine("RARITY_ODDS", ["onua"])).toBe(
+      "Rarity odds are already at their limit, thanks to Onua.",
+    );
+  });
+
+  it("says what someone wears now, next to the mask on offer", () => {
+    expect(nowWearing({ mask_id: "3", color: "red" }, "1")).toBe("Wearing Miru now");
+    expect(nowWearing({ mask_id: "1", color: "standard" }, "1")).toBe("Wearing the gray one now");
+    expect(nowWearing(null, "1")).toBe("In your old mask now");
   });
 });

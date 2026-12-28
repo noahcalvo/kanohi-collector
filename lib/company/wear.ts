@@ -1,16 +1,14 @@
 import { randomUUID } from "crypto";
 import { companyPowers } from "../buffs";
 import { DAILY_PACK_ID, PACK_UNITS_PER_PACK } from "../constants";
-import { colorLabel } from "../labels";
-import { selectableColors } from "../maskColors";
+import { colorTakenLine } from "../labels";
 import { packCap, packsLost, settleTimer, unitsAfterSwap } from "../packTimer";
-import { masks as maskDefs } from "../staticData";
 import type { GameStore } from "../store/gameStore";
 import { prismaStore } from "../store/prismaStore";
 import { syncStory } from "../story/sync";
 import type { CharacterId, CompanyMember, UserMask, Worn } from "../types";
 import { character } from "./cast";
-import { wearable } from "./rules";
+import { wearable, yourColors } from "./rules";
 
 /**
  * Gives someone in the company a mask, or takes yours off. The color only
@@ -110,8 +108,7 @@ function changesFor(
   );
   if (!holder) return [{ character: id, worn }];
   if (holder.character !== "you") {
-    const look = colorLabel(worn.color).toLowerCase();
-    throw refusal(`${character(holder.character).name} is wearing the ${look} one.`, 409);
+    throw refusal(colorTakenLine(holder.character, worn.color), 409);
   }
   return [
     { character: "you", worn: { ...worn, color: "standard" } },
@@ -119,14 +116,11 @@ function changesFor(
   ];
 }
 
-function yourChoice(mask: UserMask, color: string = "standard"): Worn {
-  const def = maskDefs.find((m) => m.mask_id === mask.mask_id);
-  if (!def) throw refusal("Mask definition not found");
-  // A Mythic comes in one color, which older rows may not have stored.
-  if (def.base_rarity === "MYTHIC") return { mask_id: mask.mask_id, color: def.original_color };
-  const colors = selectableColors({ rarity: def.base_rarity, unlocked_colors: mask.unlocked_colors });
-  if (!colors.includes(color)) throw refusal("You haven't unlocked that color yet.");
-  return { mask_id: mask.mask_id, color };
+function yourChoice(mask: UserMask, color?: string): Worn {
+  const colors = yourColors(mask);
+  const look = color ?? colors[0];
+  if (!colors.includes(look)) throw refusal("You haven't unlocked that color yet.");
+  return { mask_id: mask.mask_id, color: look };
 }
 
 function refusal(message: string, statusCode = 400): Error {

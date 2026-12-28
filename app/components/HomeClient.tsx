@@ -1,23 +1,18 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { memo, useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import HomeLoading from "../(home)/loading";
-import { SLOT_LABELS, slotLine } from "../../lib/labels";
+import { unmet } from "../../lib/company/choices";
 import type { MePayload, StatusPayload } from "../../lib/types";
-import { ArtCard } from "../components/ArtCard";
 import { buttonClasses } from "../components/Button";
 import { InlineNotice } from "../components/InlineNotice";
-import { EquippedMaskCard } from "../components/MaskCards";
-import { NakedHead } from "../components/NakedHead";
 import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy } from "../components/PackOpeningModalLazy";
-import { useColorPicker } from "../hooks/useColorPicker";
-import { useEquipMask, type EquipHandler } from "../hooks/useEquipMask";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
 import { useStatus } from "../hooks/useStatus";
+import { useWear } from "../hooks/useWear";
 
 interface HomeClientProps {
   initialStatus: StatusPayload;
@@ -27,38 +22,6 @@ interface HomeClientProps {
   isGuest?: boolean;
   tutorialCta?: "start" | "resume" | null;
 }
-
-// Memoized empty slot card component for better performance
-const EmptySlotCard = memo(({ slot }: { slot: "TOA" | "TURAGA" }) => (
-  <ArtCard
-    label={`${SLOT_LABELS[slot]} slot, empty`}
-    popover={
-      <div className="w-full px-4 text-center">
-        <div className="text-sm font-semibold text-slate-900">
-          {SLOT_LABELS[slot]} slot
-        </div>
-        <div className="text-sm text-slate-600 mt-2">Nothing equipped.</div>
-        <Link
-          href="/collection"
-          className={buttonClasses({ variant: "secondary", size: "sm", className: "mt-4 gap-1" })}
-        >
-          Equip from Collection
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </div>
-    }
-  >
-    <div className="text-[11px] text-slate-500 tracking-wide">{slotLine(slot)}</div>
-    <div className="mt-4 flex items-center justify-center">
-      <NakedHead />
-    </div>
-    <div className="mt-3 px-2">
-      <div className="h-[28px]"></div>
-    </div>
-  </ArtCard>
-));
-
-EmptySlotCard.displayName = "EmptySlotCard";
 
 export function HomeClient({
   initialStatus,
@@ -80,7 +43,6 @@ export function HomeClient({
     me,
     outdated: meOutdated,
     refreshMe,
-    applyColor,
     loading: meLoading,
     error: meError,
     clearError: clearMeError,
@@ -113,109 +75,35 @@ export function HomeClient({
 
   const error = packError;
 
-  // Equipping can change the pack cap and timer, not just the loadout.
-  const refreshAfterEquip = useCallback(async () => {
+  // A change of masks can change the pack cap and timer too.
+  const refreshAfterWear = useCallback(async () => {
     await Promise.all([refreshMe(), refreshStatus()]);
   }, [refreshMe, refreshStatus]);
 
-  const { equip, equipping, equipError, clearEquipError } = useEquipMask({
-    refreshMe: refreshAfterEquip,
-  });
-  const { changeColor, changing, pending, changeError, clearChangeError } =
-    useColorPicker({
-      refreshMe,
-      onSaved: applyColor,
-    });
-  const combinedError = packOverlayOpen ? null : error ?? equipError ?? changeError;
-
-  const modalActionError = packOverlayOpen ? equipError ?? changeError : null;
-  const dismissModalActionError = () => {
-    clearEquipError();
-    clearChangeError();
-  };
+  const { wear, wearing, wearError, clearWearError } = useWear({ refreshMe: refreshAfterWear });
+  const combinedError = packOverlayOpen ? null : error ?? wearError;
+  const modalActionError = packOverlayOpen ? wearError : null;
 
   const openPack = useCallback(async () => {
     // Preserve prior behavior: opening a pack clears any existing error.
     clearPackError();
-    clearEquipError();
-    clearChangeError();
+    clearWearError();
     await openPackInternal();
-  }, [clearPackError, clearEquipError, clearChangeError, openPackInternal]);
+  }, [clearPackError, clearWearError, openPackInternal]);
 
   const packsAvailable = currentStatus?.stored_packs ?? (currentStatus?.pack_ready ? 1 : 0);
   // The last pack may be out of storage without the player having seen it.
   const packsToOpen = Math.max(packsAvailable, packLost ? 1 : 0);
   const earningPaused = Boolean(currentStatus?.earning_paused);
 
-  const equipAndClear = useCallback<EquipHandler>(async (...args) => {
-    clearEquipError();
-    return equip(...args);
-  }, [clearEquipError, equip]);
-
-  const changeColorAndClear = useCallback(async (maskId: string, color: string) => {
-    clearChangeError();
-    await changeColor(maskId, color);
-  }, [clearChangeError, changeColor]);
-
-  const maskNameById = useMemo(
-    () =>
-      new Map(
-        currentMe?.collection?.map((m) => [m.mask_id, m.name] as const) ?? [],
-      ),
-    [currentMe?.collection],
+  const view = useMemo(
+    () => ({
+      company: currentMe.company,
+      masks: currentMe.collection,
+      unmet: unmet(currentMe.scenes),
+    }),
+    [currentMe],
   );
-
-  const maskRarityById = useMemo(
-    () =>
-      new Map(
-        currentMe?.collection?.map((m) => [m.mask_id, m.rarity] as const) ?? [],
-      ),
-    [currentMe?.collection],
-  );
-
-  const maskTransparentById = useMemo(
-    () =>
-      new Map(
-        currentMe?.collection?.map(
-          (m) => [m.mask_id, m.transparent] as const,
-        ) ?? [],
-      ),
-    [currentMe?.collection],
-  );
-
-  const maskBuffTypeById = useMemo(
-    () =>
-      new Map(
-        currentMe?.collection?.map((m) => [m.mask_id, m.buff_type] as const) ??
-          [],
-      ),
-    [currentMe?.collection],
-  );
-
-  const maskOffsetYById = useMemo(
-    () =>
-      new Map(
-        currentMe?.collection?.map(
-          (m) => [m.mask_id, m.offsetY ?? 0] as const,
-        ) ?? [],
-      ),
-    [currentMe?.collection],
-  );
-
-  const maskBuffBaseValueById = useMemo(
-    () =>
-      new Map(
-        currentMe?.collection?.map(
-          (m) => [m.mask_id, m.buff_base_value] as const,
-        ) ?? [],
-      ),
-    [currentMe?.collection],
-  );
-
-  const equippedToa =
-    currentMe?.equipped.find((m) => m.equipped_slot === "TOA") ?? null;
-  const equippedTuraga =
-    currentMe?.equipped.find((m) => m.equipped_slot === "TURAGA") ?? null;
 
   if (meOutdated || statusOutdated) return <HomeLoading />;
 
@@ -228,41 +116,15 @@ export function HomeClient({
         errorMessage={packError}
         actionErrorMessage={modalActionError}
         onDismissActionError={
-          modalActionError ? dismissModalActionError : undefined
+          modalActionError ? clearWearError : undefined
         }
         onRetry={openPack}
         retrying={opening}
-        onEquip={equipAndClear}
-        equipping={equipping}
+        wear={{ view, onWear: wear, wearing }}
         onClose={closePackOverlay}
         onOpenNextPack={() => {
           openPack();
         }}
-        currentToaEquipped={
-          equippedToa
-            ? {
-                maskId: equippedToa.mask_id,
-                name:
-                  maskNameById.get(equippedToa.mask_id) ?? equippedToa.mask_id,
-                color: equippedToa.equipped_color,
-                transparent: maskTransparentById.get(equippedToa.mask_id),
-                offsetY: maskOffsetYById.get(equippedToa.mask_id),
-              }
-            : null
-        }
-        currentTuragaEquipped={
-          equippedTuraga
-            ? {
-                maskId: equippedTuraga.mask_id,
-                name:
-                  maskNameById.get(equippedTuraga.mask_id) ??
-                  equippedTuraga.mask_id,
-                color: equippedTuraga.equipped_color,
-                transparent: maskTransparentById.get(equippedTuraga.mask_id),
-                offsetY: maskOffsetYById.get(equippedTuraga.mask_id),
-              }
-            : null
-        }
       />
 
       <div className="space-y-6">
@@ -273,8 +135,7 @@ export function HomeClient({
             actionLabel="Dismiss"
             onAction={() => {
               clearPackError();
-              clearEquipError();
-              clearChangeError();
+              clearWearError();
             }}
           />
         )}
@@ -329,70 +190,6 @@ export function HomeClient({
           canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
           onOpen={openPack}
         />
-
-        {currentMe && (
-          <section className="card">
-            <h2 className="text-xl font-semibold text-slate-900 tracking-tight">
-              Equipped
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
-              {equippedToa ? (
-                <EquippedMaskCard
-                  key={equippedToa.mask_id}
-                  mask={equippedToa}
-                  displayName={
-                    maskNameById.get(equippedToa.mask_id) ?? equippedToa.mask_id
-                  }
-                  onChangeColor={changeColorAndClear}
-                  changing={changing}
-                  pendingColor={
-                    pending?.maskId === equippedToa.mask_id ? pending.color : undefined
-                  }
-                  rarity={maskRarityById.get(equippedToa.mask_id) ?? "COMMON"}
-                  transparent={maskTransparentById.get(equippedToa.mask_id)}
-                  buffType={
-                    maskBuffTypeById.get(equippedToa.mask_id) ?? "VISUAL"
-                  }
-                  buffBaseValue={
-                    maskBuffBaseValueById.get(equippedToa.mask_id) ?? 0
-                  }
-                  offsetY={maskOffsetYById.get(equippedToa.mask_id) ?? 0}
-                />
-              ) : (
-                <EmptySlotCard slot="TOA" />
-              )}
-
-              {equippedTuraga ? (
-                <EquippedMaskCard
-                  key={equippedTuraga.mask_id}
-                  mask={equippedTuraga}
-                  displayName={
-                    maskNameById.get(equippedTuraga.mask_id) ??
-                    equippedTuraga.mask_id
-                  }
-                  onChangeColor={changeColorAndClear}
-                  changing={changing}
-                  pendingColor={
-                    pending?.maskId === equippedTuraga.mask_id ? pending.color : undefined
-                  }
-                  rarity={
-                    maskRarityById.get(equippedTuraga.mask_id) ?? "COMMON"
-                  }
-                  transparent={maskTransparentById.get(equippedTuraga.mask_id)}
-                  buffType={
-                    maskBuffTypeById.get(equippedTuraga.mask_id) ?? "VISUAL"
-                  }
-                  buffBaseValue={
-                    maskBuffBaseValueById.get(equippedTuraga.mask_id) ?? 0
-                  }
-                  offsetY={maskOffsetYById.get(equippedTuraga.mask_id) ?? 0}
-                />
-              ) : (
-                <EmptySlotCard slot="TURAGA" />
-              )}
-            </div>
-          </section>
-        )}
 
         {isGuest && (
           <div className="card text-center">

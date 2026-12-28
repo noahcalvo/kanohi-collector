@@ -1,0 +1,144 @@
+import { addPowers } from "../buffs";
+import { computeMaskBuffValue } from "../clientConstants";
+import { POWER_LIMITS } from "../constants";
+import { masks as maskDefs } from "../staticData";
+import type { CharacterId, CompanyMember, OwnedMask, Scene, Worn } from "../types";
+import { CAST } from "./cast";
+import { powerShare, wearable, yourColors } from "./rules";
+
+/** Someone in the company. It's "someone" while the player hasn't met them on screen. */
+export type Known = CharacterId | "someone";
+
+/** What the screens know about who wears what. */
+export interface CompanyView<M extends OwnedMask = OwnedMask> {
+  company: CompanyMember[];
+  masks: M[];
+  /** Joined, but their arrival hasn't been shown yet. */
+  unmet: CharacterId[];
+}
+
+export interface WearChoice {
+  character: CharacterId;
+  now: Worn | null;
+  next: Worn;
+  share: 1 | 0.5;
+  /** What the mask would give, before limits. */
+  value: number;
+  wearingIt: boolean;
+  /** Who has the color you picked, so that you'd get a gray one. */
+  colorTakenBy: Known | null;
+  /** You wear this one, and would keep it in gray. */
+  yoursTurnsGray: boolean;
+  /** Who already brings this power to its limit, so this mask would add nothing. */
+  limitThanksTo: Known[];
+}
+
+/** Whoever can wear a mask: friends in the order of the cast, then you. */
+export function wearChoices({
+  maskId,
+  look,
+  company,
+  masks,
+  unmet,
+}: CompanyView & { maskId: string; look: string }): WearChoice[] {
+  const mask = masks.find((m) => m.mask_id === maskId && m.owned_count > 0);
+  const def = maskDefs.find((m) => m.mask_id === maskId);
+  if (!mask || !def) return [];
+  const known = (id: CharacterId): Known => (unmet.includes(id) ? "someone" : id);
+  const yours = company.find((m) => m.character === "you")?.worn ?? null;
+
+  return CAST.filter(({ id }) => !unmet.includes(id))
+    .reduce<WearChoice[]>((choices, { id }) => {
+      const member = company.find((m) => m.character === id);
+      const picked = id === "you" ? pickedColor(mask, look) : wearable(id, [mask])[0]?.color;
+      if (!member || picked === undefined) return choices;
+
+      const holder = id === "you" ? wearerOf({ mask_id: maskId, color: picked }, company) : null;
+      const next = { mask_id: maskId, color: holder ? "standard" : picked };
+      const share = powerShare(id, maskId, masks);
+      return [
+        ...choices,
+        {
+          character: id,
+          now: member.worn,
+          next,
+          share,
+          value: computeMaskBuffValue(def.buff_base_value, mask.level, share),
+          wearingIt: isSame(member.worn, next),
+          colorTakenBy: holder && known(holder),
+          yoursTurnsGray: id !== "you" && isSame(yours, next),
+          limitThanksTo: atLimitWithout(id, maskId, company, masks).map(known).filter(isFirst),
+        },
+      ];
+    }, [])
+    .sort((a, b) => Number(a.character === "you") - Number(b.character === "you"));
+}
+
+/** The colors you can put on a mask now: not the ones someone else is wearing. */
+export function freeColors(maskId: string, company: CompanyMember[], masks: OwnedMask[]): string[] {
+  const mask = masks.find((m) => m.mask_id === maskId && m.owned_count > 0);
+  if (!mask) return [];
+  return yourColors(mask).filter((color) => !wearerOf({ mask_id: maskId, color }, company));
+}
+
+/** Who has joined without the player having seen it yet. */
+export function unmet(scenes: Scene[]): CharacterId[] {
+  return scenes.reduce<CharacterId[]>(
+    (list, { kind, characters }) => (kind === "full-power" ? list : [...list, ...characters]),
+    [],
+  );
+}
+
+/** Who wears a mask in any color, with you last. */
+export function wearersOf(maskId: string, { company, unmet: strangers }: CompanyView): Known[] {
+  const wearers = company.filter((m) => m.worn?.mask_id === maskId).map((m) => m.character);
+  return [...wearers.filter((id) => id !== "you"), ...wearers.filter((id) => id === "you")]
+    .map((id): Known => (strangers.includes(id) ? "someone" : id))
+    .filter(isFirst);
+}
+
+function pickedColor(mask: OwnedMask, look: string): string {
+  const colors = yourColors(mask);
+  return colors.includes(look) ? look : colors[0];
+}
+
+/** Who else wears exactly this mask. */
+function wearerOf(worn: Worn, company: CompanyMember[]): CharacterId | null {
+  return (
+    company.find((m) => m.character !== "you" && isSame(m.worn, worn))?.character ?? null
+  );
+}
+
+/** Everyone else giving this mask's power, if they reach its limit between them. */
+function atLimitWithout(
+  id: CharacterId,
+  maskId: string,
+  company: CompanyMember[],
+  masks: OwnedMask[],
+): CharacterId[] {
+  const buff = (mask_id: string) => maskDefs.find((m) => m.mask_id === mask_id)?.buff_type;
+  const type = buff(maskId);
+  const limit = type && POWER_LIMITS[type];
+  if (!limit) return [];
+  const givers = company.filter(
+    (m) => m.character !== id && m.worn !== null && buff(m.worn.mask_id) === type,
+  );
+  const powers = addPowers(
+    givers.map(({ character, worn }) => ({
+      mask_id: worn!.mask_id,
+      level: masks.find((m) => m.mask_id === worn!.mask_id)?.level ?? 0,
+      share: powerShare(character, worn!.mask_id, masks),
+    })),
+  );
+  // Only this power is in there. Adding up tenths can fall just short.
+  const total = Object.values(powers).reduce((sum: number, value: number) => sum + value, 0);
+  return total >= limit - 1e-9 ? givers.map((m) => m.character) : [];
+}
+
+function isSame(a: Worn | null, b: Worn): boolean {
+  return a !== null && a.mask_id === b.mask_id && a.color === b.color;
+}
+
+function isFirst<T>(item: T, index: number, list: T[]): boolean {
+  return list.indexOf(item) === index;
+}

@@ -9,9 +9,9 @@ import {
   PACK_LUCK_CAP,
   PACK_UNITS_PER_PACK,
   PACK_UNIT_SECONDS,
-  SLOT_BUFF_MULTIPLIER,
+  POWER_LIMITS,
 } from "./constants";
-import type { BuffType, EquipSlot, Rarity } from "./types";
+import type { BuffType, Rarity } from "./types";
 
 export { PACK_NOT_READY, PACK_UNITS_PER_PACK } from "./constants";
 
@@ -23,26 +23,22 @@ export function protodermisToNextLevel(level: number, rarity: Rarity): number | 
   return level < MAX_LEVEL_BY_RARITY[rarity] ? LEVEL_BASE * level : null;
 }
 
-// How strong a mask's buff is in the slot it occupies
-export function buffPercent(slot: EquipSlot): string {
-  const multiplier = SLOT_BUFF_MULTIPLIER[slot];
-  return multiplier > 0 ? `${multiplier * 100}% power` : "";
-}
-
-// Compute the actual buff value for a mask. An unequipped mask shows what it
-// would give worn by the Toa.
+// What a mask gives. Without a share it's at full power.
 export function computeMaskBuffValue(
   buffBaseValue: number,
   level: number,
-  slot: EquipSlot = "NONE",
+  share: 1 | 0.5 = 1,
 ): number {
-  const multiplier = slot === "NONE" ? SLOT_BUFF_MULTIPLIER.TOA : SLOT_BUFF_MULTIPLIER[slot];
-  return buffBaseValue * level * multiplier;
+  return buffBaseValue * level * share;
 }
 
 // Buffs whose power is planned but not built yet. They must not promise an effect.
 // todo: implement pack inspection (INSPECTION) and friend bonus (FRIEND_BONUS)
 const UNBUILT_BUFF_TYPES: readonly BuffType[] = ["INSPECTION", "FRIEND_BONUS"];
+
+export function hasPower(buffType: BuffType): boolean {
+  return buffType !== "VISUAL" && !UNBUILT_BUFF_TYPES.includes(buffType);
+}
 
 // Format buff value as percentage or time reduction
 export function formatBuffValue(
@@ -73,7 +69,8 @@ export function formatBuffValue(
     case "COLOR_VARIANTS":
       return `+${(Math.min(value, COLOR_BUFF_CAP) * 100).toFixed(0)}% color unlock`;
     case "PACK_STACKING":
-      return Math.floor(value) > 0 ? `+${Math.floor(value)} pack storage` : "Level this mask to increase pack storage";
+      // Whole packs are what counts, but two halves in the company make one.
+      return `+${Math.min(value, POWER_LIMITS.PACK_STACKING!)} pack storage`;
     case "VISUAL":
       return "Cosmetic only";
     default:
