@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CLOSED,
   isSkippable,
+  isStrayChoice,
   isStrayClick,
   looksForMe,
   nextReveal,
@@ -199,5 +200,25 @@ describe("isStrayClick", () => {
   it("takes a click with no press behind it, as from a screen reader", () => {
     expect(isStrayClick(null, SHOWN_AT, 6000)).toBe(false);
     expect(isStrayClick({ downAt: 100, upAt: 200 }, SHOWN_AT, 6000)).toBe(false);
+  });
+});
+
+describe("isStrayChoice", () => {
+  const FOUND_AT = 5000;
+  const press = (downAt: number) => ({ downAt, upAt: downAt + 80 });
+
+  // With reduced motion the choice appears at once, right where "Look for me" was.
+  it.each([150, 320, 400, 500, 650])("ignores a second press %i ms after the question", (ms) => {
+    const downAt = FOUND_AT + ms - 80;
+    expect(isStrayChoice(press(downAt), FOUND_AT, downAt + 81)).toBe(true);
+  });
+
+  it("takes a press by someone who has seen the question", () => {
+    expect(isStrayChoice(press(5900), FOUND_AT, 5981)).toBe(false);
+    expect(isStrayChoice(null, FOUND_AT, 6000)).toBe(false);
+  });
+
+  it("ignores a press that began before the question, however long it was held", () => {
+    expect(isStrayChoice({ downAt: 4900, upAt: 7000 }, FOUND_AT, 7001)).toBe(true);
   });
 });

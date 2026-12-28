@@ -135,3 +135,11 @@ export function isStrayClick(press: Press | null, stageAt: number, now: number):
   if (!press || press.downAt >= stageAt) return false;
   return press.upAt === null || now - press.upAt < 400;
 }
+
+/** Long enough for a slow double press on "Look for me", which is where the choice appears. */
+const CHOICE_SETTLES_MS = 700;
+
+/** The same for keeping or swapping a pack, which can't be undone. */
+export function isStrayChoice(press: Press | null, foundAt: number, now: number): boolean {
+  return now - foundAt < CHOICE_SETTLES_MS || isStrayClick(press, foundAt, now);
+}

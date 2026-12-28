@@ -12,6 +12,7 @@ import type { DrawResultItem, LookAction, PackLook } from "../../lib/types";
 import { isInteractiveTarget } from "../lib/interactiveTarget";
 import {
   isSkippable,
+  isStrayChoice,
   isStrayClick,
   looksForMe,
   stageMs,
@@ -387,7 +388,7 @@ export function PackRevealScene({
             found={found}
             onLook={lookForMe}
             onChoose={(action) => {
-              if (isStrayClick(pressRef.current, stageAt.current, performance.now())) return;
+              if (isStrayChoice(pressRef.current, stageAt.current, performance.now())) return;
               onChoose?.(action);
             }}
           />

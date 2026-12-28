@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { LOOK_GONE, PACK_UNITS_PER_PACK, PACK_UNIT_SECONDS } from "../lib/constants";
-import { packStatus } from "../lib/engine";
 import type { LookAction } from "../lib/types";
 
 // Needs real transactions, so it only runs with a local throwaway Postgres.
@@ -21,10 +20,12 @@ const WAITING = ["7", "3"];
 describe.skipIf(!url)("overlapping requests about a look", () => {
   let prisma: PrismaClient;
   let handler: (req: Request) => Promise<Response>;
+  let packStatus: (typeof import("../lib/engine"))["packStatus"];
 
   beforeAll(async () => {
     process.env.DATABASE_URL = url;
     ({ prisma } = await import("../lib/db/prisma"));
+    ({ packStatus } = await import("../lib/engine"));
     ({ POST: handler } = await import("../app/api/packs/open/route"));
   });
 
