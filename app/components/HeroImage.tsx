@@ -1,5 +1,7 @@
 "use client";
 
+import { OLD_MASK } from "../../lib/company/cast";
+import type { CharacterId } from "../../lib/types";
 import type { EquipMotion } from "../hooks/useEquipMotion";
 import { useMaskReady } from "../hooks/useMaskReady";
 import { ColoredMask, maskOffset, maskShapeStyle } from "./ColoredMask";
@@ -19,6 +21,7 @@ export function HeroImage({
   transparent,
   maskOffsetY = 0,
   showBaseHead = false,
+  wearer,
   motion,
   priority,
 }: {
@@ -29,6 +32,8 @@ export function HeroImage({
   transparent?: boolean;
   maskOffsetY?: number;
   showBaseHead?: boolean; // Whether to show the base head underneath the mask
+  /** Whose head it is, if there's one. Tahu's if left out. */
+  wearer?: CharacterId;
   /** Puts the mask on a head when it's equipped, see useEquipMotion. */
   motion?: EquipMotion;
   priority?: boolean;
@@ -37,6 +42,8 @@ export function HeroImage({
   const onHead = showBaseHead || motion?.active;
   // The motion fades these in, so they start out of sight.
   const hidden = !showBaseHead;
+  // Periwinkle is a bright blue, but this one has been through a lot.
+  const old = maskId === OLD_MASK.mask_id && color === OLD_MASK.color;
 
   return (
     <div
@@ -48,13 +55,13 @@ export function HeroImage({
         backfaceVisibility: "hidden",
       }}
     >
-      {onHead && <Head hidden={hidden} />}
+      {onHead && <Head hidden={hidden} wearer={wearer} />}
       <div className="absolute inset-0 z-10" style={{ transform: maskOffset(maskOffsetY) }}>
         <div data-part="mask" className="relative h-full w-full">
           <ColoredMask
             maskId={maskId}
             color={color}
-            className="w-full h-full"
+            className={`w-full h-full ${old ? "saturate-[.45] brightness-[1.12] contrast-[.9]" : ""}`}
             alt={alt}
             transparent={transparent}
             priority={priority}
@@ -74,6 +81,7 @@ export function HeroImage({
       {onHead && (
         <EyeLight
           hidden={hidden}
+          wearer={wearer}
           cover={transparent ? undefined : { maskId, offsetY: maskOffsetY }}
         />
       )}
