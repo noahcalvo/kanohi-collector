@@ -8,33 +8,28 @@ import { createReliefRenderer, type ReliefRenderer } from "./relief/renderer";
 import { EYE, HALF_VIEW, project, type Vec3 } from "./relief/view";
 import {
   CALM_MS,
+  CATCH_UP_MS,
   LEVEL,
   calmPose,
   clamp,
   dragTilt,
   easeOut,
   isLevel,
+  joinTurn,
   limitTurn,
   maskPose,
+  mixFrames,
   nudgeTilt,
   risePose,
   settleTilt,
   smooth,
-  type MaskPose,
+  type MaskFrame,
   type RisePose,
   type Tilt,
 } from "./revealMotion";
 
 // Moves the pack and the mask, frame by frame. The markup is PackRevealScene's; the parts are
 // found by their data-part. React never sets the styles that are set here.
-
-/** Everything that places the mask at one moment. */
-interface MaskFrame extends MaskPose {
-  y: number;
-  scale: number;
-  roll: number;
-  opacity: number;
-}
 
 interface TearRun {
   from: number;
@@ -54,8 +49,6 @@ const SPARKLE_MS = 900;
 const SPARKLE_HALF = 7.5;
 /** Colors that would melt into the pale page. Only these get a shadow: it slows every frame. */
 const PALE: MaskColor[] = ["white", "light gray"];
-/** How long a skipped reveal takes to get to the mask. */
-const CATCH_UP_MS = 250;
 
 export interface RevealAnimator {
   /** Follows the reveal to a new stage. */
@@ -99,6 +92,7 @@ export function createRevealAnimator(root: HTMLElement, onTorn: () => void): Rev
   let shown = -1;
   let last: MaskFrame | null = null;
   let from: MaskFrame | null = null;
+  let fromMask = -1;
   let packOpacity = 1;
   let packFrom = 1;
   let shadeOpacity = 0;
@@ -316,13 +310,23 @@ export function createRevealAnimator(root: HTMLElement, onTorn: () => void): Rev
       drawMask({ ...turn, y: at.y, scale: at.scale, roll: at.roll, opacity: at.opacity }, now);
       drawPack(packAt, packAt.top);
       drawShade(shadeAt, turn.yaw);
-    } else if (stage === "guess" || stage === "turn") {
+    } else if (stage === "guess") {
       putOnStage(index);
       const pose = maskPose(stage, elapsed, duration, calm);
-      const turn = { ...pose, ...limitTurn(pose, LEVEL), ...place };
-      drawMask(turn, now);
+      const guess = { ...pose, ...limitTurn(pose, LEVEL), ...place };
+      drawMask(guess, now);
       hidePack();
-      drawShade(1, turn.yaw);
+      drawShade(1, guess.yaw);
+    } else if (stage === "turn") {
+      const pose = maskPose(stage, elapsed, duration, calm);
+      const turn = { ...pose, ...limitTurn(pose, LEVEL), ...place };
+      // A tap may have brought it here from the middle of the rise.
+      const { frame: at, leaving } = from
+        ? joinTurn(from, turn, elapsed, fromMask !== index)
+        : { frame: turn, leaving: false };
+      putOnStage(leaving ? fromMask : index);
+      drawMask(at, now);
+      clearPack(elapsed, at.yaw);
     } else if (stage === "shown") {
       if (!grabbedTilt) tilt = settleTilt(tilt, lastFrameAt === null ? 16 : now - lastFrameAt);
       const pose = maskPose(stage, elapsed, duration, calm);
@@ -336,12 +340,11 @@ export function createRevealAnimator(root: HTMLElement, onTorn: () => void): Rev
         else hidePack();
         drawShade(next.opacity, next.yaw);
       } else {
-        // Straight on from the turn, unless the player skipped: then it catches up.
+        // Straight on from the turn, unless the page was hidden and drew none of it.
         putOnStage(index);
         const k = easeOut(clamp(elapsed / CATCH_UP_MS));
-        if (from && k < 1) next = mix(from, next, k);
-        fadePack(packFrom * (1 - k));
-        drawShade(shadeFrom + (1 - shadeFrom) * k, next.yaw);
+        if (from && k < 1) next = mixFrames(from, next, k);
+        clearPack(elapsed, next.yaw);
       }
       drawMask(next, now);
     }
@@ -366,6 +369,13 @@ export function createRevealAnimator(root: HTMLElement, onTorn: () => void): Rev
     if (packOpacity > 0) fadePack(0);
   };
 
+  /** Fades out what is left of the pack, and settles the shadow under the mask. */
+  function clearPack(elapsed: number, yaw: number) {
+    const k = easeOut(clamp(elapsed / CATCH_UP_MS));
+    fadePack(packFrom * (1 - k));
+    drawShade(shadeFrom + (1 - shadeFrom) * k, yaw);
+  }
+
   const resized = new ResizeObserver(() => {
     width = root.clientWidth;
     renderer?.resize(width);
@@ -384,6 +394,7 @@ export function createRevealAnimator(root: HTMLElement, onTorn: () => void): Rev
       if (moved) {
         startedAt = performance.now();
         from = last;
+        fromMask = shown;
         packFrom = packOpacity;
         shadeFrom = shadeOpacity;
         tilt = LEVEL;
@@ -458,20 +469,5 @@ export function createRevealAnimator(root: HTMLElement, onTorn: () => void): Rev
       resized.disconnect();
       dropRelief();
     },
-  };
-}
-
-function mix(a: MaskFrame, b: MaskFrame, k: number): MaskFrame {
-  const at = (key: keyof MaskFrame) => a[key] + (b[key] - a[key]) * k;
-  return {
-    yaw: at("yaw"),
-    pitch: at("pitch"),
-    zoom: at("zoom"),
-    flood: at("flood"),
-    flash: b.flash,
-    y: at("y"),
-    scale: at("scale"),
-    roll: at("roll"),
-    opacity: at("opacity"),
   };
 }

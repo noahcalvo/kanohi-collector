@@ -116,7 +116,7 @@ export function PackRevealScene({
     animatorRef.current?.show(reveal, masks, calm);
   }, [reveal, masks, calm]);
 
-  // A tap anywhere skips ahead, and Space, Enter and the arrows work wherever focus is.
+  // A tap anywhere skips the dark shape, and Space, Enter and the arrows work wherever focus is.
   const pressRef = useRef<Press | null>(null);
   useEffect(() => {
     let start = { x: 0, y: 0 };
@@ -333,7 +333,7 @@ export function PackRevealScene({
             {TEAR_LINE}
           </h2>
         )}
-        {isSkippable(stage) && stage !== "turn" && (
+        {isSkippable(stage) && (
           <p
             // The same line through the rise and the guess, from when the mask is out of the pack.
             key={`guess-${index}`}

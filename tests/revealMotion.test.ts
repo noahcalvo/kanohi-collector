@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
   CALM_MS,
+  CATCH_UP_MS,
   LEVEL,
   calmPose,
   dragTilt,
   isLevel,
+  joinTurn,
   limitTurn,
   maskPose,
+  mixFrames,
   nudgeTilt,
   risePose,
   settleTilt,
+  type MaskFrame,
   type Tilt,
 } from "../app/lib/revealMotion";
 
@@ -138,5 +142,52 @@ describe("the tilt", () => {
     expect(nudgeTilt(LEVEL, "ArrowDown")!.pitch).toBeGreaterThan(0);
     expect(nudgeTilt(LEVEL, "ArrowUp")!.pitch).toBeLessThan(0);
     expect(nudgeTilt(LEVEL, "a")).toBeNull();
+  });
+});
+
+describe("joinTurn", () => {
+  const place = { y: 0, scale: 1, roll: 0, opacity: 1 };
+  const turnAt = (ms: number): MaskFrame => ({ ...maskPose("turn", ms, 1700, false), ...place });
+  const rising: MaskFrame = {
+    ...maskPose("rise", 900, 2300, false),
+    y: -0.3,
+    scale: 0.52,
+    roll: -4,
+    opacity: 1,
+  };
+
+  it("carries on from where the tap found the shape, and is soon in its turn", () => {
+    expect(joinTurn(rising, turnAt(0), 0, false).frame).toMatchObject({ y: -0.3, scale: 0.52 });
+    expect(joinTurn(rising, turnAt(CATCH_UP_MS), CATCH_UP_MS, false)).toEqual({
+      frame: turnAt(CATCH_UP_MS),
+      leaving: false,
+    });
+  });
+
+  it("never gives the color away early, even from under a mask that was leaving", () => {
+    const colored: MaskFrame = { ...maskPose("shown", 5000, null, false), ...place, opacity: 0.6 };
+    for (let ms = 0; ms <= CATCH_UP_MS; ms += 10) {
+      const turn = turnAt(ms);
+      expect(joinTurn(rising, turn, ms, false).frame.flood).toBe(turn.flood);
+      const { frame, leaving } = joinTurn(colored, turn, ms, true);
+      // Either the old mask in its own color, or the new one no further than its turn.
+      expect(frame.flood).toBe(leaving ? 1 : turn.flood);
+    }
+  });
+
+  it("never runs the band of light backward", () => {
+    const before = { ...turnAt(1690), flash: 0.98 };
+    const settled = { ...turnAt(1700), flash: 0 };
+    expect(mixFrames(before, settled, 0.3).flash).toBe(0);
+  });
+
+  it("fades the mask before out, then the new shape in", () => {
+    const colored: MaskFrame = { ...maskPose("shown", 5000, null, false), ...place, opacity: 0.6 };
+    const at = (ms: number) => joinTurn(colored, turnAt(ms), ms, true);
+    expect(at(0)).toMatchObject({ leaving: true, frame: { opacity: 0.6 } });
+    expect(at(90).frame.opacity).toBeLessThan(0.1);
+    expect(at(110).leaving).toBe(false);
+    expect(at(110).frame.opacity).toBeLessThan(0.1);
+    expect(at(CATCH_UP_MS).frame.opacity).toBe(1);
   });
 });

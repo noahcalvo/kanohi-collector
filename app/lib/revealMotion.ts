@@ -18,6 +18,16 @@ export interface MaskPose extends Turn {
   flash: number;
 }
 
+/** Everything that places the mask at one moment. */
+export interface MaskFrame extends MaskPose {
+  /** Down is positive. */
+  y: number;
+  scale: number;
+  /** Degrees. */
+  roll: number;
+  opacity: number;
+}
+
 export const clamp = (x: number, low = 0, high = 1) => Math.min(Math.max(x, low), high);
 export const smooth = (x: number) => x * x * (3 - 2 * x);
 export const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
@@ -57,6 +67,45 @@ export function maskPose(
       };
     }
   }
+}
+
+export function mixFrames(a: MaskFrame, b: MaskFrame, k: number): MaskFrame {
+  const at = (key: keyof MaskFrame) => a[key] + (b[key] - a[key]) * k;
+  return {
+    yaw: at("yaw"),
+    pitch: at("pitch"),
+    zoom: at("zoom"),
+    flood: at("flood"),
+    // Not blended: the band of light would run backward.
+    flash: b.flash,
+    y: at("y"),
+    scale: at("scale"),
+    roll: at("roll"),
+    opacity: at("opacity"),
+  };
+}
+
+/** How long the mask takes to get into place after a tap cuts a stage short. */
+export const CATCH_UP_MS = 250;
+
+/**
+ * Brings the mask into its turn from wherever a tap found it. If the one before was still on
+ * its way out (`leaving`), that fades first, so its color never mixes into the dark shape.
+ */
+export function joinTurn(
+  from: MaskFrame,
+  turn: MaskFrame,
+  elapsedMs: number,
+  fromOther: boolean,
+): { frame: MaskFrame; leaving: boolean } {
+  const k = clamp(elapsedMs / CATCH_UP_MS);
+  if (!fromOther) {
+    return { frame: { ...mixFrames(from, turn, easeOut(k)), flood: turn.flood }, leaving: false };
+  }
+  const gone = clamp(k / 0.4);
+  return gone < 1
+    ? { frame: { ...from, opacity: from.opacity * (1 - gone) }, leaving: true }
+    : { frame: { ...turn, opacity: (k - 0.4) / 0.6 }, leaving: false };
 }
 
 export interface RisePose {

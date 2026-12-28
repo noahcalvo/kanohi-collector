@@ -59,12 +59,21 @@ describe("nextReveal", () => {
     expect(nextReveal(CLOSED, ready("RARE", "RARE"))).toEqual(CLOSED);
   });
 
-  it.each(["rise", "guess", "turn"] as const)("skips from %s to the mask", (stage) => {
+  it.each(["rise", "guess"] as const)("skips the dark shape at %s, on to its color", (stage) => {
     expect(isSkippable(stage)).toBe(true);
-    expect(nextReveal(at(stage, 1), { type: "skip" })).toEqual(at("shown", 1));
+    expect(nextReveal(at(stage, 1), { type: "skip" })).toEqual(at("turn", 1));
   });
 
-  it.each(["idle", "waiting", "sealed", "shown", "both", "done", "error"] as const)(
+  it("plays the color in full, however often the player taps", () => {
+    const taps: RevealEvent[] = Array.from({ length: 5 }, () => ({ type: "skip" }));
+    const turning = at("turn");
+
+    expect(play(taps, at("rise"))).toEqual(turning);
+    // The very same state, so its timer doesn't start again either.
+    expect(play(taps, turning)).toBe(turning);
+  });
+
+  it.each(["idle", "waiting", "sealed", "turn", "shown", "both", "done", "error"] as const)(
     "has nothing to skip at %s",
     (stage) => {
       expect(isSkippable(stage)).toBe(false);

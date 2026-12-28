@@ -116,7 +116,7 @@ The numbers are the demo's. "Mythic" times apply to Vahi.
 8. **Second mask.** Continue brings the open pack back up from below and the second mask rises out of it, without a second tear (rise 1.4 s, the rest as above).
 9. **Both masks.** The final view keeps today's cards and buttons, with still pictures.
 
-**Skipping.** A tap, Space or Enter during steps 4 to 6 jumps straight to the mask facing the player. The same press must not also press Continue.
+**Skipping.** A tap, Space or Enter during steps 4 and 5 goes straight on to step 6. The turn, its color and its band of light always play in full. The same press must not also press Continue.
 
 **Size.** The mask is as large as in the demo: 88% of the screen's width, at most 400 px, and at most 56% of its height. On a 375×667 screen, the mask, its name and Continue are visible without scrolling.
 
@@ -201,7 +201,7 @@ Noah hasn't seen these, so they're the ones to check:
 1. **The second mask** comes out of the same open pack, without a second tear. The demo only shows one mask.
 2. **Sparkles follow rarity, not color.** In the demo a gray Hau has none. In the app it would, because it's a Rare mask.
 3. **The tear's light** follows the best mask in the pack.
-4. **A tap skips ahead** to the finished mask.
+4. **A tap skips ahead**, past the dark shape. Noah chose to always play the color.
 5. **Equipping from the Collection** plays the same snap at the size of the card.
 6. **Masks in the Collection stay still.** I'd said earlier they might move when touched.
 

@@ -47,9 +47,9 @@ const AFTER_TIME: Partial<Record<RevealStage, RevealStage>> = {
   both: "done",
 };
 
-/** Whether the mask is still on its way, so a tap can jump to it. */
+/** Whether the mask is still a dark shape, so a tap can go on to its color, which plays in full. */
 export function isSkippable(stage: RevealStage): boolean {
-  return stage === "rise" || stage === "guess" || stage === "turn";
+  return stage === "rise" || stage === "guess";
 }
 
 export function canClose(stage: RevealStage): boolean {
@@ -73,7 +73,7 @@ export function nextReveal(state: PackReveal, event: RevealEvent): PackReveal {
       return next ? { ...state, stage: next } : state;
     }
     case "skip":
-      return isSkippable(stage) ? { ...state, stage: "shown" } : state;
+      return isSkippable(stage) ? { ...state, stage: "turn" } : state;
     case "continue":
       if (stage !== "shown") return state;
       return index + 1 < rarities.length
