@@ -29,11 +29,12 @@ describe.skipIf(!url)("requests that overlap on the company", () => {
   afterAll(() => prisma.$disconnect());
 
   /** A player from before the company: a red Hau as Toa, an orange Huna as Turaga, and a red Miru. */
-  async function oldPlayer() {
+  async function oldPlayer(isGuest: boolean) {
     const id = `first-visit-${randomUUID()}`;
     await prisma.user.create({
       data: {
         id,
+        clerkId: isGuest ? null : id,
         packs: { create: { packId: PACK_ID, fractionalUnits: 2 * PACK_UNITS_PER_PACK } },
         masks: {
           create: [
@@ -47,7 +48,20 @@ describe.skipIf(!url)("requests that overlap on the company", () => {
     return id;
   }
 
-  /** Sends both while the player's lock is taken, so they're sure to meet at it. */
+  async function untilWaiting(count: number) {
+    await vi.waitFor(
+      async () => {
+        const [{ waiting }] = await prisma.$queryRaw<[{ waiting: number }]>`
+          SELECT count(*)::int AS waiting FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock'
+        `;
+        expect(waiting).toBe(count);
+      },
+      { timeout: 3_000, interval: 10 },
+    );
+  }
+
+  /** Sends both while the player's lock is taken, so they get it one after the other. */
   async function together<A, B>(
     userId: string,
     first: () => Promise<A>,
@@ -58,31 +72,16 @@ describe.skipIf(!url)("requests that overlap on the company", () => {
       await tx.$queryRaw`
         SELECT 1 FROM "UserPackProgress" WHERE "userId" = ${userId} FOR UPDATE
       `;
-      answers = Promise.all([first(), second()]);
+      const a = first();
       // Failures are reported by the caller, after the lock is gone.
+      a.catch(() => {});
+      await untilWaiting(1);
+      answers = Promise.all([a, second()]);
       answers.catch(() => {});
-      await vi.waitFor(
-        async () => {
-          const [{ waiting }] = await prisma.$queryRaw<[{ waiting: number }]>`
-            SELECT count(*)::int AS waiting FROM pg_stat_activity
-            WHERE datname = current_database() AND wait_event_type = 'Lock'
-          `;
-          expect(waiting).toBe(2);
-        },
-        { timeout: 3_000, interval: 10 },
-      );
+      await untilWaiting(2);
     });
     return answers;
   }
-
-  const openPack = (userId: string) =>
-    prisma.$transaction((tx) =>
-      openPackPayload(
-        tx,
-        { isGuest: true, userId },
-        { packId: PACK_ID, clientRequestId: randomUUID() },
-      ),
-    );
 
   async function saved(userId: string) {
     const [company, story, progress] = await Promise.all([
@@ -98,50 +97,76 @@ describe.skipIf(!url)("requests that overlap on the company", () => {
     };
   }
 
-  it("sets up one company when two first visits meet", async () => {
-    const userId = await oldPlayer();
-    const [a, b] = await together(
-      userId,
-      () => mePayload(true, userId),
-      () => mePayload(true, userId),
-    );
-    expect(b.company).toEqual(a.company);
-    expect(b.scenes).toEqual(a.scenes);
-    expect(await saved(userId)).toEqual({
-      company: { you: null, tahu: "1 red", vakama: "7 orange" },
-      keys: ["joined:tahu", "joined:vakama"],
-      members: 3,
-      units: 2 * PACK_UNITS_PER_PACK,
-    });
-  });
+  // Only a signed-in player's requests lock their account's row, so each case needs both.
+  describe.each([
+    ["a guest", true],
+    ["a signed-in player", false],
+  ])("from %s", (_, isGuest) => {
+    const openPack = (userId: string) =>
+      prisma.$transaction((tx) =>
+        openPackPayload(
+          tx,
+          { isGuest, userId },
+          { packId: PACK_ID, clientRequestId: randomUUID() },
+        ),
+      );
 
-  it("sets up one company when a first visit meets a pack open", async () => {
-    const userId = await oldPlayer();
-    const [, opened] = await together(
-      userId,
-      () => mePayload(true, userId),
-      () => openPack(userId),
-    );
-    expect(opened.masks).toHaveLength(2);
-    const { company, keys, units } = await saved(userId);
-    expect(company).toMatchObject({ you: null, tahu: "1 red", vakama: "7 orange" });
-    expect(new Set(keys).size).toBe(keys.length);
-    expect(units).toBe(PACK_UNITS_PER_PACK);
-  });
-
-  it("leaves each mask and color on one character when two swaps meet", async () => {
-    const userId = await oldPlayer();
-    await mePayload(true, userId);
-    await together(
-      userId,
-      () => wearMask(true, userId, { character: "you", maskId: "3", color: "red" }),
-      () => wearMask(true, userId, { character: "tahu", maskId: "3", confirmPackLoss: true }),
-    ).catch((err) => {
-      // If Tahu's goes first, the red one is his and yours is refused.
-      expect(err).toMatchObject({ statusCode: 409 });
+    it("set up one company when two first visits meet", async () => {
+      const userId = await oldPlayer(isGuest);
+      const [a, b] = await together(
+        userId,
+        () => mePayload(isGuest, userId),
+        () => mePayload(isGuest, userId),
+      );
+      expect(b.company).toEqual(a.company);
+      expect(b.scenes).toEqual(a.scenes);
+      expect(await saved(userId)).toEqual({
+        company: { you: null, tahu: "1 red", vakama: "7 orange" },
+        keys: ["joined:tahu", "joined:vakama"],
+        members: 3,
+        units: 2 * PACK_UNITS_PER_PACK,
+      });
     });
-    const { company } = await saved(userId);
-    expect(company.tahu).toBe("3 red");
-    expect([null, "3 standard"]).toContain(company.you);
+
+    it("set up one company when a first visit meets a pack open", async () => {
+      const userId = await oldPlayer(isGuest);
+      const [, opened] = await together(
+        userId,
+        () => mePayload(isGuest, userId),
+        () => openPack(userId),
+      );
+      expect(opened.masks).toHaveLength(2);
+      const { company, keys, units } = await saved(userId);
+      expect(company).toMatchObject({ you: null, tahu: "1 red", vakama: "7 orange" });
+      expect(new Set(keys).size).toBe(keys.length);
+      expect(units).toBe(PACK_UNITS_PER_PACK);
+    });
+
+    it("both finish when a swap meets a pack open", async () => {
+      const userId = await oldPlayer(isGuest);
+      await mePayload(isGuest, userId);
+      const [, opened] = await together(
+        userId,
+        () => wearMask(isGuest, userId, { character: "tahu", maskId: "3", confirmPackLoss: true }),
+        () => openPack(userId),
+      );
+      expect(opened.masks).toHaveLength(2);
+      const { company, units } = await saved(userId);
+      expect(company.tahu).toBe("3 red");
+      expect(units).toBe(PACK_UNITS_PER_PACK);
+    });
+
+    it("leave each mask and color on one character when two swaps meet", async () => {
+      const userId = await oldPlayer(isGuest);
+      await mePayload(isGuest, userId);
+      await together(
+        userId,
+        () => wearMask(isGuest, userId, { character: "you", maskId: "3", color: "red" }),
+        () => wearMask(isGuest, userId, { character: "tahu", maskId: "3", confirmPackLoss: true }),
+      );
+      // You had the red one first, so when he takes it yours turns gray.
+      const { company } = await saved(userId);
+      expect(company).toMatchObject({ you: "3 standard", tahu: "3 red" });
+    });
   });
 });

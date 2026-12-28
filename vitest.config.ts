@@ -9,5 +9,7 @@ export default defineConfig({
     globals: true,
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    // The database tests count who is waiting for a lock, so they can't share a database.
+    fileParallelism: !process.env.TEST_DATABASE_URL,
   },
 });

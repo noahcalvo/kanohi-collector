@@ -78,11 +78,12 @@ export function createPrismaStore(
       });
     } else {
       // First loads run in parallel, so this has to be one atomic statement.
-      // Prisma only uses ON CONFLICT when `update` is non-empty.
+      // Prisma only uses ON CONFLICT when `update` is non-empty. Don't set a unique
+      // column here: that locks the row against the foreign keys of other requests.
       user = await client.user.upsert({
         where: { clerkId: id },
         create: { id: randomUUID(), clerkId: id },
-        update: { clerkId: id },
+        update: { updatedAt: new Date() },
       });
     }
 
