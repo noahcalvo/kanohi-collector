@@ -35,7 +35,7 @@ The player is Takua, but the game never says so. Until the light arrives they ar
 - Hints, all unnamed: a crab who is very pleased to see you (Pewku), a Ta-Koro guard who greets you like an old friend (Jaller), and knowing how to lava surf.
 - The blue mask is a Pakari. The game only calls it "your old mask".
 - We knowingly bend the original story: there, the Mask of Light makes Takua a Toa, not the Mask of Time.
-- All text is newly written, two or three short sentences a scene. **Noah approves every line, before each step ships.**
+- All text is newly written, two or three short sentences a scene. **Noah approves every line before each step ships.**
 
 > *Smoke on the ridge. A figure in red kneels in the ash, turning a mask over in his hands. "I know this," he says. "I don't know why."*
 > **Tahu has joined you.**
@@ -80,7 +80,7 @@ Noah approved the eye colors in the mockups. No reliable list of the originals w
 ### Heads
 
 - Toa and Turaga use today's head in today's gray. Only the eye color differs. Eyes keep a pale center with the color as the glow around them, because plain red disappears behind a red mask.
-- You have a Matoran's head, drawn by Noah from the real part, in `public/matoran-head`. Its eyes have their own shape and sit two of the drawing's pixels lower than the Toa's, so the head goes up that much behind a mask (`headRaise`). Masks stay where they are.
+- You have a Matoran's head, drawn from a photo of the real part, in `public/matoran-head`. Its eyes have their own shape and sit two of the drawing's pixels lower than the Toa's, so the head goes up that much behind a mask (`headRaise`). Masks stay where they are.
 - With nothing equipped, you wear the old blue mask (`public/masks/6/perriwinkle.png`, which no pack contains).
 - As the Toa of Light you get the normal head. The old mask stays in the album as a keepsake, outside the count of 13.
 
