@@ -38,6 +38,7 @@ View my mask pixel art in [`art/masks`](art/masks), and every color of it in `pu
 * 🔄 Pack opening with rarity math + pity system
 * 📊 Discovery rerolls (todo)
 * ⚡ Buffs and mask effects (todo)
+* 🌊 Optional ambient island music, generated in the browser
 * 💾 Persistent storage with Prisma & Postgres
 * 🧪 Test coverage with Vitest
 

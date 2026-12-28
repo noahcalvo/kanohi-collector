@@ -32,6 +32,9 @@ export const clamp = (x: number, low = 0, high = 1) => Math.min(Math.max(x, low)
 export const smooth = (x: number) => x * x * (3 - 2 * x);
 export const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
 
+/** When in the turn the band of light starts across. The color is nearly at the top by then. */
+export const FLASH_FROM = 0.62;
+
 /** How the mask holds itself, before the player's own tilt. */
 export function maskPose(
   stage: RevealStage,
@@ -52,7 +55,7 @@ export function maskPose(
         pitch: 0.1 * (1 - e),
         zoom: 0.96 + 0.04 * e,
         flood: smooth(clamp((k - 0.12) / 0.72)),
-        flash: clamp((k - 0.62) / 0.38),
+        flash: clamp((k - FLASH_FROM) / (1 - FLASH_FROM)),
       };
     }
     default: {

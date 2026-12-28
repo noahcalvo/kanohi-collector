@@ -111,7 +111,7 @@ The numbers are the demo's. "Mythic" times apply to Vahi.
 3. **Light.** Light spills from the tear in the color of the best mask inside: white for Common, pale blue for Rare, gold for Mythic.
 4. **Rise** (2.3 s, Mythic 3.1 s). The top flies off, and the first mask comes up out of the opening as a dark shape, then moves forward as the pack drops away. "Which mask is it?" appears.
 5. **Guess** (0.75 s, Mythic 1.3 s). The dark shape holds, turned a little to one side.
-6. **Turn** (1.7 s, Mythic 2.6 s). It swings to face the player while color fills it from the chin up. One band of light crosses it as it settles.
+6. **Turn** (1.7 s, Mythic 2.6 s). It swings to face the player while color fills it from the chin up. One band of light crosses it as it settles, and the bloom, pixel burst and rays of pull request 6 start behind it.
 7. **Hold it.** The name, rarity, badges and protodermis bar fade in. The mask sways slowly. Dragging tilts it up to about 30° sideways and 20° up or down, getting heavier near the limit, and it swings back when let go. Arrow keys tilt it too.
 8. **Second mask.** Continue brings the open pack back up from below and the second mask rises out of it, without a second tear (rise 1.4 s, the rest as above).
 9. **Both masks.** The final view keeps today's cards and buttons, with still pictures.

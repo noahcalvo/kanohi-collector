@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { beforeGain } from "../../lib/levelGain";
 import { packLight } from "../../lib/maskFinish";
 import { GUESS_LINE, OPENING_LINE, TEAR_BUTTON, TEAR_LINE, protodermisGain } from "../../lib/revealCopy";
+import { revealEffects } from "../../lib/revealEffects";
 import type { DrawResultItem } from "../../lib/types";
 import { isInteractiveTarget } from "../lib/interactiveTarget";
 import {
@@ -17,10 +18,12 @@ import {
 import { RARITY_STYLES } from "../lib/rarityStyles";
 import { DARK_SHAPE, MASK_SHARE } from "../lib/relief/view";
 import { createRevealAnimator, type RevealAnimator } from "../lib/revealAnimator";
+import { FLASH_FROM } from "../lib/revealMotion";
 import { Button } from "./Button";
 import { ColoredMask, maskShapeStyle } from "./ColoredMask";
 import { NewBadges, RarityPill } from "./PackRevealParts";
 import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
+import { RevealEffects } from "./RevealEffects";
 
 /** A finger that has moved further than this is dragging, not tapping. */
 const TAP_PX = 10;
@@ -81,6 +84,11 @@ export function PackRevealScene({
   const { stage, index, rarities } = reveal;
   const item = masks[index];
   const shown = stage === "shown" && Boolean(item);
+
+  // Whose light is behind the mask. The last one's fades out as the next mask comes.
+  const lit = stage === "turn" || stage === "shown" ? index : stage === "rise" ? index - 1 : -1;
+  const litItem = masks[lit];
+  const colorMs = stageMs({ ...reveal, stage: "turn", index: lit }) ?? 0;
 
   const boxRef = useRef<HTMLDivElement>(null);
   const animatorRef = useRef<RevealAnimator | null>(null);
@@ -204,17 +212,21 @@ export function PackRevealScene({
   } as CSSProperties;
 
   return (
-    <div className="flex w-full flex-col items-center">
+    // Isolated, so the effects go behind the mask and the words but not behind the page.
+    <div className="isolate flex w-full flex-col items-center">
       <div
         ref={boxRef}
-        className="relative isolate aspect-square w-[min(88vw,400px,56dvh)] shrink-0 select-none"
+        className="relative aspect-square w-[min(88vw,400px,56dvh)] shrink-0 select-none"
         style={colors}
       >
-        {shown && (item.is_new || item.rarity === "MYTHIC") && (
-          <div
-            key={index}
-            aria-hidden="true"
-            className={`pointer-events-none absolute -inset-[14%] -z-10 animate-reveal-fade [animation-duration:1600ms] ${RARITY_STYLES[item.rarity].glow}`}
+        {litItem && (
+          <RevealEffects
+            key={lit}
+            color={litItem.color}
+            effects={revealEffects(litItem)}
+            // With the band of light, so they don't give the color away.
+            delayMs={calm ? 0 : FLASH_FROM * colorMs}
+            leaving={stage === "rise"}
           />
         )}
         <div

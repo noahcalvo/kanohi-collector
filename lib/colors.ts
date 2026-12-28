@@ -56,3 +56,33 @@ export function colorToHex(name: string | null | undefined): string {
 export function maskColorSlug(color: MaskColor): string {
   return color.replace(/ /g, "-");
 }
+
+/** Mixes `amount` (0 to 1) of one six-digit hex color into another. */
+export function mixHex(hex: string, other: string, amount: number): string {
+  const b = channels(other);
+  return toHex(channels(hex).map((value, i) => Math.round(value + (b[i] - value) * amount)));
+}
+
+/** Moves a six-digit hex color `amount` (0 to 1) of the way to its brightest, same hue. */
+export function brightenHex(hex: string, amount: number): string {
+  const values = channels(hex);
+  const max = Math.max(...values) || 255;
+  const brightest = values.map((value) => Math.round((value * 255) / max));
+  return mixHex(hex, toHex(brightest), amount);
+}
+
+/** Whether a six-digit hex color is a gray, black or white. A blue tinge still counts. */
+export function isGrayish(hex: string): boolean {
+  const values = channels(hex);
+  return Math.max(...values) - Math.min(...values) < 40;
+}
+
+// --- helpers ---
+
+function toHex(values: number[]): string {
+  return "#" + values.map((value) => value.toString(16).padStart(2, "0")).join("");
+}
+
+function channels(hex: string): number[] {
+  return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+}

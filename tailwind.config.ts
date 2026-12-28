@@ -25,6 +25,28 @@ const config: Config = {
           "25%": { transform: "translateX(-2px) rotate(-1.5deg)" },
           "75%": { transform: "translateX(2px) rotate(1.5deg)" },
         },
+        // These two end at the element's own opacity and size.
+        bloom: {
+          "0%": { opacity: "0", transform: "scale(0.4)" },
+          "45%": { opacity: "var(--bloom-peak)" },
+        },
+        "bloom-fade": {
+          from: { opacity: "0" },
+        },
+        burst: {
+          "0%": { opacity: "0", transform: "translate(-50%, -50%)" },
+          "8%": { opacity: "1" },
+          "55%": { opacity: "1", transform: "translate(var(--x), var(--y))" },
+          "100%": {
+            opacity: "0",
+            transform: "translate(calc(var(--x) * 1.15), calc(var(--y) + 90px))",
+          },
+        },
+        rays: {
+          "0%": { opacity: "0", transform: "rotate(0deg)" },
+          "10%": { opacity: "0.6" },
+          "100%": { transform: "rotate(90deg)" },
+        },
         "bar-grow": {
           from: { width: "var(--from, 0%)" },
         },
@@ -43,6 +65,11 @@ const config: Config = {
         "reveal-in": "reveal-in 700ms ease-out both",
         "reveal-fade": "reveal-fade 700ms ease-out both",
         "pack-rock": "pack-rock 3600ms ease-in-out infinite",
+        // Behind a mask, once its color is nearly in. RevealEffects sets --reveal-delay.
+        bloom: "bloom 1600ms ease-out var(--reveal-delay) both",
+        "bloom-fade": "bloom-fade 700ms ease-out both",
+        burst: "burst 1500ms cubic-bezier(0.15, 0.7, 0.4, 1) var(--reveal-delay) both",
+        rays: "rays 16s ease-out var(--reveal-delay) both",
         // Protodermis: the bar fills once the mask is in. On a level up it reaches the end
         // at 1500ms, then the level changes and the bar starts over.
         "bar-fill": "bar-grow 900ms ease-out 600ms both",
