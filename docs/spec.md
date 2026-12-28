@@ -44,7 +44,7 @@ Up to thirteen characters each wear one mask (`lib/company/`):
 
 - Without full power, a mask gives half of its power.
 - Each color counts as its own mask. Two characters can wear the same mask in different colors, never in the same one.
-- Toa and Turaga always wear something. Only you can take a mask off, which puts your old one back on: a pale blue Ruru without power.
+- Toa and Turaga always wear something. Only you can take a mask off, which puts your old one back on: a pale blue Pakari without power.
 - If a friend takes the color you're wearing, your mask turns gray and keeps its power.
 - White Matatu counts as light gray for Nuju, as no other Common is white.
 - Powers add up, each to a limit: see "Buff scaling by level".
@@ -270,7 +270,7 @@ Each mask defines `buff_type` and `buff_base_value` (per-level multiplier).
 
 So a RARE mask at level 4 gives 0.0025 * 4 = 0.01 = +1% pack luck.
 
-**Limits, for all masks together:** rare odds +20%, pack timer −60%, duplicate rerolls 50%, new color odds +150%, protodermis +100%, storage +10 packs.
+**Limits, for all masks together:** rare odds +20%, pack timer speed +60%, duplicate rerolls 50%, new color odds +150%, protodermis +100%, storage +10 packs.
 
 *(Engineer: store `buff_base_value` in masks for direct calculation.)*
 
