@@ -42,6 +42,7 @@ UI components should appear soft and touch-friendly:
 - Animations should feel gentle and reassuring, never snappy or aggressive.
 - Prefer fade, slide, and scale transitions with easing curves.
 - Avoid fast bounces, elastic motion, or gamey particle effects in the base UI.
+- Opening a pack is the one exception, because it is the moment players collect for: the pack rocks and lifts open, a few soft motes drift up around a new or Mythic mask, and protodermis fills its bar. It stays slow and pale, each effect plays once per mask, and reduced motion gets plain fades.
 - The UI should feel like it’s inviting interaction, not demanding attention.
 
 ## Anti Patterns
