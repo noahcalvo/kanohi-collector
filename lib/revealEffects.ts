@@ -1,11 +1,12 @@
 import { brightenHex, colorToHex, isGrayish, mixHex } from "./colors";
+import { newColorLabel } from "./revealCopy";
 import type { DrawResultItem, Rarity } from "./types";
 
 // What plays behind a mask as its color fills in. RevealEffects.tsx draws it.
 
 export type RevealEffectSet = {
-  /** A paler bloom, for a mask the player already had. */
-  faint: boolean;
+  /** Faint for a mask the player already had. Null for no bloom, as for every Common. */
+  bloom: "full" | "faint" | null;
   /** Pixels in the burst. */
   pixels: number;
   rays: boolean;
@@ -13,21 +14,33 @@ export type RevealEffectSet = {
 
 const BURST_SIZE: Record<Rarity, number> = { COMMON: 26, RARE: 44, MYTHIC: 72 };
 
-export function revealEffects({
-  rarity,
-  is_new,
-}: Pick<DrawResultItem, "rarity" | "is_new">): RevealEffectSet {
-  const mythic = rarity === "MYTHIC";
-  if (!is_new && !mythic) return { faint: true, pixels: 0, rays: false };
+type Pull = Pick<DrawResultItem, "rarity" | "is_new" | "was_color_new" | "color">;
+
+export function revealEffects(item: Pull): RevealEffectSet {
+  const mythic = item.rarity === "MYTHIC";
+  const celebrated = item.is_new || mythic;
+  // Borrowed light isn't the mask's own, so it only shines for a color just unlocked.
+  const blooms =
+    mythic ||
+    (item.rarity === "RARE" && (!borrowsColor(item.color) || newColorLabel(item) !== null));
   return {
-    faint: false,
-    pixels: BURST_SIZE[rarity],
+    bloom: blooms ? (celebrated ? "full" : "faint") : null,
+    pixels: celebrated ? BURST_SIZE[item.rarity] : 0,
     rays: mythic,
   };
 }
 
+/** Whether a mask's final card has a glow behind the art, in the color of its rarity. */
+export function hasStillGlow(item: Pull): boolean {
+  if (item.rarity === "MYTHIC") return true;
+  return item.rarity === "RARE" && item.is_new && newColorLabel(item) !== null;
+}
+
 // The blue-green of the protodermis bar.
 const PROTODERMIS = "#2dbfd4";
+
+/** Gray, black and white wouldn't show on the pale page. */
+const borrowsColor = (color: string) => isGrayish(colorToHex(color));
 
 /**
  * The colors of a mask's effects: its own, or protodermis for one that is gray, black
@@ -35,7 +48,7 @@ const PROTODERMIS = "#2dbfd4";
  */
 export function revealColors(color: string): { bloom: string; pixels: string[] } {
   const maskHex = colorToHex(color);
-  const own = isGrayish(maskHex) ? PROTODERMIS : maskHex;
+  const own = borrowsColor(color) ? PROTODERMIS : maskHex;
   // Faded over the pale page, a dark color only looks dirty.
   const bloom = brightenHex(own, 0.75);
   return {

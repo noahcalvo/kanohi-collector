@@ -135,7 +135,7 @@ Two separate things decide how a mask looks:
 | **Rarity: Rare** | | Sparkles on the edges now and then |
 | **Rarity: Mythic** | | Sparkles more often |
 
-So a gray Hau is brushed metal that sparkles, and an orange Huna is glossy but doesn't. The glow behind the mask keeps today's rule: new or Mythic masks only.
+So a gray Hau is brushed metal that sparkles, and an orange Huna is glossy but doesn't. The glow behind the mask on its final card is for Mythic masks, and for new Rares in a newly unlocked color.
 
 ### Light
 
