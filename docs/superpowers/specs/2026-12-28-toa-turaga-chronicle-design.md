@@ -35,7 +35,7 @@ The player is Takua, but the game never says so. Until the light arrives they ar
 - Hints, all unnamed: a crab who is very pleased to see you (Pewku), a Ta-Koro guard who greets you like an old friend (Jaller), and knowing how to lava surf.
 - The blue mask is a Pakari. The game only calls it "your old mask".
 - We knowingly bend the original story: there, the Mask of Light makes Takua a Toa, not the Mask of Time.
-- All text is newly written, two or three short sentences a scene. **Noah approves every line, and the villager head art, before each step ships.**
+- All text is newly written, two or three short sentences a scene. **Noah approves every line, before each step ships.**
 
 > *Smoke on the ridge. A figure in red kneels in the ash, turning a mask over in his hands. "I know this," he says. "I don't know why."*
 > **Tahu has joined you.**
@@ -80,7 +80,7 @@ Noah approved the eye colors in the mockups. No reliable list of the originals w
 ### Heads
 
 - Toa and Turaga use today's head in today's gray. Only the eye color differs. Eyes keep a pale center with the color as the glow around them, because plain red disappears behind a red mask.
-- You have a new villager head based on the 2003 Takua set (part 32579), on the same 32×32 grid and in the same grays. Its eyes sit exactly where today's do, so they line up with the holes in all 13 masks. Claude drafts it and Noah touches it up.
+- You have a Matoran's head, drawn by Noah from the real part, in `public/matoran-head`. Its eyes have their own shape and sit two of the drawing's pixels lower than the Toa's, so the head goes up that much behind a mask (`headRaise`). Masks stay where they are.
 - With nothing equipped, you wear the old blue mask (`public/masks/6/perriwinkle.png`, which no pack contains).
 - As the Toa of Light you get the normal head. The old mask stays in the album as a keepsake, outside the count of 13.
 
@@ -166,7 +166,7 @@ Levels 6, 7 and 8 were added after Noah saw this list. Without them, the longest
 
 ## Step 3: the light
 
-- **Becoming the Toa of Light.** The first gold plays the game's biggest scene. The villager head gives way to the Toa's, and you are named Takanuva from then on. Players who already have gold see it on their next visit.
+- **Becoming the Toa of Light.** The first gold plays the game's biggest scene. The Matoran head gives way to the Toa's, and you are named Takanuva from then on. Players who already have gold see it on their next visit.
 - **Call time forward**, Vahi's power while you wear it: a full pack arrives now, and the running timer isn't affected. You get one use at level 1, two at level 2 and three at level 3. Each use returns 20 hours after it's spent, so a daily habit doesn't drift later *(my call)*. It can't be used when storage is full.
 - **Golden Masks.** Each belongs to one Toa and holds all the Great Mask powers, one at a time, as in the original story. You choose which, and can change it. **It takes that power straight to its limit by itself** (Noah's rule): a golden Hau gives the full +10 pack storage, whatever level your Hau is. It looks like the gold version of the chosen mask. Akaku isn't offered until it has a power.
 - **Freeing up the others.** When a Golden Mask maxes a power, the game names everyone else still giving it and suggests a change: "Pack storage is at its limit. Gali and Nuju could wear something else." It only suggests, and never changes a mask itself. Choosing a power another Golden Mask already maxes gets the same note.

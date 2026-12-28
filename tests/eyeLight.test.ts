@@ -49,13 +49,23 @@ describe("whose head it is", () => {
     expect(html).not.toContain("#ff2a18");
   });
 
-  it("is the villager's for you, without the Toa's eye stalk", () => {
+  it("is a Matoran's for you, with eyes of its own", () => {
     const html = worn({ maskId: "1", wearer: "you" });
-    expect(html).toContain("/head/villager.png");
-    expect(html).not.toContain("/head/base.png");
-    const eyes = html.match(/data-part="eyes".*?<\/div><\/div>/)![0];
-    expect(eyes).toContain("clip-path");
-    expect(worn({ maskId: "1" }).match(/data-part="eyes".*?<\/div><\/div>/)![0]).not.toContain("clip-path");
+    expect(html).toContain("/matoran-head/base.png");
+    // Behind the mask, and on both layers of light over it.
+    expect(html.match(/[";]mask-image:url\(\/matoran-head\/eyes\.png\)/g)).toHaveLength(3);
+    expect(html).not.toContain("/head/base.png\"");
+    expect(html).not.toContain("url(/head/");
+  });
+
+  it("sits higher when it's yours, and the mask stays where it is", () => {
+    // Its eyes are two of the drawing's 32 pixels lower.
+    const yours = worn({ maskId: "1", wearer: "you" });
+    expect(yours.match(/top:-6\.25%;bottom:6\.25%/g)).toHaveLength(3);
+    expect(yours).toContain("translateY(-7.8125%)");
+    // The holes in the light are the mask's, so they don't go up with the head.
+    expect(yours.match(/translateY\(-1\.5625%\)/g)).toHaveLength(2);
+    expect(worn({ maskId: "1" })).not.toContain("6.25%");
   });
 
   it("fades your old mask, and no other", () => {
@@ -65,6 +75,11 @@ describe("whose head it is", () => {
   });
 
   it("loads every head ahead of time", () => {
-    expect(HEAD_IMAGES).toEqual(["/head/base.png", "/head/eyes.png", "/head/villager.png"]);
+    expect(HEAD_IMAGES).toEqual([
+      "/head/base.png",
+      "/head/eyes.png",
+      "/matoran-head/base.png",
+      "/matoran-head/eyes.png",
+    ]);
   });
 });

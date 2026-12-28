@@ -5,7 +5,7 @@ import type { CharacterId } from "../../lib/types";
 import type { EquipMotion } from "../hooks/useEquipMotion";
 import { useMaskReady } from "../hooks/useMaskReady";
 import { ColoredMask, maskOffset, maskShapeStyle } from "./ColoredMask";
-import { EyeLight, Head } from "./Head";
+import { EyeLight, Head, headRaise } from "./Head";
 
 const SIZES = {
   xs: "h-14 w-14 shrink-0",
@@ -47,6 +47,7 @@ export function HeroImage({
   const onHead = showBaseHead || motion?.active;
   // The motion fades these in, so they start out of sight.
   const hidden = !showBaseHead;
+  const raise = wearer ? headRaise(wearer, maskId) : 0;
   // Periwinkle is a bright blue, but this one has been through a lot.
   const old = maskId === OLD_MASK.mask_id && color === OLD_MASK.color;
 
@@ -60,7 +61,7 @@ export function HeroImage({
         backfaceVisibility: "hidden",
       }}
     >
-      {onHead && <Head hidden={hidden} wearer={wearer} />}
+      {onHead && <Head hidden={hidden} wearer={wearer} raise={raise} />}
       <div className="absolute inset-0 z-10" style={{ transform: maskOffset(maskOffsetY) }}>
         <div data-part="mask" className="relative h-full w-full">
           <ColoredMask
@@ -87,6 +88,7 @@ export function HeroImage({
         <EyeLight
           hidden={hidden}
           wearer={wearer}
+          raise={raise}
           cover={transparent ? undefined : { maskId, offsetY: maskOffsetY }}
         />
       )}

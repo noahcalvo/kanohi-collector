@@ -4,66 +4,103 @@ import { character } from "../../lib/company/cast";
 import type { CharacterId } from "../../lib/types";
 import { useMaskReady } from "../hooks/useMaskReady";
 import { maskImageUrl } from "../lib/preloadImages";
-import { maskOffset } from "./ColoredMask";
+import { maskOffset, maskOffsetPercent } from "./ColoredMask";
 
-/** The pictures of the head, for loading them before they're needed. */
-export const HEAD_IMAGES = ["/head/base.png", "/head/eyes.png", "/head/villager.png"];
+interface HeadArt {
+  base: string;
+  /** The shape of its eyes, for lighting them. */
+  eyes: string;
+  /** Cuts anything that isn't an eye out of that picture. */
+  onlyEyes?: CSSProperties;
+  /** Where the pale middle of the eyes changes from the upper color to the lower one. */
+  shade: [string, string];
+}
 
-const EYE_SHAPE: CSSProperties = {
-  maskImage: "url(/head/eyes.png)",
-  maskSize: "contain",
-  maskRepeat: "no-repeat",
-  maskPosition: "center",
-  WebkitMaskImage: "url(/head/eyes.png)",
-  WebkitMaskSize: "contain",
-  WebkitMaskRepeat: "no-repeat",
-  WebkitMaskPosition: "center",
+const TOA: HeadArt = {
+  base: "/head/base.png",
+  eyes: "/head/eyes.png",
+  // The picture has the eye stalk above the eyes, as a row of studs.
+  onlyEyes: { clipPath: "inset(20% 0 0 0)" },
+  shade: ["38%", "48%"],
 };
+const MATORAN: HeadArt = {
+  base: "/matoran-head/base.png",
+  eyes: "/matoran-head/eyes.png",
+  shade: ["44%", "54%"],
+};
+
+/** Yours is a Matoran's. Everyone else has a Toa's. */
+const headOf = (wearer: CharacterId) => (wearer === "you" ? MATORAN : TOA);
+
+/** The pictures of the heads, for loading them before they're needed. */
+export const HEAD_IMAGES = [TOA.base, TOA.eyes, MATORAN.base, MATORAN.eyes];
+
+const HUNA = "7";
+
+/**
+ * How far a head goes up to look through a mask, in the same pixels as `maskOffset`. Masks
+ * are placed for the Toa's head, and a Matoran's eyes sit lower. The head moves and not the
+ * mask, so a mask stays in place whoever wears it.
+ */
+export function headRaise(wearer: CharacterId, maskId: string): number {
+  if (headOf(wearer) !== MATORAN) return 0;
+  return maskId === HUNA ? 10 : 8;
+}
+
+/** Moves the box itself: a transform would stop the glow from blending with the mask. */
+const raised = (by: number): CSSProperties =>
+  by === 0 ? {} : { top: maskOffsetPercent(-by), bottom: maskOffsetPercent(by) };
+
+/** Cuts an element to the shape of a picture. */
+function shapeOf(url: string): CSSProperties {
+  const image = `url(${url})`;
+  return {
+    maskImage: image,
+    maskSize: "contain",
+    maskRepeat: "no-repeat",
+    maskPosition: "center",
+    WebkitMaskImage: image,
+    WebkitMaskSize: "contain",
+    WebkitMaskRepeat: "no-repeat",
+    WebkitMaskPosition: "center",
+  };
+}
 
 /** Cuts an element to the shape of the Toa's head. */
-export const headShapeStyle: CSSProperties = {
-  maskImage: "url(/head/base.png)",
-  maskSize: "contain",
-  maskRepeat: "no-repeat",
-  maskPosition: "center",
-  WebkitMaskImage: "url(/head/base.png)",
-  WebkitMaskSize: "contain",
-  WebkitMaskRepeat: "no-repeat",
-  WebkitMaskPosition: "center",
-};
-
-// The picture has the Toa's eye stalk above the eyes, as a row of studs.
-const EYES_ONLY: CSSProperties = { clipPath: "inset(20% 0 0 0)" };
+export const headShapeStyle = shapeOf(TOA.base);
 
 /** The colors of someone's eyes: the glow for the classes to read, and the pale middle. */
 function eyesOf(wearer: CharacterId) {
   const { center, glow } = character(wearer).eyes;
+  const [from, to] = headOf(wearer).shade;
   return {
     glow: { "--eye-glow": glow } as CSSProperties,
-    center: { background: `linear-gradient(${center[0]} 38%, ${center[1]} 48%)` },
+    center: { background: `linear-gradient(${center[0]} ${from}, ${center[1]} ${to})` },
   };
 }
 
 /**
- * The head a mask is worn on: yours is a villager's, and everyone else has a Toa's. The
- * eyes are pale and hot in the middle of a glow in the wearer's color, as plain red would
- * disappear behind a red mask. `hidden` starts it out of sight, for a motion to bring in.
+ * The head a mask is worn on. The eyes are pale and hot in the middle of a glow in the
+ * wearer's color, as plain red would disappear behind a red mask. `hidden` starts it out of
+ * sight, for a motion to bring in. `raise` is from `headRaise`.
  */
 export function Head({
   hidden = false,
   wearer = "tahu",
+  raise = 0,
 }: {
   hidden?: boolean;
   wearer?: CharacterId;
+  raise?: number;
 }) {
   const { glow, center } = eyesOf(wearer);
-  const villager = wearer === "you";
+  const { base, eyes } = headOf(wearer);
   return (
     <div
       data-part="head"
       aria-hidden="true"
       className="absolute inset-0"
-      style={{ opacity: hidden ? 0 : 1 }}
+      style={{ ...raised(raise), opacity: hidden ? 0 : 1 }}
     >
       {/* Behind the head, which has holes for them. The glow is on the parent: a mask clips its own. */}
       <div
@@ -71,13 +108,10 @@ export function Head({
         className="absolute inset-0 drop-shadow-eyes"
         style={{ ...glow, opacity: hidden ? 0 : 1 }}
       >
-        <div
-          className="h-full w-full"
-          style={{ ...EYE_SHAPE, ...center, ...(villager ? EYES_ONLY : null) }}
-        />
+        <div className="h-full w-full" style={{ ...shapeOf(eyes), ...center }} />
       </div>
       <Image
-        src={villager ? "/head/villager.png" : "/head/base.png"}
+        src={base}
         alt=""
         fill
         unoptimized
@@ -105,8 +139,6 @@ function everywhereBut(url: string): CSSProperties {
   };
 }
 
-const AROUND_EYES = everywhereBut("/head/eyes.png");
-
 /** A solid mask over the eyes. */
 export interface EyeCover {
   maskId: string;
@@ -121,14 +153,17 @@ export interface EyeCover {
  *
  * It's drawn over the mask, so pass a solid mask as `cover`: then only the parts of the
  * eyes that its holes leave open give light. Leave it out for one that's see-through.
+ * `raise` is the head's own.
  */
 export function EyeLight({
   hidden = false,
   wearer = "tahu",
+  raise = 0,
   cover,
 }: {
   hidden?: boolean;
   wearer?: CharacterId;
+  raise?: number;
   cover?: EyeCover;
 }) {
   // Until its picture is here, a cover hides nothing. Every color has the same shape, so
@@ -136,24 +171,26 @@ export function EyeLight({
   const coverReady = useMaskReady(cover?.maskId ?? null);
   const opacity = hidden ? 0 : 1;
   const { glow, center } = eyesOf(wearer);
+  const { eyes: picture, onlyEyes } = headOf(wearer);
   const plain = { background: "rgb(var(--eye-glow))" };
 
   const eyes = (color: CSSProperties) => {
     const both = (
-      <div className="h-full w-full" style={{ ...EYE_SHAPE, ...EYES_ONLY, ...color }} />
+      <div className="h-full w-full" style={{ ...shapeOf(picture), ...onlyEyes, ...color }} />
     );
     if (!cover) return both;
     // The outer box sits where the mask does, and the inner one back where the eyes are.
+    const down = cover.offsetY + raise;
     return (
       <div
         className="h-full w-full"
         style={{
           ...everywhereBut(maskImageUrl(cover.maskId)),
-          transform: maskOffset(cover.offsetY),
+          transform: maskOffset(down),
           visibility: coverReady ? "visible" : "hidden",
         }}
       >
-        <div className="h-full w-full" style={{ transform: maskOffset(-cover.offsetY) }}>
+        <div className="h-full w-full" style={{ transform: maskOffset(-down) }}>
           {both}
         </div>
       </div>
@@ -168,7 +205,7 @@ export function EyeLight({
         data-part="eye-light"
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 drop-shadow-eyes"
-        style={{ ...glow, ...(cover ? null : AROUND_EYES), opacity }}
+        style={{ ...glow, ...raised(raise), ...(cover ? null : everywhereBut(picture)), opacity }}
       >
         {eyes(cover ? center : plain)}
       </div>
@@ -176,7 +213,7 @@ export function EyeLight({
         data-part="eye-light"
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 mix-blend-screen blur-[3px]"
-        style={{ ...glow, opacity }}
+        style={{ ...glow, ...raised(raise), opacity }}
       >
         {eyes(plain)}
       </div>
