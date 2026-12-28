@@ -46,3 +46,38 @@ export async function storedPacks(store: GameStore): Promise<number> {
   const progress = (await store.getUserPackProgress(PLAYER, PACK))!;
   return progress.fractional_units / PACK_UNITS_PER_PACK;
 }
+
+/**
+ * The same store with Postgres' locking: inside `atomically`, the lock is held
+ * until that work ends, and anyone else asking for it waits.
+ */
+export function withLocks(base: GameStore): GameStore {
+  let queue: Promise<void> = Promise.resolve();
+  return {
+    ...base,
+    async atomically(work) {
+      let release = () => {};
+      let holds = false;
+      const tx: GameStore = {
+        ...base,
+        async lockUserPackProgress(userId, packId) {
+          if (!holds) {
+            holds = true;
+            const before = queue;
+            queue = new Promise((resolve) => {
+              release = resolve;
+            });
+            await before;
+          }
+          return base.lockUserPackProgress(userId, packId);
+        },
+        atomically: (inner) => inner(tx),
+      };
+      try {
+        return await work(tx);
+      } finally {
+        release();
+      }
+    },
+  };
+}

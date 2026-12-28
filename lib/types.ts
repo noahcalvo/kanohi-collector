@@ -189,6 +189,9 @@ export type PublicUserMask = Omit<UserMask, "user_id">;
 
 export interface MePayload {
   user: PublicUser;
+  company: CompanyMember[];
+  scenes: Scene[];
+  // Always empty. Pages opened before the company arrived still read it.
   equipped: PublicUserMask[];
   total_buffs: BuffTotals;
   next_pack_ready_in_seconds: number;

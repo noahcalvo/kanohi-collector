@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
-import { openTutorialCommonsOnlyPack } from "@/lib/engine";
+import { grantStarterMask, openTutorialCommonsOnlyPack } from "@/lib/engine";
 import { replayPackOpen, reservePackOpen } from "@/lib/packs/reserve";
 import { createPrismaStore } from "@/lib/store/prismaStore";
 import {
@@ -110,7 +110,7 @@ export async function claimRareMaskPayload(
   tutorialKey: string,
   selectionMaskId: string,
 ) {
-  const { user } = await getOrCreateTutorialUser(tx, actor);
+  const { store, user } = await getOrCreateTutorialUser(tx, actor);
 
   const base = await upsertTutorialProgress(tx, {
     userId: user.id,
@@ -141,39 +141,7 @@ export async function claimRareMaskPayload(
   const grantColor = choice.originalColor;
   const now = new Date();
 
-  const existing = await tx.userMask.findUnique({
-    where: {
-      userId_maskId: { userId: user.id, maskId: choice.maskId },
-    },
-    select: { unlockedColors: true },
-  });
-  const unlocked = existing?.unlockedColors ?? [];
-  const mergedUnlocked = unlocked.includes(grantColor)
-    ? unlocked
-    : [...unlocked, grantColor];
-
-  await tx.userMask.upsert({
-    where: {
-      userId_maskId: { userId: user.id, maskId: choice.maskId },
-    },
-    create: {
-      userId: user.id,
-      maskId: choice.maskId,
-      ownedCount: 1,
-      essence: 0,
-      level: 1,
-      equippedSlot: "NONE",
-      unlockedColors: [grantColor],
-      equippedColor: grantColor,
-      lastAcquiredAt: now,
-    },
-    update: {
-      ownedCount: { increment: 1 },
-      unlockedColors: mergedUnlocked,
-      equippedColor: grantColor,
-      lastAcquiredAt: now,
-    },
-  });
+  await grantStarterMask(user.id, { mask_id: choice.maskId, color: grantColor }, store);
 
   const updated = await (tx as any).tutorialProgress.update({
     where: { id: locked.id },

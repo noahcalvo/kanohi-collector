@@ -21,7 +21,10 @@ export function colorToSendOnEquip(mask: {
 
 /** `me` with a colour the server has confirmed, without waiting for a refetch. */
 export function applySavedColor(me: MePayload, maskId: string, color: string): MePayload {
-  const recolor = <T extends { mask_id: string; equipped_color: string }>(mask: T): T =>
-    mask.mask_id === maskId ? { ...mask, equipped_color: color } : mask;
-  return { ...me, collection: me.collection.map(recolor), equipped: me.equipped.map(recolor) };
+  return {
+    ...me,
+    collection: me.collection.map((mask) =>
+      mask.mask_id === maskId ? { ...mask, equipped_color: color } : mask,
+    ),
+  };
 }

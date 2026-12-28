@@ -1,0 +1,191 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { companyPowers } from "../lib/buffs";
+import { wearMask } from "../lib/company/wear";
+import { mePayload } from "../lib/engine";
+import type { GameStore } from "../lib/store/gameStore";
+import type { CharacterId, UserMask } from "../lib/types";
+import { PLAYER, owned, playerWith, setPacks, storedPacks, withLocks } from "./fakePlayer";
+
+const NOW = new Date("2026-12-28T12:00:00.000Z");
+const HOUR = 3_600_000;
+const HAU = "1";
+const MIRU = "3";
+const VAHI = "13";
+const colors = (...unlocked_colors: string[]): Partial<UserMask> => ({ unlocked_colors });
+
+type Change = Parameters<typeof wearMask>[2];
+const wear = (store: GameStore, change: Change) => wearMask(true, PLAYER, change, store);
+const worn = async (store: GameStore, id: CharacterId) => {
+  const mask = (await store.getCompany(PLAYER)).find((m) => m.character === id)?.worn;
+  return mask && `${mask.mask_id} ${mask.color}`;
+};
+const powers = async (store: GameStore) =>
+  companyPowers(await store.getCompany(PLAYER), await store.getUserMasks(PLAYER));
+
+/** A player who has visited, so the company is set up. */
+async function visited(masks: UserMask[], packs = 1) {
+  const store = await playerWith(masks, packs);
+  await mePayload(true, PLAYER, store);
+  return store;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(NOW);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("who may wear what", () => {
+  it("needs someone who has joined and a mask that's owned", async () => {
+    const store = await visited([owned(HAU, colors("red"))]);
+    await expect(wear(store, { character: "gali", maskId: HAU })).rejects.toMatchObject({
+      statusCode: 400,
+    });
+    await expect(wear(store, { character: "you", maskId: MIRU })).rejects.toMatchObject({
+      statusCode: 400,
+    });
+  });
+
+  it("keeps a Toa in masks of their color", async () => {
+    const store = await visited([owned(HAU, colors("red")), owned(MIRU, colors("blue"))]);
+    await expect(wear(store, { character: "tahu", maskId: MIRU })).rejects.toThrow(
+      "Tahu can't wear that mask.",
+    );
+    expect(await worn(store, "tahu")).toBe("1 red");
+  });
+
+  it("lets only you take a mask off", async () => {
+    const store = await visited([owned(HAU, colors("red"))]);
+    await wear(store, { character: "you", maskId: HAU });
+    expect(await worn(store, "you")).toBe("1 standard");
+    await wear(store, { character: "you", maskId: null });
+    expect(await worn(store, "you")).toBeNull();
+    await expect(wear(store, { character: "tahu", maskId: null })).rejects.toMatchObject({
+      statusCode: 400,
+    });
+    expect(await worn(store, "tahu")).toBe("1 red");
+  });
+
+  it("uses the color only for you, and only gray or unlocked ones", async () => {
+    const store = await visited([owned(HAU, colors("red")), owned(MIRU, colors("red", "blue"))]);
+    await wear(store, { character: "tahu", maskId: MIRU, color: "blue" });
+    expect(await worn(store, "tahu")).toBe("3 red");
+    await wear(store, { character: "you", maskId: HAU, color: "red" });
+    expect(await worn(store, "you")).toBe("1 red");
+    await expect(
+      wear(store, { character: "you", maskId: HAU, color: "blue" }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+    expect(await worn(store, "you")).toBe("1 red");
+  });
+
+  it("refuses a color someone else is wearing", async () => {
+    const store = await visited([owned(HAU, colors("red"))]);
+    await expect(
+      wear(store, { character: "you", maskId: HAU, color: "red" }),
+    ).rejects.toMatchObject({ statusCode: 409, message: "Tahu is wearing the red one." });
+    expect(await worn(store, "you")).toBeNull();
+  });
+
+  it("has Vahi in gold, on you alone", async () => {
+    const store = await visited([owned(HAU, colors("red")), owned(VAHI)]);
+    await wear(store, { character: "you", maskId: VAHI });
+    expect(await worn(store, "you")).toBe("13 gold");
+    await expect(wear(store, { character: "tahu", maskId: VAHI })).rejects.toMatchObject({
+      statusCode: 400,
+    });
+  });
+
+  it("turns yours gray when a Toa takes the one you're wearing", async () => {
+    const store = await visited([owned(HAU, colors("red")), owned(MIRU, colors("red"))]);
+    await wear(store, { character: "you", maskId: MIRU, color: "red" });
+    await wear(store, { character: "tahu", maskId: MIRU });
+    expect(await worn(store, "tahu")).toBe("3 red");
+    expect(await worn(store, "you")).toBe("3 standard");
+    // Half from each of you, whatever the color.
+    expect((await powers(store)).protodermis).toBeCloseTo(0.1, 12);
+  });
+
+  it("answers with the whole company", async () => {
+    const store = await visited([owned(HAU, colors("red"))]);
+    expect(await wear(store, { character: "you", maskId: HAU })).toEqual([
+      { character: "you", worn: { mask_id: HAU, color: "standard" } },
+      { character: "tahu", worn: { mask_id: HAU, color: "red" } },
+    ]);
+  });
+});
+
+describe("stored packs in a change of masks", () => {
+  // Tahu's own level 1 Hau makes room for a fourth pack.
+  const roomForFour = (packs: number) =>
+    visited([owned(HAU, colors("red")), owned(MIRU, colors("red"))], packs);
+  const lowering: Change = { character: "tahu", maskId: MIRU };
+
+  it("costs nothing while the limit stays, even with more stored", async () => {
+    const store = await roomForFour(8);
+    await wear(store, { character: "you", maskId: MIRU });
+    expect(await storedPacks(store)).toBe(8);
+  });
+
+  it("asks before a pack is lost, and changes nothing until then", async () => {
+    const store = await roomForFour(4);
+    await expect(wear(store, lowering)).rejects.toMatchObject({
+      statusCode: 409,
+      extra: {
+        code: "PACK_STORAGE_TRIM_CONFIRM",
+        stored_packs: 4,
+        next_pack_cap: 3,
+        excess_packs: 1,
+      },
+    });
+    expect(await worn(store, "tahu")).toBe("1 red");
+    expect(await storedPacks(store)).toBe(4);
+
+    await wear(store, { ...lowering, confirmPackLoss: true });
+    expect(await worn(store, "tahu")).toBe("3 red");
+    expect(await storedPacks(store)).toBe(3);
+  });
+
+  it("costs only the room that goes away", async () => {
+    const store = await roomForFour(8);
+    await expect(wear(store, lowering)).rejects.toMatchObject({
+      extra: { stored_packs: 8, next_pack_cap: 3, excess_packs: 1 },
+    });
+    await wear(store, { ...lowering, confirmPackLoss: true });
+    expect(await storedPacks(store)).toBe(7);
+  });
+
+  it("doesn't ask when every pack still fits", async () => {
+    const store = await roomForFour(3);
+    await wear(store, lowering);
+    expect(await storedPacks(store)).toBe(3);
+  });
+
+  it("counts packs earned since the last save", async () => {
+    const store = await roomForFour(3);
+    await setPacks(store, 3, new Date(NOW.getTime() - 6 * HOUR));
+    await expect(wear(store, lowering)).rejects.toMatchObject({ extra: { stored_packs: 4 } });
+  });
+
+  it("counts time so far at the old speed", async () => {
+    // Tahu's level 5 Kakama gives a quarter more speed: five hours are 5.2 units, not 4.
+    const store = await visited([owned("4", { ...colors("red"), level: 5 }), owned(MIRU, colors("red"))], 0);
+    await setPacks(store, 0, new Date(NOW.getTime() - 5 * HOUR));
+    await wear(store, lowering);
+    expect(await storedPacks(store)).toBe(1);
+  });
+});
+
+describe("two changes at once", () => {
+  it("leave each mask and color on one character", async () => {
+    const store = withLocks(await visited([owned(HAU, colors("red")), owned(MIRU, colors("red"))]));
+    const answers = await Promise.allSettled([
+      wear(store, { character: "you", maskId: MIRU, color: "red" }),
+      wear(store, { character: "tahu", maskId: MIRU }),
+    ]);
+    expect(answers.map((answer) => answer.status)).toEqual(["fulfilled", "fulfilled"]);
+    expect(await worn(store, "tahu")).toBe("3 red");
+    expect(await worn(store, "you")).toBe("3 standard");
+  });
+});

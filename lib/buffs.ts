@@ -1,8 +1,7 @@
 import { powerShare } from "./company/rules";
-import { POWER_LIMITS, SLOT_BUFF_MULTIPLIER } from "./constants";
+import { POWER_LIMITS } from "./constants";
 import { masks as maskDefs } from "./staticData";
-import type { GameStore } from "./store/gameStore";
-import type { BuffTotals, BuffType, CompanyMember, OwnedMask, UserMask } from "./types";
+import type { BuffTotals, BuffType, CompanyMember, OwnedMask } from "./types";
 
 const TOTAL_FOR: Partial<Record<BuffType, keyof BuffTotals>> = {
   RARITY_ODDS: "rarity_odds",
@@ -51,20 +50,4 @@ export function companyPowers(company: CompanyMember[], masks: OwnedMask[]): Buf
       return [...list, { mask_id: mask.mask_id, level: mask.level, share }];
     }, []),
   );
-}
-
-export function computeBuffsFromUserMasks(userMasks: UserMask[]): BuffTotals {
-  return addPowers(
-    userMasks
-      .filter((m) => m.equipped_slot !== "NONE")
-      .map((m) => ({ ...m, share: SLOT_BUFF_MULTIPLIER[m.equipped_slot] })),
-  );
-}
-
-export async function computeBuffs(
-  userId: string,
-  store: GameStore,
-): Promise<BuffTotals> {
-  const masks = await store.getUserMasks(userId);
-  return computeBuffsFromUserMasks(masks);
 }

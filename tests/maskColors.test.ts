@@ -43,18 +43,15 @@ describe("applySavedColor", () => {
       { mask_id: "1", equipped_color: "standard" },
       { mask_id: "2", equipped_color: "blue" },
     ],
-    equipped: [{ mask_id: "1", equipped_color: "standard" }],
   } as unknown as MePayload;
 
-  it("puts the saved colour on the collection and equipped entries of that mask only", () => {
+  it("puts the saved colour on that mask only", () => {
     const next = applySavedColor(me, "1", "red");
     expect(next.collection.map((m) => m.equipped_color)).toEqual(["red", "blue"]);
-    expect(next.equipped.map((m) => m.equipped_color)).toEqual(["red"]);
   });
 
   it("leaves the original payload untouched", () => {
     applySavedColor(me, "1", "red");
     expect(me.collection[0].equipped_color).toBe("standard");
-    expect(me.equipped[0].equipped_color).toBe("standard");
   });
 });
