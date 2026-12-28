@@ -2,7 +2,7 @@
 
 **Status:** draft by Claude. Noah edits and approves it before step 2 ships. The app uses these words exactly.
 
-Each mask has a small story of its own, told in parts as it gets stronger. The parts can come weeks apart, so each one also works alone. None of them names a Toa or Turaga, because the player may not have met them yet.
+Each mask has a small story of its own, told in parts as it gets stronger. The parts can come weeks apart, so each one also works alone. None of them names a Toa or Turaga, because the player may not have met them yet. Places, Rahi and customs come from the original island: the market and koli in Po-Koro, Gukko riders in Le-Koro, the Great Mine and Ussal racing in Onu-Koro, the Wall of Prophecy in Ko-Koro.
 
 ## Noble Masks
 
@@ -10,10 +10,10 @@ Each mask has a small story of its own, told in parts as it gets stronger. The p
 
 | | |
 |---|---|
-| Level 5 | The guard at the gate looks straight at you and yawns. You've never been so proud. |
-| Level 6 | Everything hides but your shadow. A small bird sits down in it, out of the sun. |
+| Level 5 | A Muaka looks straight at you and yawns. You don't breathe again until sunset. |
+| Level 6 | Everything hides but your shadow. A Hapaka finds it and lies down in it, out of the sun. |
 | Level 7 | You win at hide-and-seek. By evening you have to go and find the others. |
-| Level 8 | You stand in the market all day, unseen. Two people mention you. Both are kind. |
+| Level 8 | You spend a day unseen in Po-Koro's market. One trader lowers his voice when he talks about his best koli balls. You decide not to buy one. |
 | Level 10 | Now your shadow goes too. You check twice that you're still there. |
 | Every color | Six of them hang on your wall. On quiet nights you count five. |
 
@@ -21,10 +21,10 @@ Each mask has a small story of its own, told in parts as it gets stronger. The p
 
 | | |
 |---|---|
-| Level 5 | The carving over the door isn't a prayer. It says "Mind your head." |
-| Level 6 | You can follow what the birds are saying now. It's mostly about fish. |
-| Level 7 | Two Rahi are growling at each other on the path. You listen, then go around. It's a family matter. |
-| Level 8 | You read a stone that nobody has read for a thousand years. It's a recipe. It's quite good. |
+| Level 5 | The carving over Onu-Koro's gate isn't a prayer. It says "Mind your head." |
+| Level 6 | You can follow what the Gukko are saying now. It's mostly about which riders are heavy. |
+| Level 7 | A Muaka and a Kane-Ra are growling at each other on the path. You listen, then go around. It's an old argument. |
+| Level 8 | Nobody in Ko-Koro could read the last line on the Wall of Prophecy. You can. It says the floor is slippery. |
 | Level 10 | You try it on the crab. It says one word, over and over. You think it might be your name. |
 | Every color | Six colors, and each translates one old word differently. You like the one that says "home". |
 
@@ -33,19 +33,19 @@ Each mask has a small story of its own, told in parts as it gets stronger. The p
 | | |
 |---|---|
 | Level 5 | You make a second you. It waves first. |
-| Level 6 | You're a very good rock. Someone sits down on you and tells you about their day. |
+| Level 6 | You're a very good rock. A carver from Po-Koro walks around you twice, holding a chisel. |
 | Level 7 | You turn into a Rahi as a joke. Nobody laughs until they're out of the tree. |
-| Level 8 | You try looking like a hero. It doesn't quite fit. You keep it on until supper. |
-| Level 10 | You fill the sky with birds that aren't there. One of them lands on your hand. |
+| Level 8 | You try looking like a Toa. It doesn't quite fit. You keep it on until supper. |
+| Level 10 | You fill the sky with Gukko that aren't there. One of them lands next to you and wants feeding. |
 | Every color | You lay out all six. There are seven. |
 
 **Komau**, commanding
 
 | | |
 |---|---|
-| Level 5 | You tell a wild Rahi to sit. It sits. You hadn't planned any further than that. |
-| Level 6 | You and a bird agree on where it should land. It was the bird's idea. You're fairly sure. |
-| Level 7 | An argument in the square stops halfway. They shake hands, then look at their hands. |
+| Level 5 | You tell a Nui-Jaga to sit. It sits. You hadn't planned any further than that. |
+| Level 6 | You and your Gukko agree on where to land. It was the Gukko's idea. You're fairly sure. |
+| Level 7 | Two koli players stop arguing over a goal and shake hands. Then they look at their hands. |
 | Level 8 | You could make anyone say yes now. You've started asking twice. |
 | Level 10 | It's loud inside your own head. You tell it to sit. It sits. |
 | Every color | The six of them stand in a very neat row. You don't remember deciding to do that. |
@@ -54,10 +54,10 @@ Each mask has a small story of its own, told in parts as it gets stronger. The p
 
 | | |
 |---|---|
-| Level 5 | It turns out the dark has stairs. You'd been using the other way down. |
-| Level 6 | You find eleven lost tools in one tunnel. By evening there's a queue at your door. |
+| Level 5 | It turns out Onu-Koro has stairs. You'd been using the other way down. |
+| Level 6 | You find eleven lost pickaxes in the Great Mine. By evening there's a queue at your door. |
 | Level 7 | Something in the cave has been watching you for weeks. You wave. It waves back. |
-| Level 8 | You put out your lamp to save the oil. Three days later you remember you own a lamp. |
+| Level 8 | You lend someone your lightstone. Three days later you remember you had a lightstone. |
 | Level 10 | In the deepest place, the dark looks back at you. You wait. It blinks first. |
 | Every color | Six pairs of empty eyes in a dark room. You say goodnight to them now. It seemed rude not to. |
 
@@ -66,9 +66,9 @@ Each mask has a small story of its own, told in parts as it gets stronger. The p
 | | |
 |---|---|
 | Level 5 | You lift a pebble without touching it. You tell everyone. They ask to see the pebble. |
-| Level 6 | You call your lunch across the table. It arrives faster than you'd planned. |
-| Level 7 | You catch a falling cup from across the room. Nobody saw. You drop it and catch it again. |
-| Level 8 | A boat slips its rope in the night. You hold it from the shore until morning, and never mention it. |
+| Level 6 | You throw a bamboo disk and call it back. It arrives faster than you'd planned. |
+| Level 7 | You save a goal from the far end of the koli field. Nobody knows it was you. You feel terrible. You do it again. |
+| Level 8 | A boat slips its rope at Ga-Koro. You hold it from the shore until morning, and never mention it. |
 | Level 10 | You lift a boulder, then yourself, and sit up there a while, thinking about the pebble. |
 | Every color | You reach over to straighten the sixth one. It has already straightened itself. |
 
@@ -78,18 +78,18 @@ Each mask has a small story of its own, told in parts as it gets stronger. The p
 
 | | |
 |---|---|
-| Level 2 | Someone throws a snowball. It stops a hand's width from your face and thinks better of it. |
+| Level 2 | Someone in Ko-Koro throws a snowball. It stops a hand's width from your face and thinks better of it. |
 | Level 3 | You hold the shield over three strangers in a rockfall. When the dust clears, they aren't strangers. |
-| Level 5 | The mountain throws everything it has. You stand in the gate and nothing gets past you, not even the noise. |
+| Level 5 | The volcano throws everything it has at Ta-Koro. You stand in the gate and nothing gets past you, not even the noise. |
 | Every color | Six shields, one for each village. For one night, nobody has to keep watch. |
 
 **Kaukau**, breathing underwater
 
 | | |
 |---|---|
-| Level 2 | You hold your breath out of habit. A fish waits politely for you to finish. |
+| Level 2 | You hold your breath out of habit. A Ruki waits politely for you to finish. |
 | Level 3 | There's a road on the sea floor. Someone has swept it recently. |
-| Level 5 | You fall asleep at the bottom of the bay and wake up rested. Something very large has curled up around you. |
+| Level 5 | You fall asleep at the bottom of the bay and wake up rested. A Tarakava has curled up around you. |
 | Every color | You hold all six up to the sun, and the floor turns into every sea there ever was. |
 
 **Miru**, floating
@@ -97,7 +97,7 @@ Each mask has a small story of its own, told in parts as it gets stronger. The p
 | | |
 |---|---|
 | Level 2 | You step off a wall and land a little later than you should. You climb back up and do it again. |
-| Level 3 | You float up to put an egg back in its nest. The bird looks at you, then down, for the ladder. |
+| Level 3 | You float up to put a Gukko egg back in its nest. The mother looks at you, then down, for the ladder. |
 | Level 5 | You've stopped using the path. There's so much more room next to it. |
 | Every color | You tie the sixth one down next to the other five. |
 
@@ -105,7 +105,7 @@ Each mask has a small story of its own, told in parts as it gets stronger. The p
 
 | | |
 |---|---|
-| Level 2 | You run to the next village and back. The door you left through is still swinging. |
+| Level 2 | You run to Le-Koro and back. The door you left through is still swinging. |
 | Level 3 | You deliver a letter before it's finished. The writer would like it back. |
 | Level 5 | You can run on the sea, as long as you don't think about it. By the time you do, you're across. |
 | Every color | You line up all six and look away. When you look back, brown has won. |
@@ -123,9 +123,9 @@ Each mask has a small story of its own, told in parts as it gets stronger. The p
 
 | | |
 |---|---|
-| Level 2 | You shake hands with the blacksmith. You both apologize. |
-| Level 3 | You pull a cart out of the mud. The mud comes too. |
-| Level 5 | You hold up the tunnel until everyone's out. Then a bit longer, because someone went back for a lamp. |
+| Level 2 | You shake hands with a smith in Ta-Koro. You both apologize. |
+| Level 3 | You pull an Ussal cart out of the mud. The mud comes too. So does the Ussal. |
+| Level 5 | You hold up the tunnel until everyone's out. Then a bit longer, because someone went back for a lightstone. |
 | Every color | Six on one shelf. You've mended the shelf twice. |
 
 ## Discoveries
@@ -146,7 +146,7 @@ One line on Home while a pack waits. The first is for the very first pack. The r
 
 1. A crab bursts out of the mist, skids to a stop and drops a pack on your foot. It's beside itself. You've never met. Have you?
 2. The crab is back. It walks around you twice, to be sure it's you.
-3. The crab has a pack for you, and no intention of saying where it got it.
+3. The crab turns up with a racing number on its shell and your pack on its back. It was winning, until it saw you.
 4. The crab has brought a pack, a shell and half a fish. You get the pack. You also get the fish.
 5. The crab is asleep on your pack. It wakes up one eye at a time.
 6. Something knocks, very low down on the door. It's the crab.
