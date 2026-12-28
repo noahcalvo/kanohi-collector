@@ -1,3 +1,4 @@
+import { PACK_NOT_READY } from "../../lib/clientConstants";
 import { ApiError, wasRejected } from "./fetchJson";
 
 /**
@@ -18,5 +19,14 @@ export function afterFailedOpen(
 ): PackRequest | null {
   // This attempt did nothing, but an earlier one with the same id may have.
   if (wasRejected(err)) return kept;
-  return { id, lost: !(err instanceof ApiError && err.status === 400) };
+  if (err instanceof ApiError && err.status === 400) {
+    // The server looks for an opened pack before it says none is ready. Any other 400
+    // says nothing about an earlier attempt.
+    return { id, lost: !isNotReady(err) && Boolean(kept?.lost) };
+  }
+  return { id, lost: true };
+}
+
+function isNotReady(err: ApiError): boolean {
+  return (err.body as { code?: unknown } | null)?.code === PACK_NOT_READY;
 }
