@@ -10,7 +10,6 @@ import { useReturnFocus } from "@/app/hooks/useReturnFocus";
 import { useRevealStart } from "@/app/hooks/useRevealStart";
 import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
-import { MIN_PACK_WAIT_MS } from "@/app/lib/packTiming";
 import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
 import { saveChange } from "@/app/lib/savedChanges";
 import { ClaimGreatMaskSection } from "@/app/tutorial/components/ClaimGreatMaskSection";
@@ -71,7 +70,6 @@ export default function TutorialPage() {
   const [packOverlayOpen, setPackOverlayOpen] = useState(false);
   const [packOverlayStage, setPackOverlayStage] =
     useState<PackOverlayStage>("idle");
-  const [minWaitDone, setMinWaitDone] = useState(false);
   const [packResults, setPackResults] = useState<OpenResult | null>(null);
   const packOverlayTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>(
     [],
@@ -213,7 +211,6 @@ export default function TutorialPage() {
     packOverlayTimeoutsRef.current = [];
     setPackOverlayOpen(false);
     setPackOverlayStage("idle");
-    setMinWaitDone(false);
   }, []);
 
   // The player can only close once the reveal is over or has failed.
@@ -236,8 +233,8 @@ export default function TutorialPage() {
     }
   }, [packOverlayStage]);
 
-  useRevealStart(
-    packOverlayOpen && minWaitDone && Boolean(packResults),
+  const onPackShaken = useRevealStart(
+    packOverlayOpen && Boolean(packResults),
     packOverlayStage,
     setPackOverlayStage,
   );
@@ -255,11 +252,6 @@ export default function TutorialPage() {
 
     setPackOverlayOpen(true);
     setPackOverlayStage("waiting");
-    setMinWaitDone(false);
-
-    packOverlayTimeoutsRef.current.push(
-      setTimeout(() => setMinWaitDone(true), MIN_PACK_WAIT_MS),
-    );
 
     let data: { opened: boolean; results: OpenResult | null };
     try {
@@ -271,9 +263,6 @@ export default function TutorialPage() {
         }),
       );
     } catch (err) {
-      // A quick failure must not be overwritten by the pending stage timers.
-      packOverlayTimeoutsRef.current.forEach(clearTimeout);
-      packOverlayTimeoutsRef.current = [];
       setPackOverlayStage("error");
       setError(formatApiErrorMessage(err, "Starter pack open failed"));
       setOpeningStarterPack(false);
@@ -368,6 +357,7 @@ export default function TutorialPage() {
         retrying={openingStarterPack}
         onClose={closePackOverlay}
         onAdvance={advancePackOverlay}
+        onPackShaken={onPackShaken}
       />
 
       <div className="flex min-h-full items-center justify-center px-6 py-6 sm:py-10">

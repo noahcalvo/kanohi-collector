@@ -6,7 +6,6 @@ import type { PackOverlayStage } from "../components/PackOpeningModal";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
 import { afterFailedOpen, type PackRequest } from "../lib/packRequest";
-import { MIN_PACK_WAIT_MS } from "../lib/packTiming";
 import { maskImageUrl, preloadImages } from "../lib/preloadImages";
 import { saveChange } from "../lib/savedChanges";
 import { useRevealStart } from "./useRevealStart";
@@ -24,7 +23,6 @@ export function usePackOpening(args: {
   const [packOverlayOpen, setPackOverlayOpen] = useState(false);
   const [packOverlayStage, setPackOverlayStage] =
     useState<PackOverlayStage>("idle");
-  const [minWaitDone, setMinWaitDone] = useState(false);
   const packOverlayTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>(
     []
   );
@@ -41,7 +39,6 @@ export function usePackOpening(args: {
     packOverlayTimeoutsRef.current = [];
     setPackOverlayOpen(false);
     setPackOverlayStage("idle");
-    setMinWaitDone(false);
     // Refresh user data after modal closes to avoid background updates during the reveal
     refreshMe();
     // The pack may have been opened without its answer reaching us.
@@ -60,8 +57,8 @@ export function usePackOpening(args: {
     }
   }, [packOverlayStage]);
 
-  useRevealStart(
-    packOverlayOpen && minWaitDone && Boolean(results),
+  const onPackShaken = useRevealStart(
+    packOverlayOpen && Boolean(results),
     packOverlayStage,
     setPackOverlayStage,
   );
@@ -93,15 +90,10 @@ export function usePackOpening(args: {
 
     setPackOverlayOpen(true);
     setPackOverlayStage("waiting");
-    setMinWaitDone(false);
 
     setOpening(true);
     setPackError(null);
     setResults(null);
-
-    packOverlayTimeoutsRef.current.push(
-      setTimeout(() => setMinWaitDone(true), MIN_PACK_WAIT_MS)
-    );
 
     try {
       const data = await saveChange(() =>
@@ -119,9 +111,6 @@ export function usePackOpening(args: {
       setResults(data);
       refreshStatus();
     } catch (err) {
-      // A quick failure must not be overwritten by the pending stage timers.
-      packOverlayTimeoutsRef.current.forEach(clearTimeout);
-      packOverlayTimeoutsRef.current = [];
       setUnfinished(afterFailedOpen(unfinished, requestId, err));
       setPackError(formatApiErrorMessage(err));
       setPackOverlayStage("error");
@@ -146,5 +135,6 @@ export function usePackOpening(args: {
     openPack,
     closePackOverlay,
     advanceToNextStage,
+    onPackShaken,
   };
 }

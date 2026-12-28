@@ -49,6 +49,7 @@ export function PackOpeningModal(props: {
   onClose: () => void;
   onOpenNextPack?: () => void;
   onAdvance?: () => void;
+  onPackShaken?: () => void;
   currentToaEquipped?: SlotOccupant | null;
   currentTuragaEquipped?: SlotOccupant | null;
 }) {
@@ -67,6 +68,7 @@ export function PackOpeningModal(props: {
     onClose,
     onOpenNextPack,
     onAdvance,
+    onPackShaken,
     currentToaEquipped,
     currentTuragaEquipped,
   } = props;
@@ -228,7 +230,11 @@ export function PackOpeningModal(props: {
       </p>
 
       <div
-        className="flex min-h-full items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        className={
+          "flex min-h-full items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]" +
+          // The reveal's effects reach past the page, which must not make it scroll.
+          (revealed ? " overflow-clip" : "")
+        }
         onMouseDown={(e) => {
           // With the equip popup open, this press is for the popup.
           if (!canClose || scrollerRef.current?.querySelector("[data-equip-popup]")) return;
@@ -272,7 +278,7 @@ export function PackOpeningModal(props: {
           )}
 
           <div className="flex flex-col items-center pb-4">
-            {opening && <OpeningPack lifting={stage === "opening"} />}
+            {opening && <OpeningPack lifting={stage === "opening"} onShaken={onPackShaken} />}
 
             {stage === "error" && (
               <div

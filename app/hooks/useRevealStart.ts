@@ -1,22 +1,34 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import type { PackOverlayStage } from "../components/PackOpeningModal";
-import { PACK_LIFT_MS } from "../lib/packTiming";
+import { PACK_LIFT_MS, PACK_SHAKE_LIMIT_MS } from "../lib/packTiming";
 
-/** Once the masks are here and the pack has had its moment, opens it and shows the first. */
+/**
+ * Opens the pack once the masks are here, then shows the first. Call the result each
+ * time the pack has shaken twice, so it only ever opens between shakes.
+ */
 export function useRevealStart(
   ready: boolean,
   stage: PackOverlayStage,
   setStage: (stage: PackOverlayStage) => void,
-) {
-  useEffect(() => {
-    if (ready && stage === "waiting") setStage("opening");
-  }, [ready, stage, setStage]);
-
+): () => void {
   useEffect(() => {
     if (stage !== "opening") return;
     const timer = setTimeout(() => setStage("revealing_first"), PACK_LIFT_MS);
     return () => clearTimeout(timer);
   }, [stage, setStage]);
+
+  const waiting = ready && stage === "waiting";
+  const open = useCallback(() => {
+    if (waiting) setStage("opening");
+  }, [waiting, setStage]);
+
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(open, PACK_SHAKE_LIMIT_MS);
+    return () => clearTimeout(timer);
+  }, [waiting, open]);
+
+  return open;
 }

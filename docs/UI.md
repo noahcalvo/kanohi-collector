@@ -42,7 +42,13 @@ UI components should appear soft and touch-friendly:
 - Animations should feel gentle and reassuring, never snappy or aggressive.
 - Prefer fade, slide, and scale transitions with easing curves.
 - Avoid fast bounces, elastic motion, or gamey particle effects in the base UI.
-- Opening a pack is the one exception, because it is the moment players collect for: the pack rocks and lifts open, a few soft motes drift up around a new or Mythic mask, and protodermis fills its bar. It stays slow and pale, each effect plays once per mask, and reduced motion gets plain fades.
+- Opening a pack is the one exception, because it is the moment players collect for. The pack shakes twice and then lifts open, and each mask gets effects that grow with rarity (`lib/revealEffects.ts`):
+  - A new Common: its color blooms across the page, with a small burst of pixels.
+  - A new Rare: its dark shape comes first and flashes into color, with a bigger burst.
+  - Any Mythic: the same, with slow rays and the biggest burst.
+  - Any other duplicate: only a faint bloom, while protodermis fills its bar.
+  - A gray, black or white mask borrows the blue-green of protodermis, as its own color wouldn't show.
+  - Each effect plays once, stays behind the mask and the words, and settles to a pale tint. Reduced motion gets plain fades and the tint.
 - The UI should feel like it’s inviting interaction, not demanding attention.
 
 ## Anti Patterns
