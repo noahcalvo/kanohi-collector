@@ -73,18 +73,16 @@ View my mask pixel art in [`art/masks`](art/masks), and every color of it in `pu
 
    ```bash
    cp .env.example .env.local
-   # Add your Clerk auth keys + DATABASE_URL
-   # Gather these from vercel env vars
+   # Add your Clerk auth keys, from the Vercel env vars
+   # Add DATABASE_URL, for a Postgres of your own. The one in Vercel is the live database.
    ```
 
-4. **Generate & migrate DB**
+4. **Create the tables**
 
    ```bash
    yarn prisma:generate
-   yarn prisma:migrate dev
+   npx prisma db push
    ```
-
-   A live database is changed by hand instead: run the new files in `prisma/*.sql` on it before deploying the code that needs them. For the company, that is `prisma/add-company-and-story.sql`. It only adds tables, so the site before it keeps working.
 
 5. **Run dev server**
 
@@ -100,6 +98,17 @@ View my mask pixel art in [`art/masks`](art/masks), and every color of it in `pu
 
 ---
 
+## 🗄️ Changing the database
+
+1. Edit `prisma/schema.prisma`, and add a file `prisma/<what-it-does>.sql` that makes the same change to a database that has players in it. Prefer changes that only add, so the site that's live keeps working in between.
+2. Open a pull request. The `Test` job builds a throwaway database from main's schema, runs the new SQL file on it, and fails if the result doesn't match `schema.prisma`.
+3. Before merging, run the file on the live database: in Vercel, open **Storage**, then the Neon database, then **Open in Neon**. Paste the file into the **SQL Editor** and run it on the production branch.
+4. Merge. Vercel deploys the code that needs it.
+
+Never run `prisma db push`, `prisma migrate dev` or `prisma migrate reset` on the live database, as they can drop data. Vercel gives previews the same `DATABASE_URL` as the live site, so what you do in a preview happens to real players.
+
+---
+
 ## 🧪 Testing
 
 Vitest is configured to cover the critical game mechanics.
@@ -108,7 +117,7 @@ Vitest is configured to cover the critical game mechanics.
 npm test
 ```
 
-`tests/packOverlap.db.test.ts` and `tests/firstVisit.db.test.ts` send requests that overlap and need a real Postgres, so they are skipped unless `TEST_DATABASE_URL` is set. They only accept a database on this computer. Use a throwaway one, as they leave test players behind:
+`tests/packOverlap.db.test.ts` and `tests/firstVisit.db.test.ts` send requests that overlap and need a real Postgres, so they are skipped unless `TEST_DATABASE_URL` is set. The `Test` job runs them on every pull request. To run them yourself, use a throwaway database on this computer, as they leave test players behind:
 
 ```bash
 export TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/kanohi_test
