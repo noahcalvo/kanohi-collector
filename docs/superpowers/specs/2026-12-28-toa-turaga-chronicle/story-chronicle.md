@@ -142,6 +142,45 @@ Each mask has a small story of its own, told in parts as it gets stronger. The p
 
 These use the words from [step 1](story.md), so a scene can be read again. Friends who were there before the story began get to tell theirs for the first time.
 
+## Pictures behind the words
+
+Nobody should have to remember a word to get the line. The [mockups](mockups-chronicle.html) show all of these moving. Each plays once, slowly, as its entry comes into view, and again on a tap. With reduced motion it's a still picture.
+
+| Mask | What it does next to its entries |
+|---|---|
+| Huna | Fades until only its shadow is left |
+| Rau | Strange signs next to it turn into the word "home" |
+| Mahiki | Splits into two, then one again |
+| Komau | Tilts its head, and a small mask copies it a moment later |
+| Ruru | The light goes blue around it, and its eyes shine |
+| Matatu | Lifts a pebble and holds it there |
+| Hau | A ring of light stops a snowball |
+| Kaukau | Sways, with bubbles rising |
+| Miru | Floats up, and its shadow shrinks |
+| Kakama | Gone in a streak, back from the other side |
+| Akaku | A wall slides in front of it, and you see through a round part of it |
+| Pakari | Catches a block of stone and pushes it up |
+
+| Words | Picture |
+|---|---|
+| koli (4 lines) | A koli ball rolls in |
+| Rahi (5 lines) | A big shaggy one with yellow eyes, no particular species |
+| The rusted mask | The same Rahi, wearing it |
+| "unity", "duty" and the third word | A stone with two signs and a worn patch |
+| The island like a face | The island from above, with its eyes closed |
+| Your old mask | Your old mask |
+
+| Region | Sign | Word next to it on Home |
+|---|---|---|
+| Ta-Wahi | Flame | Fire |
+| Ga-Wahi | Wave | Water |
+| Le-Wahi | Leaf | Air |
+| Po-Wahi | Stone | Stone |
+| Ko-Wahi | Snowflake | Ice |
+| Onu-Wahi | Glowing crystal | Earth |
+
+The sign also stands next to "Tahu joined you" and the other arrivals.
+
 ## The crab
 
 One line on Home while a pack waits. The first is for the very first pack. The rest come in turn and then start over, without the first.

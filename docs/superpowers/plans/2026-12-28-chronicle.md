@@ -70,9 +70,9 @@ Tasks 2, 3 and 5 don't wait for Task 1. Tasks 4, 6, 7 and 8 do.
 
 **Files:** Create `docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/mockups-chronicle.html`, `public/crab/crab.png`.
 
-- [ ] Draw three crabs on the heads' 32×32 grid, 256×256 px, in whole 8 px cells: sandy, low, one claw bigger than the other. They're new files; no existing art changes.
-- [ ] Mock up, with the game's real art at 375 and 1280 px: Home with the crab (first pack, a better pack with 3 more waiting), and two layouts of the Chronicle: one floating card per day, and one unbroken page with the dates in the margin. Show each on day one, in month two, and for an existing player with a long "In the time before time". Show the bar at the bottom with four items.
-- [ ] Mock up the pictures, moving: the twelve masks acting out their powers, the small pictures next to their lines, and the six region signs on Home.
+- [x] Draw three crabs on the heads' 32×32 grid, 256×256 px, in whole 8 px cells: sandy, low, one claw bigger than the other. They're new files; no existing art changes.
+- [x] Mock up, with the game's real art at 375 and 1280 px: Home with the crab (first pack, a better pack with 3 more waiting), and two layouts of the Chronicle: one floating card per day, and one unbroken page with the dates in the margin. Show each on day one, in month two, and for an existing player with a long "In the time before time". Show the bar at the bottom with four items.
+- [x] Mock up the pictures, moving: the twelve masks acting out their powers, the small pictures next to their lines, and the six region signs on Home.
 - [ ] **Stop for Noah:** a crab (or their own drawing), a layout, which pictures work, and edits to `story-chronicle.md`. Cut the mockups down to the picks and commit. They're the look for Tasks 6, 7 and 8.
 
 ### Task 2: One draw for every pack
