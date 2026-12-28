@@ -46,7 +46,7 @@ export default async function SettingsPage({
           {isGuest ? "Guest" : "Registered"}
         </div>
         <div className="mb-2">
-          <span className="font-semibold">Account Age:</span>{" "}
+          <span className="font-semibold">Account age:</span>{" "}
           {createdAt ? `${ageDays} days` : "Unknown"}
         </div>
         {isGuest ? (
