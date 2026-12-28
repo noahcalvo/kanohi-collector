@@ -4,11 +4,11 @@ import type { Rarity } from "../../lib/types";
 // `beam` is the light that spills from a torn pack, and `spark` the edge of a sparkle: both rgb().
 export const RARITY_STYLES: Record<
   Rarity,
-  { badge: string; glow: string; beam: string; spark: string }
+  { badge: string; glow: string | null; beam: string; spark: string }
 > = {
   COMMON: {
     badge: "bg-slate-200 text-slate-800",
-    glow: "bg-[radial-gradient(closest-side,rgba(148,163,184,0.5),rgba(148,163,184,0.3)_55%,rgba(148,163,184,0))]",
+    glow: null,
     beam: "255 255 255",
     spark: "148 163 184",
   },

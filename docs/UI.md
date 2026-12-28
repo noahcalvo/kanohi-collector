@@ -44,10 +44,10 @@ UI components should appear soft and touch-friendly:
 - Avoid fast bounces, elastic motion, or gamey particle effects in the base UI.
 - Opening a pack is an exception, because it is the moment players collect for. The player tears the pack, a dark shape rises out of it, and it turns to face them as color fills it from the chin up. A tap skips the dark shape, but never the color. Then they hold the mask: it sways slowly and tilts under a finger. The page around it stays pale.
 - As the color nears the top, light comes on behind the mask in that color, more of it with rarity (`lib/revealEffects.ts`). It plays once, stays behind the mask and the words, and settles to a pale tint:
-  - A new Common: a bloom across the page and a small burst of pixels.
-  - A new Rare: a bigger burst.
+  - A new Common: a small burst of pixels, with no bloom.
+  - A new Rare: a bloom across the page and a bigger burst.
   - Any Mythic: slow rays and the biggest burst.
-  - Any other duplicate: only a faint bloom, while protodermis fills its bar.
+  - A Rare duplicate: only a faint bloom, while protodermis fills its bar. A Common one gets no light.
   - A gray, black or white mask borrows the blue-green of protodermis, as its own color wouldn't show. The bloom only borrows it when the pull unlocks a new color, which plain gray never does.
 - A held mask's finish comes from its color: gray is brushed metal with a soft glint, any other color is glossy plastic with a clear band of light, and Vahi is molten gold that flows. Rarity adds sparkles on the edges: none for Common, now and then for Rare, more often for Mythic. Light only moves a pixel between its color's seven shades, so a lit mask is still pixel art.
 - Equipping a mask is the other exception. It should feel like clicking a plastic part into place: the mask lifts off, presses onto the head, sticks for a beat, then snaps shut and stops dead, with no bounce. It snaps only once the change is saved. If it can't be saved, the mask lowers again.

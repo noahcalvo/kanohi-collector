@@ -11,7 +11,7 @@ describe("revealEffects", () => {
     const rare = revealEffects({ ...unlock, rarity: "RARE" });
     const mythic = revealEffects({ ...unlock, rarity: "MYTHIC", color: "gold" });
 
-    expect(common).toMatchObject({ bloom: "full", rays: false });
+    expect(common).toMatchObject({ bloom: null, rays: false });
     expect(rare).toMatchObject({ bloom: "full", rays: false });
     expect(mythic).toMatchObject({ bloom: "full", rays: true });
     expect(common.pixels).toBeGreaterThan(0);
@@ -19,12 +19,13 @@ describe("revealEffects", () => {
     expect(mythic.pixels).toBeGreaterThan(rare.pixels);
   });
 
-  it.each(["COMMON", "RARE"] as const)("gives a %s duplicate only a faint bloom", (rarity) => {
-    expect(revealEffects({ ...pull, rarity, color: "red" })).toEqual({
+  it("gives a Rare duplicate only a faint bloom, and a Common one nothing", () => {
+    const none = { bloom: null, pixels: 0, rays: false };
+    expect(revealEffects({ ...pull, rarity: "RARE", color: "red" })).toEqual({
+      ...none,
       bloom: "faint",
-      pixels: 0,
-      rays: false,
     });
+    expect(revealEffects({ ...pull, rarity: "COMMON", color: "red" })).toEqual(none);
   });
 
   it.each(["standard", "white", "black"])(
@@ -38,7 +39,7 @@ describe("revealEffects", () => {
   );
 
   it("lends a bloom to a white mask that unlocks its color", () => {
-    expect(revealEffects({ ...unlock, rarity: "COMMON", color: "white" }).bloom).toBe("full");
+    expect(revealEffects({ ...unlock, rarity: "RARE", color: "white" }).bloom).toBe("full");
   });
 
   it("celebrates a Mythic even when it is a duplicate", () => {
@@ -49,9 +50,13 @@ describe("revealEffects", () => {
 });
 
 describe("hasStillGlow", () => {
-  it.each(["COMMON", "RARE"] as const)("needs a new color for a new %s mask", (rarity) => {
-    expect(hasStillGlow({ ...unlock, rarity })).toBe(true);
-    expect(hasStillGlow({ ...pull, rarity, is_new: true })).toBe(false);
+  it("needs a new color for a new Rare", () => {
+    expect(hasStillGlow({ ...unlock, rarity: "RARE" })).toBe(true);
+    expect(hasStillGlow({ ...pull, rarity: "RARE", is_new: true })).toBe(false);
+  });
+
+  it("is never there for a Common", () => {
+    expect(hasStillGlow({ ...unlock, rarity: "COMMON" })).toBe(false);
   });
 
   it("stays off for a duplicate and on for a Mythic", () => {

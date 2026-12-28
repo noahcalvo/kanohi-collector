@@ -5,7 +5,7 @@ import type { DrawResultItem, Rarity } from "./types";
 // What plays behind a mask as its color fills in. RevealEffects.tsx draws it.
 
 export type RevealEffectSet = {
-  /** Faint for a mask the player already had. Null for no bloom at all. */
+  /** Faint for a mask the player already had. Null for no bloom, as for every Common. */
   bloom: "full" | "faint" | null;
   /** Pixels in the burst. */
   pixels: number;
@@ -20,7 +20,9 @@ export function revealEffects(item: Pull): RevealEffectSet {
   const mythic = item.rarity === "MYTHIC";
   const celebrated = item.is_new || mythic;
   // Borrowed light isn't the mask's own, so it only shines for a color just unlocked.
-  const blooms = mythic || !borrowsColor(item.color) || newColorLabel(item) !== null;
+  const blooms =
+    mythic ||
+    (item.rarity === "RARE" && (!borrowsColor(item.color) || newColorLabel(item) !== null));
   return {
     bloom: blooms ? (celebrated ? "full" : "faint") : null,
     pixels: celebrated ? BURST_SIZE[item.rarity] : 0,
@@ -30,7 +32,8 @@ export function revealEffects(item: Pull): RevealEffectSet {
 
 /** Whether a mask's final card has a glow behind the art, in the color of its rarity. */
 export function hasStillGlow(item: Pull): boolean {
-  return item.rarity === "MYTHIC" || (item.is_new && newColorLabel(item) !== null);
+  if (item.rarity === "MYTHIC") return true;
+  return item.rarity === "RARE" && item.is_new && newColorLabel(item) !== null;
 }
 
 // The blue-green of the protodermis bar.

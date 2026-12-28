@@ -10,7 +10,7 @@ import { HeroImage, maskOffset } from "./HeroImage";
 
 // What a revealed mask looks like, on its own stage and on its final card.
 
-/** The art, with a still glow behind a Mythic mask or a new one in a new color. `motion` can put it on a head. */
+/** The art, with a still glow behind a Mythic mask or a new Rare in a new color. `motion` can put it on a head. */
 export function RevealArt({ item, motion }: { item: DrawResultItem; motion?: EquipMotion }) {
   return (
     <div className="relative shrink-0">
