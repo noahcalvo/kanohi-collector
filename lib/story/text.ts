@@ -8,7 +8,7 @@ type Friend = Exclude<CharacterId, "you">;
 export const ARRIVALS: Record<Friend, string> = {
   tahu: `Smoke on the ridge. A figure in red kneels in the ash, turning a mask over in his hands. "I know this," he says. "I don't know why."`,
   gali: `The tide goes out and doesn't come back. A figure in blue stands where the waves were, holding them still with one hand. "Sorry," she says, and lets go. "I was trying to remember something."`,
-  lewa: `Someone laughs above you. A figure in green hangs upside down from a vine, perfectly at ease. "I fell out of the sky," he says. "Best part of my day."`,
+  lewa: `Someone laughs above you. A figure in green hangs upside down from a vine, perfectly at ease. "Long sky-fall, quick-stop," he says. "Best part of my day."`,
   pohatu: `A boulder rolls past, then another. A figure in brown jogs after them, waving. "You're the first one who hasn't run away," he says. "Are you lost too?"`,
   kopaka: `There are footprints in the snow, and they circle you twice. A figure in white steps out from behind the ice. "You're no threat," he decides. It seems to disappoint him.`,
   onua: `The ground hums. A hand pushes up through the soil, then a figure in black, blinking at the light. "Forgive me," he says softly. "It's quieter down there."`,
@@ -23,10 +23,10 @@ export const ARRIVALS: Record<Friend, string> = {
 export const FULL_POWER: Record<Friend, string> = {
   tahu: `You ride a board across the lava as if you've done it a hundred times. Tahu stares. "Who taught you that?"`,
   gali: `"The sea trusts you," says Gali. "So do I."`,
-  lewa: `"Hold on," says Lewa. You don't ask to what.`,
+  lewa: `"Enough ground-walking," says Lewa. "Tight-hold!" You don't ask to what.`,
   pohatu: `Pohatu kicks a boulder to you. You kick it back. He talks about it for days.`,
   kopaka: `Kopaka walks beside you now, not ahead. He doesn't mention it.`,
-  onua: `Onua shows you a tunnel he's shown nobody. It ends at the best view on the island.`,
+  onua: `Onua shows you a tunnel he's shown nobody. He dug it wide enough for two.`,
   vakama: `"I've seen how this ends," says Vakama. "I'd still walk it with you."`,
   nokama: `Nokama reads the wall aloud. The last line is new. It's about you.`,
   matau: `Matau races you to the top of the tree and lets you win. He'll never admit it.`,

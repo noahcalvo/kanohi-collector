@@ -31,7 +31,7 @@ Each ends with "Tahu has joined you.", with their name.
 > The tide goes out and doesn't come back. A figure in blue stands where the waves were, holding them still with one hand. "Sorry," she says, and lets go. "I was trying to remember something."
 
 **Lewa**
-> Someone laughs above you. A figure in green hangs upside down from a vine, perfectly at ease. "I fell out of the sky," he says. "Best part of my day."
+> Someone laughs above you. A figure in green hangs upside down from a vine, perfectly at ease. "Long sky-fall, quick-stop," he says. "Best part of my day."
 
 **Pohatu**
 > A boulder rolls past, then another. A figure in brown jogs after them, waving. "You're the first one who hasn't run away," he says. "Are you lost too?"
@@ -66,10 +66,10 @@ Each ends with "Tahu has joined you.", with their name.
 
 - **Tahu:** You ride a board across the lava as if you've done it a hundred times. Tahu stares. "Who taught you that?"
 - **Gali:** "The sea trusts you," says Gali. "So do I."
-- **Lewa:** "Hold on," says Lewa. You don't ask to what.
+- **Lewa:** "Enough ground-walking," says Lewa. "Tight-hold!" You don't ask to what.
 - **Pohatu:** Pohatu kicks a boulder to you. You kick it back. He talks about it for days.
 - **Kopaka:** Kopaka walks beside you now, not ahead. He doesn't mention it.
-- **Onua:** Onua shows you a tunnel he's shown nobody. It ends at the best view on the island.
+- **Onua:** Onua shows you a tunnel he's shown nobody. He dug it wide enough for two.
 
 **Turaga**
 
