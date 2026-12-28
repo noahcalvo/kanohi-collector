@@ -33,6 +33,7 @@
 - **Gifts have no limit of one per second.** Each opens once anyway, and an existing player may open dozens in a row.
 - **Home shows one card at a time:** a friend's full power first, then the crab.
 - **Better packs look the same as other packs.** The card says what's inside.
+- **Undated entries go under "In the time before time"**, the words the original story opens with, instead of the design's "Before the Chronicle".
 
 ## Review Focus
 
@@ -65,7 +66,7 @@ Tasks 2, 3 and 5 don't wait for Task 1. Tasks 4, 6 and 7 do.
 **Files:** Create `docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/mockups-chronicle.html`, `public/crab/crab.png`.
 
 - [ ] Draw three crabs on the heads' 32×32 grid, 256×256 px, in whole 8 px cells: sandy, low, one claw bigger than the other. They're new files; no existing art changes.
-- [ ] Mock up, with the game's real art at 375 and 1280 px: Home with the crab (first pack, a better pack with 3 more waiting), and two layouts of the Chronicle: one floating card per day, and one unbroken page with the dates in the margin. Show each on day one, in month two, and for an existing player with a long "Before the Chronicle". Show the bar at the bottom with four items.
+- [ ] Mock up, with the game's real art at 375 and 1280 px: Home with the crab (first pack, a better pack with 3 more waiting), and two layouts of the Chronicle: one floating card per day, and one unbroken page with the dates in the margin. Show each on day one, in month two, and for an existing player with a long "In the time before time". Show the bar at the bottom with four items.
 - [ ] **Stop for Noah:** a crab (or their own drawing), a layout, and edits to `story-chronicle.md`. Cut the mockups down to the picks and commit. They're the look for Tasks 6 and 7.
 
 ### Task 2: One draw for every pack
@@ -222,7 +223,7 @@ chroniclerLine(scene: Scene): string | null   // "You're the Chronicler now." if
 useTimeZone(): string // "UTC" on the server and in the first render, then the player's
 ```
 
-- [ ] Write the tests: the page shows the intro, up to three goals under "Not written yet", then the days newest first, then "Before the Chronicle"; the intro changes once Nokama has joined; no entries shows the empty line; goals with a gift say so; with nothing left to reach, "Not written yet" is gone; Nokama's scene and the combined one with her say you're the Chronicler, Tahu's doesn't; your card says "Chronicler" only after her scene. Dates are in `<time>` elements.
+- [ ] Write the tests: the page shows the intro, up to three goals under "Not written yet", then the days newest first, then "In the time before time"; the intro changes once Nokama has joined; no entries shows the empty line; goals with a gift say so; with nothing left to reach, "Not written yet" is gone; Nokama's scene and the combined one with her say you're the Chronicler, Tahu's doesn't; your card says "Chronicler" only after her scene. Dates are in `<time>` elements.
 - [ ] Run `npx vitest run tests/chroniclePage.test.ts tests/storyText.test.ts tests/companyView.test.ts`; expect failures. Implement:
   - The page follows "Adding a page that shows player data" in `docs/CACHE_STRATEGY.md`: its own `loading.tsx`, `requestedAfter`, `useMe`, and placeholders while `outdated`. Nobody signed in goes to `/splash`, as in the Collection.
   - `useTimeZone` uses `useSyncExternalStore`, so the first render matches the server's.
