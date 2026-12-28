@@ -50,8 +50,12 @@ export async function POST(request: Request) {
       typeof err === "object" && err && "statusCode" in err
         ? Number((err as any).statusCode)
         : 400;
+    const extra =
+      typeof err === "object" && err && "extra" in err
+        ? ((err as any).extra as Record<string, unknown>)
+        : undefined;
     const message = err instanceof Error ? err.message : "Unknown error";
     span.error(err, { status: statusCode });
-    return jsonError(message, statusCode, requestId);
+    return jsonError(message, statusCode, requestId, extra);
   }
 }

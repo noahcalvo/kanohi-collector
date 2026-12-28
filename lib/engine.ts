@@ -7,6 +7,7 @@ import {
   DUPLICATE_ESSENCE,
   GLOBAL_SEED_SALT,
   LEVEL_BASE,
+  PACK_NOT_READY,
   PACK_UNITS_PER_PACK,
   PACK_UNIT_SECONDS,
   PITY_THRESHOLD,
@@ -542,7 +543,10 @@ export async function openPackForUser(
     capUnits,
   );
   if (refreshed.fractional_units < PACK_UNITS_PER_PACK) {
-    throw new Error("Pack not ready");
+    throw Object.assign(new Error("Pack not ready"), {
+      statusCode: 400,
+      extra: { code: PACK_NOT_READY },
+    });
   }
 
   const seed = opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}`;
