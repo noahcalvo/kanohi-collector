@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   OPENING_LINE,
@@ -13,6 +12,7 @@ import { isInteractiveTarget } from "../lib/interactiveTarget";
 import { Button } from "./Button";
 import type { SlotOccupant } from "./EquipMaskPopup";
 import { InlineNotice } from "./InlineNotice";
+import { OpeningPack } from "./OpeningPack";
 import { PackRevealCard } from "./PackRevealCard";
 import { PackRevealStage } from "./PackRevealStage";
 
@@ -22,6 +22,7 @@ const PAGE_COLOR = "#f8fafc";
 export type PackOverlayStage =
   | "idle"
   | "waiting"
+  | "opening"
   | "revealing_first"
   | "revealing_second"
   | "revealing_both"
@@ -176,7 +177,7 @@ export function PackOpeningModal(props: {
   const revealIndex =
     stage === "revealing_first" ? 0 : stage === "revealing_second" ? 1 : null;
   const revealed = revealIndex === null ? null : results?.masks[revealIndex] ?? null;
-  const opening = stage === "idle" || stage === "waiting";
+  const opening = stage === "idle" || stage === "waiting" || stage === "opening";
 
   let announcement = "";
   if (open && opening) announcement = OPENING_LINE;
@@ -271,19 +272,7 @@ export function PackOpeningModal(props: {
           )}
 
           <div className="flex flex-col items-center pb-4">
-            {opening && (
-              <div className="flex animate-reveal-fade flex-col items-center">
-                <Image
-                  src="/pack/pack.png"
-                  alt=""
-                  width={256}
-                  height={192}
-                  priority
-                  className="h-auto w-52 drop-shadow-art"
-                />
-                <p className="mt-6 text-slate-600">{OPENING_LINE}</p>
-              </div>
-            )}
+            {opening && <OpeningPack lifting={stage === "opening"} />}
 
             {stage === "error" && (
               <div

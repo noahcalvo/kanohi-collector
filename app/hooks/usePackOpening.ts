@@ -9,6 +9,7 @@ import { afterFailedOpen, type PackRequest } from "../lib/packRequest";
 import { MIN_PACK_WAIT_MS } from "../lib/packTiming";
 import { maskImageUrl, preloadImages } from "../lib/preloadImages";
 import { saveChange } from "../lib/savedChanges";
+import { useRevealStart } from "./useRevealStart";
 
 export function usePackOpening(args: {
   packReady: boolean;
@@ -59,12 +60,11 @@ export function usePackOpening(args: {
     }
   }, [packOverlayStage]);
 
-  // Reveal once the masks are here and the pack has had its moment.
-  useEffect(() => {
-    if (!packOverlayOpen || !minWaitDone || !results) return;
-    if (packOverlayStage !== "waiting") return;
-    setPackOverlayStage("revealing_first");
-  }, [minWaitDone, packOverlayOpen, packOverlayStage, results]);
+  useRevealStart(
+    packOverlayOpen && minWaitDone && Boolean(results),
+    packOverlayStage,
+    setPackOverlayStage,
+  );
 
   useEffect(() => {
     if (packOverlayStage === "revealing_both") {

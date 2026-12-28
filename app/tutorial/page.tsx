@@ -7,6 +7,7 @@ import { InlineNotice } from "@/app/components/InlineNotice";
 import { PackOpeningModal } from "@/app/components/PackOpeningModal";
 import type { PackOverlayStage } from "@/app/components/PackOpeningModal";
 import { useReturnFocus } from "@/app/hooks/useReturnFocus";
+import { useRevealStart } from "@/app/hooks/useRevealStart";
 import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
 import { MIN_PACK_WAIT_MS } from "@/app/lib/packTiming";
@@ -235,12 +236,11 @@ export default function TutorialPage() {
     }
   }, [packOverlayStage]);
 
-  // Reveal once the masks are here and the pack has had its moment.
-  useEffect(() => {
-    if (!packOverlayOpen || !minWaitDone || !packResults) return;
-    if (packOverlayStage !== "waiting") return;
-    setPackOverlayStage("revealing_first");
-  }, [minWaitDone, packOverlayOpen, packOverlayStage, packResults]);
+  useRevealStart(
+    packOverlayOpen && minWaitDone && Boolean(packResults),
+    packOverlayStage,
+    setPackOverlayStage,
+  );
 
   const openStarterPack = useCallback(async () => {
     // Not `packOverlayOpen`: Retry runs this with the dialog open.
