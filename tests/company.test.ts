@@ -122,6 +122,15 @@ describe("power", () => {
     );
   });
 
+  it("looks into packs at the wearer's share, up to half of them", () => {
+    const white = [wears("kopaka", "5", "white")];
+    const gray = [wears("you", "5", "standard")];
+    const akaku = (level: number) => [own("5", ["white"], level)];
+    expect(companyPowers(white, akaku(1)).inspection).toBeCloseTo(0.1);
+    expect(companyPowers(gray, akaku(1)).inspection).toBeCloseTo(0.05);
+    expect(companyPowers([...white, ...gray], akaku(5)).inspection).toBe(0.5);
+  });
+
   it("stops at each power's limit", () => {
     const everyone = (maskId: string) =>
       companyPowers(

@@ -19,6 +19,7 @@ export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
   COLOR_VARIANTS: COLOR_BUFF_CAP,
   PROTODERMIS: 1,
   PACK_STACKING: 10,
+  INSPECTION: 0.5,
 };
 export const PITY_THRESHOLD = 20;
 export const GLOBAL_SEED_SALT = "kanohi-server-salt";

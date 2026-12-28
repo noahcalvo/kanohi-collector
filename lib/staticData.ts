@@ -64,7 +64,7 @@ export const masks: Mask[] = [
     buff_type: "INSPECTION",
     buff_base_value: 0.1,
     max_level: 5,
-    description: "Great Mask of X-Ray Vision. Its power isn't available yet.",
+    description: "Great Mask of X-Ray Vision, showing what some packs hold.",
     original_color: "white",
     origin: "Toa Kopaka",
     maskOffsetY: -10,

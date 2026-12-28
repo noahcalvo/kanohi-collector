@@ -3,6 +3,7 @@ import {
   computeMaskBuffValue,
   formatBuffValue,
   getBuffDescription,
+  hasPower,
   protodermisToNextLevel,
 } from "../lib/clientConstants";
 import {
@@ -12,6 +13,7 @@ import {
   PACK_CD_CAP,
   PACK_LUCK_CAP,
 } from "../lib/constants";
+import { BUFF_LABELS } from "../lib/labels";
 import { masks } from "../lib/staticData";
 
 const maskById = (id: string) => {
@@ -21,25 +23,19 @@ const maskById = (id: string) => {
 };
 
 describe("masks with unbuilt powers", () => {
-  it.each(["INSPECTION", "FRIEND_BONUS"] as const)("%s says it has no power yet", (buff) => {
-    expect(formatBuffValue(buff, 0.5)).toBe("No power yet");
-    expect(formatBuffValue(buff, 0)).toBe("No power yet");
+  it("says it has no power yet", () => {
+    expect(formatBuffValue("FRIEND_BONUS", 0.5)).toBe("No power yet");
+    expect(formatBuffValue("FRIEND_BONUS", 0)).toBe("No power yet");
   });
 
   it("explains what is missing", () => {
-    expect(getBuffDescription("INSPECTION")).toBe(
-      "Pack inspection isn't available yet, so equipping this mask does nothing for now.",
-    );
     expect(getBuffDescription("FRIEND_BONUS")).toBe(
       "Friend bonuses aren't available yet, so equipping this mask does nothing for now.",
     );
   });
 
   it("does not promise the powers in mask descriptions", () => {
-    // Akaku (5) is a starter mask; Vahi (13) is the Mythic friend-bonus mask.
-    expect(maskById("5").description).toBe(
-      "Great Mask of X-Ray Vision. Its power isn't available yet.",
-    );
+    // Vahi (13) is the Mythic friend-bonus mask.
     expect(maskById("13").description).toBe(
       "The Legendary Mask of Time. Its power isn't available yet.",
     );
@@ -47,6 +43,25 @@ describe("masks with unbuilt powers", () => {
 
   it("still formats working powers", () => {
     expect(formatBuffValue("PROTODERMIS", 0.1)).toBe("+10.0% protodermis");
+  });
+});
+
+describe("the Akaku's X-ray", () => {
+  it("says how many packs it sees into, up to the engine's limit", () => {
+    expect(hasPower("INSPECTION")).toBe(true);
+    expect(formatBuffValue("INSPECTION", 0.1)).toBe("Sees into 10% of packs");
+    expect(formatBuffValue("INSPECTION", 0.05)).toBe("Sees into 5% of packs");
+    expect(formatBuffValue("INSPECTION", 0.9)).toBe("Sees into 50% of packs");
+  });
+
+  it("is named and explained", () => {
+    expect(BUFF_LABELS.INSPECTION).toBe("X-ray");
+    expect(getBuffDescription("INSPECTION")).toBe(
+      "Sometimes shows the masks in a pack before you open it, and lets you swap that pack once",
+    );
+    expect(maskById("5").description).toBe(
+      "Great Mask of X-Ray Vision, showing what some packs hold.",
+    );
   });
 });
 

@@ -33,8 +33,8 @@ export function computeMaskBuffValue(
 }
 
 // Buffs whose power is planned but not built yet. They must not promise an effect.
-// todo: implement pack inspection (INSPECTION) and friend bonus (FRIEND_BONUS)
-const UNBUILT_BUFF_TYPES: readonly BuffType[] = ["INSPECTION", "FRIEND_BONUS"];
+// todo: implement friend bonus (FRIEND_BONUS)
+const UNBUILT_BUFF_TYPES: readonly BuffType[] = ["FRIEND_BONUS"];
 
 export function hasPower(buffType: BuffType): boolean {
   return buffType !== "VISUAL" && !UNBUILT_BUFF_TYPES.includes(buffType);
@@ -71,6 +71,8 @@ export function formatBuffValue(
     case "PACK_STACKING":
       // Whole packs are what counts, but two halves in the company make one.
       return `+${Math.min(value, POWER_LIMITS.PACK_STACKING!)} pack storage`;
+    case "INSPECTION":
+      return `Sees into ${(Math.min(value, POWER_LIMITS.INSPECTION!) * 100).toFixed(0)}% of packs`;
     case "VISUAL":
       return "Cosmetic only";
     default:
@@ -87,7 +89,7 @@ export function getBuffDescription(buffType: BuffType): string {
     DISCOVERY: "Increases chance of discovering new masks you don't own",
     VISUAL: "Purely cosmetic - no gameplay buff",
     INSPECTION:
-      "Pack inspection isn't available yet, so equipping this mask does nothing for now.",
+      "Sometimes shows the masks in a pack before you open it, and lets you swap that pack once",
     COLOR_VARIANTS: "Increases chance of unlocking new mask colors",
     FRIEND_BONUS:
       "Friend bonuses aren't available yet, so equipping this mask does nothing for now.",

@@ -20,7 +20,7 @@ export const BUFF_LABELS: Record<BuffType, string> = {
   PROTODERMIS: "Protodermis",
   DISCOVERY: "Discovery",
   COLOR_VARIANTS: "Color variants",
-  INSPECTION: "Inspection",
+  INSPECTION: "X-ray",
   FRIEND_BONUS: "Friend bonus",
   PACK_STACKING: "Pack storage",
   VISUAL: "Cosmetic",
