@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { formatBuffValue, hasPower } from "../../lib/clientConstants";
+import { formatBuffValue } from "../../lib/clientConstants";
 import { character } from "../../lib/company/cast";
 import { wearChoices, type CompanyView, type WearChoice } from "../../lib/company/choices";
 import {
@@ -10,6 +10,7 @@ import {
   colorTakenLine,
   limitLine,
   nowWearing,
+  shareLabel,
 } from "../../lib/labels";
 import { masks as maskDefs } from "../../lib/staticData";
 import { usePopup } from "../hooks/usePopup";
@@ -39,11 +40,9 @@ export function WearPower({ choice }: { choice: WearChoice }) {
       <span className="block text-[13px] font-semibold text-emerald-700">
         {formatBuffValue(def.buff_type, choice.value)}
       </span>
-      {hasPower(def.buff_type) && (
-        <span className="block text-xs text-slate-500">
-          {choice.share === 1 ? "Full power" : "Half power"}
-        </span>
-      )}
+      <span className="block text-xs text-slate-500">
+        {shareLabel(def.buff_type, choice.share)}
+      </span>
     </>
   );
 }

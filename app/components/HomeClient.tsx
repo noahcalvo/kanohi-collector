@@ -6,6 +6,7 @@ import HomeLoading from "../(home)/loading";
 import { unmet } from "../../lib/company/choices";
 import type { MePayload, StatusPayload } from "../../lib/types";
 import { buttonClasses } from "../components/Button";
+import { Company } from "../components/Company";
 import { InlineNotice } from "../components/InlineNotice";
 import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy } from "../components/PackOpeningModalLazy";
@@ -189,6 +190,14 @@ export function HomeClient({
           onCountdownReady={refreshStatus}
           canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
           onOpen={openPack}
+        />
+
+        <Company
+          view={view}
+          onWear={wear}
+          wearing={wearing}
+          error={wearError}
+          onDismissError={clearWearError}
         />
 
         {isGuest && (

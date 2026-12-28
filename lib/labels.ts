@@ -1,8 +1,10 @@
+import { hasPower } from "./clientConstants";
 import { character } from "./company/cast";
 import type { Known } from "./company/choices";
+import { fullPowerAt } from "./company/rules";
 import { masks } from "./staticData";
 import type { TutorialStep } from "./tutorial/constants";
-import type { BuffType, Rarity, Worn } from "./types";
+import type { BuffType, CharacterId, Rarity, Worn } from "./types";
 
 // Player-facing names for stored values. The stored values never change.
 
@@ -64,6 +66,41 @@ export function colorTakenLine(by: Known, color: string): string {
   return by === "someone"
     ? `Someone is already wearing the ${colorName(color)} one.`
     : `${character(by).name} is wearing the ${colorName(color)} one.`;
+}
+
+const ELEMENTS: Record<string, string> = {
+  "Ta-Wahi": "Fire",
+  "Ga-Wahi": "Water",
+  "Le-Wahi": "Air",
+  "Po-Wahi": "Stone",
+  "Ko-Wahi": "Ice",
+  "Onu-Wahi": "Earth",
+};
+
+/** "Toa of Fire, Ta-Wahi". You have no title. */
+export function titleOf(id: CharacterId): string | null {
+  const { kind, region } = character(id);
+  if (kind === "you" || region === null) return null;
+  return `${kind === "toa" ? "Toa" : "Turaga"} of ${ELEMENTS[region]}, ${region}`;
+}
+
+/** How far someone is from giving their full power. Nothing here says there's more after it. */
+export function favorLine(id: CharacterId, favor: number): string | null {
+  const { kind, color } = character(id);
+  const goal = fullPowerAt(id);
+  if (goal === null || color === null) return null;
+  if (favor >= goal) return "Full power";
+  return `${colorLabel(color)} ${kind === "toa" ? "Rares" : "Commons"} ${favor} of ${goal}`;
+}
+
+/** How much of its power someone gets out of a mask. Null for a mask that has none. */
+export function shareLabel(buff: BuffType, share: 1 | 0.5): string | null {
+  if (!hasPower(buff)) return null;
+  return share === 1 ? "Full power" : "Half power";
+}
+
+export function someoneIn(region: string): string {
+  return `Someone is out there in ${region}.`;
 }
 
 export const YOURS_TURNS_GRAY = "You'll wear yours in gray.";

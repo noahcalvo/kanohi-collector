@@ -4,9 +4,11 @@ import {
   BUFF_LABELS,
   colorLabel,
   colorTakenLine,
+  favorLine,
   limitLine,
   listNames,
   nowWearing,
+  titleOf,
   RARITY_LABELS,
   TUTORIAL_STEP_LABELS,
   wornByLine,
@@ -70,5 +72,19 @@ describe("player-facing labels", () => {
     expect(nowWearing({ mask_id: "3", color: "red" }, "1")).toBe("Wearing Miru now");
     expect(nowWearing({ mask_id: "1", color: "standard" }, "1")).toBe("Wearing the gray one now");
     expect(nowWearing(null, "1")).toBe("In your old mask now");
+  });
+
+  it("titles everyone but you by their element and region", () => {
+    expect(titleOf("onua")).toBe("Toa of Earth, Onu-Wahi");
+    expect(titleOf("nokama")).toBe("Turaga of Water, Ga-Wahi");
+    expect(titleOf("you")).toBeNull();
+  });
+
+  it("counts favor in the character's color", () => {
+    expect(favorLine("tahu", 2)).toBe("Red Rares 2 of 3");
+    expect(favorLine("nuju", 5)).toBe("Light gray Commons 5 of 6");
+    expect(favorLine("tahu", 3)).toBe("Full power");
+    expect(favorLine("tahu", 6)).toBe("Full power");
+    expect(favorLine("you", 0)).toBeNull();
   });
 });

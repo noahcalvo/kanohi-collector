@@ -20,6 +20,18 @@ const EYE_SHAPE: CSSProperties = {
   WebkitMaskPosition: "center",
 };
 
+/** Cuts an element to the shape of the Toa's head. */
+export const headShapeStyle: CSSProperties = {
+  maskImage: "url(/head/base.png)",
+  maskSize: "contain",
+  maskRepeat: "no-repeat",
+  maskPosition: "center",
+  WebkitMaskImage: "url(/head/base.png)",
+  WebkitMaskSize: "contain",
+  WebkitMaskRepeat: "no-repeat",
+  WebkitMaskPosition: "center",
+};
+
 // The picture has the Toa's eye stalk above the eyes, as a row of studs.
 const EYES_ONLY: CSSProperties = { clipPath: "inset(20% 0 0 0)" };
 

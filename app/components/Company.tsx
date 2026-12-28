@@ -1,0 +1,147 @@
+"use client";
+
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { CAST, character } from "../../lib/company/cast";
+import type { CompanyView } from "../../lib/company/choices";
+import { colorLabel, listNames, maskName, someoneIn } from "../../lib/labels";
+import type { CharacterId, CollectionMask, CompanyMember } from "../../lib/types";
+import type { WearHandler, Wearing } from "../hooks/useWear";
+import {
+  VILLAGE,
+  VILLAGES,
+  VILLAGE_HEADS,
+  VILLAGE_LINE,
+  VILLAGE_NAME,
+  YOU_BOX,
+} from "../lib/companyLayout";
+import { powerOf } from "../lib/companyPower";
+import { restoreFocus } from "../lib/returnFocus";
+import { CharacterHead } from "./CharacterHead";
+import { CharacterView } from "./CharacterView";
+import { headShapeStyle } from "./Head";
+
+const REGIONS = CAST.filter((c) => c.kind === "toa").map((c) => c.region!);
+const PRESS =
+  "transition duration-300 ease-out hover:scale-[1.03] active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 motion-reduce:transform-none";
+
+export interface CompanyProps {
+  view: CompanyView<CollectionMask>;
+  onWear: WearHandler;
+  wearing: Wearing;
+  /** Why the last change of masks wasn't saved. */
+  error: string | null;
+  onDismissError: () => void;
+}
+
+/** You, and the six villages with whoever has joined you from each. */
+export function Company(props: CompanyProps) {
+  const { view } = props;
+  const [open, setOpen] = useState<CharacterId | null>(null);
+  // The village whose shape in the mist was tapped last.
+  const [noticed, setNoticed] = useState<string | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    return () => restoreFocus(openerRef.current, null, document);
+  }, [open]);
+
+  const met = view.company.filter((member) => !view.unmet.includes(member.character));
+  const you = met.find((member) => member.character === "you")!;
+  const show = (id: CharacterId) => (event: MouseEvent<HTMLElement>) => {
+    openerRef.current = event.currentTarget;
+    setOpen(id);
+  };
+
+  return (
+    <section aria-label="Your company">
+      <div className={YOU_BOX}>
+        <button
+          type="button"
+          aria-label={memberLabel(you, view)}
+          onClick={show("you")}
+          className={`rounded-3xl ${PRESS}`}
+        >
+          <CharacterHead character="you" worn={you.worn} size="xl" />
+        </button>
+        <div className="mt-2 font-semibold leading-6">You</div>
+        <div className="text-sm text-slate-600">{yourLine(you, view)}</div>
+      </div>
+
+      <ul className={VILLAGES}>
+        {REGIONS.map((region) => {
+          const people = CAST.filter((c) => c.region === region).map((c) =>
+            met.find((member) => member.character === c.id),
+          );
+          const names = people.filter(isMember).map((member) => member.character);
+          return (
+            <li key={region} className={`${VILLAGE} ${names.length > 0 ? "bg-white/70" : "bg-white/40"}`}>
+              <h3 className={VILLAGE_NAME}>{region}</h3>
+              <div className={VILLAGE_HEADS}>
+                {people.map((member, index) =>
+                  member ? (
+                    <button
+                      key={index}
+                      type="button"
+                      aria-label={memberLabel(member, view)}
+                      onClick={show(member.character)}
+                      className={`rounded-2xl ${PRESS}`}
+                    >
+                      <CharacterHead character={member.character} worn={member.worn} size="fill" />
+                    </button>
+                  ) : (
+                    <button
+                      key={index}
+                      type="button"
+                      aria-label={someoneIn(region)}
+                      onClick={() => setNoticed(region)}
+                      className={`rounded-2xl ${PRESS}`}
+                    >
+                      <ShapeInTheMist />
+                    </button>
+                  ),
+                )}
+              </div>
+              <p role="status" className={`${VILLAGE_LINE} text-slate-500`}>
+                {noticed === region && names.length < people.length
+                  ? someoneIn(region)
+                  : listNames(names) || "Someone is out there"}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+
+      {open && <CharacterView {...props} character={open} onClose={() => setOpen(null)} />}
+    </section>
+  );
+}
+
+/** Someone you haven't met. It's the same shape for everyone, so it can't say who. */
+function ShapeInTheMist() {
+  return (
+    <span className="relative block aspect-square w-full">
+      <span
+        className="absolute inset-[6%] bg-gradient-to-b from-slate-300 via-slate-200 to-transparent opacity-80 blur-[1.5px]"
+        style={headShapeStyle}
+      />
+      <span className="absolute inset-x-[-10%] bottom-0 h-3/5 bg-[radial-gradient(closest-side,rgb(255_255_255/0.9),transparent)]" />
+    </span>
+  );
+}
+
+function memberLabel({ character: id, worn }: CompanyMember, view: CompanyView): string {
+  const { name } = character(id);
+  if (!worn) return `${name}, in your old mask`;
+  const { value, share } = powerOf(id, worn, view.masks);
+  return `${name}, wearing ${maskName(worn.mask_id)}, ${(share ?? value).toLowerCase()}`;
+}
+
+function yourLine({ worn }: CompanyMember, view: CompanyView): string {
+  if (!worn) return "Your old mask · No power";
+  const { value } = powerOf("you", worn, view.masks);
+  return `${colorLabel(worn.color)} ${maskName(worn.mask_id)} · ${value}`;
+}
+
+function isMember(member: CompanyMember | undefined): member is CompanyMember {
+  return member !== undefined;
+}

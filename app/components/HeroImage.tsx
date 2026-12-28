@@ -12,6 +12,7 @@ const SIZES = {
   sm: "w-20 h-20 md:w-24 md:h-24",
   md: "w-28 h-28 md:w-32 md:h-32",
   lg: "w-32 h-32",
+  xl: "h-36 w-36",
   /** As wide as the box it's in. */
   fill: "w-full aspect-square",
 };

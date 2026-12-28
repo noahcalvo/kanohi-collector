@@ -55,9 +55,9 @@ function draw(box: HTMLElement, pose: EquipPose) {
 /**
  * Plays a mask being put on, on the picture that takes `motion`. The snap comes only
  * once `save` says the server has it. With `stays` the head is kept until `leave`,
- * otherwise it goes after a moment.
+ * otherwise it goes after a moment. `onHead` is for a picture that always has a head.
  */
-export function useEquipMotion({ stays }: { stays: boolean }) {
+export function useEquipMotion({ stays, onHead = false }: { stays: boolean; onHead?: boolean }) {
   const calm = usePrefersReducedMotion();
   const boxRef = useRef<HTMLDivElement>(null);
   const [run, setRun] = useState<EquipRun | null>(null);
@@ -73,7 +73,7 @@ export function useEquipMotion({ stays }: { stays: boolean }) {
         startedAt,
         answer: null,
         leaveAt: null,
-        wasOn: last !== null && isOnHead(last, startedAt),
+        wasOn: onHead || (last !== null && isOnHead(last, startedAt)),
         calm,
       }));
       setWaiting(true);
@@ -88,7 +88,7 @@ export function useEquipMotion({ stays }: { stays: boolean }) {
       if (!saved) setWaiting(false);
       return saved;
     },
-    [calm, stays],
+    [calm, onHead, stays],
   );
 
   /** The mask isn't equipped any more. Does nothing before it's on. */
