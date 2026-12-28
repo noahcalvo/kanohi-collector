@@ -2,9 +2,10 @@
 
 import { useId } from "react";
 import { RARITY_LABELS } from "../../../lib/labels";
-import type { CollectionMask, EquipSlot, Rarity } from "../../../lib/types";
+import type { CollectionMask, Rarity } from "../../../lib/types";
 import type { SlotOccupant } from "../../components/EquipMaskPopup";
 import { CollectionMaskCard } from "../../components/MaskCards";
+import type { EquipHandler } from "../../hooks/useEquipMask";
 import { Chevron } from "./Chevron";
 
 export function GenerationSection({
@@ -30,12 +31,7 @@ export function GenerationSection({
   totalMasksByGenRarity: Map<number, Map<Rarity, number>>;
   rarityOrder: Rarity[];
   maskNameById: Map<string, string>;
-  onEquip: (
-    maskId: string,
-    slot: EquipSlot,
-    color?: string,
-    transparent?: boolean,
-  ) => void;
+  onEquip: EquipHandler;
   equipping: string | null;
   onChangeColor: (maskId: string, color: string) => void;
   changing: string | null;

@@ -1,0 +1,94 @@
+import { existsSync, readFileSync } from "node:fs";
+import { PNG } from "pngjs";
+import { describe, expect, it } from "vitest";
+import { MASK_COLORS, MASK_SHADES, maskColorSlug } from "../lib/colors";
+import { masks } from "../lib/staticData";
+import { bakeAll, readDepth, readTones, renderMask, toRelief, type Grid } from "../scripts/maskArt";
+
+function png(rows: (number | null)[][], { alpha = 255 } = {}): Buffer {
+  const image = new PNG({ width: rows[0].length, height: rows.length });
+  rows.flat().forEach((gray, i) =>
+    image.data.set(gray === null ? [0, 0, 0, 0] : [gray, gray, gray, alpha], i * 4),
+  );
+  return PNG.sync.write(image);
+}
+
+const grid = (rows: (number | null)[][]): Grid => ({
+  width: rows[0].length,
+  height: rows.length,
+  cells: rows.flat(),
+});
+
+const pixelAt = (image: PNG, x: number, y: number) => {
+  const at = (y * image.width + x) * 4;
+  return image.data.subarray(at, at + 4);
+};
+
+/** Decoded pixels for a picture, so another zlib version can't fail the test. */
+function samePixels(a: Buffer, b: Buffer): boolean {
+  const [left, right] = [PNG.sync.read(a), PNG.sync.read(b)];
+  return left.width === right.width && left.data.equals(right.data);
+}
+
+describe("reading the drawings", () => {
+  it("reads tones, depths and empty pixels", () => {
+    expect(readTones(png([[0, 184, null, 255]]), "7-tone.png").cells).toEqual([0, 4, null, 6]);
+    expect(readDepth(png([[0, 7, null, 238]]), "7-depth.png").cells).toEqual([0, 1, null, 34]);
+  });
+
+  it("names the file and pixel when a gray isn't one of the seven tones", () => {
+    expect(() => readTones(png([[0, 50]]), "7-tone.png")).toThrow(/7-tone\.png.*x 1.*y 0.*50/);
+  });
+
+  it("names the file and pixel when a depth is between two steps", () => {
+    expect(() => readDepth(png([[7, 9]]), "7-depth.png")).toThrow(/7-depth\.png.*x 1.*y 0.*9/);
+  });
+
+  it("refuses half-transparent pixels", () => {
+    expect(() => readTones(png([[0]], { alpha: 128 }), "7-tone.png")).toThrow(/transparent/);
+  });
+
+  it("refuses tone and depth drawings that cover different pixels", () => {
+    expect(() => toRelief(grid([[4, 4]]), grid([[3, null]]), "7")).toThrow(/x 1.*y 0/);
+    expect(() => toRelief(grid([[4, 4]]), grid([[3]]), "7")).toThrow(/size/);
+  });
+});
+
+describe("making the pictures", () => {
+  it("paints each tone in its shade, 8 times larger, and leaves holes empty", () => {
+    const out = PNG.sync.read(renderMask(grid([[4, null]]), MASK_SHADES.red));
+    expect([out.width, out.height]).toEqual([16, 8]);
+    expect(`#${pixelAt(out, 7, 7).toString("hex", 0, 3)}`).toBe(MASK_SHADES.red[4]);
+    expect(pixelAt(out, 8, 0)[3]).toBe(0);
+  });
+
+  it("writes a relief as one row of text per row of pixels", () => {
+    expect(toRelief(grid([[4, null], [0, 6]]), grid([[34, null], [0, 9]]), "7")).toEqual({
+      width: 2,
+      height: 2,
+      tones: ["4.", "06"],
+      depth: ["y.", "09"],
+    });
+  });
+});
+
+describe("the masks' art", () => {
+  const files = bakeAll("art/masks");
+
+  it.each(masks)("$name has a picture in every color, and a relief", (mask) => {
+    for (const color of MASK_COLORS)
+      expect(files.has(`${mask.mask_id}/${maskColorSlug(color)}.png`)).toBe(true);
+    expect(files.has(`${mask.mask_id}/relief.json`)).toBe(true);
+  });
+
+  it("matches what is in public/masks (if not, run: yarn masks:bake)", () => {
+    for (const [path, data] of Array.from(files)) {
+      const saved = `public/masks/${path}`;
+      expect(existsSync(saved), `${saved} is missing`).toBe(true);
+      const same = path.endsWith(".png")
+        ? samePixels(readFileSync(saved), data)
+        : readFileSync(saved, "utf8") === data.toString();
+      expect(same, `${saved} is out of date`).toBe(true);
+    }
+  });
+});

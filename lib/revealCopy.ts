@@ -4,6 +4,12 @@ import type { DrawResultItem } from "./types";
 // The words on a revealed mask.
 
 export const OPENING_LINE = "Opening your pack…";
+export const TEAR_LINE = "Swipe across the pack to tear it open";
+export const TEAR_BUTTON = "Open for me";
+export const GUESS_LINE = "Which mask is it?";
+
+/** For screen readers, which take swipes for themselves. */
+export const TEAR_ANNOUNCEMENT = `Your pack is ready. ${TEAR_LINE}, or press ${TEAR_BUTTON}.`;
 
 /** Null unless this pull unlocked a color. Gray comes with every mask. */
 export function newColorLabel(item: DrawResultItem): string | null {

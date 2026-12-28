@@ -1,7 +1,9 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { SLOT_LABELS, equipChoiceLabel } from "../../lib/labels";
 import type { EquipSlot, DrawResultItem } from "../../lib/types";
+import { preloadImages } from "../lib/preloadImages";
 import { Button } from "./Button";
+import { HEAD_IMAGES } from "./Head";
 import { HeroImage } from "./HeroImage";
 
 /** The mask a slot holds now, as the popup draws it. */
@@ -72,6 +74,11 @@ export default function EquipMaskPopup({
     return () => document.removeEventListener("keydown", handleEscape);
   }, [onClose]);
 
+  // The head may be needed the moment a slot is picked.
+  useEffect(() => {
+    void preloadImages(HEAD_IMAGES);
+  }, []);
+
   // The popup can be wider than its card, which may sit in a sideways row.
   useEffect(() => {
     popupRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -125,7 +132,7 @@ export default function EquipMaskPopup({
                 size="sm"
                 color={currentToaEquipped.color}
                 transparent={currentToaEquipped.transparent}
-                maskOffsetY={(currentToaEquipped.offsetY ?? 0) / 2}
+                maskOffsetY={currentToaEquipped.offsetY}
                 showBaseHead={true}
               />
             ) : (
@@ -165,7 +172,7 @@ export default function EquipMaskPopup({
                 size="sm"
                 color={currentTuragaEquipped.color}
                 transparent={currentTuragaEquipped.transparent}
-                maskOffsetY={(currentTuragaEquipped.offsetY ?? 0) / 2}
+                maskOffsetY={currentTuragaEquipped.offsetY}
                 showBaseHead={true}
               />
             ) : (

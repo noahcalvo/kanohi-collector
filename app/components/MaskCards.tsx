@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import {
   getBuffDescription,
   computeMaskBuffValue,
@@ -8,8 +9,10 @@ import {
 import { colorToHex } from "../../lib/colors";
 import { BUFF_LABELS, SLOT_LABELS, colorLabel, slotLine } from "../../lib/labels";
 import { colorToSendOnEquip, selectableColors } from "../../lib/maskColors";
-import type { BuffType, EquipSlot, Rarity } from "../../lib/types";
+import type { BuffType, Rarity } from "../../lib/types";
 import type { CollectionMask, DrawResultItem, PublicUserMask } from "../../lib/types";
+import type { EquipHandler } from "../hooks/useEquipMask";
+import { useEquipMotion } from "../hooks/useEquipMotion";
 import { useEquipPopup } from "../hooks/useEquipPopup";
 import { useTapGuard } from "../hooks/useTapGuard";
 import { ArtCard } from "./ArtCard";
@@ -172,12 +175,7 @@ export function CollectionMaskCard({
 }: {
   mask: CollectionMask;
   selectedColor?: string;
-  onEquip: (
-    maskId: string,
-    slot: EquipSlot,
-    color?: string,
-    transparent?: boolean
-  ) => void;
+  onEquip: EquipHandler;
   equipping: string | null;
   onChangeColor?: (maskId: string, color: string) => void;
   changing?: string | null;
@@ -185,12 +183,17 @@ export function CollectionMaskCard({
   currentTuragaEquipped?: SlotOccupant | null;
 }) {
   const equipTapGuard = useTapGuard();
-  const busy = Boolean(equipping) || Boolean(changing);
+  const { motion, play, playing, waiting } = useEquipMotion({ stays: false });
+  const busy = Boolean(equipping) || Boolean(changing) || waiting;
   const equipPopup = useEquipPopup(busy);
-  const equipped = mask.equipped_slot !== "NONE";
+  // The new slot can arrive before the mask has snapped on. The card says so only then.
+  const settledSlotRef = useRef(mask.equipped_slot);
+  if (!waiting) settledSlotRef.current = mask.equipped_slot;
+  const shownSlot = settledSlotRef.current;
+  const equipped = shownSlot !== "NONE";
   const equipLabel = equipped ? "Change or unequip" : "Equip mask";
   // `equipping` is "<maskId>-<slot>"; only this card reports progress.
-  const equippingThis = equipping?.startsWith(`${mask.mask_id}-`) ?? false;
+  const equippingThis = waiting || (equipping?.startsWith(`${mask.mask_id}-`) ?? false);
   const progressLabel = equipping?.endsWith("-NONE") ? "Unequipping…" : "Equipping…";
 
   const displayColor =
@@ -203,13 +206,20 @@ export function CollectionMaskCard({
     mask.equipped_slot
   );
 
+  // Taking a mask off has no motion.
+  const equip: EquipHandler = async (maskId, slot, ...rest) => {
+    if (slot === "NONE") return onEquip(maskId, slot, ...rest);
+    return play(() => onEquip(maskId, slot, ...rest));
+  };
+
   return (
     <ArtCard
       label={mask.name}
+      holdClosed={playing}
       badge={
         equipped ? (
           <div className="absolute right-4 top-4 text-[11px] font-semibold text-emerald-700 border border-emerald-200/70 bg-emerald-50/80 px-2 py-0.5 rounded-full">
-            {SLOT_LABELS[mask.equipped_slot]}
+            {SLOT_LABELS[shownSlot]}
           </div>
         ) : null
       }
@@ -254,6 +264,7 @@ export function CollectionMaskCard({
           color={displayColor}
           transparent={mask.transparent}
           maskOffsetY={mask.offsetY}
+          motion={motion}
         />
       </div>
       <div className="text-center text-base font-semibold text-slate-900">{mask.name}</div>
@@ -306,7 +317,7 @@ export function CollectionMaskCard({
             }
             equipping={equipping}
             disabled={Boolean(changing)}
-            onEquip={onEquip}
+            onEquip={equip}
             onClose={equipPopup.close}
             triggerRef={equipPopup.triggerRef}
             currentToaEquipped={currentToaEquipped}

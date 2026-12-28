@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MASK_COLORS, colorToHex } from "../lib/colors";
 import { burstPixels, revealColors, revealEffects } from "../lib/revealEffects";
 
 describe("revealEffects", () => {
@@ -7,9 +8,9 @@ describe("revealEffects", () => {
     const rare = revealEffects({ rarity: "RARE", is_new: true });
     const mythic = revealEffects({ rarity: "MYTHIC", is_new: true });
 
-    expect(common).toMatchObject({ faint: false, silhouette: false, rays: false });
-    expect(rare).toMatchObject({ faint: false, silhouette: true, rays: false });
-    expect(mythic).toMatchObject({ faint: false, silhouette: true, rays: true });
+    expect(common).toMatchObject({ faint: false, rays: false });
+    expect(rare).toMatchObject({ faint: false, rays: false });
+    expect(mythic).toMatchObject({ faint: false, rays: true });
     expect(common.pixels).toBeGreaterThan(0);
     expect(rare.pixels).toBeGreaterThan(common.pixels);
     expect(mythic.pixels).toBeGreaterThan(rare.pixels);
@@ -19,7 +20,6 @@ describe("revealEffects", () => {
     expect(revealEffects({ rarity, is_new: false })).toEqual({
       faint: true,
       pixels: 0,
-      silhouette: false,
       rays: false,
     });
   });
@@ -33,8 +33,8 @@ describe("revealEffects", () => {
 
 describe("revealColors", () => {
   it("uses the mask's own color", () => {
-    expect(revealColors("red").bloom).toBe("#ff0000");
-    expect(revealColors("gold").pixels).toContain("#b8860b");
+    expect(revealColors("red").pixels).toContain(colorToHex("red"));
+    expect(revealColors("gold").pixels).toContain(colorToHex("gold"));
   });
 
   // Faded over the pale page, a dark color only looks dirty.
@@ -50,9 +50,14 @@ describe("revealColors", () => {
     (color) => {
       const { bloom } = revealColors(color);
       expect(bloom).toBe(revealColors("standard").bloom);
-      expect(bloom).not.toBe("#a3a3a3");
+      expect(bloom).not.toBe(colorToHex("standard"));
     },
   );
+
+  it("lends it to no other color", () => {
+    const own = MASK_COLORS.filter((color) => revealColors(color).pixels[0] === colorToHex(color));
+    expect(own).toHaveLength(MASK_COLORS.length - 5);
+  });
 
   it("gives the pixels several shades", () => {
     expect(new Set(revealColors("blue").pixels).size).toBe(4);

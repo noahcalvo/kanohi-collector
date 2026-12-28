@@ -1,0 +1,457 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { beforeGain } from "../../lib/levelGain";
+import { packLight } from "../../lib/maskFinish";
+import { GUESS_LINE, OPENING_LINE, TEAR_BUTTON, TEAR_LINE, protodermisGain } from "../../lib/revealCopy";
+import { revealEffects } from "../../lib/revealEffects";
+import type { DrawResultItem } from "../../lib/types";
+import { isInteractiveTarget } from "../lib/interactiveTarget";
+import {
+  isSkippable,
+  isStrayClick,
+  stageMs,
+  type PackReveal,
+  type Press,
+} from "../lib/packReveal";
+import { RARITY_STYLES } from "../lib/rarityStyles";
+import { DARK_SHAPE, MASK_SHARE } from "../lib/relief/view";
+import { createRevealAnimator, type RevealAnimator } from "../lib/revealAnimator";
+import { FLASH_FROM } from "../lib/revealMotion";
+import { Button } from "./Button";
+import { ColoredMask, maskShapeStyle } from "./ColoredMask";
+import { NewBadges, RarityPill } from "./PackRevealParts";
+import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
+import { RevealEffects } from "./RevealEffects";
+
+/** A finger that has moved further than this is dragging, not tapping. */
+const TAP_PX = 10;
+
+// The parts below start as the closed pack. After that revealAnimator.ts moves them, so what
+// it sets must stay the same here from one render to the next.
+const HIDDEN: CSSProperties = { opacity: 0 };
+const INVISIBLE: CSSProperties = { visibility: "hidden", inset: `${((1 - MASK_SHARE) / 2) * 100}%` };
+const CENTERED: CSSProperties = { transform: "translate(-50%, -50%)" };
+
+// The same shadow as drop-shadow-art, whose blurs count double here.
+const PACK_SHADOW: CSSProperties = {
+  boxShadow: "0 10px 36px rgb(15 23 42 / 0.16), 0 4px 12px rgb(15 23 42 / 0.1)",
+};
+const BEAM: CSSProperties = {
+  opacity: 0,
+  filter: "blur(7px)",
+  background:
+    "linear-gradient(to top, rgb(var(--beam)), rgb(var(--beam) / 0.55) 40%, rgb(var(--beam) / 0))",
+};
+const SLIT: CSSProperties = {
+  opacity: 0,
+  filter: "blur(3px)",
+  background: "linear-gradient(rgb(var(--beam) / 0.9), #fff 45%, rgb(var(--beam) / 0.9))",
+  boxShadow: "0 0 26px 8px rgb(var(--beam))",
+};
+const SHADE: CSSProperties = {
+  opacity: 0,
+  background: "radial-gradient(closest-side, rgb(15 23 42 / 0.26), rgb(15 23 42 / 0))",
+};
+/** A plus with a filled middle, in 3 pixel squares. */
+const SPARKLE: CSSProperties = {
+  opacity: 0,
+  background: [
+    "linear-gradient(#fff, #fff) 6px 0 / 3px 15px no-repeat",
+    "linear-gradient(#fff, #fff) 0 6px / 15px 3px no-repeat",
+    "linear-gradient(#fff, #fff) 3px 3px / 9px 9px no-repeat",
+  ].join(", "),
+  filter: "drop-shadow(0 0 5px rgb(var(--spark)))",
+};
+
+/** Opening a pack, from its first rock to the last mask in the player's hand. */
+export function PackRevealScene({
+  reveal,
+  masks,
+  calm,
+  onTorn,
+  onSkip,
+  onAdvance,
+}: {
+  reveal: PackReveal;
+  masks: DrawResultItem[];
+  calm: boolean;
+  onTorn: () => void;
+  onSkip: () => void;
+  onAdvance: () => void;
+}) {
+  const { stage, index, rarities } = reveal;
+  const item = masks[index];
+  const shown = stage === "shown" && Boolean(item);
+
+  // Whose light is behind the mask. The last one's fades out as the next mask comes.
+  const lit = stage === "turn" || stage === "shown" ? index : stage === "rise" ? index - 1 : -1;
+  const litItem = masks[lit];
+  const colorMs = stageMs({ ...reveal, stage: "turn", index: lit }) ?? 0;
+
+  const boxRef = useRef<HTMLDivElement>(null);
+  const animatorRef = useRef<RevealAnimator | null>(null);
+  const [tearing, setTearing] = useState(false);
+
+  const openPack = () => {
+    if (stage !== "sealed" || tearing) return;
+    setTearing(true);
+    animatorRef.current?.openPack();
+  };
+
+  const stageAt = useRef(0);
+  const riseAt = useRef(0);
+  useLayoutEffect(() => {
+    stageAt.current = performance.now();
+    if (stage === "rise") riseAt.current = stageAt.current;
+  }, [reveal, stage]);
+
+  // For listeners that outlive a render.
+  const latest = useRef({ stage, onTorn, onSkip, onAdvance, openPack });
+  useLayoutEffect(() => {
+    latest.current = { stage, onTorn, onSkip, onAdvance, openPack };
+  });
+
+  useEffect(() => {
+    if (!boxRef.current) return;
+    const animator = createRevealAnimator(boxRef.current, () => latest.current.onTorn());
+    animatorRef.current = animator;
+    return () => animator.dispose();
+  }, []);
+
+  useEffect(() => {
+    animatorRef.current?.show(reveal, masks, calm);
+  }, [reveal, masks, calm]);
+
+  // A tap anywhere skips the dark shape, and Space, Enter and the arrows work wherever focus is.
+  const pressRef = useRef<Press | null>(null);
+  useEffect(() => {
+    let start = { x: 0, y: 0 };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      pressRef.current = { downAt: performance.now(), upAt: null };
+      start = { x: e.clientX, y: e.clientY };
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      const press = pressRef.current;
+      if (!e.isPrimary || !press || press.upAt !== null) return;
+      press.upAt = performance.now();
+      const tapped = Math.hypot(e.clientX - start.x, e.clientY - start.y) < TAP_PX;
+      // Not the swipe that tore the pack, nor the press on Continue that brought up this mask.
+      const began = press.downAt >= riseAt.current;
+      if (tapped && began && isSkippable(latest.current.stage)) latest.current.onSkip();
+    };
+    const onPointerCancel = () => {
+      pressRef.current = null;
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const now = latest.current;
+
+      if (now.stage === "shown" && e.key.startsWith("Arrow")) {
+        // On a screen too short for the dialog, up and down are for scrolling.
+        const scroller = boxRef.current?.closest('[role="dialog"]');
+        const scrolls = scroller ? scroller.scrollHeight > scroller.clientHeight : false;
+        const upOrDown = e.key === "ArrowUp" || e.key === "ArrowDown";
+        const onMask = e.target instanceof Element && e.target.matches('[data-part="mask"]');
+        if (upOrDown && scrolls && !onMask) return;
+        if (animatorRef.current?.nudgeMask(e.key)) e.preventDefault();
+        return;
+      }
+
+      if (e.key !== " " && e.key !== "Enter") return;
+      // A focused button does its own work.
+      if (isInteractiveTarget(e.target)) return;
+      e.preventDefault();
+      // Held down, a key must not run through the whole reveal.
+      if (e.repeat) return;
+      if (now.stage === "sealed") now.openPack();
+      else if (isSkippable(now.stage)) now.onSkip();
+      else if (now.stage === "shown" && !isStrayClick(null, stageAt.current, performance.now())) {
+        now.onAdvance();
+      }
+    };
+
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("pointerup", onPointerUp, true);
+    window.addEventListener("pointercancel", onPointerCancel, true);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("pointerup", onPointerUp, true);
+      window.removeEventListener("pointercancel", onPointerCancel, true);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
+  const swipe = useDrag({
+    enabled: stage === "sealed" && !tearing,
+    onStart: () => animatorRef.current?.grabPack(),
+    // Torn all the way across: no need to let go.
+    onMove: (dx) => {
+      if (animatorRef.current?.pullPack(dx)) openPack();
+    },
+    onEnd: () => {
+      if (animatorRef.current?.releasePack()) openPack();
+    },
+  });
+
+  const tilt = useDrag({
+    enabled: shown,
+    onStart: () => animatorRef.current?.grabMask(),
+    onMove: (dx, dy) => animatorRef.current?.dragMask(dx, dy),
+    onEnd: () => animatorRef.current?.releaseMask(),
+  });
+
+  const colors = {
+    "--beam": RARITY_STYLES[packLight(rarities)].beam,
+    "--spark": RARITY_STYLES[item?.rarity ?? "COMMON"].spark,
+  } as CSSProperties;
+
+  return (
+    // Isolated, so the effects go behind the mask and the words but not behind the page.
+    <div className="isolate flex w-full flex-col items-center">
+      <div
+        ref={boxRef}
+        className="relative aspect-square w-[min(88vw,400px,56dvh)] shrink-0 select-none"
+        style={colors}
+      >
+        {litItem && (
+          <RevealEffects
+            key={lit}
+            color={litItem.color}
+            effects={revealEffects(litItem)}
+            // With the band of light, so they don't give the color away.
+            delayMs={calm ? 0 : FLASH_FROM * colorMs}
+            leaving={stage === "rise"}
+          />
+        )}
+        <div
+          data-part="shade"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[18%] -bottom-[5%] h-[9%]"
+          style={SHADE}
+        />
+
+        <div
+          data-part="mask"
+          {...tilt.handlers}
+          role={shown ? "img" : undefined}
+          aria-hidden={!shown}
+          aria-label={shown ? `${item.name}. Drag, or use the arrow keys, to tilt it.` : undefined}
+          tabIndex={shown ? 0 : undefined}
+          className={
+            "absolute inset-0 rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 " +
+            (shown ? `touch-none ${tilt.held ? "cursor-grabbing" : "cursor-grab"}` : "")
+          }
+          style={HIDDEN}
+        >
+          {/* Stand-ins, for when the relief can't be drawn. A pack can hold the same mask twice. */}
+          {masks.map((m, i) => (
+            <div
+              key={i}
+              data-part="still"
+              className="pointer-events-none absolute [image-rendering:pixelated]"
+              style={INVISIBLE}
+            >
+              <div
+                className="absolute inset-0"
+                style={{ ...maskShapeStyle(m.mask_id, m.color), background: DARK_SHAPE }}
+              />
+              <ColoredMask
+                maskId={m.mask_id}
+                color={m.color}
+                transparent={m.transparent}
+                className="h-full w-full"
+                alt=""
+                priority
+              />
+            </div>
+          ))}
+        </div>
+
+        {[0, 1, 2, 3].map((i) => (
+          <div
+            key={i}
+            data-part="sparkle"
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 h-[15px] w-[15px]"
+            style={SPARKLE}
+          />
+        ))}
+
+        <div
+          data-part="pack"
+          {...swipe.handlers}
+          aria-hidden="true"
+          className={
+            // Swipes may start a thumb's width outside the pack.
+            "absolute left-1/2 top-1/2 aspect-[4/3] w-[66%] touch-pan-y before:absolute before:-inset-11 before:content-[''] " +
+            (stage === "sealed"
+              ? swipe.held
+                ? "cursor-grabbing"
+                : "cursor-grab"
+              : "pointer-events-none")
+          }
+          style={CENTERED}
+        >
+          <div className="absolute inset-0 animate-reveal-fade">
+            <div
+              data-part="rock"
+              className="pointer-events-none absolute inset-0 animate-pack-rock [image-rendering:pixelated] motion-reduce:animate-none"
+            >
+              {/* Not a drop-shadow on the pack: Safari would cut off the light that leaves it. */}
+              <div className="absolute inset-0 top-[15%]" style={PACK_SHADOW} />
+              <div data-part="beam" className="absolute inset-x-0 bottom-[79%] h-[120%]" style={BEAM} />
+              <Image
+                src="/pack/pack-bottom.png"
+                alt=""
+                width={256}
+                height={192}
+                priority
+                draggable={false}
+                className="absolute inset-x-0 top-0 h-auto w-full"
+              />
+              <div data-part="slit" className="absolute inset-x-0 top-[15%] h-[12%]" style={SLIT} />
+              {/* The top twice: the part still on the pack, and the part that has come away. */}
+              {["top-kept", "top-torn"].map((name) => (
+                <Image
+                  key={name}
+                  data-part={name}
+                  src="/pack/pack-top.png"
+                  alt=""
+                  width={256}
+                  height={40}
+                  priority
+                  draggable={false}
+                  className="absolute inset-x-0 top-0 h-auto w-full"
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* One height for every stage, so the pack and mask never jump. */}
+      <div className="mt-4 flex min-h-52 w-full max-w-md flex-col items-center text-center">
+        {stage === "waiting" && <p className="text-slate-600">{OPENING_LINE}</p>}
+        {stage === "sealed" && (
+          <h2
+            className={`animate-reveal-fade text-xl font-semibold tracking-tight text-slate-900 ${tearing ? "invisible" : ""}`}
+          >
+            {TEAR_LINE}
+          </h2>
+        )}
+        {isSkippable(stage) && (
+          <p
+            // The same line through the rise and the guess, from when the mask is out of the pack.
+            key={`guess-${index}`}
+            className="animate-reveal-fade text-xl text-slate-500"
+            style={{ animationDelay: `${0.4 * (stageMs({ ...reveal, stage: "rise" }) ?? 0)}ms` }}
+          >
+            {GUESS_LINE}
+          </p>
+        )}
+        {shown && <MaskFacts key={index} item={item} />}
+
+        <div className="mt-auto pt-4">
+          {stage === "sealed" && (
+            <Button
+              variant="secondary"
+              size="lg"
+              busy={tearing}
+              // Kept while it tears, so the focus on it isn't lost.
+              className={`min-w-48 ${tearing ? "opacity-0" : ""}`}
+              onClick={openPack}
+            >
+              {TEAR_BUTTON}
+            </Button>
+          )}
+          {shown && (
+            <Button
+              size="lg"
+              className="min-w-48"
+              onClick={() => {
+                if (isStrayClick(pressRef.current, stageAt.current, performance.now())) return;
+                onAdvance();
+              }}
+            >
+              Continue
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MaskFacts({ item }: { item: DrawResultItem }) {
+  const before = beforeGain(item);
+
+  return (
+    <div className="flex w-full animate-reveal-fade flex-col items-center gap-2.5">
+      <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{item.name}</h2>
+      <RarityPill rarity={item.rarity} />
+      <NewBadges item={item} />
+      {before && (
+        <div className="w-full max-w-64">
+          {/* As of this pull: a second one of the same mask carries on from here. */}
+          <ProtodermisProgressBar
+            name={item.name}
+            level={item.level_after}
+            protodermis={item.essence_remaining}
+            rarity={item.rarity}
+            gain={protodermisGain(item)}
+            leveledUp={item.level_after > item.level_before}
+            from={before}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Follows one finger, or the mouse, from where it went down. */
+function useDrag({
+  enabled,
+  onStart,
+  onMove,
+  onEnd,
+}: {
+  enabled: boolean;
+  onStart: () => void;
+  onMove: (dx: number, dy: number) => void;
+  onEnd: () => void;
+}) {
+  const [held, setHeld] = useState(false);
+  const grab = useRef<{ id: number; x: number; y: number } | null>(null);
+
+  const end = (e: React.PointerEvent) => {
+    if (grab.current?.id !== e.pointerId) return;
+    grab.current = null;
+    setHeld(false);
+    if (enabled) onEnd();
+  };
+
+  return {
+    held: held && enabled,
+    handlers: {
+      onPointerDown: (e: React.PointerEvent) => {
+        if (!enabled || grab.current || e.button !== 0) return;
+        grab.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setHeld(true);
+        onStart();
+      },
+      onPointerMove: (e: React.PointerEvent) => {
+        if (!enabled || grab.current?.id !== e.pointerId) return;
+        onMove(e.clientX - grab.current.x, e.clientY - grab.current.y);
+      },
+      onPointerUp: end,
+      onPointerCancel: end,
+    },
+  };
+}

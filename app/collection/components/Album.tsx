@@ -11,7 +11,7 @@ import { RARITY_STYLES } from "../../lib/rarityStyles";
 const ART_SIZE = "aspect-square w-full max-w-[5rem]";
 
 function FoundSlot({ mask }: { mask: CollectionMask }) {
-  const maskReady = useMaskReady(mask.mask_id);
+  const maskReady = useMaskReady(mask.mask_id, mask.equipped_color);
   // Every mask can be gray, so only the colours that had to be unlocked get a dot.
   const colors = selectableColors(mask).filter((color) => color !== "standard");
   return (

@@ -1,14 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import type { OpenResult } from "../../lib/types";
-import type { PackOverlayStage } from "../components/PackOpeningModal";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
 import { afterFailedOpen, type PackRequest } from "../lib/packRequest";
+import { canClose } from "../lib/packReveal";
 import { maskImageUrl, preloadImages } from "../lib/preloadImages";
 import { saveChange } from "../lib/savedChanges";
-import { useRevealStart } from "./useRevealStart";
+import { usePackReveal } from "./usePackReveal";
 
 export function usePackOpening(args: {
   packReady: boolean;
@@ -18,65 +18,24 @@ export function usePackOpening(args: {
   const { packReady, refreshStatus, refreshMe } = args;
 
   const [opening, setOpening] = useState(false);
-  const [results, setResults] = useState<OpenResult | null>(null);
-
-  const [packOverlayOpen, setPackOverlayOpen] = useState(false);
-  const [packOverlayStage, setPackOverlayStage] =
-    useState<PackOverlayStage>("idle");
-  const packOverlayTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>(
-    []
-  );
+  const { reveal, begin, ready, fail, close, dialog, isOpen } = usePackReveal();
+  const { stage } = reveal;
 
   const [packError, setPackError] = useState<string | null>(null);
   // Outlives the dialog, so opening again after a lost answer shows that same pack.
   const [unfinished, setUnfinished] = useState<PackRequest | null>(null);
 
   const closePackOverlay = useCallback(() => {
-    const canClose =
-      packOverlayStage === "done" || packOverlayStage === "error";
-    if (!canClose) return;
-    packOverlayTimeoutsRef.current.forEach(clearTimeout);
-    packOverlayTimeoutsRef.current = [];
-    setPackOverlayOpen(false);
-    setPackOverlayStage("idle");
+    if (!canClose(stage)) return;
+    close();
     // Refresh user data after modal closes to avoid background updates during the reveal
     refreshMe();
     // The pack may have been opened without its answer reaching us.
-    if (packOverlayStage === "error") refreshStatus();
-  }, [packOverlayStage, refreshMe, refreshStatus]);
+    if (stage === "error") refreshStatus();
+  }, [close, stage, refreshMe, refreshStatus]);
 
   const clearPackError = useCallback(() => {
     setPackError(null);
-  }, []);
-
-  const advanceToNextStage = useCallback(() => {
-    if (packOverlayStage === "revealing_first") {
-      setPackOverlayStage("revealing_second");
-    } else if (packOverlayStage === "revealing_second") {
-      setPackOverlayStage("revealing_both");
-    }
-  }, [packOverlayStage]);
-
-  const onPackShaken = useRevealStart(
-    packOverlayOpen && Boolean(results),
-    packOverlayStage,
-    setPackOverlayStage,
-  );
-
-  useEffect(() => {
-    if (packOverlayStage === "revealing_both") {
-      const timeout = setTimeout(() => {
-        setPackOverlayStage("done");
-      }, 300);
-      packOverlayTimeoutsRef.current.push(timeout);
-    }
-  }, [packOverlayStage]);
-
-  useEffect(() => {
-    return () => {
-      packOverlayTimeoutsRef.current.forEach(clearTimeout);
-      packOverlayTimeoutsRef.current = [];
-    };
   }, []);
 
   const openPack = useCallback(async () => {
@@ -84,16 +43,9 @@ export function usePackOpening(args: {
     if ((!packReady && !unfinished) || opening) return;
     const requestId = unfinished?.id ?? crypto.randomUUID();
 
-    // Reset overlay + timers.
-    packOverlayTimeoutsRef.current.forEach(clearTimeout);
-    packOverlayTimeoutsRef.current = [];
-
-    setPackOverlayOpen(true);
-    setPackOverlayStage("waiting");
-
+    begin();
     setOpening(true);
     setPackError(null);
-    setResults(null);
 
     try {
       const data = await saveChange(() =>
@@ -106,26 +58,27 @@ export function usePackOpening(args: {
           }),
         }),
       );
-      await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id)));
+      await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id, m.color)));
       setUnfinished(null);
-      setResults(data);
+      ready(data);
       refreshStatus();
     } catch (err) {
       setUnfinished(afterFailedOpen(unfinished, requestId, err));
       setPackError(formatApiErrorMessage(err));
-      setPackOverlayStage("error");
+      fail();
     } finally {
       setOpening(false);
     }
     // Don't refresh user data yet - wait until modal closes to avoid background updates
-  }, [opening, packReady, refreshStatus, unfinished]);
+  }, [begin, fail, opening, packReady, ready, refreshStatus, unfinished]);
 
   return {
     opening,
-    results,
 
-    packOverlayOpen,
-    packOverlayStage,
+    packOverlayOpen: isOpen,
+    packOverlayStage: stage,
+    /** For the dialog that shows the reveal. */
+    packDialog: dialog,
 
     packError,
     clearPackError,
@@ -134,7 +87,5 @@ export function usePackOpening(args: {
 
     openPack,
     closePackOverlay,
-    advanceToNextStage,
-    onPackShaken,
   };
 }

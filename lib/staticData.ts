@@ -172,6 +172,7 @@ export const masks: Mask[] = [
     description: "The Legendary Mask of Time. Its power isn't available yet.",
     original_color: "gold",
     origin: "Toa Metru Vakama",
+    maskOffsetY: -4,
   },
 ];
 

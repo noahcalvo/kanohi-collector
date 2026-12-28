@@ -17,7 +17,13 @@ const never = () => new Promise<void>(() => {});
 
 describe("maskImageUrl", () => {
   it("points at the mask art in public/masks", () => {
-    expect(maskImageUrl("12")).toBe("/masks/12.png");
+    expect(maskImageUrl("12", "light gray")).toBe("/masks/12/light-gray.png");
+    expect(maskImageUrl("12", "red")).toBe("/masks/12/red.png");
+  });
+
+  it("falls back to the gray picture", () => {
+    expect(maskImageUrl("12")).toBe("/masks/12/standard.png");
+    expect(maskImageUrl("12", "#ff0000")).toBe("/masks/12/standard.png");
   });
 });
 

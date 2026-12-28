@@ -5,7 +5,7 @@ import Link from "next/link";
 import { memo, useCallback, useMemo, useRef } from "react";
 import HomeLoading from "../(home)/loading";
 import { SLOT_LABELS, slotLine } from "../../lib/labels";
-import type { EquipSlot, MePayload, StatusPayload } from "../../lib/types";
+import type { MePayload, StatusPayload } from "../../lib/types";
 import { ArtCard } from "../components/ArtCard";
 import { buttonClasses } from "../components/Button";
 import { InlineNotice } from "../components/InlineNotice";
@@ -14,7 +14,7 @@ import { NakedHead } from "../components/NakedHead";
 import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy } from "../components/PackOpeningModalLazy";
 import { useColorPicker } from "../hooks/useColorPicker";
-import { useEquipMask } from "../hooks/useEquipMask";
+import { useEquipMask, type EquipHandler } from "../hooks/useEquipMask";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
 import { useStatus } from "../hooks/useStatus";
@@ -50,7 +50,7 @@ const EmptySlotCard = memo(({ slot }: { slot: "TOA" | "TURAGA" }) => (
   >
     <div className="text-[11px] text-slate-500 tracking-wide">{slotLine(slot)}</div>
     <div className="mt-4 flex items-center justify-center">
-      <NakedHead size="md" eyeColor="#FF0000" />
+      <NakedHead />
     </div>
     <div className="mt-3 px-2">
       <div className="h-[28px]"></div>
@@ -94,10 +94,10 @@ export function HomeClient({
 
   const {
     opening,
-    results,
 
     packOverlayOpen,
     packOverlayStage,
+    packDialog,
 
     packError,
     clearPackError,
@@ -105,8 +105,6 @@ export function HomeClient({
 
     openPack: openPackInternal,
     closePackOverlay,
-    advanceToNextStage,
-    onPackShaken,
   } = usePackOpening({
     packReady: Boolean(currentStatus?.pack_ready),
     refreshStatus,
@@ -149,14 +147,9 @@ export function HomeClient({
   const packsToOpen = Math.max(packsAvailable, packLost ? 1 : 0);
   const earningPaused = Boolean(currentStatus?.earning_paused);
 
-  const equipAndClear = useCallback(async (
-    maskId: string,
-    slot: EquipSlot,
-    color?: string,
-    transparent?: boolean,
-  ) => {
+  const equipAndClear = useCallback<EquipHandler>(async (...args) => {
     clearEquipError();
-    await equip(maskId, slot, color, transparent);
+    return equip(...args);
   }, [clearEquipError, equip]);
 
   const changeColorAndClear = useCallback(async (maskId: string, color: string) => {
@@ -230,9 +223,7 @@ export function HomeClient({
     <div className="">
       <PackOpeningModalLazy
         returnFocusFallbackRef={packAreaRef}
-        open={packOverlayOpen}
-        stage={packOverlayStage}
-        results={results}
+        {...packDialog}
         packsRemaining={packOverlayStage === "done" ? packsAvailable : 0}
         errorMessage={packError}
         actionErrorMessage={modalActionError}
@@ -247,8 +238,6 @@ export function HomeClient({
         onOpenNextPack={() => {
           openPack();
         }}
-        onAdvance={advanceToNextStage}
-        onPackShaken={onPackShaken}
         currentToaEquipped={
           equippedToa
             ? {

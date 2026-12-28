@@ -1,7 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import { protodermisGain } from "../../lib/revealCopy";
-import type { DrawResultItem, EquipSlot } from "../../lib/types";
+import type { DrawResultItem } from "../../lib/types";
+import type { EquipHandler } from "../hooks/useEquipMask";
+import { useEquipMotion } from "../hooks/useEquipMotion";
 import { useEquipPopup } from "../hooks/useEquipPopup";
 import { useTapGuard } from "../hooks/useTapGuard";
 import { Button } from "./Button";
@@ -16,30 +19,38 @@ export function PackRevealCard(props: {
   delayMs?: number;
   /** Another card has an equip button: keep its space so the levels line up. */
   alignWithEquip?: boolean;
-  onEquip?: (
-    maskId: string,
-    slot: EquipSlot,
-    color?: string,
-    transparent?: boolean
-  ) => void;
+  onEquip?: EquipHandler;
   equipping?: string | null;
   currentToaEquipped?: SlotOccupant | null;
   currentTuragaEquipped?: SlotOccupant | null;
 }) {
-  const { item, delayMs = 0, onEquip, equipping } = props;
-  const equipPopup = useEquipPopup(Boolean(equipping));
+  const { item, delayMs = 0, onEquip, equipping, currentToaEquipped, currentTuragaEquipped } = props;
+  const { motion, play, leave, waiting } = useEquipMotion({ stays: true });
+  const busy = Boolean(equipping) || waiting;
+  const equipPopup = useEquipPopup(busy);
   const equipTapGuard = useTapGuard();
+
+  const toa = currentToaEquipped?.maskId;
+  const turaga = currentTuragaEquipped?.maskId;
+  const equipped = toa === item.mask_id || turaga === item.mask_id;
+  const equippingThis = waiting || (equipping?.startsWith(`${item.mask_id}-`) ?? false);
+
+  // The mask stays on the head until another one takes its slot. Checked when the slots
+  // change, not when `equipped` does: it's still false between the snap and the refresh.
+  useEffect(() => {
+    if (toa !== item.mask_id && turaga !== item.mask_id) leave();
+  }, [toa, turaga, item.mask_id, leave]);
 
   return (
     <div
       className={
-        "relative flex animate-reveal-in flex-col items-center gap-3 rounded-3xl bg-white/80 p-5 text-center shadow-float motion-reduce:animate-reveal-fade" +
+        "relative flex animate-reveal-in flex-col items-center gap-3 rounded-3xl bg-white/80 p-5 pt-8 text-center shadow-float motion-reduce:animate-reveal-fade" +
         // The fade makes each card its own layer; lift this one so its popup clears the next.
         (equipPopup.open ? " z-popover" : "")
       }
       style={{ animationDelay: `${delayMs}ms` }}
     >
-      <RevealArt item={item} className="h-32 w-32" />
+      <RevealArt item={item} motion={motion} />
       <h3 className="text-lg font-semibold tracking-tight text-slate-900">{item.name}</h3>
       <RarityPill rarity={item.rarity} />
       <NewBadges item={item} />
@@ -56,6 +67,10 @@ export function PackRevealCard(props: {
 
         {onEquip && item.is_new ? (
           <div className="relative">
+            {/* The head and eyes say it on screen. */}
+            <p className="sr-only" role="status">
+              {equipped && !waiting ? `${item.name} equipped.` : ""}
+            </p>
             <Button
               ref={equipPopup.triggerRef}
               variant="secondary"
@@ -66,20 +81,20 @@ export function PackRevealCard(props: {
               onPointerDown={equipTapGuard.onPointerDown}
               onPointerMove={equipTapGuard.onPointerMove}
               onPointerCancel={equipTapGuard.onPointerCancel}
-              disabled={Boolean(equipping)}
+              disabled={busy}
             >
-              {equipping ? "Equipping…" : "Equip mask"}
+              {equippingThis ? "Equipping…" : equipped ? "Change slot" : "Equip mask"}
             </Button>
 
             {equipPopup.open && (
               <EquipMaskPopup
                 item={item}
                 equipping={equipping}
-                onEquip={onEquip}
+                onEquip={(...args) => play(() => onEquip(...args))}
                 onClose={equipPopup.close}
                 triggerRef={equipPopup.triggerRef}
-                currentToaEquipped={props.currentToaEquipped}
-                currentTuragaEquipped={props.currentTuragaEquipped}
+                currentToaEquipped={currentToaEquipped}
+                currentTuragaEquipped={currentTuragaEquipped}
                 above
               />
             )}

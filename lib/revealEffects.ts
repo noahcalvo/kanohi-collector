@@ -1,15 +1,13 @@
 import { brightenHex, colorToHex, isGrayish, mixHex } from "./colors";
 import type { DrawResultItem, Rarity } from "./types";
 
-// What plays behind a mask as it is revealed. RevealEffects.tsx draws it.
+// What plays behind a mask as its color fills in. RevealEffects.tsx draws it.
 
 export type RevealEffectSet = {
   /** A paler bloom, for a mask the player already had. */
   faint: boolean;
   /** Pixels in the burst. */
   pixels: number;
-  /** Shows the mask's dark shape first, then its color. */
-  silhouette: boolean;
   rays: boolean;
 };
 
@@ -20,11 +18,10 @@ export function revealEffects({
   is_new,
 }: Pick<DrawResultItem, "rarity" | "is_new">): RevealEffectSet {
   const mythic = rarity === "MYTHIC";
-  if (!is_new && !mythic) return { faint: true, pixels: 0, silhouette: false, rays: false };
+  if (!is_new && !mythic) return { faint: true, pixels: 0, rays: false };
   return {
     faint: false,
     pixels: BURST_SIZE[rarity],
-    silhouette: rarity !== "COMMON",
     rays: mythic,
   };
 }

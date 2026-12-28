@@ -4,10 +4,9 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/app/components/Button";
 import { InlineNotice } from "@/app/components/InlineNotice";
-import { PackOpeningModal } from "@/app/components/PackOpeningModal";
-import type { PackOverlayStage } from "@/app/components/PackOpeningModal";
-import { useReturnFocus } from "@/app/hooks/useReturnFocus";
-import { useRevealStart } from "@/app/hooks/useRevealStart";
+import { PackOpeningModalLazy } from "@/app/components/PackOpeningModalLazy";
+import { usePackReveal } from "@/app/hooks/usePackReveal";
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
 import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
@@ -50,15 +49,7 @@ export default function TutorialPage() {
   const router = useRouter();
 
   const [leavingToHome, setLeavingToHome] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => setPrefersReducedMotion(mql.matches);
-    onChange();
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -66,18 +57,19 @@ export default function TutorialPage() {
   const [screenBusy, setScreenBusy] = useState(false);
   const [openingStarterPack, setOpeningStarterPack] = useState(false);
 
-  // Pack opening overlay (reusing existing modal)
-  const [packOverlayOpen, setPackOverlayOpen] = useState(false);
-  const [packOverlayStage, setPackOverlayStage] =
-    useState<PackOverlayStage>("idle");
-  const [packResults, setPackResults] = useState<OpenResult | null>(null);
-  const packOverlayTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>(
-    [],
-  );
+  // The same reveal as on Home.
+  const {
+    isOpen: packOverlayOpen,
+    dialog: packDialog,
+    begin: beginReveal,
+    ready: revealPack,
+    fail: failReveal,
+    close: closeReveal,
+    reset: resetReveal,
+  } = usePackReveal();
 
   // Takes focus if the button that opened the pack is gone when it closes.
   const contentRef = useRef<HTMLDivElement>(null);
-  useReturnFocus(packOverlayOpen, contentRef);
 
   const effectiveStep = progress?.effective_step ?? "INTRO_BIONICLE";
   const isGuest = Boolean(progress?.is_guest);
@@ -206,52 +198,12 @@ export default function TutorialPage() {
     [refreshAfterWrite],
   );
 
-  const resetPackOverlay = useCallback(() => {
-    packOverlayTimeoutsRef.current.forEach(clearTimeout);
-    packOverlayTimeoutsRef.current = [];
-    setPackOverlayOpen(false);
-    setPackOverlayStage("idle");
-  }, []);
-
-  // The player can only close once the reveal is over or has failed.
-  const closePackOverlay = useCallback(() => {
-    const canClose = packOverlayStage === "done" || packOverlayStage === "error";
-    if (canClose) resetPackOverlay();
-  }, [packOverlayStage, resetPackOverlay]);
-
-  const advancePackOverlay = useCallback(() => {
-    if (packOverlayStage === "revealing_first")
-      setPackOverlayStage("revealing_second");
-    else if (packOverlayStage === "revealing_second")
-      setPackOverlayStage("revealing_both");
-  }, [packOverlayStage]);
-
-  useEffect(() => {
-    if (packOverlayStage === "revealing_both") {
-      const t = setTimeout(() => setPackOverlayStage("done"), 300);
-      packOverlayTimeoutsRef.current.push(t);
-    }
-  }, [packOverlayStage]);
-
-  const onPackShaken = useRevealStart(
-    packOverlayOpen && Boolean(packResults),
-    packOverlayStage,
-    setPackOverlayStage,
-  );
-
   const openStarterPack = useCallback(async () => {
     // Not `packOverlayOpen`: Retry runs this with the dialog open.
     if (openingStarterPack) return;
     setError(null);
     setOpeningStarterPack(true);
-
-    // Reset overlay.
-    packOverlayTimeoutsRef.current.forEach(clearTimeout);
-    packOverlayTimeoutsRef.current = [];
-    setPackResults(null);
-
-    setPackOverlayOpen(true);
-    setPackOverlayStage("waiting");
+    beginReveal();
 
     let data: { opened: boolean; results: OpenResult | null };
     try {
@@ -263,25 +215,33 @@ export default function TutorialPage() {
         }),
       );
     } catch (err) {
-      setPackOverlayStage("error");
+      failReveal();
       setError(formatApiErrorMessage(err, "Starter pack open failed"));
       setOpeningStarterPack(false);
       return;
     }
     if (!data.opened || !data.results) {
       // Review mode: nothing to show.
-      resetPackOverlay();
+      resetReveal();
       setOpeningStarterPack(false);
       await advance();
       return;
     }
     await preloadImages(
-      data.results.masks.map((m) => maskImageUrl(m.mask_id)),
+      data.results.masks.map((m) => maskImageUrl(m.mask_id, m.color)),
     );
-    setPackResults(data.results);
+    revealPack(data.results);
     await refreshAfterWrite();
     setOpeningStarterPack(false);
-  }, [advance, openingStarterPack, refreshAfterWrite, resetPackOverlay]);
+  }, [
+    advance,
+    beginReveal,
+    failReveal,
+    openingStarterPack,
+    refreshAfterWrite,
+    resetReveal,
+    revealPack,
+  ]);
 
   // While the starter pack is unopened, as far as we know, a failure can only be the
   // pack's. Asking for it again also shows one that was opened without us hearing back.
@@ -348,16 +308,13 @@ export default function TutorialPage() {
         }
       />
 
-      <PackOpeningModal
-        open={packOverlayOpen}
-        stage={packOverlayStage}
-        results={packResults}
+      <PackOpeningModalLazy
+        {...packDialog}
+        returnFocusFallbackRef={contentRef}
         errorMessage={error}
         onRetry={openStarterPack}
         retrying={openingStarterPack}
-        onClose={closePackOverlay}
-        onAdvance={advancePackOverlay}
-        onPackShaken={onPackShaken}
+        onClose={closeReveal}
       />
 
       <div className="flex min-h-full items-center justify-center px-6 py-6 sm:py-10">

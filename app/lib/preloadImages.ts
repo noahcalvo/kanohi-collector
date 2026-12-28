@@ -1,5 +1,8 @@
-export function maskImageUrl(maskId: string): string {
-  return `/masks/${maskId}.png`;
+import { maskColorKey, maskColorSlug } from "../../lib/colors";
+
+/** A mask's picture in a color, or in gray if the color is missing or unknown. */
+export function maskImageUrl(maskId: string, color?: string | null): string {
+  return `/masks/${maskId}/${maskColorSlug(maskColorKey(color))}.png`;
 }
 
 function loadImage(url: string): Promise<void> {

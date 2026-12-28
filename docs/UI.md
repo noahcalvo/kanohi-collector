@@ -42,13 +42,17 @@ UI components should appear soft and touch-friendly:
 - Animations should feel gentle and reassuring, never snappy or aggressive.
 - Prefer fade, slide, and scale transitions with easing curves.
 - Avoid fast bounces, elastic motion, or gamey particle effects in the base UI.
-- Opening a pack is the one exception, because it is the moment players collect for. The pack shakes twice and then lifts open, and each mask gets effects that grow with rarity (`lib/revealEffects.ts`):
-  - A new Common: its color blooms across the page, with a small burst of pixels.
-  - A new Rare: its dark shape comes first and flashes into color, with a bigger burst.
-  - Any Mythic: the same, with slow rays and the biggest burst.
+- Opening a pack is an exception, because it is the moment players collect for. The player tears the pack, a dark shape rises out of it, and it turns to face them as color fills it from the chin up. A tap skips the dark shape, but never the color. Then they hold the mask: it sways slowly and tilts under a finger. The page around it stays pale.
+- As the color nears the top, light comes on behind the mask in that color, more of it with rarity (`lib/revealEffects.ts`). It plays once, stays behind the mask and the words, and settles to a pale tint:
+  - A new Common: a bloom across the page and a small burst of pixels.
+  - A new Rare: a bigger burst.
+  - Any Mythic: slow rays and the biggest burst.
   - Any other duplicate: only a faint bloom, while protodermis fills its bar.
   - A gray, black or white mask borrows the blue-green of protodermis, as its own color wouldn't show.
-  - Each effect plays once, stays behind the mask and the words, and settles to a pale tint. Reduced motion gets plain fades and the tint.
+- A held mask's finish comes from its color: gray is brushed metal with a soft glint, any other color is glossy plastic with a clear band of light, and Vahi is molten gold that flows. Rarity adds sparkles on the edges: none for Common, now and then for Rare, more often for Mythic. Light only moves a pixel between its color's seven shades, so a lit mask is still pixel art.
+- Equipping a mask is the other exception. It should feel like clicking a plastic part into place: the mask lifts off, presses onto the head, sticks for a beat, then snaps shut and stops dead, with no bounce. It snaps only once the change is saved. If it can't be saved, the mask lowers again.
+- Every head has lit eyes: pale in the middle of a red glow, with a little red light on the mask, so they show behind a red mask too. When a mask is equipped they come on at the snap, with one flicker.
+- With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. Equipping only fades the head and eyes in.
 - The UI should feel like it’s inviting interaction, not demanding attention.
 
 ## Anti Patterns

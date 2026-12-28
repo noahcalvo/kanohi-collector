@@ -7,15 +7,31 @@ const LAYER = "pointer-events-none absolute inset-0 -z-10";
 
 /**
  * Behind a mask as it is revealed: its color blooms across the page, and pixels and
- * rays come with the better ones. Starts after `--reveal-delay`. Its parent must be
- * `relative` and the page must clip it, as it reaches far past the mask.
+ * rays come with the better ones. Its parent must be `relative` and the page must clip
+ * it, as it reaches far past the mask.
  */
-export function RevealEffects({ color, effects }: { color: string; effects: RevealEffectSet }) {
+export function RevealEffects({
+  color,
+  effects,
+  delayMs,
+  leaving,
+}: {
+  color: string;
+  effects: RevealEffectSet;
+  /** How long to wait for the mask's color. */
+  delayMs: number;
+  /** The mask is on its way out, and its light goes with it. */
+  leaving: boolean;
+}) {
   const colors = revealColors(color);
   const { bloom } = colors;
 
   return (
-    <div aria-hidden="true" className={LAYER}>
+    <div
+      aria-hidden="true"
+      className={`${LAYER} transition-opacity duration-300 ${leaving ? "opacity-0" : ""}`}
+      style={{ "--reveal-delay": `${delayMs}ms` } as CSSProperties}
+    >
       <div
         // Small and scaled up, so that the browser needn't draw a layer larger than the page.
         className={`${CENTERED} -ml-[20vmax] -mt-[20vmax] h-[40vmax] w-[40vmax] scale-[4] animate-bloom rounded-full will-change-transform motion-reduce:animate-bloom-fade ${

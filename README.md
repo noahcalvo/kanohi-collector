@@ -23,7 +23,7 @@ It combines a **game-like loop** with **collection tracking mechanics** for pure
 
 ## 📸 Assets
 
-View my mask pixel art in `public/masks`
+View my mask pixel art in [`art/masks`](art/masks), and every color of it in `public/masks`
 
 <p align="center">
   <img src="docs/media/claim-rare-mask.gif" alt="Claim Rare Mask" width="45%" />
