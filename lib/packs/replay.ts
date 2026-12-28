@@ -44,6 +44,7 @@ export function buildOpenResultReplay(
           final_level_after: p.finalLevelAfter,
           unlocked_colors: p.unlockedColors,
           transparent: def?.transparent,
+          offsetY: def?.maskOffsetY,
         };
       }),
     pity_counter: pityCounterAfter,

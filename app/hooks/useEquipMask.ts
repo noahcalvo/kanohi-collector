@@ -6,6 +6,14 @@ import { formatApiErrorMessage } from "../lib/errors";
 import { ApiError, fetchJson } from "../lib/fetchJson";
 import { latestChange, saveChange } from "../lib/savedChanges";
 
+/** Equips a mask. Resolves to true once the server confirms it, false if it didn't or may not have. */
+export type EquipHandler = (
+  maskId: string,
+  slot: EquipSlot,
+  color?: string,
+  transparent?: boolean,
+) => Promise<boolean>;
+
 export function useEquipMask(args: { refreshMe: () => Promise<void> | void }) {
   const { refreshMe } = args;
 
@@ -18,17 +26,13 @@ export function useEquipMask(args: { refreshMe: () => Promise<void> | void }) {
 
   const equipLabel = useCallback((maskId: string, slot: EquipSlot) => `${maskId}-${slot}` as const, []);
 
-  const equip = useCallback(
-    async (
-      maskId: string,
-      slot: EquipSlot,
-      color?: string,
-      transparent?: boolean
-    ) => {
-      if (equipping) return;
+  const equip = useCallback<EquipHandler>(
+    async (maskId, slot, color) => {
+      if (equipping) return false;
       setEquipping(equipLabel(maskId, slot));
       setEquipError(null);
       const changeBefore = latestChange();
+      let equipped = false;
 
       const tryEquip = async (confirmPackTrim: boolean) => {
         await saveChange(() =>
@@ -41,6 +45,7 @@ export function useEquipMask(args: { refreshMe: () => Promise<void> | void }) {
             }),
           }),
         );
+        equipped = true;
       };
 
       try {
@@ -80,9 +85,17 @@ export function useEquipMask(args: { refreshMe: () => Promise<void> | void }) {
       }
 
       // Also after an error or a declined prompt: the colour may have been saved,
-      // or the equip without its answer reaching us.
-      if (latestChange() !== changeBefore) await refreshMe();
-      setEquipping(null);
+      // or the equip without its answer reaching us. The caller doesn't wait for this,
+      // so the mask can snap on as soon as it's saved.
+      const refresh = async () => {
+        try {
+          if (latestChange() !== changeBefore) await refreshMe();
+        } finally {
+          setEquipping(null);
+        }
+      };
+      void refresh();
+      return equipped;
     },
     [equipLabel, equipping, refreshMe]
   );

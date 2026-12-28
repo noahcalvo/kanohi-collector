@@ -7,7 +7,8 @@ import {
   packSummaryAnnouncement,
   revealAnnouncement,
 } from "../../lib/revealCopy";
-import type { DrawResultItem, EquipSlot, OpenResult } from "../../lib/types";
+import type { DrawResultItem, OpenResult } from "../../lib/types";
+import type { EquipHandler } from "../hooks/useEquipMask";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { canClose as canCloseAt, type PackReveal } from "../lib/packReveal";
 import { Button } from "./Button";
@@ -35,12 +36,7 @@ export interface PackOpeningModalProps {
   onDismissActionError?: () => void;
   onRetry?: () => void;
   retrying?: boolean;
-  onEquip?: (
-    maskId: string,
-    slot: EquipSlot,
-    color?: string,
-    transparent?: boolean
-  ) => void;
+  onEquip?: EquipHandler;
   equipping?: string | null;
   onClose: () => void;
   onOpenNextPack?: () => void;

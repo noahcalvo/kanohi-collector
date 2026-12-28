@@ -31,6 +31,10 @@ const HIDDEN: CSSProperties = { opacity: 0 };
 const INVISIBLE: CSSProperties = { visibility: "hidden", inset: `${((1 - MASK_SHARE) / 2) * 100}%` };
 const CENTERED: CSSProperties = { transform: "translate(-50%, -50%)" };
 
+// The same shadow as drop-shadow-art, whose blurs count double here.
+const PACK_SHADOW: CSSProperties = {
+  boxShadow: "0 10px 36px rgb(15 23 42 / 0.16), 0 4px 12px rgb(15 23 42 / 0.1)",
+};
 const BEAM: CSSProperties = {
   opacity: 0,
   filter: "blur(7px)",
@@ -273,7 +277,7 @@ export function PackRevealScene({
           aria-hidden="true"
           className={
             // Swipes may start a thumb's width outside the pack.
-            "absolute left-1/2 top-1/2 aspect-[4/3] w-[66%] touch-pan-y drop-shadow-art before:absolute before:-inset-11 before:content-[''] " +
+            "absolute left-1/2 top-1/2 aspect-[4/3] w-[66%] touch-pan-y before:absolute before:-inset-11 before:content-[''] " +
             (stage === "sealed"
               ? swipe.held
                 ? "cursor-grabbing"
@@ -287,6 +291,8 @@ export function PackRevealScene({
               data-part="rock"
               className="pointer-events-none absolute inset-0 animate-pack-rock [image-rendering:pixelated] motion-reduce:animate-none"
             >
+              {/* Not a drop-shadow on the pack: Safari would cut off the light that leaves it. */}
+              <div className="absolute inset-0 top-[15%]" style={PACK_SHADOW} />
               <div data-part="beam" className="absolute inset-x-0 bottom-[79%] h-[120%]" style={BEAM} />
               <Image
                 src="/pack/pack-bottom.png"

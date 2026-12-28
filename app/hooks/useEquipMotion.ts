@@ -1,0 +1,127 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import {
+  LINGER_MS,
+  equipFrame,
+  isOnHead,
+  snapAt,
+  type EquipPose,
+  type EquipRun,
+} from "../lib/equipMotion";
+import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
+
+/** What HeroImage needs to play it. */
+export interface EquipMotion {
+  boxRef: RefObject<HTMLDivElement>;
+  /** There's a head to draw, even if it's still out of sight. */
+  active: boolean;
+}
+
+// The mask art is 32 pixels square, and the band of light lands on whole ones.
+const ART = 32;
+const BAND_SLANT = 0.5;
+
+function drawBand(canvas: HTMLCanvasElement, crossed: number) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.clearRect(0, 0, ART, ART);
+  if (crossed <= 0 || crossed >= 1) return;
+  const start = -4;
+  const end = ART * (1 + BAND_SLANT) + 4;
+  for (let y = 0; y < ART; y++) {
+    const x = Math.round(start + (end - start) * crossed - y * BAND_SLANT);
+    ctx.fillStyle = "rgb(255 255 255 / 0.35)";
+    ctx.fillRect(x - 3, y, 7, 1);
+    ctx.fillStyle = "rgb(255 255 255 / 0.5)";
+    ctx.fillRect(x - 1, y, 3, 1);
+  }
+}
+
+function draw(box: HTMLElement, pose: EquipPose) {
+  const set = (part: string, style: Partial<CSSStyleDeclaration>) =>
+    box
+      .querySelectorAll<HTMLElement>(`[data-part="${part}"]`)
+      .forEach((el) => Object.assign(el.style, style));
+  const headAt = `translateY(${pose.headY * 100}%)`;
+  set("head", { opacity: String(pose.head), transform: headAt });
+  set("eyes", { opacity: String(pose.eyes) });
+  set("eye-light", { opacity: String(pose.eyes), transform: headAt });
+  set("mask", { transform: `translateY(${pose.maskY * 100}%) scale(${pose.scale})` });
+  const band = box.querySelector<HTMLCanvasElement>('canvas[data-part="band"]');
+  if (band) drawBand(band, pose.band);
+}
+
+/**
+ * Plays a mask being put on, on the picture that takes `motion`. The snap comes only
+ * once `save` says the server has it. With `stays` the head is kept until `leave`,
+ * otherwise it goes after a moment.
+ */
+export function useEquipMotion({ stays }: { stays: boolean }) {
+  const calm = usePrefersReducedMotion();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [run, setRun] = useState<EquipRun | null>(null);
+  // From the press until the snap, or until the save fails.
+  const [waiting, setWaiting] = useState(false);
+  // The run whose snap has been felt, so that drawing it again doesn't repeat it.
+  const feltRef = useRef<number | null>(null);
+
+  const play = useCallback(
+    async (save: () => Promise<boolean>) => {
+      const startedAt = performance.now();
+      setRun((last) => ({
+        startedAt,
+        answer: null,
+        leaveAt: null,
+        wasOn: last !== null && isOnHead(last, startedAt),
+        calm,
+      }));
+      setWaiting(true);
+
+      const saved = await save();
+      const at = performance.now();
+      setRun((now) => {
+        if (now?.startedAt !== startedAt) return now;
+        const answered = { ...now, answer: { at, saved } };
+        return stays ? answered : { ...answered, leaveAt: (snapAt(answered) ?? at) + LINGER_MS };
+      });
+      if (!saved) setWaiting(false);
+      return saved;
+    },
+    [calm, stays],
+  );
+
+  /** The mask isn't equipped any more. Does nothing before it's on. */
+  const leave = useCallback(() => {
+    setRun((now) => {
+      if (!now?.answer || now.leaveAt !== null) return now;
+      return { ...now, leaveAt: Math.max(performance.now(), snapAt(now) ?? 0) };
+    });
+  }, []);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!run || !box) return;
+    let request = 0;
+
+    const onFrame = (now: number) => {
+      const { pose, moving, snapped, over } = equipFrame(run, now);
+      draw(box, pose);
+      if (snapped && feltRef.current !== run.startedAt) {
+        feltRef.current = run.startedAt;
+        setWaiting(false);
+        // Not if the page was away at the time. iPhones don't let a page do this at all.
+        const late = now - (snapAt(run) ?? 0);
+        if (!run.calm && late < 200) navigator.vibrate?.(12);
+      }
+      if (over) setRun(null);
+      else if (moving) request = requestAnimationFrame(onFrame);
+    };
+
+    onFrame(performance.now());
+    return () => cancelAnimationFrame(request);
+  }, [run]);
+
+  const motion: EquipMotion = { boxRef, active: run !== null };
+  return { motion, play, leave, playing: run !== null, waiting };
+}

@@ -274,6 +274,7 @@ export async function openTutorialCommonsOnlyPack(
       final_level_after: userMask.level,
       unlocked_colors: userMask.unlocked_colors,
       transparent: mask.transparent,
+      offsetY: mask.maskOffsetY,
     });
   }
 
@@ -643,6 +644,7 @@ export async function openPackForUser(
       final_level_after: userMask.level,
       unlocked_colors: userMask.unlocked_colors,
       transparent: mask.transparent,
+      offsetY: mask.maskOffsetY,
     });
 
     if (pityFlag) pityFlag = false;

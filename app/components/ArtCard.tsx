@@ -7,12 +7,15 @@ export function ArtCard({
   label,
   badge,
   popover,
+  holdClosed = false,
   children,
 }: {
   /** Accessible name of the focusable card. */
   label: string;
   badge?: ReactNode;
   popover: ReactNode;
+  /** Keeps the panel closed, so it can't cover something happening on the card. */
+  holdClosed?: boolean;
   children: ReactNode;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -149,6 +152,13 @@ export function ArtCard({
     if (suppressPopover && touchPopoverOpen) setTouchPopoverOpen(false);
   }, [suppressPopover, touchPopoverOpen]);
 
+  // The pointer may still be resting on the card. Wait for it to move, or the panel
+  // would open by itself the moment it's allowed to.
+  useEffect(() => {
+    if (!holdClosed) return;
+    return () => setSuppressPopover(true);
+  }, [holdClosed]);
+
   return (
     <div
       ref={cardRef}
@@ -194,7 +204,7 @@ export function ArtCard({
                 : ""
               : " group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto";
 
-            const suppressed = suppressPopover
+            const suppressed = suppressPopover || holdClosed
               ? " !opacity-0 !pointer-events-none"
               : "";
 

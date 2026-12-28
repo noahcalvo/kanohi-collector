@@ -3,37 +3,36 @@
 import { RARITY_LABELS } from "../../lib/labels";
 import { newColorLabel } from "../../lib/revealCopy";
 import type { DrawResultItem } from "../../lib/types";
-import { useMaskReady } from "../hooks/useMaskReady";
+import type { EquipMotion } from "../hooks/useEquipMotion";
 import { RARITY_STYLES } from "../lib/rarityStyles";
-import { ColoredMask } from "./ColoredMask";
+import { HeroImage, maskOffset } from "./HeroImage";
 
 // What a revealed mask looks like, on its own stage and on its final card.
 
-/** The art, with a still glow behind a new or Mythic mask. */
-export function RevealArt({ item, className }: { item: DrawResultItem; className: string }) {
-  const maskReady = useMaskReady(item.mask_id, item.color);
+/** The art, with a still glow behind a new or Mythic mask. `motion` can put it on a head. */
+export function RevealArt({ item, motion }: { item: DrawResultItem; motion?: EquipMotion }) {
   const glows = item.is_new || item.rarity === "MYTHIC";
 
   return (
-    <div className={`relative shrink-0 ${className}`}>
+    <div className="relative shrink-0">
       {glows && (
         <div
           aria-hidden="true"
+          style={{ transform: maskOffset(item.offsetY ?? 0) }}
           // Behind the art and the words around it; the gradient ends before the box does.
           className={`pointer-events-none absolute -inset-[20%] -z-10 ${RARITY_STYLES[item.rarity].glow}`}
         />
       )}
-      {/* The shadow keeps white and light gray masks visible on the pale page. */}
-      <div className={`relative h-full w-full transform-gpu ${maskReady ? "drop-shadow-art" : ""}`}>
-        <ColoredMask
-          maskId={item.mask_id}
-          color={item.color}
-          transparent={item.transparent}
-          className="h-full w-full"
-          alt=""
-          priority
-        />
-      </div>
+      <HeroImage
+        maskId={item.mask_id}
+        color={item.color}
+        transparent={item.transparent}
+        size="lg"
+        alt=""
+        maskOffsetY={item.offsetY}
+        motion={motion}
+        priority
+      />
     </div>
   );
 }

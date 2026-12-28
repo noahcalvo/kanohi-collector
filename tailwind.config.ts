@@ -67,6 +67,7 @@ const config: Config = {
       },
       dropShadow: {
         art: ["0 10px 18px rgba(15, 23, 42, 0.16)", "0 4px 6px rgba(15, 23, 42, 0.1)"],
+        eyes: ["0 0 1.5px rgb(255, 42, 24)", "0 0 3px rgba(255, 42, 24, 0.7)"],
       },
       fontFamily: {
         "voya-nui": ["var(--font-voya-nui)"],
