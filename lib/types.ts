@@ -98,6 +98,14 @@ export interface StoryEntry {
   seen_at: Date | null;
 }
 
+/** Something to show a player: who arrived, or who now gives full power. */
+export interface Scene {
+  kind: "gathering" | "arrival" | "full-power";
+  // The moments it covers, to be marked as seen.
+  keys: string[];
+  characters: CharacterId[];
+}
+
 export interface Pack {
   pack_id: string;
   name: string;

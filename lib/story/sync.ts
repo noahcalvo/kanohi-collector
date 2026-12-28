@@ -1,0 +1,165 @@
+import { addPowers } from "../buffs";
+import { CAST, inCastOrder } from "../company/cast";
+import { favor, powerShare, wearable } from "../company/rules";
+import { DAILY_PACK_ID } from "../constants";
+import { settleTimer } from "../packTimer";
+import { masks as maskDefs } from "../staticData";
+import type { GameStore } from "../store/gameStore";
+import type {
+  BuffTotals,
+  CharacterId,
+  CompanyMember,
+  OwnedMask,
+  StoryEntry,
+  UserMask,
+  Worn,
+} from "../types";
+import { reachedEntries } from "./entries";
+
+export interface Story {
+  masks: UserMask[];
+  company: CompanyMember[];
+  entries: StoryEntry[];
+}
+
+/**
+ * A player's masks, company and story, brought up to date. The first visit sets
+ * up the company from the two old equipment slots. After that, whoever has been
+ * found joins, wearing the first of the `brought` masks they can.
+ */
+export async function syncStory(
+  userId: string,
+  store: GameStore,
+  brought: Worn[] = [],
+): Promise<Story> {
+  const story = await read(userId, store);
+  if (hasStarted(story) && missingMoments(story).length === 0) return story;
+
+  return store.atomically(async (tx) => {
+    // Every pack open and change of masks takes this lock too. Someone may have
+    // finished this work while we waited for it, so look again.
+    const timer = await tx.lockUserPackProgress(userId, DAILY_PACK_ID);
+    const current = await read(userId, tx);
+    const missing = missingMoments(current);
+
+    if (!hasStarted(current)) {
+      if (timer) await tx.upsertUserPackProgress(settleTimer(timer, oldSlotPowers(current.masks)));
+      for (const member of fromOldSlots(current.masks)) await tx.saveCompanyMember(userId, member);
+      await tx.addStoryEntries(userId, missing, null);
+    } else if (missing.length > 0) {
+      for (const member of arrivals(current, brought)) await tx.saveCompanyMember(userId, member);
+      await tx.addStoryEntries(userId, missing, new Date());
+    }
+    return read(userId, tx);
+  });
+}
+
+async function read(userId: string, store: GameStore): Promise<Story> {
+  const [masks, company, entries] = await Promise.all([
+    store.getUserMasks(userId),
+    store.getCompany(userId),
+    store.getStoryEntries(userId),
+  ]);
+  return { masks, company, entries };
+}
+
+function hasStarted({ company }: Story): boolean {
+  return company.some((member) => member.character === "you");
+}
+
+function missingMoments({ masks, entries }: Story): string[] {
+  return reachedEntries(masks).filter((key) => !entries.some((entry) => entry.key === key));
+}
+
+// --- arriving ---
+
+/** Everyone who has been found but isn't here yet, dressed. */
+function arrivals({ masks, company }: Story, brought: Worn[]): CompanyMember[] {
+  return CAST.filter(
+    ({ id }) => favor(id, masks) > 0 && !company.some((member) => member.character === id),
+  ).map(({ id }) => ({ character: id, worn: arrivesIn(id, masks, brought) }));
+}
+
+function arrivesIn(id: CharacterId, masks: OwnedMask[], brought: Worn[]): Worn {
+  const options = wearable(id, masks);
+  const { ownMaskId } = CAST.find((c) => c.id === id)!;
+  const level = ({ mask_id }: Worn) => masks.find((m) => m.mask_id === mask_id)!.level;
+  return (
+    brought.find((mask) => options.some((option) => isSame(mask, option))) ??
+    options.find((option) => option.mask_id === ownMaskId) ??
+    options.reduce((best, option) => (level(option) > level(best) ? option : best))
+  );
+}
+
+function isSame(a: Worn, b: Worn): boolean {
+  return a.mask_id === b.mask_id && a.color === b.color;
+}
+
+// --- the two old slots ---
+
+const OLD_SLOTS = [
+  { slot: "TOA", share: 1 },
+  { slot: "TURAGA", share: 0.5 },
+] as const;
+
+function oldSlotPowers(masks: UserMask[]): BuffTotals {
+  return addPowers(
+    OLD_SLOTS.reduce<Parameters<typeof addPowers>[0]>(
+      (worn, { slot, share }) => [
+        ...worn,
+        ...masks.filter((m) => m.equipped_slot === slot).map((m) => ({ ...m, share })),
+      ],
+      [],
+    ),
+  );
+}
+
+/** The company a player starts with: each mask they wore goes to whoever gives it the most power. */
+export function fromOldSlots(masks: UserMask[]): CompanyMember[] {
+  const placed = OLD_SLOTS.reduce<CompanyMember[]>((company, { slot }) => {
+    const mask = masks.find((m) => m.equipped_slot === slot && m.owned_count > 0);
+    const wearer = mask && bestWearer(mask, masks, company);
+    return wearer ? [...company, wearer] : company;
+  }, []);
+  const company = [
+    ...placed,
+    ...arrivals({ masks, company: placed, entries: [] }, []),
+  ];
+
+  const you = company.find((member) => member.character === "you");
+  const yours = you?.worn ?? null;
+  const taken =
+    yours !== null &&
+    company.some((member) => member !== you && member.worn && isSame(member.worn, yours));
+  return inCastOrder([
+    ...company.filter((member) => member !== you),
+    { character: "you", worn: yours && taken ? { ...yours, color: "standard" } : yours },
+  ]);
+}
+
+function bestWearer(
+  mask: UserMask,
+  masks: UserMask[],
+  company: CompanyMember[],
+): CompanyMember | undefined {
+  const def = maskDefs.find((m) => m.mask_id === mask.mask_id);
+  // A Mythic comes in one color, though older rows can still say gray.
+  const look = def?.base_rarity === "MYTHIC" ? def.original_color : mask.equipped_color;
+  const rank = ({ character, worn }: CompanyMember) => [
+    powerShare(character, mask.mask_id, masks),
+    character !== "you" && worn!.color === look ? 1 : 0,
+    character === "you" ? 1 : 0,
+  ];
+  return CAST.filter(({ id }) => !company.some((member) => member.character === id))
+    .reduce<CompanyMember[]>((free, { id }) => {
+      const worn =
+        id === "you" ? { mask_id: mask.mask_id, color: look } : wearable(id, [mask])[0];
+      return worn ? [...free, { character: id, worn }] : free;
+    }, [])
+    .reduce<CompanyMember | undefined>((best, candidate) => {
+      if (!best) return candidate;
+      const [a, b] = [rank(candidate), rank(best)];
+      const decides = a.findIndex((value, i) => value !== b[i]);
+      return decides >= 0 && a[decides] > b[decides] ? candidate : best;
+    }, undefined);
+}

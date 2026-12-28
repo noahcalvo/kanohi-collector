@@ -1,0 +1,282 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { companyPowers } from "../lib/buffs";
+import { packCap } from "../lib/packTimer";
+import { ALL_ENTRIES, reachedEntries } from "../lib/story/entries";
+import { pendingScenes } from "../lib/story/scenes";
+import { fromOldSlots, syncStory } from "../lib/story/sync";
+import type { CharacterId, StoryEntry, UserMask, Worn } from "../lib/types";
+import { PLAYER, owned, playerWith, setPacks, storedPacks } from "./fakePlayer";
+
+const RARES = ["1", "2", "3", "4", "5", "6"];
+const COMMONS = ["7", "8", "9", "10", "11", "12"];
+const TOA_COLORS = ["red", "blue", "green", "brown", "white", "black"];
+const TURAGA_COLORS = ["orange", "perriwinkle", "lime", "tan", "light gray", "dark gray"];
+const NOW = new Date("2026-12-28T12:00:00.000Z");
+const HOUR = 3_600_000;
+
+const wornBy = (company: { character: CharacterId; worn: Worn | null }[]) =>
+  Object.fromEntries(
+    company.map(({ character, worn }) => [character, worn && `${worn.mask_id} ${worn.color}`]),
+  );
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(NOW);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("story moments", () => {
+  const everything = [
+    ...RARES.map((id) => owned(id, { level: 5, unlocked_colors: TOA_COLORS })),
+    ...COMMONS.map((id) => owned(id, { level: 10, unlocked_colors: TURAGA_COLORS })),
+    owned("13", { level: 3, unlocked_colors: ["gold"] }),
+  ];
+
+  it("lists 93 different ones, and a complete collection reaches them all", () => {
+    expect(ALL_ENTRIES).toHaveLength(93);
+    expect(new Set(ALL_ENTRIES).size).toBe(93);
+    expect(reachedEntries(everything)).toEqual(ALL_ENTRIES);
+    expect(reachedEntries([])).toEqual([]);
+  });
+
+  it("reaches the light with Vahi, or with six masks for one Toa", () => {
+    expect(reachedEntries([owned("13", { unlocked_colors: ["gold"] })])).toEqual(["light"]);
+    const red = RARES.map((id) => owned(id, { unlocked_colors: ["red"] }));
+    expect(reachedEntries(red)).toEqual([
+      "joined:tahu",
+      "light",
+      "full:tahu",
+      "golden:tahu",
+      "all-rares",
+    ]);
+    expect(reachedEntries(red.slice(1))).toEqual(["joined:tahu", "full:tahu"]);
+  });
+
+  it("trusts a Toa's favor at three and a Turaga's at six", () => {
+    const orange = COMMONS.map((id) => owned(id, { unlocked_colors: ["orange"] }));
+    expect(reachedEntries(orange.slice(1))).toEqual(["joined:vakama"]);
+    expect(reachedEntries(orange)).toEqual(["joined:vakama", "full:vakama", "all-commons"]);
+  });
+
+  it("counts Matatu's white toward its colors, as Nuju's", () => {
+    const colors = TURAGA_COLORS.map((color) => (color === "light gray" ? "white" : color));
+    expect(reachedEntries([owned("12", { unlocked_colors: colors })])).toContain("colors:12");
+    expect(reachedEntries([owned("12", { unlocked_colors: colors.slice(1) })])).not.toContain(
+      "colors:12",
+    );
+  });
+
+  it("marks levels as they're reached", () => {
+    expect(reachedEntries([owned("7", { level: 6 }), owned("1", { level: 2 })])).toEqual([
+      "level:1:2",
+      "level:7:5",
+      "level:7:6",
+    ]);
+  });
+});
+
+describe("a new player", () => {
+  it("starts alone in the old mask, with no moments", async () => {
+    const store = await playerWith([]);
+    const story = await syncStory(PLAYER, store);
+    expect(story.company).toEqual([{ character: "you", worn: null }]);
+    expect(story.entries).toEqual([]);
+    expect(await storedPacks(store)).toBe(1);
+  });
+
+  it("meets Tahu through a red Miru, and he wears it", async () => {
+    const store = await playerWith([]);
+    await syncStory(PLAYER, store);
+    await store.upsertUserMask(owned("3", { unlocked_colors: ["red"] }));
+    const story = await syncStory(PLAYER, store, [{ mask_id: "3", color: "red" }]);
+    expect(wornBy(story.company)).toEqual({ you: null, tahu: "3 red" });
+    expect(story.entries).toEqual([{ key: "joined:tahu", reached_at: NOW, seen_at: null }]);
+  });
+
+  it("dresses an arrival in the first of the pack's masks they can wear", async () => {
+    const store = await playerWith([]);
+    await syncStory(PLAYER, store);
+    await store.upsertUserMask(owned("1", { unlocked_colors: ["red"] }));
+    await store.upsertUserMask(owned("3", { unlocked_colors: ["red"] }));
+    const pulls = [
+      { mask_id: "1", color: "standard" },
+      { mask_id: "3", color: "red" },
+      { mask_id: "1", color: "red" },
+    ];
+    expect(wornBy((await syncStory(PLAYER, store, pulls)).company).tahu).toBe("3 red");
+  });
+
+  it("meets Nuju through a white Matatu", async () => {
+    const store = await playerWith([]);
+    await syncStory(PLAYER, store);
+    await store.upsertUserMask(owned("12", { unlocked_colors: ["white"] }));
+    const story = await syncStory(PLAYER, store, [{ mask_id: "12", color: "white" }]);
+    expect(wornBy(story.company)).toEqual({ you: null, nuju: "12 white" });
+  });
+
+  it("leaves everyone's masks alone when someone new arrives", async () => {
+    const store = await playerWith([owned("3", { unlocked_colors: ["red"] })]);
+    await syncStory(PLAYER, store);
+    await store.saveCompanyMember(PLAYER, {
+      character: "you",
+      worn: { mask_id: "3", color: "standard" },
+    });
+    await store.upsertUserMask(owned("1", { unlocked_colors: ["red", "blue"], level: 5 }));
+    const story = await syncStory(PLAYER, store, [{ mask_id: "1", color: "blue" }]);
+    expect(wornBy(story.company)).toEqual({ you: "3 standard", tahu: "3 red", gali: "1 blue" });
+  });
+
+  it("writes nothing the second time", async () => {
+    const store = await playerWith([owned("3", { unlocked_colors: ["red"] })]);
+    const first = await syncStory(PLAYER, store);
+    vi.setSystemTime(new Date(NOW.getTime() + HOUR));
+    const atomically = vi.spyOn(store, "atomically");
+    expect(await syncStory(PLAYER, store)).toEqual(first);
+    expect(atomically).not.toHaveBeenCalled();
+  });
+});
+
+describe("an existing player's first visit", () => {
+  const old = (slot: "TOA" | "TURAGA", mask_id: string, more: Partial<UserMask> = {}) =>
+    owned(mask_id, { equipped_slot: slot, ...more });
+  const look = (color: string) => ({ unlocked_colors: [color], equipped_color: color });
+
+  it("hands both masks to the ones who wear those colors", () => {
+    const masks = [old("TOA", "1", look("red")), old("TURAGA", "7", look("orange"))];
+    expect(wornBy(fromOldSlots(masks))).toEqual({ you: null, tahu: "1 red", vakama: "7 orange" });
+  });
+
+  it("gives you the Toa's gray mask when nobody else can wear it", () => {
+    expect(wornBy(fromOldSlots([old("TOA", "1"), old("TURAGA", "7")]))).toEqual({
+      you: "1 standard",
+    });
+  });
+
+  it("keeps you in Vahi", () => {
+    const vahi = old("TURAGA", "13", { unlocked_colors: ["gold"], equipped_color: "gold" });
+    expect(wornBy(fromOldSlots([vahi]))).toEqual({ you: "13 gold" });
+    // Older rows can still say gray.
+    expect(wornBy(fromOldSlots([old("TOA", "13", { unlocked_colors: ["gold"] })]))).toEqual({
+      you: "13 gold",
+    });
+  });
+
+  it("prefers more power, then the mask's color, then you", () => {
+    const unlocked = { unlocked_colors: ["red", "blue"] };
+    // His own Hau gives Tahu full power, though it looks blue.
+    const hau = old("TOA", "1", { ...unlocked, equipped_color: "blue" });
+    expect(wornBy(fromOldSlots([hau]))).toMatchObject({ you: null, tahu: "1 red" });
+    // Half power from each of them for a Miru, so its look decides, then you.
+    const miru = (equipped_color: string) => old("TOA", "3", { ...unlocked, equipped_color });
+    expect(wornBy(fromOldSlots([miru("blue")]))).toMatchObject({ you: null, gali: "3 blue" });
+    expect(wornBy(fromOldSlots([miru("standard")]))).toMatchObject({ you: "3 standard" });
+  });
+
+  it("dresses everyone else in their own mask, or their highest level", () => {
+    const masks = [
+      owned("1", { unlocked_colors: ["red", "blue", "green"], level: 2 }),
+      owned("2", { unlocked_colors: ["red", "blue"], level: 5 }),
+      owned("4", { unlocked_colors: ["green", "black"], level: 3 }),
+      owned("5", { unlocked_colors: ["black"], level: 3 }),
+    ];
+    expect(wornBy(fromOldSlots(masks))).toEqual({
+      you: null,
+      tahu: "1 red",
+      gali: "2 blue",
+      lewa: "4 green",
+      onua: "4 black",
+    });
+  });
+
+  it("turns your mask gray if someone has the same one", () => {
+    const masks = [
+      owned("13", { unlocked_colors: ["gold"] }),
+      old("TOA", "3", { ...look("red"), level: 4 }),
+    ];
+    expect(wornBy(fromOldSlots(masks))).toEqual({ you: "3 standard", tahu: "3 red" });
+  });
+
+  it("saves what was already reached without a date", async () => {
+    const store = await playerWith([old("TOA", "1", look("red"))]);
+    const story = await syncStory(PLAYER, store);
+    expect(story.entries).toEqual([{ key: "joined:tahu", reached_at: null, seen_at: null }]);
+    expect(wornBy(story.company)).toEqual({ you: null, tahu: "1 red" });
+  });
+
+  it("keeps every stored pack when storage shrinks", async () => {
+    const store = await playerWith([old("TOA", "1", { level: 5 })], 8);
+    const { company, masks } = await syncStory(PLAYER, store);
+    expect(packCap(companyPowers(company, masks))).toBe(5);
+    expect(await storedPacks(store)).toBe(8);
+  });
+
+  it("counts the packs earned while away, with the old storage", async () => {
+    const store = await playerWith([old("TOA", "1", { level: 5 })]);
+    await setPacks(store, 0, new Date(NOW.getTime() - 48 * HOUR));
+    await syncStory(PLAYER, store);
+    expect(await storedPacks(store)).toBe(8);
+  });
+
+  it("counts them at the old speed", async () => {
+    // Half as fast again, from a level 5 Kakama that you now wear at half power.
+    const store = await playerWith([old("TOA", "4", { level: 5 })]);
+    await setPacks(store, 0, new Date(NOW.getTime() - 12 * HOUR));
+    await syncStory(PLAYER, store);
+    expect(await storedPacks(store)).toBe(3);
+  });
+});
+
+describe("scenes", () => {
+  const entry = (key: string, minute: number | null, seen = false): StoryEntry => ({
+    key,
+    reached_at: minute === null ? null : new Date(NOW.getTime() + minute * 60_000),
+    seen_at: seen ? NOW : null,
+  });
+  const shown = (entries: StoryEntry[]) =>
+    pendingScenes(entries).map((scene) => [scene.kind, ...scene.characters]);
+
+  it("gathers everyone found on a first visit", () => {
+    const entries = ["joined:whenua", "joined:tahu", "full:tahu", "joined:gali", "joined:nokama"].map(
+      (key) => entry(key, null),
+    );
+    expect(pendingScenes(entries)).toEqual([
+      {
+        kind: "gathering",
+        keys: ["joined:tahu", "joined:gali", "joined:nokama", "joined:whenua"],
+        characters: ["tahu", "gali", "nokama", "whenua"],
+      },
+    ]);
+  });
+
+  it("gives one friend their own scene", () => {
+    expect(pendingScenes([entry("joined:gali", null), entry("full:gali", null)])).toEqual([
+      { kind: "arrival", keys: ["joined:gali"], characters: ["gali"] },
+    ]);
+  });
+
+  it("plays the rest in the order they were reached", () => {
+    const entries = [
+      entry("full:vakama", 3),
+      entry("full:tahu", 3),
+      entry("joined:tahu", 3),
+      entry("joined:onua", 1),
+      entry("joined:vakama", 2),
+      entry("joined:gali", null),
+    ];
+    expect(shown(entries)).toEqual([
+      ["arrival", "gali"],
+      ["arrival", "onua"],
+      ["arrival", "vakama"],
+      ["arrival", "tahu"],
+      ["full-power", "tahu"],
+      ["full-power", "vakama"],
+    ]);
+  });
+
+  it("leaves out what was seen, and what has no scene yet", () => {
+    const quiet = ["light", "golden:tahu", "all-rares", "colors:1", "level:1:5"];
+    expect(shown([entry("joined:tahu", 1, true), ...quiet.map((key) => entry(key, 2))])).toEqual([]);
+  });
+});

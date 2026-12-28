@@ -29,7 +29,7 @@ export function noBuffs(): BuffTotals {
 }
 
 /** Adds up what worn masks give, each at its share of full power, up to the limits. */
-function addPowers(worn: { mask_id: string; level: number; share: number }[]): BuffTotals {
+export function addPowers(worn: { mask_id: string; level: number; share: number }[]): BuffTotals {
   const totals = noBuffs();
   worn.forEach(({ mask_id, level, share }) => {
     const def = maskDefs.find((m) => m.mask_id === mask_id);

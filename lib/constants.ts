@@ -45,6 +45,7 @@ const PACK_UNIT_SECONDS_ENV = process.env.PACK_UNIT_SECONDS ?? process.env.NEXT_
 const parsedPackUnitSeconds = PACK_UNIT_SECONDS_ENV ? Number(PACK_UNIT_SECONDS_ENV) : PACK_UNIT_SECONDS_DEFAULT;
 export const PACK_UNIT_SECONDS = Number.isFinite(parsedPackUnitSeconds) ? parsedPackUnitSeconds : PACK_UNIT_SECONDS_DEFAULT;
 export const PACK_UNITS_PER_PACK = 5;
+export const DAILY_PACK_ID = "free_daily_v1";
 // Error code of /api/packs/open when no pack is ready and this request opened none.
 export const PACK_NOT_READY = "PACK_NOT_READY";
 // Pack stacking: maximum number of full packs a player can store without opening.
