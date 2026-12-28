@@ -3,6 +3,7 @@ import {
   CLOSED,
   isSkippable,
   isStrayClick,
+  looksForMe,
   nextReveal,
   stageMs,
   type PackReveal,
@@ -56,6 +57,13 @@ describe("a look inside", () => {
     expect(looking.stage).toBe("look");
     expect(play(others, looking)).toBe(looking);
     expect(stageMs(looking)).toBeNull();
+  });
+
+  it("takes Space and Enter for looking, never for choosing", () => {
+    expect([0, 1, 2].map((found) => looksForMe("look", found))).toEqual([true, true, false]);
+    (["idle", "waiting", "sealed", "rise", "shown", "done", "error"] as const).forEach((stage) =>
+      expect(looksForMe(stage, 0)).toBe(false),
+    );
   });
 
   it("can fail to save the choice, then be sent again or started over", () => {

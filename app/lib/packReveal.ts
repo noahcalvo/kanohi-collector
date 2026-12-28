@@ -58,6 +58,11 @@ export function isSkippable(stage: RevealStage): boolean {
   return stage === "rise" || stage === "guess";
 }
 
+/** Whether Space and Enter have the scope look by itself. They never keep or swap the pack. */
+export function looksForMe(stage: RevealStage, found: number): boolean {
+  return stage === "look" && found < 2;
+}
+
 export function canClose(stage: RevealStage): boolean {
   return stage === "done" || stage === "error";
 }

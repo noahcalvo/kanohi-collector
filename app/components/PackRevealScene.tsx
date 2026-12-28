@@ -3,14 +3,17 @@
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { beforeGain } from "../../lib/levelGain";
+import type { Known } from "../../lib/company/choices";
+import { FRESH_LINE, guessLine } from "../../lib/lookCopy";
 import { packLight } from "../../lib/maskFinish";
-import { GUESS_LINE, OPENING_LINE, TEAR_BUTTON, TEAR_LINE, protodermisGain } from "../../lib/revealCopy";
+import { OPENING_LINE, TEAR_BUTTON, TEAR_LINE, protodermisGain } from "../../lib/revealCopy";
 import { revealEffects } from "../../lib/revealEffects";
-import type { DrawResultItem } from "../../lib/types";
+import type { DrawResultItem, LookAction, PackLook } from "../../lib/types";
 import { isInteractiveTarget } from "../lib/interactiveTarget";
 import {
   isSkippable,
   isStrayClick,
+  looksForMe,
   stageMs,
   type PackReveal,
   type Press,
@@ -21,7 +24,9 @@ import { createRevealAnimator, type RevealAnimator } from "../lib/revealAnimator
 import { FLASH_FROM } from "../lib/revealMotion";
 import { Button } from "./Button";
 import { ColoredMask, maskShapeStyle } from "./ColoredMask";
+import { PackLookWords } from "./PackLookWords";
 import { NewBadges, RarityPill } from "./PackRevealParts";
+import { PackScope, type PackScopeHandle } from "./PackScope";
 import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
 import { RevealEffects } from "./RevealEffects";
 
@@ -69,19 +74,30 @@ const SPARKLE: CSSProperties = {
 export function PackRevealScene({
   reveal,
   masks,
+  look,
+  lookBy,
+  found,
   calm,
+  onFound,
+  onChoose,
   onTorn,
   onSkip,
   onAdvance,
 }: {
   reveal: PackReveal;
   masks: DrawResultItem[];
+  /** What an Akaku sees in this pack, whose it is, and how many masks the player has found. */
+  look: PackLook | null;
+  lookBy: Known | null;
+  found: number;
   calm: boolean;
+  onFound: (count: number) => void;
+  onChoose?: (action: LookAction) => void;
   onTorn: () => void;
   onSkip: () => void;
   onAdvance: () => void;
 }) {
-  const { stage, index, rarities } = reveal;
+  const { stage, index, rarities, choice } = reveal;
   const item = masks[index];
   const shown = stage === "shown" && Boolean(item);
 
@@ -92,6 +108,7 @@ export function PackRevealScene({
 
   const boxRef = useRef<HTMLDivElement>(null);
   const animatorRef = useRef<RevealAnimator | null>(null);
+  const scopeRef = useRef<PackScopeHandle>(null);
   const [tearing, setTearing] = useState(false);
 
   const openPack = () => {
@@ -100,17 +117,20 @@ export function PackRevealScene({
     animatorRef.current?.openPack();
   };
 
+  const lookForMe = () => scopeRef.current?.lookForMe();
+
   const stageAt = useRef(0);
   const riseAt = useRef(0);
   useLayoutEffect(() => {
     stageAt.current = performance.now();
     if (stage === "rise") riseAt.current = stageAt.current;
-  }, [reveal, stage]);
+    // Finding a mask changes the words and buttons, like a new stage does.
+  }, [reveal, stage, found]);
 
   // For listeners that outlive a render.
-  const latest = useRef({ stage, onTorn, onSkip, onAdvance, openPack });
+  const latest = useRef({ stage, found, onTorn, onSkip, onAdvance, openPack });
   useLayoutEffect(() => {
-    latest.current = { stage, onTorn, onSkip, onAdvance, openPack };
+    latest.current = { stage, found, onTorn, onSkip, onAdvance, openPack };
   });
 
   useEffect(() => {
@@ -169,6 +189,7 @@ export function PackRevealScene({
       // Held down, a key must not run through the whole reveal.
       if (e.repeat) return;
       if (now.stage === "sealed") now.openPack();
+      else if (looksForMe(now.stage, now.found)) scopeRef.current?.lookForMe();
       else if (isSkippable(now.stage)) now.onSkip();
       else if (now.stage === "shown" && !isStrayClick(null, stageAt.current, performance.now())) {
         now.onAdvance();
@@ -205,6 +226,15 @@ export function PackRevealScene({
     onMove: (dx, dy) => animatorRef.current?.dragMask(dx, dy),
     onEnd: () => animatorRef.current?.releaseMask(),
   });
+
+  const guess = item && guessLine(choice, item.rarity);
+  // The new pack keeps its animation until it's torn, or it would come in again.
+  const entrance =
+    choice !== "swap"
+      ? "animate-reveal-fade"
+      : stage === "waiting"
+        ? "animate-pack-leave motion-reduce:animate-pack-fade"
+        : "animate-pack-arrive motion-reduce:animate-reveal-fade";
 
   const colors = {
     "--beam": RARITY_STYLES[packLight(rarities)].beam,
@@ -298,7 +328,7 @@ export function PackRevealScene({
           }
           style={CENTERED}
         >
-          <div className="absolute inset-0 animate-reveal-fade">
+          <div className={`absolute inset-0 ${entrance}`}>
             <div
               data-part="rock"
               className="pointer-events-none absolute inset-0 animate-pack-rock [image-rendering:pixelated] motion-reduce:animate-none"
@@ -330,6 +360,18 @@ export function PackRevealScene({
                   className="absolute inset-x-0 top-0 h-auto w-full"
                 />
               ))}
+              {/* A pack that's swapped away takes its X-rays along. On one that's kept, they fade. */}
+              {look && (stage === "look" || stage === "waiting") && (
+                <div className={`absolute inset-0 ${choice === "keep" ? "animate-pack-fade" : ""}`}>
+                  <PackScope
+                    ref={scopeRef}
+                    masks={look.masks}
+                    calm={calm}
+                    done={stage === "waiting"}
+                    onFound={onFound}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -338,51 +380,64 @@ export function PackRevealScene({
       {/* One height for every stage, so the pack and mask never jump. */}
       <div className="mt-4 flex min-h-52 w-full max-w-md flex-col items-center text-center">
         {stage === "waiting" && <p className="text-slate-600">{OPENING_LINE}</p>}
-        {stage === "sealed" && (
-          <h2
-            className={`animate-reveal-fade text-xl font-semibold tracking-tight text-slate-900 ${tearing ? "invisible" : ""}`}
-          >
-            {TEAR_LINE}
-          </h2>
+        {stage === "look" && look && (
+          <PackLookWords
+            look={look}
+            by={lookBy}
+            found={found}
+            onLook={lookForMe}
+            onChoose={(action) => {
+              if (isStrayClick(pressRef.current, stageAt.current, performance.now())) return;
+              onChoose?.(action);
+            }}
+          />
         )}
-        {isSkippable(stage) && (
+        {stage === "sealed" && (
+          <div className={`animate-reveal-fade ${tearing ? "invisible" : ""}`}>
+            {choice === "swap" && <p className="mb-2 text-slate-600">{FRESH_LINE}</p>}
+            <h2 className="text-xl font-semibold tracking-tight text-slate-900">{TEAR_LINE}</h2>
+          </div>
+        )}
+        {isSkippable(stage) && guess && (
           <p
             // The same line through the rise and the guess, from when the mask is out of the pack.
             key={`guess-${index}`}
             className="animate-reveal-fade text-xl text-slate-500"
             style={{ animationDelay: `${0.4 * (stageMs({ ...reveal, stage: "rise" }) ?? 0)}ms` }}
           >
-            {GUESS_LINE}
+            {guess}
           </p>
         )}
         {shown && <MaskFacts key={index} item={item} />}
 
-        <div className="mt-auto pt-4">
-          {stage === "sealed" && (
-            <Button
-              variant="secondary"
-              size="lg"
-              busy={tearing}
-              // Kept while it tears, so the focus on it isn't lost.
-              className={`min-w-48 ${tearing ? "opacity-0" : ""}`}
-              onClick={openPack}
-            >
-              {TEAR_BUTTON}
-            </Button>
-          )}
-          {shown && (
-            <Button
-              size="lg"
-              className="min-w-48"
-              onClick={() => {
-                if (isStrayClick(pressRef.current, stageAt.current, performance.now())) return;
-                onAdvance();
-              }}
-            >
-              Continue
-            </Button>
-          )}
-        </div>
+        {(stage === "sealed" || shown) && (
+          <div className="mt-auto pt-4">
+            {stage === "sealed" && (
+              <Button
+                variant="secondary"
+                size="lg"
+                busy={tearing}
+                // Kept while it tears, so the focus on it isn't lost.
+                className={`min-w-48 ${tearing ? "opacity-0" : ""}`}
+                onClick={openPack}
+              >
+                {TEAR_BUTTON}
+              </Button>
+            )}
+            {shown && (
+              <Button
+                size="lg"
+                className="min-w-48"
+                onClick={() => {
+                  if (isStrayClick(pressRef.current, stageAt.current, performance.now())) return;
+                  onAdvance();
+                }}
+              >
+                Continue
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

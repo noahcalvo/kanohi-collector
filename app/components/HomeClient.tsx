@@ -68,8 +68,10 @@ export function HomeClient({
     packError,
     clearPackError,
     packLost,
+    canRetry,
 
     openPack: openPackInternal,
+    choosePack,
     closePackOverlay,
   } = usePackOpening({
     packReady: Boolean(currentStatus?.pack_ready),
@@ -124,7 +126,8 @@ export function HomeClient({
         onDismissActionError={
           modalActionError ? clearWearError : undefined
         }
-        onRetry={openPack}
+        onChoose={choosePack}
+        onRetry={canRetry ? openPack : undefined}
         retrying={opening}
         wear={{ view, onWear: wear, wearing }}
         onClose={closePackOverlay}

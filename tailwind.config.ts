@@ -25,6 +25,16 @@ const config: Config = {
           "25%": { transform: "translateX(-2px) rotate(-1.5deg)" },
           "75%": { transform: "translateX(2px) rotate(1.5deg)" },
         },
+        // A pack that's swapped away, and the one that comes for it.
+        "pack-leave": {
+          to: { opacity: "0", transform: "translateX(-137%) rotate(-8deg)" },
+        },
+        "pack-arrive": {
+          from: { opacity: "0", transform: "translateX(137%) rotate(8deg)" },
+        },
+        "pack-fade": {
+          to: { opacity: "0" },
+        },
         // Someone arrives: the mist parts, they step out of it, and their eyes come on.
         "mist-left": {
           to: { opacity: "0", transform: "translateX(-50%)" },
@@ -82,6 +92,10 @@ const config: Config = {
         "reveal-in": "reveal-in 700ms ease-out both",
         "reveal-fade": "reveal-fade 700ms ease-out both",
         "pack-rock": "pack-rock 3600ms ease-in-out infinite",
+        // As long as SWAP_LEAVE_MS in usePackOpening.ts.
+        "pack-leave": "pack-leave 450ms ease-in both",
+        "pack-arrive": "pack-arrive 700ms cubic-bezier(0.3, 0.8, 0.3, 1) both",
+        "pack-fade": "pack-fade 450ms ease-out both",
         "mist-left": "mist-left 3400ms ease-out both",
         "mist-right": "mist-right 3400ms ease-out both",
         "step-out": "step-out 2400ms ease-out 1000ms both",
