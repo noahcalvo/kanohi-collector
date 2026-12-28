@@ -1,6 +1,6 @@
 import { PACK_UNITS_PER_PACK } from "../lib/constants";
-import { createMemoryStore } from "../lib/store/memoryStore";
 import type { GameStore } from "../lib/store/gameStore";
+import { createMemoryStore } from "../lib/store/memoryStore";
 import type { UserMask } from "../lib/types";
 
 export const PLAYER = "player";

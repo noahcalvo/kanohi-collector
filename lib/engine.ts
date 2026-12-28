@@ -16,11 +16,11 @@ import {
 import { log } from "./logger";
 import { compareMaskIds } from "./maskOrder";
 import { packCap, settleTimer } from "./packTimer";
-import { pendingScenes } from "./story/scenes";
-import { syncStory } from "./story/sync";
 import { masks as maskDefs, packs as packDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
 import { prismaStore } from "./store/prismaStore";
+import { pendingScenes } from "./story/scenes";
+import { syncStory } from "./story/sync";
 import type {
   BuffTotals,
   CollectionMask,

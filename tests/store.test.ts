@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createMemoryStore } from "../lib/store/memoryStore";
 import type { GameStore } from "../lib/store/gameStore";
+import { createMemoryStore } from "../lib/store/memoryStore";
 
 const ANN = "ann";
 const BEN = "ben";

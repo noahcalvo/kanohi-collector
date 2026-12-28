@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { noBuffs } from "../lib/buffs";
 import { BASE_PACK_STORAGE_CAP, PACK_UNIT_SECONDS, PACK_UNITS_PER_PACK } from "../lib/constants";
 import {
   grantStarterMask,
@@ -8,9 +9,8 @@ import {
   packStatus,
   setMaskColor,
 } from "../lib/engine";
-import { noBuffs } from "../lib/buffs";
-import { createMemoryStore } from "../lib/store/memoryStore";
 import type { GameStore } from "../lib/store/gameStore";
+import { createMemoryStore } from "../lib/store/memoryStore";
 import { PLAYER, owned, playerWith, setPacks, storedPacks, withLocks } from "./fakePlayer";
 
 const USER_ID = "user-1";

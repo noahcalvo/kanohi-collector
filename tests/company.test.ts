@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { companyPowers, noBuffs } from "../lib/buffs";
+import { maskColorKey } from "../lib/colors";
 import { CAST, OLD_MASK, character } from "../lib/company/cast";
 import { favor, fullPowerAt, powerShare, wearable } from "../lib/company/rules";
-import { maskColorKey } from "../lib/colors";
 import type { CharacterId, CompanyMember, OwnedMask } from "../lib/types";
 
 const own = (mask_id: string, colors: string[] = [], level = 1): OwnedMask => ({
