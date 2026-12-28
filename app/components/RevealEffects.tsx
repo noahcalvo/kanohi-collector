@@ -32,15 +32,19 @@ export function RevealEffects({
       className={`${LAYER} transition-opacity duration-300 ${leaving ? "opacity-0" : ""}`}
       style={{ "--reveal-delay": `${delayMs}ms` } as CSSProperties}
     >
-      <div
-        // Small and scaled up, so that the browser needn't draw a layer larger than the page.
-        className={`${CENTERED} -ml-[20vmax] -mt-[20vmax] h-[40vmax] w-[40vmax] scale-[4] animate-bloom rounded-full will-change-transform motion-reduce:animate-bloom-fade ${
-          effects.faint ? "opacity-20 [--bloom-peak:0.35]" : "opacity-45 [--bloom-peak:0.8]"
-        }`}
-        style={{
-          background: `radial-gradient(closest-side, ${bloom}99, ${bloom}40 45%, ${bloom}00)`,
-        }}
-      />
+      {effects.bloom && (
+        <div
+          // Small and scaled up, so that the browser needn't draw a layer larger than the page.
+          className={`${CENTERED} -ml-[20vmax] -mt-[20vmax] h-[40vmax] w-[40vmax] scale-[4] animate-bloom rounded-full will-change-transform motion-reduce:animate-bloom-fade ${
+            effects.bloom === "faint"
+              ? "opacity-20 [--bloom-peak:0.35]"
+              : "opacity-45 [--bloom-peak:0.8]"
+          }`}
+          style={{
+            background: `radial-gradient(closest-side, ${bloom}99, ${bloom}40 45%, ${bloom}00)`,
+          }}
+        />
+      )}
 
       {effects.rays && (
         <div

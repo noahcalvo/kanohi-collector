@@ -1,33 +1,62 @@
 import { describe, expect, it } from "vitest";
 import { MASK_COLORS, colorToHex } from "../lib/colors";
-import { burstPixels, revealColors, revealEffects } from "../lib/revealEffects";
+import { burstPixels, hasStillGlow, revealColors, revealEffects } from "../lib/revealEffects";
+
+const pull = { is_new: false, was_color_new: false, color: "standard" };
+const unlock = { is_new: true, was_color_new: true, color: "red" };
 
 describe("revealEffects", () => {
   it("grows with rarity for a new mask", () => {
-    const common = revealEffects({ rarity: "COMMON", is_new: true });
-    const rare = revealEffects({ rarity: "RARE", is_new: true });
-    const mythic = revealEffects({ rarity: "MYTHIC", is_new: true });
+    const common = revealEffects({ ...unlock, rarity: "COMMON" });
+    const rare = revealEffects({ ...unlock, rarity: "RARE" });
+    const mythic = revealEffects({ ...unlock, rarity: "MYTHIC", color: "gold" });
 
-    expect(common).toMatchObject({ faint: false, rays: false });
-    expect(rare).toMatchObject({ faint: false, rays: false });
-    expect(mythic).toMatchObject({ faint: false, rays: true });
+    expect(common).toMatchObject({ bloom: "full", rays: false });
+    expect(rare).toMatchObject({ bloom: "full", rays: false });
+    expect(mythic).toMatchObject({ bloom: "full", rays: true });
     expect(common.pixels).toBeGreaterThan(0);
     expect(rare.pixels).toBeGreaterThan(common.pixels);
     expect(mythic.pixels).toBeGreaterThan(rare.pixels);
   });
 
   it.each(["COMMON", "RARE"] as const)("gives a %s duplicate only a faint bloom", (rarity) => {
-    expect(revealEffects({ rarity, is_new: false })).toEqual({
-      faint: true,
+    expect(revealEffects({ ...pull, rarity, color: "red" })).toEqual({
+      bloom: "faint",
       pixels: 0,
       rays: false,
     });
   });
 
+  it.each(["standard", "white", "black"])(
+    "has no borrowed bloom behind a %s mask that unlocks no color",
+    (color) => {
+      expect(revealEffects({ ...pull, rarity: "RARE", color }).bloom).toBeNull();
+      const fresh = revealEffects({ ...pull, rarity: "RARE", color, is_new: true });
+      expect(fresh.bloom).toBeNull();
+      expect(fresh.pixels).toBeGreaterThan(0);
+    },
+  );
+
+  it("lends a bloom to a white mask that unlocks its color", () => {
+    expect(revealEffects({ ...unlock, rarity: "COMMON", color: "white" }).bloom).toBe("full");
+  });
+
   it("celebrates a Mythic even when it is a duplicate", () => {
-    expect(revealEffects({ rarity: "MYTHIC", is_new: false })).toEqual(
-      revealEffects({ rarity: "MYTHIC", is_new: true }),
+    expect(revealEffects({ ...pull, rarity: "MYTHIC", color: "gold" })).toEqual(
+      revealEffects({ ...unlock, rarity: "MYTHIC", color: "gold" }),
     );
+  });
+});
+
+describe("hasStillGlow", () => {
+  it.each(["COMMON", "RARE"] as const)("needs a new color for a new %s mask", (rarity) => {
+    expect(hasStillGlow({ ...unlock, rarity })).toBe(true);
+    expect(hasStillGlow({ ...pull, rarity, is_new: true })).toBe(false);
+  });
+
+  it("stays off for a duplicate and on for a Mythic", () => {
+    expect(hasStillGlow({ ...pull, rarity: "RARE", color: "red" })).toBe(false);
+    expect(hasStillGlow({ ...pull, rarity: "MYTHIC", color: "gold" })).toBe(true);
   });
 });
 

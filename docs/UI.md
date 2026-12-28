@@ -48,7 +48,7 @@ UI components should appear soft and touch-friendly:
   - A new Rare: a bigger burst.
   - Any Mythic: slow rays and the biggest burst.
   - Any other duplicate: only a faint bloom, while protodermis fills its bar.
-  - A gray, black or white mask borrows the blue-green of protodermis, as its own color wouldn't show.
+  - A gray, black or white mask borrows the blue-green of protodermis, as its own color wouldn't show. The bloom only borrows it when the pull unlocks a new color, which plain gray never does.
 - A held mask's finish comes from its color: gray is brushed metal with a soft glint, any other color is glossy plastic with a clear band of light, and Vahi is molten gold that flows. Rarity adds sparkles on the edges: none for Common, now and then for Rare, more often for Mythic. Light only moves a pixel between its color's seven shades, so a lit mask is still pixel art.
 - Equipping a mask is the other exception. It should feel like clicking a plastic part into place: the mask lifts off, presses onto the head, sticks for a beat, then snaps shut and stops dead, with no bounce. It snaps only once the change is saved. If it can't be saved, the mask lowers again.
 - Every head has lit eyes: pale in the middle of a red glow, with a little red light on the mask, so they show behind a red mask too. When a mask is equipped they come on at the snap, with one flicker.

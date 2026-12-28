@@ -12,7 +12,7 @@ export const GUESS_LINE = "Which mask is it?";
 export const TEAR_ANNOUNCEMENT = `Your pack is ready. ${TEAR_LINE}, or press ${TEAR_BUTTON}.`;
 
 /** Null unless this pull unlocked a color. Gray comes with every mask. */
-export function newColorLabel(item: DrawResultItem): string | null {
+export function newColorLabel(item: Pick<DrawResultItem, "was_color_new" | "color">): string | null {
   if (!item.was_color_new || item.color === "standard") return null;
   return `New color: ${colorLabel(item.color)}`;
 }
