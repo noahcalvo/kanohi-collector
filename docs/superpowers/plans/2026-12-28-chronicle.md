@@ -17,6 +17,7 @@
 - Gifts don't use pack storage or the timer, and don't read or change the count toward a guaranteed Rare. Each opens exactly once.
 - Existing players receive every gift they've already earned.
 - The game doesn't mention Golden Masks or the light until step 3, never says who the player is, never names the crab, and never names someone the player hasn't met on screen.
+- A word people may only half remember comes with a picture, a color or a movement that explains it. Movement is slow, plays once as it comes into view, and with reduced motion is a still picture that says the same.
 - Nothing nags or expires. No badge, no countdown, no "x of 93". No dark screens. `docs/UI.md` and `docs/CACHE_STRATEGY.md` apply.
 - No database change: `StoryEntry.giftOpenedAt` has been there since step 1. No new dependency.
 - `tsconfig` targets ES5. Tests are `tests/*.test.ts`, Node only, relative imports. Every task ends with `npx vitest run` and `npx tsc --noEmit` clean, then a commit on this branch. Nothing is pushed until Noah asks.
@@ -33,6 +34,9 @@
 - **Gifts have no limit of one per second.** Each opens once anyway, and an existing player may open dozens in a row.
 - **Home shows one card at a time:** a friend's full power first, then the crab.
 - **Better packs look the same as other packs.** The card says what's inside.
+- **Each mask acts out its power** next to its entries: the Huna fades until only its shadow is left, the Miru floats up, the Kakama is gone and back. That says which mask it is better than its name does. It's made from the art we have, with movement only.
+- **Small pictures explain the rest:** a koli ball, a Rahi, the worn carving, the island seen from above. Only where a line needs one.
+- **Each region gets its color and a sign** (ember, wave, leaf, stone, snowflake, crystal) wherever the game says "Ta-Wahi" and so on, which includes Home from step 1.
 - **Undated entries go under "In the time before time"**, the words the original story opens with, instead of the design's "Before the Chronicle".
 
 ## Review Focus
@@ -56,8 +60,9 @@
 | `app/lib/crabPacks.ts`, `app/hooks/usePackOpening.ts` | One pack dialog for both kinds of pack |
 | `app/components/CrabCard.tsx` | The crab on Home |
 | `app/chronicle/` | The page |
+| `app/components/MaskAct.tsx`, `RegionSign.tsx`, `lib/story/pictures.ts`, `public/story/` | The pictures behind the words |
 
-Tasks 2, 3 and 5 don't wait for Task 1. Tasks 4, 6 and 7 do.
+Tasks 2, 3 and 5 don't wait for Task 1. Tasks 4, 6, 7 and 8 do.
 
 ---
 
@@ -67,7 +72,8 @@ Tasks 2, 3 and 5 don't wait for Task 1. Tasks 4, 6 and 7 do.
 
 - [ ] Draw three crabs on the heads' 32×32 grid, 256×256 px, in whole 8 px cells: sandy, low, one claw bigger than the other. They're new files; no existing art changes.
 - [ ] Mock up, with the game's real art at 375 and 1280 px: Home with the crab (first pack, a better pack with 3 more waiting), and two layouts of the Chronicle: one floating card per day, and one unbroken page with the dates in the margin. Show each on day one, in month two, and for an existing player with a long "In the time before time". Show the bar at the bottom with four items.
-- [ ] **Stop for Noah:** a crab (or their own drawing), a layout, and edits to `story-chronicle.md`. Cut the mockups down to the picks and commit. They're the look for Tasks 6 and 7.
+- [ ] Mock up the pictures, moving: the twelve masks acting out their powers, the small pictures next to their lines, and the six region signs on Home.
+- [ ] **Stop for Noah:** a crab (or their own drawing), a layout, which pictures work, and edits to `story-chronicle.md`. Cut the mockups down to the picks and commit. They're the look for Tasks 6, 7 and 8.
 
 ### Task 2: One draw for every pack
 
@@ -231,11 +237,29 @@ useTimeZone(): string // "UTC" on the server and in the first render, then the p
   - The bar at the bottom gets "Chronicle" between Collection and Settings, with the `BookOpen` icon on phones.
 - [ ] Check in the browser at 320, 375 and 1280 px: day one, month two and an existing player with a long history; the tip over "Collection" still points at it; back and forward; a time zone behind UTC, with an entry after midnight UTC and no hydration error; keyboard and headings in order.
 
-### Task 8: Docs and the whole branch
+### Task 8: Pictures behind the words
+
+**Files:** Create `lib/story/pictures.ts`, `app/components/MaskAct.tsx`, `app/components/RegionSign.tsx`, `app/hooks/useSeen.ts`, `public/story/*.png`, `tests/pictures.test.ts`. Modify `app/chronicle/components/EntryArt.tsx`, `app/components/Company.tsx`, `app/components/CharacterView.tsx`, `tailwind.config.ts`.
+
+**Produces:**
+
+```ts
+// pictures.ts. The names and the entries that have one are Noah's picks from Task 1.
+pictureFor(key: string): { src: string; alt: "" } | null
+MaskAct({ maskId, color }: { maskId: string; color: string })  // plays once when it comes into view, again on a tap
+RegionSign({ region }: { region: string })                     // decorative: the name stays next to it
+useSeen(ref: RefObject<Element>): boolean                      // true from the first time half of it shows
+```
+
+- [ ] Write the tests: every text with "koli", "Rahi" or "crab" in it has a picture; every file `pictureFor` names exists; each of the twelve masks has its own movement; each of the six regions has its own sign and color; the pictures are hidden from screen readers and no words depend on them.
+- [ ] Run `npx vitest run tests/pictures.test.ts`; expect failures. Implement with transforms and opacity only, from the picks; expect a pass.
+- [ ] Check in the browser at 375 and 1280 px: nothing moves before it's in view, nothing loops, no layout shift, a long history scrolls smoothly, and with reduced motion each picture still says the same thing.
+
+### Task 9: Docs and the whole branch
 
 **Files:** Modify `docs/spec.md`, `docs/UI.md`, `docs/CACHE_STRATEGY.md`, `README.md`.
 
-- [ ] `docs/spec.md`: a section on the Chronicle and gift packs, `gift_opened_at`, `POST /api/packs/gift`, the new parts of `/api/me`, and the bottom bar as it is now. `docs/UI.md`: the crab, and where the Chronicle's words live. `docs/CACHE_STRATEGY.md`: names the Chronicle with Home and Collection. README: the route, and `gift.db.test.ts` with the other two.
+- [ ] `docs/spec.md`: a section on the Chronicle and gift packs, `gift_opened_at`, `POST /api/packs/gift`, the new parts of `/api/me`, and the bottom bar as it is now. `docs/UI.md`: the crab, the mask movements, the region signs, and where the Chronicle's words live. `docs/CACHE_STRATEGY.md`: names the Chronicle with Home and Collection. README: the route, and `gift.db.test.ts` with the other two.
 - [ ] Run `npx vitest run`, `npx tsc --noEmit`, `npx eslint --no-eslintrc -c .eslintrc.json app lib tests --ext .ts,.tsx` and `yarn build`; expect all clean.
 - [ ] Read the diff once for anything that mentions gold, the light or an unmet friend.
 
