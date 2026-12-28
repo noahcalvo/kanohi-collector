@@ -124,7 +124,7 @@ Noah approved the eye colors in the mockups. No reliable list of the originals w
            ~ a shape in the mist
 ```
 
-- Tapping a character shows their mask, its power, favor so far ("Red Rares 2 of 6") and the masks they can wear.
+- Tapping a character shows their mask, its power, favor so far ("Red Rares 2 of 3") and the masks they can wear.
 - Tapping a shape says only where someone is: "Someone is out there in Le-Wahi."
 - **Equipping** from the Collection or a pack asks "Who wears it?" and lists you and the characters who can wear that mask now, with what they wear and the power they'd give. The current warning before a swap that costs stored packs stays, and only a swap the player confirms may cost any.
 - The mask you wear can be in any unlocked color that nobody else is wearing, or gray. You can still pick how a mask looks in the Collection, which doesn't change what anyone wears.

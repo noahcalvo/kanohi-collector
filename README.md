@@ -37,7 +37,8 @@ View my mask pixel art in [`art/masks`](art/masks), and every color of it in `pu
 
 * 🔄 Pack opening with rarity math + pity system
 * 📊 Discovery rerolls (todo)
-* ⚡ Buffs and mask effects (todo)
+* 🏝️ Toa and Turaga who join you, each wearing a mask from your collection
+* ⚡ Mask powers that grow as they come to trust you
 * 🌊 Optional ambient island music, generated in the browser
 * 💾 Persistent storage with Prisma & Postgres
 * 🧪 Test coverage with Vitest
@@ -83,6 +84,8 @@ View my mask pixel art in [`art/masks`](art/masks), and every color of it in `pu
    yarn prisma:migrate dev
    ```
 
+   A live database is changed by hand instead: run the new files in `prisma/*.sql` on it before deploying the code that needs them. For the company, that is `prisma/add-company-and-story.sql`. It only adds tables, so the site before it keeps working.
+
 5. **Run dev server**
 
    ```bash
@@ -105,7 +108,7 @@ Vitest is configured to cover the critical game mechanics.
 npm test
 ```
 
-`tests/packOverlap.db.test.ts` sends overlapping pack requests and needs a real Postgres, so it is skipped unless `TEST_DATABASE_URL` is set. It only accepts a database on this computer. Use a throwaway one, as it leaves test players behind:
+`tests/packOverlap.db.test.ts` and `tests/firstVisit.db.test.ts` send requests that overlap and need a real Postgres, so they are skipped unless `TEST_DATABASE_URL` is set. They only accept a database on this computer. Use a throwaway one, as they leave test players behind:
 
 ```bash
 export TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/kanohi_test
@@ -119,12 +122,13 @@ Focus for now: pack logic, rarity distribution, equip constraints. More tests (s
 
 ## 📦 API Endpoints (App Router)
 
-| Route                       | Method | Purpose                     |
-| --------------------------- | ------ | --------------------------- |
-| `/api/packs/status`         | GET    | Pack readiness & pity state |
-| `/api/packs/open`           | POST   | Open a mask pack            |
-| `/api/me`                   | GET    | User summary                |
-| `/api/mask/{mask_id}/equip` | POST   | Equip mask                  |
+| Route                           | Method | Purpose                     |
+| ------------------------------- | ------ | --------------------------- |
+| `/api/packs/status`             | GET    | Pack readiness & pity state |
+| `/api/packs/open`               | POST   | Open a mask pack            |
+| `/api/me`                       | GET    | User summary                |
+| `/api/company/{character}/wear` | POST   | Put a mask on someone       |
+| `/api/story/seen`               | POST   | Mark scenes as shown        |
 
 These give you programmatic access to core interactions for UI or automation.
 
