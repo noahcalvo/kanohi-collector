@@ -25,6 +25,23 @@ const config: Config = {
           "25%": { transform: "translateX(-2px) rotate(-1.5deg)" },
           "75%": { transform: "translateX(2px) rotate(1.5deg)" },
         },
+        // Someone arrives: the mist parts, they step out of it, and their eyes come on.
+        "mist-left": {
+          to: { opacity: "0", transform: "translateX(-50%)" },
+        },
+        "mist-right": {
+          to: { opacity: "0", transform: "translateX(50%)" },
+        },
+        "step-out": {
+          from: { opacity: "0.15", filter: "brightness(1.6)" },
+          to: { opacity: "1", filter: "brightness(1)" },
+        },
+        "eyes-on": {
+          "0%": { opacity: "0" },
+          "30%": { opacity: "1" },
+          "45%": { opacity: "0.35" },
+          "60%, 100%": { opacity: "1" },
+        },
         // These two end at the element's own opacity and size.
         bloom: {
           "0%": { opacity: "0", transform: "scale(0.4)" },
@@ -65,6 +82,10 @@ const config: Config = {
         "reveal-in": "reveal-in 700ms ease-out both",
         "reveal-fade": "reveal-fade 700ms ease-out both",
         "pack-rock": "pack-rock 3600ms ease-in-out infinite",
+        "mist-left": "mist-left 3400ms ease-out both",
+        "mist-right": "mist-right 3400ms ease-out both",
+        "step-out": "step-out 2400ms ease-out 1000ms both",
+        "eyes-on": "eyes-on 900ms ease-out 2700ms both",
         // Behind a mask, once its color is nearly in. RevealEffects sets --reveal-delay.
         bloom: "bloom 1600ms ease-out var(--reveal-delay) both",
         "bloom-fade": "bloom-fade 700ms ease-out both",

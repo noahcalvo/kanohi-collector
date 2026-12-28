@@ -7,11 +7,14 @@ import { unmet } from "../../lib/company/choices";
 import type { MePayload, StatusPayload } from "../../lib/types";
 import { buttonClasses } from "../components/Button";
 import { Company } from "../components/Company";
+import { FullPowerCard } from "../components/FullPowerCard";
 import { InlineNotice } from "../components/InlineNotice";
 import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy } from "../components/PackOpeningModalLazy";
+import { SceneQueue } from "../components/SceneQueue";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
+import { useScenes } from "../hooks/useScenes";
 import { useStatus } from "../hooks/useStatus";
 import { useWear } from "../hooks/useWear";
 
@@ -97,13 +100,15 @@ export function HomeClient({
   const packsToOpen = Math.max(packsAvailable, packLost ? 1 : 0);
   const earningPaused = Boolean(currentStatus?.earning_paused);
 
+  const scenes = useScenes(currentMe.scenes);
   const view = useMemo(
     () => ({
       company: currentMe.company,
       masks: currentMe.collection,
-      unmet: unmet(currentMe.scenes),
+      // Everyone stays a shape in the mist until their own scene is over.
+      unmet: unmet(scenes.waiting),
     }),
-    [currentMe],
+    [currentMe, scenes.waiting],
   );
 
   if (meOutdated || statusOutdated) return <HomeLoading />;
@@ -126,6 +131,16 @@ export function HomeClient({
         onOpenNextPack={() => {
           openPack();
         }}
+      />
+
+      {/* They wait for the pack dialog, and show the moment it closes. */}
+      <SceneQueue
+        scene={packOverlayOpen ? null : scenes.current}
+        more={scenes.more}
+        company={currentMe.company}
+        onDone={scenes.done}
+        onSkip={scenes.skipAll}
+        focusAfterRef={packAreaRef}
       />
 
       <div className="space-y-6">
@@ -191,6 +206,19 @@ export function HomeClient({
           canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
           onOpen={openPack}
         />
+
+        {scenes.line && !scenes.current && (
+          <FullPowerCard
+            key={scenes.line.keys.join()}
+            scene={scenes.line}
+            company={currentMe.company}
+            onDismiss={() => {
+              // The button leaves with the card.
+              packAreaRef.current?.focus({ preventScroll: true });
+              scenes.dismissLine();
+            }}
+          />
+        )}
 
         <Company
           view={view}
