@@ -3,36 +3,32 @@
 import { useEffect, useRef, useState } from "react";
 import {
   OPENING_LINE,
+  TEAR_ANNOUNCEMENT,
   packSummaryAnnouncement,
   revealAnnouncement,
 } from "../../lib/revealCopy";
-import type { EquipSlot, OpenResult } from "../../lib/types";
+import type { DrawResultItem, EquipSlot, OpenResult } from "../../lib/types";
 import { useFocusTrap } from "../hooks/useFocusTrap";
-import { isInteractiveTarget } from "../lib/interactiveTarget";
+import { canClose as canCloseAt, type PackReveal } from "../lib/packReveal";
 import { Button } from "./Button";
 import type { SlotOccupant } from "./EquipMaskPopup";
 import { InlineNotice } from "./InlineNotice";
-import { OpeningPack } from "./OpeningPack";
 import { PackRevealCard } from "./PackRevealCard";
-import { PackRevealStage } from "./PackRevealStage";
+import { PackRevealScene } from "./PackRevealScene";
 
 // The app's page colour, for the root background and the browser's own chrome.
 const PAGE_COLOR = "#f8fafc";
 
-export type PackOverlayStage =
-  | "idle"
-  | "waiting"
-  | "opening"
-  | "revealing_first"
-  | "revealing_second"
-  | "revealing_both"
-  | "done"
-  | "error";
+const NO_MASKS: DrawResultItem[] = [];
 
-export function PackOpeningModal(props: {
-  open: boolean;
-  stage: PackOverlayStage;
+export interface PackOpeningModalProps {
+  reveal: PackReveal;
   results: OpenResult | null;
+  /** The player prefers reduced motion. */
+  calm: boolean;
+  onTorn: () => void;
+  onSkip: () => void;
+  onAdvance: () => void;
   packsRemaining?: number;
   errorMessage?: string | null;
   actionErrorMessage?: string | null;
@@ -48,14 +44,18 @@ export function PackOpeningModal(props: {
   equipping?: string | null;
   onClose: () => void;
   onOpenNextPack?: () => void;
-  onAdvance?: () => void;
   currentToaEquipped?: SlotOccupant | null;
   currentTuragaEquipped?: SlotOccupant | null;
-}) {
+}
+
+export function PackOpeningModal(props: PackOpeningModalProps) {
   const {
-    open,
-    stage,
+    reveal,
     results,
+    calm,
+    onTorn,
+    onSkip,
+    onAdvance,
     packsRemaining,
     errorMessage,
     actionErrorMessage,
@@ -66,10 +66,11 @@ export function PackOpeningModal(props: {
     equipping,
     onClose,
     onOpenNextPack,
-    onAdvance,
     currentToaEquipped,
     currentTuragaEquipped,
   } = props;
+  const { stage, index } = reveal;
+  const open = stage !== "idle";
 
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -92,7 +93,7 @@ export function PackOpeningModal(props: {
 
   useFocusTrap(scrollerRef, open);
 
-  const canClose = stage === "done" || stage === "error";
+  const canClose = canCloseAt(stage);
 
   useEffect(() => {
     if (!open || !canClose) return;
@@ -173,19 +174,16 @@ export function PackOpeningModal(props: {
     };
   }, [open]);
 
-  const showBoth = stage === "revealing_both" || stage === "done";
-  const revealIndex =
-    stage === "revealing_first" ? 0 : stage === "revealing_second" ? 1 : null;
-  const revealed = revealIndex === null ? null : results?.masks[revealIndex] ?? null;
-  const opening = stage === "idle" || stage === "waiting" || stage === "opening";
+  const showBoth = stage === "both" || stage === "done";
+  const masks = results?.masks ?? NO_MASKS;
 
+  // Nothing while a mask is still a dark shape: that would give it away.
   let announcement = "";
-  if (open && opening) announcement = OPENING_LINE;
-  else if (open && revealed && results) {
-    announcement = revealAnnouncement(revealed, (revealIndex ?? 0) + 1, results.masks.length);
-  } else if (open && showBoth && results) {
-    announcement = packSummaryAnnouncement(results.masks);
-  }
+  if (stage === "waiting") announcement = OPENING_LINE;
+  else if (stage === "sealed") announcement = TEAR_ANNOUNCEMENT;
+  else if (stage === "shown" && masks[index]) {
+    announcement = revealAnnouncement(masks[index], index + 1, masks.length);
+  } else if (showBoth) announcement = packSummaryAnnouncement(masks);
 
   // Filled a moment after the region appears: screen readers miss text it is born with.
   const [announced, setAnnounced] = useState("");
@@ -193,23 +191,6 @@ export function PackOpeningModal(props: {
     const timer = setTimeout(() => setAnnounced(announcement), 100);
     return () => clearTimeout(timer);
   }, [announcement]);
-
-  // Space only advances the reveal. A focused control keeps its own Space, and
-  // nothing here closes the dialog or spends another pack.
-  useEffect(() => {
-    if (!open) return;
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key !== " " && e.key !== "Spacebar") return;
-      if (isInteractiveTarget(e.target)) return;
-      if (stage !== "revealing_first" && stage !== "revealing_second") return;
-      e.preventDefault();
-      onAdvance?.();
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, stage, onAdvance]);
 
   if (!open) return null;
 
@@ -272,7 +253,16 @@ export function PackOpeningModal(props: {
           )}
 
           <div className="flex flex-col items-center pb-4">
-            {opening && <OpeningPack lifting={stage === "opening"} />}
+            {!showBoth && stage !== "error" && (
+              <PackRevealScene
+                reveal={reveal}
+                masks={masks}
+                calm={calm}
+                onTorn={onTorn}
+                onSkip={onSkip}
+                onAdvance={onAdvance}
+              />
+            )}
 
             {stage === "error" && (
               <div
@@ -296,19 +286,15 @@ export function PackOpeningModal(props: {
               </div>
             )}
 
-            {revealed && (
-              <PackRevealStage key={stage} item={revealed} onAdvance={onAdvance} />
-            )}
-
             {showBoth && (
               <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
-                {results?.masks.map((m, idx) => (
+                {masks.map((m, idx) => (
                   // A pack can hold the same mask twice, so position is part of the key.
                   <PackRevealCard
                     key={`${idx}-${m.mask_id}`}
                     item={m}
                     delayMs={idx * 150}
-                    alignWithEquip={Boolean(onEquip) && results.masks.some((x) => x.is_new)}
+                    alignWithEquip={Boolean(onEquip) && masks.some((x) => x.is_new)}
                     onEquip={onEquip}
                     equipping={equipping}
                     currentToaEquipped={currentToaEquipped}

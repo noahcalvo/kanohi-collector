@@ -1,0 +1,122 @@
+import type { Rarity } from "../../lib/types";
+
+// The stages of opening a pack, and what moves it from one to the next.
+
+export type RevealStage =
+  | "idle"
+  /** The server hasn't answered. */
+  | "waiting"
+  /** The masks are here, and the pack waits to be torn. */
+  | "sealed"
+  /** A mask comes out of the pack as a dark shape. */
+  | "rise"
+  | "guess"
+  /** It turns to the player and fills with color. */
+  | "turn"
+  | "shown"
+  /** Every mask in the pack, too fresh to close: a tap may still be meant for the last one. */
+  | "both"
+  | "done"
+  | "error";
+
+export interface PackReveal {
+  stage: RevealStage;
+  /** Which mask of the pack is being shown. */
+  index: number;
+  rarities: Rarity[];
+}
+
+export type RevealEvent =
+  | { type: "open" }
+  | { type: "ready"; rarities: Rarity[] }
+  | { type: "fail" }
+  // Calm: the player prefers reduced motion.
+  | { type: "torn"; calm: boolean }
+  | { type: "timeUp" }
+  | { type: "skip" }
+  | { type: "continue"; calm: boolean }
+  | { type: "close" }
+  | { type: "reset" };
+
+export const CLOSED: PackReveal = { stage: "idle", index: 0, rarities: [] };
+
+const AFTER_TIME: Partial<Record<RevealStage, RevealStage>> = {
+  rise: "guess",
+  guess: "turn",
+  turn: "shown",
+  both: "done",
+};
+
+/** Whether the mask is still on its way, so a tap can jump to it. */
+export function isSkippable(stage: RevealStage): boolean {
+  return stage === "rise" || stage === "guess" || stage === "turn";
+}
+
+export function canClose(stage: RevealStage): boolean {
+  return stage === "done" || stage === "error";
+}
+
+/** The next state, or the same one if the event means nothing now. */
+export function nextReveal(state: PackReveal, event: RevealEvent): PackReveal {
+  const { stage, index, rarities } = state;
+  switch (event.type) {
+    case "open":
+      return { ...CLOSED, stage: "waiting" };
+    case "ready":
+      return stage === "waiting" ? { stage: "sealed", index: 0, rarities: event.rarities } : state;
+    case "fail":
+      return stage === "waiting" ? { ...state, stage: "error" } : state;
+    case "torn":
+      return stage === "sealed" ? { ...state, stage: event.calm ? "shown" : "rise" } : state;
+    case "timeUp": {
+      const next = AFTER_TIME[stage];
+      return next ? { ...state, stage: next } : state;
+    }
+    case "skip":
+      return isSkippable(stage) ? { ...state, stage: "shown" } : state;
+    case "continue":
+      if (stage !== "shown") return state;
+      return index + 1 < rarities.length
+        ? { ...state, stage: event.calm ? "shown" : "rise", index: index + 1 }
+        : { ...state, stage: "both" };
+    case "close":
+      return canClose(stage) ? CLOSED : state;
+    case "reset":
+      return CLOSED;
+  }
+}
+
+/** How long a stage lasts, or null if it waits for the player or the server. */
+export function stageMs({ stage, index, rarities }: PackReveal): number | null {
+  const mythic = rarities[index] === "MYTHIC";
+  switch (stage) {
+    case "rise":
+      // Later masks come out of a pack that is already open.
+      if (index > 0) return 1400;
+      return mythic ? 3100 : 2300;
+    case "guess":
+      return mythic ? 1300 : 750;
+    case "turn":
+      return mythic ? 2600 : 1700;
+    case "both":
+      return 300;
+    default:
+      return null;
+  }
+}
+
+/** The last time a finger, mouse button or key went down, and came up again. */
+export interface Press {
+  downAt: number;
+  upAt: number | null;
+}
+
+/**
+ * Whether a click was meant for what the stage before showed. Phones send it when the finger
+ * lifts, to whatever is under it by then. A screen reader's click has no press of its own.
+ */
+export function isStrayClick(press: Press | null, stageAt: number, now: number): boolean {
+  if (now - stageAt < 300) return true;
+  if (!press || press.downAt >= stageAt) return false;
+  return press.upAt === null || now - press.upAt < 400;
+}

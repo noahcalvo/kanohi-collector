@@ -22,20 +22,8 @@ const config: Config = {
         },
         "pack-rock": {
           "0%, 50%, 100%": { transform: "rotate(0deg)" },
-          "25%": { transform: "translateX(-3px) rotate(-2.5deg)" },
-          "75%": { transform: "translateX(3px) rotate(2.5deg)" },
-        },
-        "pack-lift": {
-          to: { opacity: "0", transform: "translateY(-64px) rotate(-6deg)" },
-        },
-        "pack-fade": {
-          "0%, 55%": { opacity: "1" },
-          "100%": { opacity: "0" },
-        },
-        mote: {
-          "0%": { opacity: "0", transform: "translate(0, 0)" },
-          "30%": { opacity: "0.8" },
-          "100%": { opacity: "0", transform: "translate(var(--drift), -72px)" },
+          "25%": { transform: "translateX(-2px) rotate(-1.5deg)" },
+          "75%": { transform: "translateX(2px) rotate(1.5deg)" },
         },
         "bar-grow": {
           from: { width: "var(--from, 0%)" },
@@ -54,11 +42,7 @@ const config: Config = {
         float: "float 6s ease-in-out infinite",
         "reveal-in": "reveal-in 700ms ease-out both",
         "reveal-fade": "reveal-fade 700ms ease-out both",
-        // OpeningPack sets how long the lift and its fade take.
-        "pack-rock": "pack-rock 1800ms ease-in-out infinite",
-        "pack-lift": "pack-lift 900ms ease-in-out both",
-        "pack-fade": "pack-fade 900ms ease-in-out both",
-        mote: "mote 3600ms ease-out both",
+        "pack-rock": "pack-rock 3600ms ease-in-out infinite",
         // Protodermis: the bar fills once the mask is in. On a level up it reaches the end
         // at 1500ms, then the level changes and the bar starts over.
         "bar-fill": "bar-grow 900ms ease-out 600ms both",

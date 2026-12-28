@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { newColorLabel, packSummaryAnnouncement, revealAnnouncement } from "../lib/revealCopy";
+import {
+  TEAR_ANNOUNCEMENT,
+  newColorLabel,
+  packSummaryAnnouncement,
+  revealAnnouncement,
+} from "../lib/revealCopy";
 import type { DrawResultItem } from "../lib/types";
 
 const item = (over: Partial<DrawResultItem> = {}): DrawResultItem => ({
@@ -51,5 +56,13 @@ describe("packSummaryAnnouncement", () => {
     const masks = [item(), item({ name: "Kaukau", rarity: "COMMON" })];
 
     expect(packSummaryAnnouncement(masks)).toBe("Your pack: Hau, Rare; Kaukau, Common.");
+  });
+});
+
+describe("the tear", () => {
+  it("tells a screen reader about the button too, since it can't swipe the pack", () => {
+    expect(TEAR_ANNOUNCEMENT).toBe(
+      "Your pack is ready. Swipe across the pack to tear it open, or press Open for me.",
+    );
   });
 });

@@ -42,7 +42,9 @@ UI components should appear soft and touch-friendly:
 - Animations should feel gentle and reassuring, never snappy or aggressive.
 - Prefer fade, slide, and scale transitions with easing curves.
 - Avoid fast bounces, elastic motion, or gamey particle effects in the base UI.
-- Opening a pack is the one exception, because it is the moment players collect for: the pack rocks and lifts open, a few soft motes drift up around a new or Mythic mask, and protodermis fills its bar. It stays slow and pale, each effect plays once per mask, and reduced motion gets plain fades.
+- Opening a pack is the one exception, because it is the moment players collect for. The player tears the pack, a dark shape rises out of it, and it turns to face them as color fills it from the chin up. Then they hold the mask: it sways slowly and tilts under a finger. Its page stays slow and pale, and only the mask is bright.
+- A held mask's finish comes from its color: gray is brushed metal with a soft glint, any other color is glossy plastic with a clear band of light, and Vahi is molten gold that flows. Rarity adds sparkles on the edges: none for Common, now and then for Rare, more often for Mythic. Light only moves a pixel between its color's seven shades, so a lit mask is still pixel art.
+- With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway and no sparkle, but tilting still works.
 - The UI should feel like it’s inviting interaction, not demanding attention.
 
 ## Anti Patterns

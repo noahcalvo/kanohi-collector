@@ -12,9 +12,9 @@ interface ColoredMaskProps {
   priority?: boolean;
 }
 
-/** Clips an element to the shape of a mask. */
-export function maskShapeStyle(maskId: string): React.CSSProperties {
-  const url = `url(${maskImageUrl(maskId)})`;
+/** Clips an element to the shape of a mask. Pass a color if that picture is already loaded. */
+export function maskShapeStyle(maskId: string, color?: string): React.CSSProperties {
+  const url = `url(${maskImageUrl(maskId, color)})`;
   return {
     WebkitMaskImage: url,
     WebkitMaskSize: "contain",

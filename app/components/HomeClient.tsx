@@ -94,10 +94,10 @@ export function HomeClient({
 
   const {
     opening,
-    results,
 
     packOverlayOpen,
     packOverlayStage,
+    packDialog,
 
     packError,
     clearPackError,
@@ -105,7 +105,6 @@ export function HomeClient({
 
     openPack: openPackInternal,
     closePackOverlay,
-    advanceToNextStage,
   } = usePackOpening({
     packReady: Boolean(currentStatus?.pack_ready),
     refreshStatus,
@@ -229,9 +228,7 @@ export function HomeClient({
     <div className="">
       <PackOpeningModalLazy
         returnFocusFallbackRef={packAreaRef}
-        open={packOverlayOpen}
-        stage={packOverlayStage}
-        results={results}
+        {...packDialog}
         packsRemaining={packOverlayStage === "done" ? packsAvailable : 0}
         errorMessage={packError}
         actionErrorMessage={modalActionError}
@@ -246,7 +243,6 @@ export function HomeClient({
         onOpenNextPack={() => {
           openPack();
         }}
-        onAdvance={advanceToNextStage}
         currentToaEquipped={
           equippedToa
             ? {
