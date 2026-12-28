@@ -503,4 +503,28 @@ describe("engine", () => {
     expect(typeof uncapped.time_to_next_pack).toBe("number");
     expect((uncapped.time_to_next_pack as number) >= 0).toBe(true);
   });
+
+  it("keeps packs stored over the limit until they're opened", async () => {
+    const seed = await store.getUserMask(USER_ID, "1");
+    if (!seed) throw new Error("missing seed mask");
+    await store.upsertUserMask({ ...seed, equipped_slot: "NONE" });
+    const progress = await store.getUserPackProgress(USER_ID, PACK_ID);
+    if (!progress) throw new Error("missing progress");
+    await store.upsertUserPackProgress({
+      ...progress,
+      fractional_units: 8 * PACK_UNITS_PER_PACK,
+    });
+
+    const status = await packStatus(true, USER_ID, PACK_ID, store);
+    expect(status).toMatchObject({
+      pack_cap: BASE_PACK_STORAGE_CAP,
+      stored_packs: 8,
+      earning_paused: true,
+      time_to_next_pack: null,
+    });
+
+    await openPack(true, USER_ID, PACK_ID, { seed: "seed-over" }, store);
+    const after = await packStatus(true, USER_ID, PACK_ID, store);
+    expect(after.stored_packs).toBe(7);
+  });
 });

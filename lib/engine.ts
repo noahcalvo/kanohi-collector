@@ -1,7 +1,6 @@
 import { randomUUID } from "crypto";
 import { computeBuffs, computeBuffsFromUserMasks, noBuffs } from "./buffs";
 import {
-  BASE_PACK_STORAGE_CAP,
   DISCOVERY_ATTEMPTS_LIMIT,
   DISCOVERY_REROLL_CAP,
   DUPLICATE_ESSENCE,
@@ -15,6 +14,7 @@ import {
 } from "./constants";
 import { log } from "./logger";
 import { compareMaskIds } from "./maskOrder";
+import { packCap, settleTimer } from "./packTimer";
 import { masks as maskDefs, packs as packDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
 import { prismaStore } from "./store/prismaStore";
@@ -33,73 +33,6 @@ const db = {
   masks: maskDefs,
   packs: packDefs,
 };
-
-function nowSeconds(): number {
-  return Math.floor(Date.now() / 1000);
-}
-
-function refreshFractionalUnits<
-  T extends { fractional_units: number; last_unit_ts: Date },
->(progress: T, timerSpeedBonus: number, maxUnits: number = PACK_UNITS_PER_PACK): T {
-  if (PACK_UNIT_SECONDS <= 0) {
-    progress.fractional_units = maxUnits;
-    progress.last_unit_ts = new Date();
-    return progress;
-  }
-
-  const current = nowSeconds();
-  const last = Math.floor(progress.last_unit_ts.getTime() / 1000);
-  const elapsed = Math.max(current - last, 0);
-  const speedMultiplier = 1 + timerSpeedBonus;
-  const totalUnitsGained = (elapsed * speedMultiplier) / PACK_UNIT_SECONDS;
-  const unitsGained = Math.floor(totalUnitsGained);
-  if (unitsGained > 0) {
-    progress.fractional_units = Math.min(
-      progress.fractional_units + unitsGained,
-      maxUnits,
-    );
-    // Set last_unit_ts to the time when the most recent unit was earned
-    const newTimestampSeconds =
-      last + Math.floor((unitsGained * PACK_UNIT_SECONDS) / speedMultiplier);
-    progress.last_unit_ts = new Date(newTimestampSeconds * 1000);
-  }
-  // If no units were gained, do not update last_unit_ts
-  return progress;
-}
-
-function getPackStorageCapFromBuffs(buffs: Awaited<ReturnType<typeof computeBuffs>>): number {
-  // Storage buffs only count in whole packs.
-  // We floor the TOTAL aggregated buff (after TOA/TURAGA multipliers), matching
-  // how other buffs aggregate additively before clamping.
-  const bonus = Math.floor(buffs.pack_stacking ?? 0);
-  return Math.max(BASE_PACK_STORAGE_CAP + bonus, 0);
-}
-
-function refreshFractionalUnitsWithCap<
-  T extends { fractional_units: number; last_unit_ts: Date },
->(progress: T, timerSpeedBonus: number, capUnits: number): T {
-  const maxUnits = Math.max(capUnits, 0);
-  if (progress.fractional_units >= maxUnits) {
-    progress.fractional_units = maxUnits;
-    // Earning is paused at cap: reset the timer so no backlog accrues.
-    progress.last_unit_ts = new Date();
-    return progress;
-  }
-
-  const beforeUnits = progress.fractional_units;
-  const beforeTs = progress.last_unit_ts.getTime();
-  const refreshed = refreshFractionalUnits(progress, timerSpeedBonus, maxUnits);
-  if (refreshed.fractional_units >= maxUnits) {
-    refreshed.fractional_units = maxUnits;
-    refreshed.last_unit_ts = new Date();
-  }
-
-  // If we clamped or gained units, refreshed contains the updated timestamp/units.
-  // (Callers decide whether to persist.)
-  void beforeUnits;
-  void beforeTs;
-  return refreshed;
-}
 
 function seededRandom(seed: string): () => number {
   let h = 2166136261 >>> 0;
@@ -536,13 +469,7 @@ export async function openPackForUser(
   );
 
   const buffs = await computeBuffs(user.id, store);
-  const packCap = getPackStorageCapFromBuffs(buffs);
-  const capUnits = packCap * PACK_UNITS_PER_PACK;
-  const refreshed = refreshFractionalUnitsWithCap(
-    { ...progress },
-    buffs.cd_reduction,
-    capUnits,
-  );
+  const refreshed = settleTimer(progress, buffs);
   if (refreshed.fractional_units < PACK_UNITS_PER_PACK) {
     throw Object.assign(new Error("Pack not ready"), {
       statusCode: 400,
@@ -715,13 +642,8 @@ export async function packStatus(
     await store.upsertUserPackProgress(progress);
   }
   const buffs = opts?.buffs ?? (await computeBuffs(user.id, store));
-  const packCap = getPackStorageCapFromBuffs(buffs);
-  const capUnits = packCap * PACK_UNITS_PER_PACK;
-  const refreshed = refreshFractionalUnitsWithCap(
-    { ...progress },
-    buffs.cd_reduction,
-    capUnits,
-  );
+  const cap = packCap(buffs);
+  const refreshed = settleTimer(progress, buffs);
 
   // Persist progress if we realized time-based earnings or if we paused at cap.
   // This is required so users can't accrue a backlog while capped.
@@ -733,59 +655,26 @@ export async function packStatus(
     progress = { ...progress, ...refreshed };
   }
 
-  if (PACK_UNIT_SECONDS <= 0) {
-    const storedPacks = Math.min(
-      Math.floor(refreshed.fractional_units / PACK_UNITS_PER_PACK),
-      packCap,
-    );
-    const earningPaused = refreshed.fractional_units >= capUnits;
-    return {
-      pack_ready: true,
-      time_to_ready: 0,
-      time_to_next_pack: earningPaused ? null : 0,
-      fractional_units: Math.min(refreshed.fractional_units, capUnits),
-      pity_counter: refreshed.pity_counter,
-      stored_packs: storedPacks,
-      pack_cap: packCap,
-      earning_paused: earningPaused,
-    };
-  }
+  const units = refreshed.fractional_units;
+  const storedPacks = Math.floor(units / PACK_UNITS_PER_PACK);
+  const earningPaused = units >= cap * PACK_UNITS_PER_PACK;
+  const secondsToNextPack = () => {
+    const unitsNeeded = (storedPacks + 1) * PACK_UNITS_PER_PACK - units;
+    const wait = Math.ceil((unitsNeeded * PACK_UNIT_SECONDS) / (1 + buffs.cd_reduction));
+    const waited = Math.floor((Date.now() - refreshed.last_unit_ts.getTime()) / 1000);
+    return Math.max(wait - waited, 0);
+  };
 
-  const timeSince = Math.floor(
-    (Date.now() - refreshed.last_unit_ts.getTime()) / 1000,
-  );
-  const speedMultiplier = 1 + buffs.cd_reduction;
-  const unitsNeeded = Math.max(
-    PACK_UNITS_PER_PACK - refreshed.fractional_units,
-    0,
-  );
-  const timeToReady =
-    Math.max(
-      Math.ceil((unitsNeeded * PACK_UNIT_SECONDS) / speedMultiplier),
-      0,
-    ) - timeSince;
-  const storedPacks = Math.floor(refreshed.fractional_units / PACK_UNITS_PER_PACK);
-  const earningPaused = refreshed.fractional_units >= capUnits;
-
-  const nextPackTargetUnits = Math.min(storedPacks + 1, packCap) * PACK_UNITS_PER_PACK;
-  const unitsNeededNextPack = Math.max(nextPackTargetUnits - refreshed.fractional_units, 0);
-  const timeToNextPack =
-    Math.max(
-      Math.ceil((unitsNeededNextPack * PACK_UNIT_SECONDS) / speedMultiplier),
-      0,
-    ) - timeSince;
-
-  const result = {
+  return {
     pack_ready: storedPacks >= 1,
-    time_to_ready: storedPacks >= 1 ? 0 : timeToReady,
-    time_to_next_pack: earningPaused ? null : Math.max(timeToNextPack, 0),
-    fractional_units: refreshed.fractional_units,
+    time_to_ready: storedPacks >= 1 ? 0 : secondsToNextPack(),
+    time_to_next_pack: earningPaused ? null : secondsToNextPack(),
+    fractional_units: units,
     pity_counter: refreshed.pity_counter,
     stored_packs: storedPacks,
-    pack_cap: packCap,
+    pack_cap: cap,
     earning_paused: earningPaused,
   };
-  return result;
 }
 
 export async function mePayload(
@@ -894,7 +783,7 @@ export async function equipMask(
   // Load current state.
   const masks = await store.getUserMasks(user.id);
   const currentBuffs = computeBuffsFromUserMasks(masks);
-  const currentCap = getPackStorageCapFromBuffs(currentBuffs);
+  const currentCap = packCap(currentBuffs);
   const currentCapUnits = currentCap * PACK_UNITS_PER_PACK;
 
   // Lock progress so cap checks + trimming serialize with pack opens.
@@ -944,7 +833,7 @@ export async function equipMask(
   }
 
   const nextBuffs = computeBuffsFromUserMasks(simulated);
-  const nextCap = getPackStorageCapFromBuffs(nextBuffs);
+  const nextCap = packCap(nextBuffs);
   const nextCapUnits = nextCap * PACK_UNITS_PER_PACK;
 
   if (storedPacks > nextCap && !opts?.confirm_pack_trim) {
