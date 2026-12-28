@@ -90,6 +90,14 @@ export interface CompanyMember {
   worn: Worn | null;
 }
 
+/** A moment of the story that a player has reached. */
+export interface StoryEntry {
+  key: string;
+  // Null: reached before moments were saved.
+  reached_at: Date | null;
+  seen_at: Date | null;
+}
+
 export interface Pack {
   pack_id: string;
   name: string;

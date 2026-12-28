@@ -1,7 +1,16 @@
 import { randomUUID } from "crypto";
+import { inCastOrder } from "../company/cast";
 import { PACK_UNITS_PER_PACK } from "../constants";
 import { prisma } from "../db/prisma";
-import type { EventRow, User, UserMask, UserPackProgress } from "../types";
+import type {
+  CharacterId,
+  CompanyMember,
+  EventRow,
+  StoryEntry,
+  User,
+  UserMask,
+  UserPackProgress,
+} from "../types";
 import type { GameStore } from "./gameStore";
 
 type PrismaLike = typeof prisma;
@@ -58,7 +67,7 @@ function toUserPackProgress(row: any): UserPackProgress {
 export function createPrismaStore(
   client: PrismaLike | PrismaTx = prisma,
 ): GameStore {
-  return {
+  const store: GameStore = {
   async getOrCreateUser(kanohiId: boolean, id: string): Promise<User> {
     let user;
     if (kanohiId) {
@@ -208,6 +217,56 @@ export function createPrismaStore(
     });
   },
 
+  async getCompany(userId: string): Promise<CompanyMember[]> {
+    const rows = await client.companyMember.findMany({ where: { userId } });
+    return inCastOrder(
+      rows.map(({ character, maskId, color }) => ({
+        character: character as CharacterId,
+        worn: maskId !== null && color !== null ? { mask_id: maskId, color } : null,
+      })),
+    );
+  },
+
+  async saveCompanyMember(userId: string, { character, worn }: CompanyMember): Promise<void> {
+    const wearing = { maskId: worn?.mask_id ?? null, color: worn?.color ?? null };
+    await client.companyMember.upsert({
+      where: { userId_character: { userId, character } },
+      create: { userId, character, ...wearing },
+      update: wearing,
+    });
+  },
+
+  async getStoryEntries(userId: string): Promise<StoryEntry[]> {
+    const rows = await client.storyEntry.findMany({ where: { userId } });
+    return rows.map((row) => ({
+      key: row.key,
+      reached_at: row.reachedAt,
+      seen_at: row.seenAt,
+    }));
+  },
+
+  async addStoryEntries(userId: string, keys: string[], reachedAt: Date | null): Promise<void> {
+    if (keys.length === 0) return;
+    await client.storyEntry.createMany({
+      data: keys.map((key) => ({ userId, key, reachedAt })),
+      skipDuplicates: true,
+    });
+  },
+
+  async markStorySeen(userId: string, keys: string[], at: Date): Promise<void> {
+    await client.storyEntry.updateMany({
+      where: { userId, key: { in: keys }, seenAt: null },
+      data: { seenAt: at },
+    });
+  },
+
+  async atomically<T>(work: (store: GameStore) => Promise<T>): Promise<T> {
+    // A client that's already inside a transaction has no $transaction.
+    const { $transaction } = client as Partial<PrismaLike>;
+    if (!$transaction) return work(store);
+    return (client as PrismaLike).$transaction((tx) => work(createPrismaStore(tx)));
+  },
+
   async appendEvent(evt: EventRow): Promise<void> {
     await client.eventRow.create({
       data: {
@@ -220,6 +279,7 @@ export function createPrismaStore(
     });
   },
   };
+  return store;
 }
 
 export const prismaStore: GameStore = createPrismaStore(prisma);

@@ -412,6 +412,7 @@ describe("engine", () => {
     let currentUnlock: (() => void) | null = null;
 
     const lockedStore: GameStore = {
+      ...createMemoryStore({ seedUserId: USER_ID, seedPackId: packId }),
       async getOrCreateUser() {
         return user;
       },

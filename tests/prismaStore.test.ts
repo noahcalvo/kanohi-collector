@@ -69,3 +69,22 @@ describe("getOrCreateUser", () => {
     expect(users.map((user) => user.id)).toEqual(Array(3).fill(rows[0].id));
   });
 });
+
+describe("createPrismaStore atomically", () => {
+  it("opens one transaction, however deep it's called", async () => {
+    let opened = 0;
+    const tx = { userMask: { findMany: async () => [] } };
+    const client = {
+      $transaction: async (work: (inner: unknown) => Promise<unknown>) => {
+        opened += 1;
+        return work(tx);
+      },
+    } as unknown as Parameters<typeof createPrismaStore>[0];
+
+    const masks = await createPrismaStore(client).atomically((outer) =>
+      outer.atomically((inner) => inner.getUserMasks("ann")),
+    );
+    expect(masks).toEqual([]);
+    expect(opened).toBe(1);
+  });
+});

@@ -1,6 +1,14 @@
 import { randomUUID } from "crypto";
+import { inCastOrder } from "../company/cast";
 import { PACK_UNITS_PER_PACK } from "../constants";
-import type { EventRow, User, UserMask, UserPackProgress } from "../types";
+import type {
+  CompanyMember,
+  EventRow,
+  StoryEntry,
+  User,
+  UserMask,
+  UserPackProgress,
+} from "../types";
 import type { GameStore } from "./gameStore";
 
 export function createMemoryStore(opts?: {
@@ -49,8 +57,14 @@ export function createMemoryStore(opts?: {
   ];
 
   const events: EventRow[] = [];
+  const companies = new Map<string, CompanyMember[]>();
+  const stories = new Map<string, StoryEntry[]>();
+  const copy = (member: CompanyMember): CompanyMember => ({
+    ...member,
+    worn: member.worn && { ...member.worn },
+  });
 
-  return {
+  const store: GameStore = {
     async getOrCreateUser(kanohiId: boolean, userId: string) {
       const existing = users.find((u) => u.id === userId);
       if (existing) return existing;
@@ -115,8 +129,45 @@ export function createMemoryStore(opts?: {
       else userPackProgress.push(progress);
     },
 
+    async getCompany(uid) {
+      return (companies.get(uid) ?? []).map(copy);
+    },
+
+    async saveCompanyMember(uid, member) {
+      const others = (companies.get(uid) ?? []).filter((m) => m.character !== member.character);
+      const { worn } = member;
+      if (worn && others.some((m) => m.worn?.mask_id === worn.mask_id && m.worn.color === worn.color)) {
+        throw new Error("Unique constraint failed on the fields: (`userId`,`maskId`,`color`)");
+      }
+      companies.set(uid, inCastOrder([...others, copy(member)]));
+    },
+
+    async getStoryEntries(uid) {
+      return (stories.get(uid) ?? []).map((entry) => ({ ...entry }));
+    },
+
+    async addStoryEntries(uid, keys, reachedAt) {
+      const saved = stories.get(uid) ?? [];
+      const missing = keys.filter((key) => !saved.some((entry) => entry.key === key));
+      stories.set(uid, [
+        ...saved,
+        ...missing.map((key) => ({ key, reached_at: reachedAt, seen_at: null })),
+      ]);
+    },
+
+    async markStorySeen(uid, keys, at) {
+      (stories.get(uid) ?? []).forEach((entry) => {
+        if (keys.includes(entry.key)) entry.seen_at = entry.seen_at ?? at;
+      });
+    },
+
+    async atomically(work) {
+      return work(store);
+    },
+
     async appendEvent(evt) {
       events.push(evt);
     },
   };
+  return store;
 }

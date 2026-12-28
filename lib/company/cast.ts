@@ -1,4 +1,4 @@
-import type { Character, CharacterId, Worn } from "../types";
+import type { Character, CharacterId, CompanyMember, Worn } from "../types";
 
 /** The mask you wake up in. No pack contains it, and it has no power. */
 export const OLD_MASK: Worn = { mask_id: "6", color: "perriwinkle" };
@@ -45,4 +45,10 @@ export const CAST: readonly Character[] = [
 
 export function character(id: CharacterId): Character {
   return CAST.find((c) => c.id === id)!;
+}
+
+/** Puts a company in the order of the cast. */
+export function inCastOrder(company: CompanyMember[]): CompanyMember[] {
+  const place = (member: CompanyMember) => CAST.findIndex((c) => c.id === member.character);
+  return [...company].sort((a, b) => place(a) - place(b));
 }
