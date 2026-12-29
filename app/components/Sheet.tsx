@@ -10,10 +10,13 @@ import { useFocusTrap } from "../hooks/useFocusTrap";
  */
 export function Sheet({
   label,
+  placement = "center",
   onClose,
   children,
 }: {
   label: string;
+  /** On a phone, `bottom` puts it within reach of a thumb. On a wider screen it's centered. */
+  placement?: "center" | "bottom";
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -35,13 +38,16 @@ export function Sheet({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
+  const bottom = placement === "bottom";
   // In the body, as a card that moves or scrolls would hold a fixed box inside itself.
   const portal = createPortal(
     <div
       className="fixed inset-0 z-dialog animate-reveal-fade overflow-y-auto overscroll-contain bg-slate-200/70 backdrop-blur-sm [animation-duration:200ms]"
     >
       <div
-        className="flex min-h-full items-center justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]"
+        className={`flex min-h-full justify-center ${
+          bottom ? "items-end px-2.5 sm:items-center sm:px-4" : "items-center px-4"
+        } pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]`}
         onMouseDown={(event) => {
           if (event.target !== event.currentTarget) return;
           // The press's own focus move would run after focus is returned.
@@ -55,7 +61,9 @@ export function Sheet({
           aria-modal="true"
           aria-label={label}
           tabIndex={-1}
-          className="w-full max-w-md rounded-3xl bg-white p-5 text-slate-900 shadow-float focus:outline-none"
+          className={`w-full max-w-md rounded-3xl p-5 text-slate-900 shadow-float focus:outline-none ${
+            bottom ? "bg-gradient-to-b from-sky-50 to-white to-60%" : "bg-white"
+          }`}
         >
           {children}
         </div>

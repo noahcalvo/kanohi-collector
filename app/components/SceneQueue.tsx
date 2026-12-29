@@ -2,8 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { character } from "../../lib/company/cast";
-import { ARRIVALS, GATHERING, joinedLine } from "../../lib/story/text";
 import { allyFor } from "../../lib/story/milestones";
+import { ARRIVALS, GATHERING, joinedLine } from "../../lib/story/text";
 import type { CompanyMember, Scene } from "../../lib/types";
 import { useArrivalSounds } from "../hooks/useArrivalSounds";
 import { useFocusTrap } from "../hooks/useFocusTrap";

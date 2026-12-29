@@ -1,6 +1,6 @@
 import { masks as maskDefs } from "../../../lib/staticData";
-import { allyFor } from "../../../lib/story/milestones";
 import { CROSSING } from "../../../lib/story/ferry";
+import { allyFor } from "../../../lib/story/milestones";
 import type { CharacterId, MePayload, Rarity } from "../../../lib/types";
 import { CharacterHead } from "../../components/CharacterHead";
 import { ColoredMask, maskShapeStyle } from "../../components/ColoredMask";

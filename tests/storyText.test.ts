@@ -17,8 +17,8 @@ import {
 } from "../lib/story/chronicleText";
 import { ENTRIES } from "../lib/story/entries";
 import { CROSSING, FERRY, REQUEST } from "../lib/story/ferry";
-import { ALLIES } from "../lib/story/milestones";
 import { lessonText } from "../lib/story/lessons";
+import { ALLIES } from "../lib/story/milestones";
 import { ARRIVALS, FULL_POWER, GATHERING, PATH, joinedLine } from "../lib/story/text";
 import type { CharacterId, CompanyMember, Scene } from "../lib/types";
 

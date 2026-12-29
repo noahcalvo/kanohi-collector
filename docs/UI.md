@@ -67,6 +67,23 @@ UI components should appear soft and touch-friendly:
 - With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. The scope waits instead of drifting, "Look for me" finds both masks at once, and a swapped pack fades. Equipping only fades the head and eyes in. The big mask in the Collection stays still until it's tilted, and no light crosses it. A scene fades in whole, with no mist. The first Kanohi fades away in one piece, and fades in on its Toa. A mask in the Chronicle is stopped at the moment that says it best, and small pictures are simply there.
 - The UI should feel like it’s inviting interaction, not demanding attention.
 
+### Your reflection
+
+On Home you stand above still water that gives your mask back faintly (`<Reflection>`). Only you get this.
+
+- The pack stays the biggest thing on Home. The head is 8rem wide, the picture around it 14.8 by 11.68rem, and the loading placeholder is the same size (`YOU_HEAD`). On your own sheet the head is 9rem.
+- The face is sharp and has the page's only pair of your eyes. Under it is only the mask, blurred and broken into thin lines. The light doesn't move, and the reflection stays still while a mask snaps on.
+- The portrait, your name and **Change mask** are one button with one name.
+- Your title is next to your name once you've earned it, never as a rank.
+
+The button opens your sheet, where you try masks on the same face:
+
+- **Picked and worn are different.** The blue outline is what you're looking at, the check is what you wear. Nothing is saved until **Wear mask**, and **Cancel** or closing the sheet forgets what you picked.
+- Your old mask is always the first in the row, even with nothing else in it. **Put your old mask back on** shows only once it's picked.
+- The row of masks stays where it is while the words above and the buttons below it change.
+- Browsing is silent. Wearing one gets the usual snap, once, and then the sheet closes by itself. If it's saved but the page couldn't be refreshed, the sheet says so and stays.
+- At the bottom is a memory to read again: the beach, or the first ferry once that has been told. It's the shipped text, silent, with the mask you really wear, and it changes nothing. What you were trying on is still there after **Back**.
+
 ### The prologue
 
 The first slides of the tutorial are the one place that's dark: white text on pure black, with nothing around it. No card, dots, heading, picture or music, only the typewriter that types it (see [Sound](#sound)) and two small arrows next to each other (the `night` button). It's the legend, from before there was a you.
@@ -146,13 +163,13 @@ Use these instead of writing a parallel version.
 - **X-ray:** the ice blues of `XRAY_TONES` (`app/lib/xray.ts`), for a mask seen through a pack and nothing else. They're the same for every mask, so they never give its color away.
 - **Sound:** `sound.play()` (`app/lib/sound/sound.ts`), with the sounds in `app/lib/sound/effects.ts`. Never a new `AudioContext` or an `<audio>` element. See [Sound](#sound).
 - **Player-facing names:** rarities, buffs, limits and colors come from `lib/labels.ts`, never the stored values. The thirteen characters' names, regions and colors come from `lib/company/cast.ts`, and what happens to them from `lib/story/text.ts`. Every other word of the Chronicle and the crab is in `lib/story/chronicleText.ts`, and which entry gets a small picture in `lib/story/pictures.ts`.
-- **Masks:** `<HeldMask>` (`app/components/HeldMask.tsx`) for one mask in 3D, and never more than one 3D mask on a page. `<MaskThumb>` for a row of small masks to pick from. They sit straight on the page with no tile behind them, and the picked one has a blue outline.
+- **Masks:** `<HeldMask>` (`app/components/HeldMask.tsx`) for one mask in 3D, and never more than one 3D mask on a page. `<MaskThumb>` for a row of small masks to pick from. They sit straight on the page with no tile behind them, and the picked one has a blue outline. `compact` leaves out the line under each, for the row on your own sheet, and `worn` adds a check.
 - **Masks to discover:** `<UndiscoveredMasks>` (`app/components/UndiscoveredMasks.tsx`) is one gray shape with a question mark, and a line under it that changes as fewer are left (`undiscoveredLine` in `lib/labels.ts`). It stands for every mask the player hasn't found, and never gives a number. Its shape belongs to no real mask, so it never says which are missing.
-- **Characters:** `<CharacterHead>` draws anyone in the mask they wear, with their own head and eyes. A mask whose drawing is too small for a head is worn larger with `maskScale` in `lib/staticData.ts`, as the Huna is. Anyone whose arrival hasn't been shown yet stays unnamed: "Someone", or a shape in the mist.
+- **Characters:** `<CharacterHead>` draws anyone in the mask they wear, with their own head and eyes. `<Reflection>` is only for you, see [above](#your-reflection). A mask whose drawing is too small for a head is worn larger with `maskScale` in `lib/staticData.ts`, as the Huna is. Anyone whose arrival hasn't been shown yet stays unnamed: "Someone", or a shape in the mist.
 - **The crab:** `<Crab>` (`app/components/Crab.tsx`), `lg` on its card and `xs` in a line of text. It has no name. Its drawing is `public/crab/crab.png`, 256×256 with pixels of 8×8.
 - **Regions:** `<RegionSign>` (`app/components/RegionSign.tsx`), always next to the region's name or someone from there. On Home the element stands under it (`elementOf` in `lib/labels.ts`).
 - **Lessons:** `<Lesson>` (`app/components/Lesson.tsx`), for something the game explains once, next to the thing it's about. The words are in `lib/story/lessons.ts`. A page shows one at a time and it can be dismissed. It never covers anything, and `when` keeps it back while a pack, an arrival or a friend has the word. What a player may need again also has to be somewhere for good.
 - **Passages:** `<Passage>` for a text of the story with more than one paragraph.
-- **Dialogs:** `<Sheet>` (`app/components/Sheet.tsx`) for a list or card over a page, with `usePopup` to open it. It fades in with the blur behind it, over 200ms; the one for choosing a first Kanohi takes 333ms, and fades out the same way when it closes. A picture that's already on the page behind a dialog is there from its first frame (`priority` and `decoding="sync"` on `<ColoredMask>`). A dialog that fills the screen uses `useFullScreen`.
+- **Dialogs:** `<Sheet>` (`app/components/Sheet.tsx`) for a list or card over a page, with `usePopup` to open it. With `placement="bottom"`, as on your own sheet, it stands at the bottom of a phone's screen. It fades in with the blur behind it, over 200ms; the one for choosing a first Kanohi takes 333ms, and fades out the same way when it closes. A picture that's already on the page behind a dialog is there from its first frame (`priority` and `decoding="sync"` on `<ColoredMask>`). A dialog that fills the screen uses `useFullScreen`.
 - **Stacking:** six `z-*` levels from `tailwind.config.ts`, lowest first: `raised` (within page content), `popover`, `nav` (bottom bar), `screen` (full screens), `dialog`, `veil`. Plain `z-0` and `z-10` are fine for local layering inside one component.
 - **Shadows:** `shadow-soft` for cards and pills, `shadow-float` for what sits above them, and `drop-shadow-art` for mask and pack art (hold it back with `useMaskReady` on mask art). If something beside the art moves, add `transform-gpu` to the element with the shadow, or Safari cuts the shadow off in a square.

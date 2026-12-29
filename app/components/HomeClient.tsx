@@ -22,6 +22,7 @@ import { usePackReadySound } from "../hooks/usePackReadySound";
 import { useScenes } from "../hooks/useScenes";
 import { useStatus } from "../hooks/useStatus";
 import { useWear } from "../hooks/useWear";
+import { reflectionStory } from "../lib/reflection";
 
 interface HomeClientProps {
   initialStatus: StatusPayload;
@@ -276,9 +277,11 @@ export function HomeClient({
           <Company
             view={view}
             chronicler={currentMe.appointed !== null || scenes.over.includes(CROSSING)}
+            reflectionStory={reflectionStory(currentMe, scenes.over, Boolean(tutorialCta))}
             onWear={wear}
             wearing={wearing}
             error={wearError}
+            refreshError={meError}
             onDismissError={clearWearError}
           />
 
