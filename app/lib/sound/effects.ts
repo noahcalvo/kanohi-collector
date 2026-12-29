@@ -190,20 +190,21 @@ function createRecipes(
   };
 
   return {
-    /** A plastic part pushed home: it lets go, then locks 34 ms later, as the mask does. */
+    /**
+     * A plastic part pushed home: it lets go, then locks 34 ms later, as the mask does. Its
+     * edges are round: it starts over 2 ms, and has next to nothing above 3 kHz.
+     */
     snap({ dry, time }: Moment) {
-      const click = (at: number, level: number, ring: number) => {
-        const front = strike(at, level, 0.0005, ring, dry);
-        hiss(at, ring + 0.01, filter("highpass", 1800, 0.7, filter("peaking", 3400, 1, front)));
+      const tap = (at: number, level: number, ring: number, top: number) => {
+        const front = strike(at, level, 0.002, ring, dry);
+        hiss(at, ring + 0.012, filter("lowpass", top, 0.5, filter("highpass", 700, 0.5, front)));
       };
-      click(time, 0.4, 0.012);
+      tap(time, 0.234, 0.016, 2200);
       const shut = time + 0.034;
-      // Two edges meet, a hair apart. That's what makes it lock and not just tap.
-      click(shut, 0.55, 0.022);
-      click(shut + 0.007, 0.5, 0.042);
-      [[1950, 0.34, 0.06], [3150, 0.24, 0.042], [4850, 0.11, 0.022]].forEach(([tone, level, ring]) => {
-        const mode = strike(shut, level, 0.0006, ring, dry);
-        oscillator("sine", tone * between(0.985, 1.015), shut, shut + ring + 0.01, mode);
+      tap(shut, 0.39, 0.035, 2400);
+      [[1180, 0.203, 0.06], [1900, 0.078, 0.035]].forEach(([tone, level, ring]) => {
+        const mode = strike(shut, level, 0.002, ring, dry);
+        oscillator("sine", tone * between(0.985, 1.015), shut, shut + ring + 0.012, mode);
       });
     },
 

@@ -99,7 +99,7 @@ Stay silent for navigation, ordinary buttons, opening and closing, errors, scrol
 - **With the movement, to the frame.** The sound goes with what the player sees, and ends with it if they skip it. A landing rings on.
 - **Bigger for rarer.** Duplicate, new Common, new Rare, Mythic. A new sound has to know its place in that order, and nothing is bigger than a Mythic.
 - **In key.** Notes come from D Dorian (D E F G A B C), as the island music does, so any two can play at once.
-- **Smooth for what a finger does, crisp for what clicks.** A tear is one long sound that follows the finger, not a row of small ones.
+- **Smooth for what a finger does, short for what clicks.** A tear is one long sound that follows the finger, not a row of small ones. A mask that snaps on is quick, but round: no sharp edge, and little above 3 kHz.
 - **Only when it's an answer.** Almost every sound follows something the player did. The pack chime and typed words are the exceptions, and the softest of them all.
 - **With reduced motion, sounds stay**, at the moments the calmer pictures have. Leave out the ones whose picture is gone.
 - **Sound is never the only sign.** Everything it says is also on the screen, as many play with it off.
