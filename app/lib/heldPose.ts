@@ -7,6 +7,15 @@ import { clamp, limitTurn, maskPose, type MaskPose, type Turn } from "./revealMo
 const SHIMMER_FROM_MS = 150;
 export const SHIMMER_END_MS = 1250;
 
+/** How long a mask takes to fizzle away. */
+export const FIZZLE_MS = 1900;
+
+/** How far a mask has come apart, 0 to 1, and how solid it is. With reduced motion it only fades. */
+export function fizzleAt(ms: number | null, calm: boolean): { gone: number; opacity: number } {
+  const k = ms === null ? 0 : clamp(ms / FIZZLE_MS);
+  return calm ? { gone: 0, opacity: 1 - k } : { gone: k, opacity: 1 };
+}
+
 export function heldPose({
   swayMs,
   shimmerMs,

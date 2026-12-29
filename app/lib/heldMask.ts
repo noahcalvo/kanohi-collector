@@ -1,12 +1,13 @@
 import { MASK_SHADES, maskColorKey } from "../../lib/colors";
 import { isPale, maskFinish } from "../../lib/maskFinish";
 import type { Rarity } from "../../lib/types";
-import { heldPose } from "./heldPose";
+import { fizzleAt, heldPose } from "./heldPose";
+import { playedBy, startPace } from "./pace";
 import { loadMesh, type ReliefMesh } from "./relief/mesh";
 import { createReliefRenderer, type ReliefRenderer } from "./relief/renderer";
 import { LEVEL, dragTilt, isLevel, nudgeTilt, settleTilt, type Tilt } from "./revealMotion";
 
-// Draws the mask in the player's hand on the Collection page. The markup is HeldMask's, and
+// Draws the mask in the player's hand, on the Collection page and as the first one is chosen. The markup is HeldMask's, and
 // its still picture shows whenever this can't. React never sets the styles that are set here.
 
 export interface HeldLook {
@@ -26,11 +27,24 @@ export interface HeldMaskAnimator {
   release(): void;
   /** Tilts it by an arrow key. False if the key is another one. */
   nudge(key: string): boolean;
+  /** Light crosses it once more, after a wait. */
+  shimmer(delayMs: number): void;
+  /** It comes apart and is gone. */
+  fizzle(): void;
+  /** The light and the fizzling go faster from here on. */
+  hurry(): void;
   dispose(): void;
 }
 
-/** Null if the browser can't draw it. `onLost` is called if it stops being able to. */
-export function createHeldMask(root: HTMLElement, onLost: () => void): HeldMaskAnimator | null {
+/**
+ * Null if the browser can't draw it. `onLost` is called if it stops being able to, and
+ * `onPlaced` each time a mask is on the canvas, or can't be.
+ */
+export function createHeldMask(
+  root: HTMLElement,
+  onLost: () => void,
+  onPlaced?: () => void,
+): HeldMaskAnimator | null {
   const part = (name: string) => root.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
   const mask = part("mask");
   const still = part("still");
@@ -56,6 +70,9 @@ export function createHeldMask(root: HTMLElement, onLost: () => void): HeldMaskA
   let drawn: string | null = null;
   let swayFrom = 0;
   let shimmerFrom = 0;
+  let fizzleFrom: number | null = null;
+  // The time the light and the fizzling go by.
+  let pace = startPace(0, false);
   let tilt: Tilt = LEVEL;
   let grabbed: Tilt | null = null;
   let width = root.clientWidth;
@@ -88,14 +105,17 @@ export function createHeldMask(root: HTMLElement, onLost: () => void): HeldMaskA
     const pose = heldPose({
       // A frame's time can be a little before the moment it was asked for.
       swayMs: Math.max(now - swayFrom, 0),
-      shimmerMs: Math.max(now - shimmerFrom, 0),
+      shimmerMs: Math.max(playedBy(pace, now) - shimmerFrom, 0),
       tilt,
       calm,
     });
-    renderer.draw(pose, calm ? 0 : now / 1000);
+    const { gone, opacity } = fizzleAt(fizzleFrom === null ? null : Math.max(playedBy(pace, now) - fizzleFrom, 0), calm);
+    renderer.draw(pose, calm ? 0 : now / 1000, gone);
+    if (fizzleFrom !== null) canvas.style.opacity = String(opacity * (look.transparent ? 0.8 : 1));
     shade.style.transform = `translateX(${-pose.yaw * 14}px) scaleX(${0.72 + 0.28 * Math.cos(pose.yaw)})`;
     lastFrameAt = now;
-    if (!calm || (!grabbed && !isLevel(tilt))) wake();
+    const fading = fizzleFrom !== null && opacity > 0;
+    if (!calm || fading || (!grabbed && !isLevel(tilt))) wake();
     else lastFrameAt = null;
   }
 
@@ -107,7 +127,7 @@ export function createHeldMask(root: HTMLElement, onLost: () => void): HeldMaskA
       tilt = LEVEL;
       grabbed = null;
     }
-    shimmerFrom = now;
+    shimmerFrom = playedBy(pace, now);
     drawn = maskId;
     renderer.setMask(mesh, MASK_SHADES[maskColorKey(color)], maskFinish(color, rarity));
     canvas.style.opacity = transparent ? "0.8" : "1";
@@ -117,6 +137,7 @@ export function createHeldMask(root: HTMLElement, onLost: () => void): HeldMaskA
     frame(now);
     canvas.style.visibility = "visible";
     still.style.visibility = "hidden";
+    onPlaced?.();
   }
 
   const resized = new ResizeObserver(() => {
@@ -168,7 +189,7 @@ export function createHeldMask(root: HTMLElement, onLost: () => void): HeldMaskA
           if (!disposed && look?.maskId === next.maskId) place(loaded, look);
         },
         // The still picture stands in.
-        () => {},
+        () => onPlaced?.(),
       );
     },
 
@@ -197,6 +218,21 @@ export function createHeldMask(root: HTMLElement, onLost: () => void): HeldMaskA
       tilt = next;
       wake();
       return true;
+    },
+
+    shimmer(delayMs) {
+      shimmerFrom = playedBy(pace, performance.now()) + delayMs;
+      wake();
+    },
+
+    fizzle() {
+      fizzleFrom = playedBy(pace, performance.now());
+      wake();
+    },
+
+    hurry() {
+      const now = performance.now();
+      pace = startPace(now, true, playedBy(pace, now));
     },
 
     dispose,

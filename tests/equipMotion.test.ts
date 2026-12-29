@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  BARE,
   REST,
   WORN,
   equipFrame,
@@ -182,6 +183,45 @@ describe("the head leaving", () => {
     expect(isOnHead(r, at - 1)).toBe(true);
     expect(isOnHead(r, at)).toBe(false);
     expect(isOnHead(failed(START, { wasOn: true }), START + 9000)).toBe(true);
+  });
+});
+
+describe("a head that waits for its mask", () => {
+  const r = saved(START, { bare: true });
+  const at = snapAt(r)!;
+
+  it("starts with the eyes lit and no mask", () => {
+    expect(equipFrame(r, START).pose).toEqual(BARE);
+    expect(BARE).toMatchObject({ head: 1, headY: 0, eyes: 1, mask: 0 });
+  });
+
+  it("keeps the head there while the mask comes to it, and only comes closer", () => {
+    let last = BARE;
+    frames(r, START, at).forEach(({ pose }) => {
+      expect(pose.head).toBe(1);
+      expect(pose.mask).toBeGreaterThanOrEqual(last.mask);
+      expect(pose.scale).toBeLessThanOrEqual(last.scale);
+      last = pose;
+    });
+    expect(last.mask).toBe(1);
+  });
+
+  it("has its eyes out before the mask is on, and lights them at the snap", () => {
+    expect(equipFrame(r, START + 300).pose.eyes).toBe(0);
+    expect(equipFrame(r, at - 1).pose.eyes).toBe(0);
+    expect(equipFrame(r, at + 34).pose.eyes).toBe(1);
+    expect(equipFrame(r, START + 9000)).toEqual({
+      pose: WORN,
+      moving: false,
+      snapped: true,
+      over: false,
+    });
+  });
+
+  it("only fades with reduced motion", () => {
+    frames(saved(START, { bare: true, calm: true }), START, START + 3000).forEach(({ pose }) =>
+      expect([pose.scale, pose.maskY, pose.headY, pose.band]).toEqual([1, 0, 0, 0]),
+    );
   });
 });
 

@@ -8,25 +8,47 @@ import type { HeldLook, HeldMaskAnimator } from "../lib/heldMask";
 import { MASK_SHARE } from "../lib/relief/view";
 import { ColoredMask } from "./ColoredMask";
 
+/**
+ * What a mask does besides being held. `waiting` is still out of sight, light crosses it as it's
+ * `held`, and then it's `fizzling` away. FIZZLE_MS in heldPose.ts is how long that takes.
+ */
+export type HeldAct = "waiting" | "held" | "fizzling";
+
+/** Lets the mask fade in before light crosses it. */
+const SHIMMER_AFTER_MS = 500;
+
 const STILL: CSSProperties = { inset: `${((1 - MASK_SHARE) / 2) * 100}%` };
 const SHADE: CSSProperties = {
   background: "radial-gradient(closest-side, rgb(15 23 42 / 0.22), rgb(15 23 42 / 0))",
 };
 
+const NO_MASKS: CollectionMask[] = [];
+const idsIn = (list: string) => list.split(" ").filter(Boolean);
+
 /**
  * A mask in 3D, held by the player: it sways, tilts under a finger, and light crosses it when
  * it or its color changes. A new mask carries on from the angle of the last. Only one to a page,
  * as phones limit how many 3D canvases it has.
+ *
+ * `act` is for a mask that comes and goes by itself. `onReady` says that it's drawn, or that its
+ * still picture stands in.
  */
 export function HeldMask({
   mask,
   color,
-  pickable,
+  pickable = NO_MASKS,
+  act,
+  fast = false,
+  onReady,
 }: {
-  mask: CollectionMask;
+  mask: Pick<CollectionMask, "mask_id" | "name" | "rarity" | "transparent">;
   color: string;
   /** Every mask that could be shown next. */
-  pickable: CollectionMask[];
+  pickable?: CollectionMask[];
+  act?: HeldAct;
+  /** Speeds that up. */
+  fast?: boolean;
+  onReady?: () => void;
 }) {
   const calm = usePrefersReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -41,27 +63,34 @@ export function HeldMask({
     transparent: mask.transparent,
   };
   const pickableIds = pickable.map(({ mask_id }) => mask_id).join(" ");
-  const latest = useRef({ look, calm, pickableIds });
+  const latest = useRef({ look, calm, pickableIds, act, fast, onReady });
   useLayoutEffect(() => {
-    latest.current = { look, calm, pickableIds };
+    latest.current = { look, calm, pickableIds, act, fast, onReady };
   });
 
   useEffect(() => {
     let gone = false;
+    const ready = () => {
+      if (!gone) latest.current.onReady?.();
+    };
     import("../lib/heldMask").then(
       ({ createHeldMask }) => {
-        if (gone || !rootRef.current) return;
-        const animator = createHeldMask(rootRef.current, () => {
+        // Too late for the 3D once the still picture is fading.
+        if (gone || !rootRef.current || latest.current.act === "fizzling") return;
+        const lost = () => {
           animatorRef.current = null;
           setTilts(false);
-        });
+        };
+        const animator = createHeldMask(rootRef.current, lost, ready);
         animatorRef.current = animator;
+        if (latest.current.fast) animator?.hurry();
         setTilts(animator !== null);
         animator?.show(latest.current.look, latest.current.calm);
-        animator?.prepare(latest.current.pickableIds.split(" "));
+        animator?.prepare(idsIn(latest.current.pickableIds));
+        if (!animator) ready();
       },
       // The still picture stands in.
-      () => {},
+      ready,
     );
     return () => {
       gone = true;
@@ -76,8 +105,18 @@ export function HeldMask({
   }, [mask.mask_id, color, calm]);
 
   useEffect(() => {
-    animatorRef.current?.prepare(pickableIds.split(" "));
+    animatorRef.current?.prepare(idsIn(pickableIds));
   }, [pickableIds]);
+
+  useEffect(() => {
+    if (act === "held") animatorRef.current?.shimmer(SHIMMER_AFTER_MS);
+    if (act === "fizzling") animatorRef.current?.fizzle();
+  }, [act]);
+  useEffect(() => {
+    if (fast) animatorRef.current?.hurry();
+  }, [fast]);
+  // The shadow, and the still picture if that's what shows, can only fade.
+  const fading = act === "fizzling" ? `opacity-0 transition-opacity ${fast ? "duration-[400ms]" : "duration-1000"}` : "";
 
   const { held, handlers } = useDrag({
     enabled: tilts,
@@ -94,7 +133,7 @@ export function HeldMask({
       <div
         data-part="shade"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[18%] bottom-0 h-[9%]"
+        className={`pointer-events-none absolute inset-x-[18%] bottom-0 h-[9%] ${fading}`}
         style={SHADE}
       />
       <div
@@ -112,7 +151,7 @@ export function HeldMask({
           tilts ? (held ? "cursor-grabbing" : "cursor-grab") : ""
         }`}
       >
-        <div data-part="still" className="absolute" style={STILL}>
+        <div data-part="still" className={`absolute ${fading}`} style={STILL}>
           <ColoredMask
             maskId={mask.mask_id}
             color={color}

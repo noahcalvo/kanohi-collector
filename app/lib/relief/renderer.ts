@@ -10,14 +10,23 @@ const VERTEX = `
 attribute vec3 position, face, slope;
 attribute vec2 pixel, paint;
 uniform mat3 turn;
-uniform float zoom, sweep, flash, time, finish;
+uniform float zoom, sweep, flash, time, finish, gone;
 uniform vec3 light;
 varying float vTone, vOrder, vShade;
 
 float noise(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
 
 void main() {
-  vec3 at = turn * position;
+  // Fizzling away: from the top, block by block, each lets go, brightens, and shrinks to
+  // nothing as it drifts up. Half of the time is one block's own.
+  float starts = pixel.y / 31. * .6 + noise(pixel + 3.) * .4;
+  float left = clamp((gone * 1.5 - starts) / .5, 0., 1.);
+  vec3 middle = vec3(pixel.x - 15.5, 15.5 - pixel.y, 0.);
+  vec3 block = mix(position, middle, left * left);
+  block.x += sin(left * 5. + noise(pixel) * 6.3) * left * 1.2;
+  block.y += left * left * (2.5 + noise(pixel + 5.) * 4.);
+
+  vec3 at = turn * block;
   float near = ${EYE}. / (${EYE}. - at.z);
   gl_Position = vec4(at.xy * near * zoom / ${HALF_VIEW}, -at.z / 60. * near, 1.);
 
@@ -63,7 +72,7 @@ void main() {
     else lit = min(tone, 4.) - 2.1 + facing * 2.2;
   }
 
-  vTone = clamp(lit, 0., 6.);
+  vTone = clamp(lit + left * 4., 0., 6.);
   vShade = side > .5 ? 0. : slope.z;
   vOrder = (31. - pixel.y) / 31. * .86 + noise(pixel + 7.) * .14; // chin first, a little ragged
 }`;
@@ -94,7 +103,7 @@ const ATTRIBUTES: Array<[name: string, size: number]> = [
 ];
 
 const UNIFORMS = [
-  "turn", "zoom", "sweep", "flash", "time", "finish", "light", "shades", "dark", "flood",
+  "turn", "zoom", "sweep", "flash", "time", "finish", "light", "shades", "dark", "flood", "gone",
 ] as const;
 
 const FINISH_NUMBER: Record<MaskFinish, number> = { brushed: 0, glossy: 1, molten: 2 };
@@ -109,8 +118,8 @@ const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i +
 
 export interface ReliefRenderer {
   setMask(mesh: ReliefMesh, shades: readonly string[], finish: MaskFinish): void;
-  /** `seconds` moves what flows by itself. */
-  draw(pose: MaskPose, seconds: number): void;
+  /** `seconds` moves what flows by itself. `gone` is how far the mask has fizzled away, 0 to 1. */
+  draw(pose: MaskPose, seconds: number, gone?: number): void;
   /** The canvas's width on the page. Clears it, so draw again after. */
   resize(width: number): void;
   dispose(): void;
@@ -164,13 +173,14 @@ export function createReliefRenderer(
       gl.uniform1f(at.finish, FINISH_NUMBER[finish]);
     },
 
-    draw(pose, seconds) {
+    draw(pose, seconds, gone = 0) {
       gl.uniformMatrix3fv(at.turn, false, turnMatrix(pose));
       gl.uniform1f(at.zoom, pose.zoom);
       gl.uniform1f(at.sweep, (pose.yaw - pose.pitch * 0.7) * 5 + 1.35);
       gl.uniform1f(at.flash, pose.flash);
       gl.uniform1f(at.flood, pose.flood);
       gl.uniform1f(at.time, seconds);
+      gl.uniform1f(at.gone, gone);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, count);
     },

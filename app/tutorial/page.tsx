@@ -14,14 +14,14 @@ import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
 import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
 import { saveChange } from "@/app/lib/savedChanges";
-import { sound } from "@/app/lib/sound/sound";
 import { ClaimGreatMaskSection } from "@/app/tutorial/components/ClaimGreatMaskSection";
+import { KeptMask } from "@/app/tutorial/components/KeptMask";
 import { OpenStarterPackSection } from "@/app/tutorial/components/OpenStarterPackSection";
 import { TutorialSlideshow } from "@/app/tutorial/components/TutorialSlideshow";
 import { useTutorialAudio } from "@/app/tutorial/useTutorialAudio";
 import type { TutorialStep } from "@/lib/tutorial/constants";
 import type { DeckName } from "@/lib/tutorial/copy";
-import { STARTER_MASK_IDS } from "@/lib/tutorial/starterMasks";
+import { STARTER_MASK_IDS, isStarterMaskId, type StarterMaskId } from "@/lib/tutorial/starterMasks";
 import { shouldCompleteTutorial } from "@/lib/tutorial/stepEngine";
 import type { CompanyMember, OpenResult, Scene } from "@/lib/types";
 
@@ -54,8 +54,8 @@ const DECK_OF: Partial<Record<TutorialStep, DeckName>> = {
 };
 
 const SURFACE_CLASSES = "bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100";
-/** As long as the masks take to fade before the mist comes. */
-const SET_OFF_MS = 700;
+/** The masks fade, and the page is empty for a moment, before the chosen one shows alone. */
+const SET_OFF_MS = 1000;
 const SAVED_NOT_LOADED = "Your progress is saved, but the next step didn’t load.";
 // Covers the app's layout, nav included.
 const SCREEN_CLASSES = `fixed inset-0 z-screen text-slate-900 ${SURFACE_CLASSES}`;
@@ -203,6 +203,8 @@ export default function TutorialPage() {
   }, [advance, advancingIntro, lookingBack]);
 
   const [settingOff, setSettingOff] = useState(false);
+  /** The mask that was just chosen, while it shows alone. */
+  const [kept, setKept] = useState<{ maskId: StarterMaskId; onGone: () => void } | null>(null);
 
   // Returns why the claim failed, for the dialog to show, or null once it is saved.
   const claimMask = useCallback(
@@ -219,15 +221,17 @@ export default function TutorialPage() {
       } catch (err) {
         return formatApiErrorMessage(err, "Could not claim mask");
       }
-      sound.play("newRare");
-      // The beach is left behind before the mist comes in.
+      // The other masks are left behind, then this one, before the mist comes in.
       setSettingOff(true);
-      if (!prefersReducedMotion) await new Promise((r) => setTimeout(r, SET_OFF_MS));
+      if (isStarterMaskId(maskId)) {
+        await new Promise<void>((onGone) => setKept({ maskId, onGone }));
+      }
       await refreshAfterWrite();
+      setKept(null);
       setSettingOff(false);
       return null;
     },
-    [prefersReducedMotion, refreshAfterWrite],
+    [refreshAfterWrite],
   );
 
   const openStarterPack = useCallback(async () => {
@@ -351,6 +355,9 @@ export default function TutorialPage() {
   return (
     <main className={`${SCREEN_CLASSES} overflow-y-auto`}>
       {night}
+      {kept && (
+        <KeptMask {...kept} waitMs={prefersReducedMotion ? 0 : SET_OFF_MS} />
+      )}
       {mute}
       <div
         aria-hidden
@@ -387,8 +394,8 @@ export default function TutorialPage() {
           ref={contentRef}
           tabIndex={-1}
           // Not behind a scene, which comes up slowly and would show it.
-          className={`mx-auto w-full max-w-2xl space-y-6 rounded-3xl transition-opacity duration-700 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 motion-reduce:transition-none ${
-            settingOff || sceneShowing ? "opacity-0" : "opacity-100"
+          className={`mx-auto w-full max-w-2xl space-y-6 rounded-3xl transition-[opacity,visibility] duration-700 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 motion-reduce:transition-none ${
+            settingOff ? "invisible opacity-0" : sceneShowing ? "opacity-0" : "opacity-100"
           }`}
         >
           {/* The open dialog reports its own errors. */}

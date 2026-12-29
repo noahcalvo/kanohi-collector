@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { FerryCard } from "../app/components/FerryCard";
+import { FirstFriend } from "../app/components/FirstFriend";
 import { FullPowerCard } from "../app/components/FullPowerCard";
 import { SceneQueue } from "../app/components/SceneQueue";
 import { CAST } from "../lib/company/cast";
@@ -192,6 +193,21 @@ describe("a scene", () => {
     expect(words(html)).toBe(PATH);
     expect(html).not.toContain("/masks/");
     expect(queue(arrival)).not.toContain(PATH);
+  });
+
+  it("brings the first friend with their eyes lit and their mask still off", () => {
+    const html = renderToStaticMarkup(
+      createElement(FirstFriend, {
+        character: "tahu",
+        worn: { mask_id: "1", color: "red" },
+        masked: false,
+        fast: false,
+      }),
+    );
+    expect(html).toMatch(/data-part="mask"[^>]*style="opacity:0"/);
+    expect(html).toMatch(/data-part="eyes"[^>]*opacity:1"/);
+    // Everyone after them wears theirs from the start.
+    expect(queue(arrival)).not.toMatch(/data-part="mask"[^>]*style="opacity:0"/);
   });
 
   it("is nothing when nobody waits", () => {

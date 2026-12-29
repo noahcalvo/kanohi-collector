@@ -10,11 +10,14 @@ export function CharacterHead({
   worn,
   size,
   motion,
+  bare,
 }: {
   character: CharacterId;
   worn: Worn | null;
   size?: HeroSize;
   motion?: EquipMotion;
+  /** What they wear isn't on yet: `motion` will bring it. */
+  bare?: boolean;
 }) {
   const { mask_id, color } = worn ?? OLD_MASK;
   const def = masks.find((m) => m.mask_id === mask_id);
@@ -30,6 +33,7 @@ export function CharacterHead({
       showBaseHead
       wearer={character}
       motion={motion}
+      bare={bare}
     />
   );
 }

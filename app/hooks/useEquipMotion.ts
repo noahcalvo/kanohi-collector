@@ -8,6 +8,7 @@ import {
   type EquipPose,
   type EquipRun,
 } from "../lib/equipMotion";
+import { playedBy, startPace } from "../lib/pace";
 import { sound } from "../lib/sound/sound";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
@@ -47,7 +48,7 @@ function draw(box: HTMLElement, pose: EquipPose) {
   set("head", { opacity: String(pose.head), transform: headAt });
   set("eyes", { opacity: String(pose.eyes) });
   set("eye-light", { opacity: String(pose.eyes), transform: headAt });
-  set("mask", { transform: `translateY(${pose.maskY * 100}%) scale(${pose.scale})` });
+  set("mask", { opacity: String(pose.mask), transform: `translateY(${pose.maskY * 100}%) scale(${pose.scale})` });
   const band = box.querySelector<HTMLCanvasElement>('canvas[data-part="band"]');
   if (band) drawBand(band, pose.band);
 }
@@ -55,9 +56,13 @@ function draw(box: HTMLElement, pose: EquipPose) {
 /**
  * Plays a mask being put on, on the picture that takes `motion`. The snap comes only
  * once `save` says the server has it. The head is kept until `leave`. `onHead` is for a
- * picture that always has a head.
+ * picture that always has a head, and `putOn` for a bare one whose mask is already saved.
+ * `fast` speeds up what's left of it.
  */
-export function useEquipMotion({ onHead = false }: { onHead?: boolean } = {}) {
+export function useEquipMotion({
+  onHead = false,
+  fast = false,
+}: { onHead?: boolean; fast?: boolean } = {}) {
   const calm = usePrefersReducedMotion();
   const boxRef = useRef<HTMLDivElement>(null);
   const [run, setRun] = useState<EquipRun | null>(null);
@@ -66,9 +71,23 @@ export function useEquipMotion({ onHead = false }: { onHead?: boolean } = {}) {
   // The run whose snap has been felt, so that drawing it again doesn't repeat it.
   const feltRef = useRef<number | null>(null);
 
+  // The time everything here goes by. It only leaves the real one behind once it's sped up.
+  const paceRef = useRef(startPace(0, false));
+  const clock = useCallback((now = performance.now()) => playedBy(paceRef.current, now), []);
+  useEffect(() => {
+    if (!fast) return;
+    const now = performance.now();
+    const before = paceRef.current;
+    paceRef.current = startPace(now, true, playedBy(before, now));
+    return () => {
+      const until = performance.now();
+      paceRef.current = startPace(until, false, playedBy(paceRef.current, until));
+    };
+  }, [fast]);
+
   const play = useCallback(
     async (save: () => Promise<boolean>) => {
-      const startedAt = performance.now();
+      const startedAt = clock();
       setRun((last) => ({
         startedAt,
         answer: null,
@@ -79,7 +98,7 @@ export function useEquipMotion({ onHead = false }: { onHead?: boolean } = {}) {
       setWaiting(true);
 
       const saved = await save();
-      const at = performance.now();
+      const at = clock();
       setRun((now) => {
         if (now?.startedAt !== startedAt) return now;
         return { ...now, answer: { at, saved } };
@@ -87,23 +106,31 @@ export function useEquipMotion({ onHead = false }: { onHead?: boolean } = {}) {
       if (!saved) setWaiting(false);
       return saved;
     },
-    [calm, onHead],
+    [calm, clock, onHead],
   );
+
+  /** The mask comes to a bare head. */
+  const putOn = useCallback(() => {
+    const startedAt = clock();
+    const answer = { at: startedAt, saved: true };
+    setRun({ startedAt, answer, leaveAt: null, wasOn: false, bare: true, calm });
+  }, [calm, clock]);
 
   /** The mask isn't equipped any more. Does nothing before it's on. */
   const leave = useCallback(() => {
     setRun((now) => {
       if (!now?.answer || now.leaveAt !== null) return now;
-      return { ...now, leaveAt: Math.max(performance.now(), snapAt(now) ?? 0) };
+      return { ...now, leaveAt: Math.max(clock(), snapAt(now) ?? 0) };
     });
-  }, []);
+  }, [clock]);
 
   useEffect(() => {
     const box = boxRef.current;
     if (!run || !box) return;
     let request = 0;
 
-    const onFrame = (now: number) => {
+    const onFrame = (at: number) => {
+      const now = clock(at);
       const { pose, moving, snapped, over } = equipFrame(run, now);
       draw(box, pose);
       if (snapped && feltRef.current !== run.startedAt) {
@@ -122,8 +149,8 @@ export function useEquipMotion({ onHead = false }: { onHead?: boolean } = {}) {
 
     onFrame(performance.now());
     return () => cancelAnimationFrame(request);
-  }, [run]);
+  }, [clock, run]);
 
   const motion: EquipMotion = { boxRef, active: run !== null };
-  return { motion, play, leave, waiting };
+  return { motion, play, putOn, leave, waiting };
 }
