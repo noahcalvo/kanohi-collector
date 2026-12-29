@@ -50,9 +50,11 @@ export function foundLine(count: number, thing: "mask" | "color"): string {
   return `${count} ${thing}${count === 1 ? "" : "s"} found`;
 }
 
-/** Under the shape that stands for every mask not found yet: "4 to discover". */
-export function toDiscoverLine(count: number): string {
-  return `${count} to discover`;
+/** Under the shape that stands for every mask not found yet. It hints at how many, and never says. */
+export function undiscoveredLine(count: number): string {
+  if (count >= 6) return "An island of masks to discover";
+  if (count >= 3) return "Secrets remain in Mata Nui";
+  return "Something ancient is still waiting";
 }
 
 /** People in a sentence: "Tahu, Gali and you". */

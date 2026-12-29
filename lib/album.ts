@@ -6,7 +6,7 @@ import type { CollectionMask, CompanyMember, Mask } from "./types";
 export interface Album {
   /** In mask order, with no gaps. */
   found: CollectionMask[];
-  /** How many masks haven't been found. */
+  /** How many masks haven't been found. The page hints at it, and never shows the number. */
   toDiscover: number;
   colorsFound: number;
 }

@@ -39,7 +39,7 @@ export function MaskStrip({
       className="-mx-6 overflow-x-auto overscroll-x-contain px-6 py-1"
     >
       {/* A mouse can't easily scroll sideways, so on a wide screen the row wraps instead. */}
-      <div className="mx-auto flex w-max gap-1 md:w-auto md:flex-wrap md:justify-center">
+      <div className="mx-auto flex w-max items-start gap-1 md:w-auto md:flex-wrap md:justify-center">
         {masks.map((mask) => (
           <MaskThumb
             key={mask.mask_id}

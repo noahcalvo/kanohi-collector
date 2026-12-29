@@ -33,7 +33,7 @@
 For looking and reading. Nobody is equipped here.
 
 - How many masks and colors you've found.
-- A strip of every mask you've found, with its level. While any are missing it ends in one plain mask shape with a question mark and how many are left ("4 to discover"), but never which. Colors left to find aren't counted.
+- A strip of every mask you've found, with its level. While any are missing it ends in one plain mask shape with a question mark. A line under it hints at how many are left, and never says how many or which: "An island of masks to discover" (6 or more left), "Secrets remain in Mata Nui" (3 to 5) or "Something ancient is still waiting" (1 or 2).
 - The picked mask, large and in 3D. It opens on the one you wear, or else the first.
 - About that mask: rarity, who wears it, the colors you've found, level and protodermis, what it gives at full power, its description and who first wore it.
 - Picking a color changes how the mask is displayed, not what anyone wears.

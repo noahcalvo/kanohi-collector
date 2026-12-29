@@ -10,7 +10,7 @@ import {
   listNames,
   nowWearing,
   titleOf,
-  toDiscoverLine,
+  undiscoveredLine,
   RARITY_LABELS,
   TUTORIAL_STEP_LABELS,
   wornByLine,
@@ -99,9 +99,16 @@ describe("foundLine", () => {
   });
 });
 
-describe("toDiscoverLine", () => {
-  it("counts what's left", () => {
-    expect(toDiscoverLine(1)).toBe("1 to discover");
-    expect(toDiscoverLine(13)).toBe("13 to discover");
+describe("undiscoveredLine", () => {
+  const lines = (...counts: number[]) => Array.from(new Set(counts.map(undiscoveredLine)));
+
+  it("changes as fewer are left", () => {
+    expect(lines(13, 12, 9, 6)).toEqual(["An island of masks to discover"]);
+    expect(lines(5, 4, 3)).toEqual(["Secrets remain in Mata Nui"]);
+    expect(lines(2, 1)).toEqual(["Something ancient is still waiting"]);
+  });
+
+  it("never gives the number away", () => {
+    lines(1, 2, 3, 4, 5, 6, 13).forEach((line) => expect(line).not.toMatch(/\d/));
   });
 });

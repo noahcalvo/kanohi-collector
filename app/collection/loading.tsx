@@ -21,7 +21,8 @@ export default function CollectionLoading() {
         <ShimmerBox className="h-6 w-28 rounded" />
         <ShimmerBox className="h-6 w-28 rounded" />
       </div>
-      <div className="-mx-6 overflow-hidden px-6 py-1">
+      {/* Room for the second line under the masks not found yet. */}
+      <div className="-mx-6 overflow-hidden px-6 pb-5 pt-1">
         <div className="mx-auto flex w-max gap-1">
           <Thumbs count={4} />
         </div>

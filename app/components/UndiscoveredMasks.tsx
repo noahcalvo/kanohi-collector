@@ -1,4 +1,4 @@
-import { toDiscoverLine } from "../../lib/labels";
+import { undiscoveredLine } from "../../lib/labels";
 
 // How far each row of pixels is from the edge: a brow, cheeks and a narrow chin. It's no mask
 // in the game, so it gives none away.
@@ -33,12 +33,12 @@ const QUESTION_MARK = QUESTION.flatMap((row, y) =>
   ),
 ).join("");
 
-/** One shape for every mask the player hasn't found, with how many there are under it. */
+/** One shape for every mask the player hasn't found, with a line that changes as they find more. */
 export function UndiscoveredMasks({ count }: { count: number }) {
   return (
-    <div className="w-[4.75rem] shrink-0 text-center">
+    <div className="w-32 shrink-0 text-center">
       {/* The same box as a `<MaskThumb>`, but there's nothing to pick. */}
-      <div className="rounded-2xl border-2 border-transparent p-1.5">
+      <div className="mx-auto w-[4.75rem] rounded-2xl border-2 border-transparent p-1.5">
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           shapeRendering="crispEdges"
@@ -49,10 +49,7 @@ export function UndiscoveredMasks({ count }: { count: number }) {
           <path d={QUESTION_MARK} className="fill-white" />
         </svg>
       </div>
-      {/* Two digits are a little wider than the box, so it's centered over both edges. */}
-      <p className="mt-0.5 flex justify-center whitespace-nowrap text-xs text-slate-600">
-        {toDiscoverLine(count)}
-      </p>
+      <p className="mt-0.5 text-balance text-xs text-slate-600">{undiscoveredLine(count)}</p>
     </div>
   );
 }
