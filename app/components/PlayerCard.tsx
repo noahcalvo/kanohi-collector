@@ -10,12 +10,13 @@ import { compareMaskIds } from "../../lib/maskOrder";
 import { CHRONICLER, PAGE, entryText, entryTitle } from "../../lib/story/chronicleText";
 import { CROSSING } from "../../lib/story/ferry";
 import { lessonText } from "../../lib/story/lessons";
+import { maskStory } from "../../lib/story/maskStories";
 import { DECKS } from "../../lib/tutorial/copy";
 import { getStarterMaskRenderInfo, isStarterMaskId } from "../../lib/tutorial/starterMasks";
 import type { Worn } from "../../lib/types";
 import { useEquipMotion } from "../hooks/useEquipMotion";
 import { powerOf } from "../lib/companyPower";
-import { tryOn } from "../lib/reflection";
+import { tryOn, type ReflectionStory } from "../lib/reflection";
 import { Appointed } from "./Appointed";
 import { Button } from "./Button";
 import { ColorPicker } from "./ColorPicker";
@@ -34,8 +35,8 @@ const LINGER_MS = 350;
 type Picked = { maskId: string | null; look: string | null };
 
 /**
- * Your own card: try masks on your reflection, and wear one once you're sure. Behind it is a
- * memory to read again, which changes nothing.
+ * Your own card: try masks on your reflection, and wear one once you're sure. Behind it is the
+ * story of the mask you're trying on, or a memory for your old one. Reading changes nothing.
  */
 export function PlayerCard({
   view,
@@ -113,10 +114,12 @@ export function PlayerCard({
     else if (wasReading.current) linkRef.current?.focus();
     wasReading.current = reading;
   }, [reading]);
-  const beach = story === "beach";
-  const storyTitle = beach ? "The beach" : entryTitle(CROSSING);
+  const met = view.company
+    .map((member) => member.character)
+    .filter((id) => !view.unmet.includes(id));
+  const note = shown ? maskStory(shown.mask_id, met) : story && memoryOf(story);
 
-  const memory = reading && story && (
+  const page = reading && note && (
     <div className="flex flex-col items-center pt-1 text-center">
       <h2
         ref={headingRef}
@@ -126,11 +129,10 @@ export function PlayerCard({
         {PAGE.title}
       </h2>
       {chronicler && <p className="mt-2 text-sm text-slate-600 text-balance">{PAGE.chronicler}</p>}
-      {/* It happened to you, not to a mask you're only trying on. */}
-      <Reflection worn={worn} />
-      <h3 className="mb-3 text-lg font-semibold tracking-tight">{storyTitle}</h3>
-      <Passage text={beach ? DECKS.beach[1].paragraphs.join("\n\n") : entryText(CROSSING)} />
-      {story === "crossing" && <Appointed />}
+      <Reflection worn={shown} />
+      <h3 className="mb-3 text-lg font-semibold tracking-tight">{note.title}</h3>
+      <Passage text={note.text} />
+      {!shown && story === "crossing" && <Appointed />}
       <Button variant="secondary" className="mt-6" onClick={() => setReading(false)}>
         Back
       </Button>
@@ -266,7 +268,7 @@ export function PlayerCard({
         </div>
       )}
 
-      {story && (
+      {note && (
         <button
           ref={linkRef}
           type="button"
@@ -278,7 +280,7 @@ export function PlayerCard({
           className="mt-4 flex min-h-11 w-full items-center gap-2 border-t border-slate-200/70 pt-3 text-sm font-semibold text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 aria-disabled:cursor-default aria-disabled:opacity-60"
         >
           <BookOpen aria-hidden="true" size={16} />
-          {storyTitle}
+          {note.title}
           <ChevronRight aria-hidden="true" className="ml-auto size-4" />
         </button>
       )}
@@ -296,9 +298,16 @@ export function PlayerCard({
         <X aria-hidden="true" size={18} />
       </button>
 
-      {memory || picker}
+      {page || picker}
     </div>
   );
+}
+
+/** What your old mask takes you back to. */
+function memoryOf(story: ReflectionStory): { title: string; text: string } {
+  return story === "beach"
+    ? { title: "The beach", text: DECKS.beach[1].paragraphs.join("\n\n") }
+    : { title: entryTitle(CROSSING), text: entryText(CROSSING) };
 }
 
 function isSame(a: Worn | null, b: Worn | null): boolean {

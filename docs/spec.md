@@ -88,7 +88,8 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 - A moment whose scene hasn't been shown yet isn't in the Chronicle, and nothing there names anyone the player hasn't met.
 - After Nokama's arrival come two moments that no mask unlocks: she asks for a drawing (`ferry:request`), and you turn up to draw (`ferry:crossing`). When the second is over, the player is the Chronicler. Each comes as a scene over Home after the next pack, once the one before it is over, or with a visit to Home when that was three days ago.
 - Whoever met Nokama before the ferry existed was made the Chronicler then, and stays it. The rules are in `lib/story/ferry.ts`.
-- Your own sheet on Home links to one memory to read again: the first ferry once its scene is over, and the beach before that. While the tutorial isn't finished there's no beach to go back to. Whoever was the Chronicler before the ferry existed isn't told a second time that they are. Reading changes nothing (`app/lib/reflection.ts`).
+- Your own sheet on Home links to the story of the mask you've picked. Every mask has one from its first copy, apart from the entries above and not in the Chronicle. While anyone it names hasn't joined, it's told without names (`lib/story/maskStories.ts`).
+- Your old mask links to a memory instead: the first ferry once its scene is over, and the beach before that. While the tutorial isn't finished there's no beach to go back to. Whoever was the Chronicler before the ferry existed isn't told a second time that they are. Reading changes nothing (`app/lib/reflection.ts`).
 - Which moments exist and what they need is in `lib/story/entries.ts`, those of allies, the first level and the account in `lib/story/milestones.ts`, what the page may show in `lib/story/chronicle.ts`.
 
 ### 7. Friends page

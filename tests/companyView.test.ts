@@ -267,6 +267,15 @@ describe("the memory behind your reflection", () => {
     );
   });
 
+  it("makes way for the story of the mask you've picked", () => {
+    const wearing = { company: [wears("you", "3", "green")], masks: [own("3", ["green"])] };
+    [null, "beach" as const, "crossing" as const].forEach((story) => {
+      const text = words(card("you", wearing, { reflectionStory: story }));
+      expect(text).toContain("The bottom of the sea");
+      expect(text).not.toMatch(/The beach|The first ferry/);
+    });
+  });
+
   it("isn't there while the tutorial still has it to tell", () => {
     expect(words(card("you", {}, { reflectionStory: null }))).not.toMatch(/beach|ferry/i);
   });

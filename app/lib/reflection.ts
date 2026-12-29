@@ -16,7 +16,7 @@ export function tryOn(
   return { shown: choice.next, changed: !choice.wearingIt };
 }
 
-/** The memory your reflection can take you back to. */
+/** The memory your old mask can take you back to. The others have stories, see maskStories.ts. */
 export type ReflectionStory = "beach" | "crossing" | "legacyCrossing";
 
 /**
