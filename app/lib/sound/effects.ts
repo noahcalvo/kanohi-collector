@@ -379,7 +379,7 @@ function createRecipes(
 
     /** One key of a typewriter: the finger lands, then the letter hits the paper. No two are alike. */
     typeKey({ dry, wet, time }: Moment) {
-      const force = between(0.75, 1);
+      const force = between(0.375, 0.5);
       const place = panner(between(-0.12, 0.12), dry);
       hiss(time, 0.012, filter("bandpass", 1500, 0.8, strike(time, 0.09 * force, 0.001, 0.01, place)));
       const hit = time + between(0.014, 0.02);
