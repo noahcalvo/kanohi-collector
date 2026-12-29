@@ -32,6 +32,7 @@ export function HeroImage({
   showBaseHead = false,
   wearer,
   motion,
+  bare = false,
   priority,
 }: {
   maskId: string;
@@ -45,6 +46,8 @@ export function HeroImage({
   wearer?: CharacterId;
   /** Puts the mask on a head when it's equipped, see useEquipMotion. */
   motion?: EquipMotion;
+  /** The mask isn't on yet: `motion` will bring it. */
+  bare?: boolean;
   priority?: boolean;
 }) {
   const maskReady = useMaskReady(maskId, color);
@@ -67,7 +70,11 @@ export function HeroImage({
     >
       {onHead && <Head hidden={hidden} wearer={wearer} raise={raise} />}
       <div className="absolute inset-0 z-10" style={{ transform: maskPlaced(maskOffsetY, scale) }}>
-        <div data-part="mask" className="relative h-full w-full">
+        <div
+          data-part="mask"
+          className="relative h-full w-full"
+          style={bare ? { opacity: 0 } : undefined}
+        >
           <ColoredMask
             maskId={maskId}
             color={color}
@@ -93,7 +100,7 @@ export function HeroImage({
           hidden={hidden}
           wearer={wearer}
           raise={raise}
-          cover={transparent ? undefined : { maskId, offsetY: maskOffsetY, scale }}
+          cover={transparent || bare ? undefined : { maskId, offsetY: maskOffsetY, scale }}
         />
       )}
     </div>

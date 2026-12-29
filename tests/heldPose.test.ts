@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SHIMMER_END_MS, heldPose } from "../app/lib/heldPose";
+import { FIZZLE_MS, SHIMMER_END_MS, fizzleAt, heldPose } from "../app/lib/heldPose";
 import { LEVEL, dragTilt, limitTurn } from "../app/lib/revealMotion";
 
 const at = (ms: number, over: Partial<Parameters<typeof heldPose>[0]> = {}) =>
@@ -44,5 +44,25 @@ describe("heldPose", () => {
       expect([yaw, pitch, flash].map((v) => v + 0)).toEqual([0, 0, 0]);
     });
     expect(at(1000, { calm: true, tilt: dragTilt(LEVEL, 60, 0, 300) }).yaw).toBeGreaterThan(0.2);
+  });
+});
+
+describe("fizzleAt", () => {
+  it("leaves a mask alone until it starts, and nothing of it at the end", () => {
+    expect(fizzleAt(null, false)).toEqual({ gone: 0, opacity: 1 });
+    expect(fizzleAt(0, false)).toEqual({ gone: 0, opacity: 1 });
+    expect(fizzleAt(FIZZLE_MS, false).gone).toBe(1);
+    expect(fizzleAt(FIZZLE_MS * 9, false).gone).toBe(1);
+  });
+
+  it("only ever takes more of it away", () => {
+    const gone = times.map((ms) => fizzleAt(ms, false).gone);
+    gone.slice(1).forEach((k, i) => expect(k).toBeGreaterThanOrEqual(gone[i]));
+  });
+
+  it("fades with reduced motion, and never comes apart", () => {
+    times.forEach((ms) => expect(fizzleAt(ms, true).gone).toBe(0));
+    expect(fizzleAt(0, true).opacity).toBe(1);
+    expect(fizzleAt(FIZZLE_MS, true).opacity).toBe(0);
   });
 });

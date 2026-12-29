@@ -131,7 +131,7 @@ Noah approved the eye colors in the mockups. No reliable list of the originals w
 
 **Scenes.** An arrival plays full screen after the pack closes: mist parts, the eyes light up, the text appears, then "Tahu has joined you." Several play one after another. A scene missed by closing the app plays on the next visit to Home. Scenes can be skipped, and reduced motion only fades. Reaching full power is a short line in the character's voice, shown after the pack closes, not a full scene *(my call)*.
 
-**Tutorial.** Same steps, new story: it opens on the beach, and the page about slots explains the company. Claiming a Great Mask brings its Toa. Turaga from the starter pack arrive after it.
+**Tutorial.** Same steps, new story: it opens on the beach, and the page about slots explains the company. Claiming a Great Mask brings its Toa. *(Added on 2026-12-29: that Toa arrives without a mask, and the claimed one is put on them as they join.)* Turaga from the starter pack arrive after it.
 
 **Existing players**
 

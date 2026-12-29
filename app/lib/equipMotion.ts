@@ -13,6 +13,8 @@ export interface EquipRun {
   leaveAt: number | null;
   /** The mask was already on the head, and only its slot is changing. */
   wasOn: boolean;
+  /** The head is there from the start, bare, and the mask comes to it. */
+  bare?: boolean;
   /** The player prefers reduced motion. */
   calm: boolean;
 }
@@ -22,6 +24,8 @@ export interface EquipPose {
   head: number;
   /** How far below its place the head is. */
   headY: number;
+  /** How solid the mask is, 0 to 1. */
+  mask: number;
   /** How far below its place the mask is. */
   maskY: number;
   scale: number;
@@ -42,8 +46,10 @@ export interface EquipFrame {
 }
 
 /** The mask on its own. The head is out of sight, a little low. */
-export const REST: EquipPose = { head: 0, headY: 0.2, maskY: 0, scale: 1, eyes: 0, band: 0 };
-export const WORN: EquipPose = { head: 1, headY: 0, maskY: 0, scale: 1, eyes: 1, band: 0 };
+export const REST: EquipPose = { head: 0, headY: 0.2, mask: 1, maskY: 0, scale: 1, eyes: 0, band: 0 };
+export const WORN: EquipPose = { head: 1, headY: 0, mask: 1, maskY: 0, scale: 1, eyes: 1, band: 0 };
+/** Someone without a mask. It will come from in front of them, and a little above. */
+export const BARE: EquipPose = { ...WORN, mask: 0, maskY: -0.16, scale: 1.4 };
 
 const RAISE_MS = 750;
 const PRESS_MS = 190;
@@ -62,6 +68,7 @@ function between(a: EquipPose, b: EquipPose, k: number): EquipPose {
   return {
     head: mix(a.head, b.head, k),
     headY: mix(a.headY, b.headY, k),
+    mask: mix(a.mask, b.mask, k),
     maskY: mix(a.maskY, b.maskY, k),
     scale: mix(a.scale, b.scale, k),
     eyes: mix(a.eyes, b.eyes, k),
@@ -69,13 +76,17 @@ function between(a: EquipPose, b: EquipPose, k: number): EquipPose {
   };
 }
 
-/** The mask before it was put on: on its own, or on the head it's staying on. */
+/** Before the mask was put on: it's on its own, on the head it's staying on, or not there yet. */
 function before(run: EquipRun): EquipPose {
   if (run.wasOn) return WORN;
+  if (run.bare) return run.calm ? { ...WORN, mask: 0 } : BARE;
   return run.calm ? { ...REST, headY: 0 } : REST;
 }
 
 const raisedAt = (run: EquipRun) => run.startedAt + (run.calm ? FADE_MS : RAISE_MS);
+
+/** From the start to the snap, for a mask that's already saved. */
+export const untilSnap = (calm: boolean) => (calm ? FADE_MS : RAISE_MS + PRESS_MS + CATCH_MS);
 
 function raise(run: EquipRun, now: number): EquipPose {
   const k = clamp((now - run.startedAt) / (run.calm ? FADE_MS : RAISE_MS));
@@ -84,8 +95,9 @@ function raise(run: EquipRun, now: number): EquipPose {
   return {
     head: Math.max(from.head, clamp(k * 1.6)),
     headY: mix(from.headY, 0, easeOut(k)),
-    maskY: mix(0, -0.05, lift),
-    scale: mix(1, 1.13, lift),
+    mask: Math.max(from.mask, clamp(k * 1.6)),
+    maskY: mix(from.maskY, -0.05, lift),
+    scale: mix(from.scale, 1.13, lift),
     eyes: from.eyes * (1 - clamp(k * 3)),
     band: 0,
   };

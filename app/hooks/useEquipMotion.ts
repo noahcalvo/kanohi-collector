@@ -5,6 +5,7 @@ import {
   equipFrame,
   isOnHead,
   snapAt,
+  untilSnap,
   type EquipPose,
   type EquipRun,
 } from "../lib/equipMotion";
@@ -47,7 +48,7 @@ function draw(box: HTMLElement, pose: EquipPose) {
   set("head", { opacity: String(pose.head), transform: headAt });
   set("eyes", { opacity: String(pose.eyes) });
   set("eye-light", { opacity: String(pose.eyes), transform: headAt });
-  set("mask", { transform: `translateY(${pose.maskY * 100}%) scale(${pose.scale})` });
+  set("mask", { opacity: String(pose.mask), transform: `translateY(${pose.maskY * 100}%) scale(${pose.scale})` });
   const band = box.querySelector<HTMLCanvasElement>('canvas[data-part="band"]');
   if (band) drawBand(band, pose.band);
 }
@@ -55,7 +56,7 @@ function draw(box: HTMLElement, pose: EquipPose) {
 /**
  * Plays a mask being put on, on the picture that takes `motion`. The snap comes only
  * once `save` says the server has it. The head is kept until `leave`. `onHead` is for a
- * picture that always has a head.
+ * picture that always has a head, and `putOn` for a bare one whose mask is already saved.
  */
 export function useEquipMotion({ onHead = false }: { onHead?: boolean } = {}) {
   const calm = usePrefersReducedMotion();
@@ -88,6 +89,21 @@ export function useEquipMotion({ onHead = false }: { onHead?: boolean } = {}) {
       return saved;
     },
     [calm, onHead],
+  );
+
+  /** The mask comes to a bare head. `atOnce` goes straight to the snap, unless it has been. */
+  const putOn = useCallback(
+    ({ atOnce }: { atOnce: boolean }) => {
+      const now = performance.now();
+      const startedAt = atOnce ? now - untilSnap(calm) : now;
+      setRun((last) => {
+        const on = last && (snapAt(last) ?? Infinity) <= now;
+        if (on) return last;
+        const answer = { at: startedAt, saved: true };
+        return { startedAt, answer, leaveAt: null, wasOn: false, bare: true, calm };
+      });
+    },
+    [calm],
   );
 
   /** The mask isn't equipped any more. Does nothing before it's on. */
@@ -125,5 +141,5 @@ export function useEquipMotion({ onHead = false }: { onHead?: boolean } = {}) {
   }, [run]);
 
   const motion: EquipMotion = { boxRef, active: run !== null };
-  return { motion, play, leave, waiting };
+  return { motion, play, putOn, leave, waiting };
 }

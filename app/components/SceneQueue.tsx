@@ -12,6 +12,7 @@ import { useTyping } from "../hooks/useTyping";
 import { restoreFocus } from "../lib/returnFocus";
 import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
+import { FirstFriend } from "./FirstFriend";
 import { TypedText } from "./TypedText";
 import { WalkIn } from "./WalkIn";
 
@@ -68,6 +69,13 @@ export function SceneQueue({
 
 /** Once their eyes are on. */
 const TEXT_AT_MS = 3200;
+
+const EYES_ON =
+  "[&_[data-part=eye-light]]:animate-eyes-on [&_[data-part=eyes]]:animate-eyes-on motion-reduce:[&_[data-part=eye-light]]:animate-none motion-reduce:[&_[data-part=eyes]]:animate-none";
+
+/** With the last words, before the first friend's mask comes. With reduced motion the words are just there. */
+const MASK_AFTER_MS = 900;
+const MASK_AFTER_CALM_MS = 2400;
 
 /** Everything fades in with reduced motion, all at once. */
 const CALM = "motion-reduce:animate-reveal-fade motion-reduce:[animation-delay:0ms]";
@@ -141,9 +149,22 @@ function SceneDialog({
     startMs: calm ? 0 : TEXT_AT_MS,
     onDone: () => setTold(true),
   });
-  /** What comes after the words: at a set time, or once they've been typed and read. */
-  const after = (atSetTime: string, onceTold: string) => {
+
+  // The first friend comes without a mask. The one the player chose goes on them with the words
+  // that say who has joined.
+  const friend = walked && typed && alone && first !== "you" ? people[0] : undefined;
+  const maskless = Boolean(friend?.worn);
+  const [masked, setMasked] = useState(false);
+  useEffect(() => {
+    if (!maskless || !told || !moving) return;
+    const timer = setTimeout(() => setMasked(true), calm ? MASK_AFTER_CALM_MS : MASK_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [calm, maskless, moving, told]);
+
+  /** What comes after the words: at a set time, once they've been typed and read, or with the mask. */
+  const after = (atSetTime: string, onceTold: string, withMask: string) => {
     if (!typed) return play(atSetTime);
+    if (maskless) return moving && !masked ? "opacity-0" : play(withMask);
     return moving && !told ? "opacity-0" : play(onceTold);
   };
 
@@ -183,14 +204,23 @@ function SceneDialog({
           <>
             <div
               className={`relative ${alone ? "w-48" : "flex w-full max-w-md flex-wrap justify-center gap-2"} ${play(
-                "animate-step-out [&_[data-part=eye-light]]:animate-eyes-on [&_[data-part=eyes]]:animate-eyes-on motion-reduce:[&_[data-part=eye-light]]:animate-none motion-reduce:[&_[data-part=eyes]]:animate-none",
+                // Once a mask comes, it's the mask that puts the eyes out and on again.
+                `animate-step-out ${masked ? "" : EYES_ON}`,
               )}`}
             >
               {people.map(
                 (member) =>
                   member && (
                     <div key={member.character} className={alone ? "" : "w-[22%]"}>
-                      <CharacterHead character={member.character} worn={member.worn} size="fill" />
+                      {maskless && member.worn ? (
+                        <FirstFriend
+                          character={member.character}
+                          worn={member.worn}
+                          mask={!moving ? "at once" : masked ? "coming" : "off"}
+                        />
+                      ) : (
+                        <CharacterHead character={member.character} worn={member.worn} size="fill" />
+                      )}
                     </div>
                   ),
               )}
@@ -207,6 +237,7 @@ function SceneDialog({
               className={`relative mt-5 font-voya-nui text-2xl leading-tight text-balance ${after(
                 "animate-reveal-fade [animation-delay:4400ms]",
                 "animate-reveal-fade [animation-delay:900ms]",
+                "animate-reveal-fade [animation-delay:350ms]",
               )}`}
             >
               {joinedLine(scene.characters)}
@@ -219,6 +250,7 @@ function SceneDialog({
               className={`relative mt-5 flex flex-col items-center gap-1 ${after(
                 "animate-reveal-fade [animation-delay:5200ms]",
                 "animate-reveal-fade [animation-delay:2100ms]",
+                "animate-reveal-fade [animation-delay:1900ms]",
               )}`}
               onAnimationEnd={(event) => {
                 if (event.target === event.currentTarget) setMoving(false);
