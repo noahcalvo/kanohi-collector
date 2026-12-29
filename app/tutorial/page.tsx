@@ -312,7 +312,8 @@ export default function TutorialPage() {
     />
   );
 
-  // From the beach on there's something to hear, and nowhere else to turn it off.
+  // There's nowhere else to turn the sound off. The legend has its typewriter but no button, on
+  // purpose: nothing is around it.
   const mute = (
     <div className="fixed right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-raised animate-reveal-fade">
       <MuteButton />

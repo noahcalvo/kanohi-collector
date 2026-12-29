@@ -67,7 +67,7 @@ UI components should appear soft and touch-friendly:
 
 ### The prologue
 
-The first slides of the tutorial are the one place that's dark: white text on pure black, with nothing around it. No card, dots, heading, picture or sound, only two small arrows next to each other (the `night` button). It's the legend, from before there was a you.
+The first slides of the tutorial are the one place that's dark: white text on pure black, with nothing around it. No card, dots, heading, picture or music, only the typewriter that types it (see [Sound](#sound)) and two small arrows next to each other (the `night` button). It's the legend, from before there was a you.
 
 - Before "In the time before time..." there's nothing but the dark for a second and a half. Then it stands alone, and the rest of that slide waits for a press.
 - The black ends at the beach. The pale page comes up out of it, and the surf comes in with "Salt."
@@ -92,7 +92,7 @@ Sound makes the big moments physical. On an iPhone, which can't vibrate from a w
 
 **For every new feature, ask whether it needs a sound.** Most don't. It does if the player will remember the moment, or if something physical happens: a part clicks, a pack tears, someone arrives. Say what you decided in the design, even if it's "silent".
 
-Stay silent for navigation, ordinary buttons, opening and closing, errors, scrolling, tilting, and anything that repeats by itself, such as a countdown. A sound on everything makes the big ones small.
+Stay silent for navigation, ordinary buttons, opening and closing, errors, scrolling, tilting, and anything that repeats by itself, such as a countdown (only [typed words](#sound) may). A sound on everything makes the big ones small.
 
 - **Never before the picture.** A sound must not give away what the player can't see yet. Until a mask lands, every mask sounds the same.
 - **Never for something that isn't saved.** A mask that couldn't be saved makes no click.
@@ -100,11 +100,13 @@ Stay silent for navigation, ordinary buttons, opening and closing, errors, scrol
 - **Bigger for rarer.** Duplicate, new Common, new Rare, Mythic. A new sound has to know its place in that order, and nothing is bigger than a Mythic.
 - **In key.** Notes come from D Dorian (D E F G A B C), as the island music does, so any two can play at once.
 - **Smooth for what a finger does, crisp for what clicks.** A tear is one long sound that follows the finger, not a row of small ones.
-- **Only when it's an answer.** Almost every sound follows something the player did. The pack chime is the one exception, and the softest of them all.
+- **Only when it's an answer.** Almost every sound follows something the player did. The pack chime and typed words are the exceptions, and the softest of them all.
 - **With reduced motion, sounds stay**, at the moments the calmer pictures have. Leave out the ones whose picture is gone.
 - **Sound is never the only sign.** Everything it says is also on the screen, as many play with it off.
 
-**The tutorial** is silent until the player wakes up on the beach. Then the ocean comes in, with the instruments joining bit by bit, and the island goes on from there. For whoever turned music off it's one wave (`wave`) that leaves it quiet again. `useTutorialAudio` does both. From the beach on, one button in the corner mutes everything (`<MuteButton>`). Typing makes no sound: it repeats, and the sea is enough. The first Kanohi lands with the sound of a new Rare, as it shows alone, and that rings out while it fizzles away: the fizzling has no sound of its own. It clicks onto its Toa like any mask that's equipped. The ferry, your title and the lessons are silent.
+**The tutorial** has nothing but its typewriter until the player wakes up on the beach. Then the ocean comes in, with the instruments joining bit by bit, and the island goes on from there. For whoever turned music off it's one wave (`wave`) that leaves it quiet again. `useTutorialAudio` does both. From the beach on, one button in the corner mutes everything (`<MuteButton>`). The prologue goes without it on purpose, as nothing is around its words. The first Kanohi lands with the sound of a new Rare, as it shows alone, and that rings out while it fizzles away: the fizzling has no sound of its own. It clicks onto its Toa like any mask that's equipped. The ferry, your title and the lessons are silent.
+
+**Typed words** have one of two voices (`useTyping`'s `voice`, `app/lib/sound/typingSounds.ts`). The legend, white on black, is a typewriter (`typeKey`). Everything typed after it, on the pale pages, is a small wet `blip` for a consonant and a lower `bloop` for a vowel, in key with the island. This is the one thing that repeats by itself and still makes a sound, so it's softer than anything else, and most letters are skipped: a sound for each would be a buzz, also when the words are fast forwarded. With reduced motion nothing is typed, so nothing is heard.
 
 Sound effects are on by default. Music turns on with the tutorial, unless the player has ever chosen for themselves, and is off for anyone who played it before that. Both switches are in Settings and behind the speaker button on Home.
 

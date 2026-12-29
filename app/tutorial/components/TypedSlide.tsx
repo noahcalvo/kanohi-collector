@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { TypedText } from "@/app/components/TypedText";
 import { useTyping } from "@/app/hooks/useTyping";
+import type { TypingVoice } from "@/app/lib/sound/typingSounds";
 import { riseOf } from "@/app/lib/typing";
 import type { Beat } from "@/lib/tutorial/slides";
 
@@ -16,6 +17,7 @@ export function TypedSlide({
   typing,
   fast,
   startMs,
+  voice,
   onTyped,
   className,
 }: {
@@ -26,11 +28,12 @@ export function TypedSlide({
   /** Faster, as the player pressed. */
   fast: boolean;
   startMs: number;
+  voice: TypingVoice;
   onTyped: () => void;
   className: string;
 }) {
   const coming = paragraphs.slice(beat.from, beat.to);
-  const count = useTyping(coming.join("\n"), { typing, fast, startMs, onDone: onTyped });
+  const count = useTyping(coming.join("\n"), { typing, fast, startMs, voice, onDone: onTyped });
 
   // How many letters of each paragraph show, and which one is being typed.
   let left = count;

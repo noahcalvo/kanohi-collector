@@ -4,6 +4,8 @@ import { stageMs, type PackReveal } from "../../app/lib/packReveal";
 import { finishesTear, tearAt } from "../../app/lib/packTear";
 import { FLASH_FROM, clamp, maskPose, risePose } from "../../app/lib/revealMotion";
 import { createEffects, type SoundName, type SoundOptions } from "../../app/lib/sound/effects";
+import { createTypingVoice, type TypingVoice } from "../../app/lib/sound/typingSounds";
+import { typingTimes } from "../../app/lib/typing";
 import type { Rarity } from "../../lib/types";
 
 // A page to hear every sound effect on, next to the movement it goes with. The build puts
@@ -235,6 +237,15 @@ find("#equipButton").addEventListener("click", () => {
 
 // --- One at a time ---
 
+/** A text as the tutorial types it, without the letters. */
+function type(voice: TypingVoice, text: string) {
+  const say = createTypingVoice(voice);
+  typingTimes(text).forEach((ms, i) => {
+    const name = say(text[i], ms);
+    if (name) play(name, { delay: ms / 1000 });
+  });
+}
+
 const LIST: [string, string, () => void][] = [
   ["Equip click", "A mask snaps onto a head.", () => play("snap")],
   ["Pack tears", "Bites like paper, then runs off smooth. Swipe the pack above to control it.", () => {
@@ -260,6 +271,10 @@ const LIST: [string, string, () => void][] = [
     play("packArrives", { delay: 0.6 });
   }],
   ["A wave", "You wake up on the beach, with music off.", () => play("wave")],
+  ["Typing the legend", "White on black, before there's a you.", () =>
+    type("legend", "In the time before time...\nThe Great Spirit Mata Nui watched over a people known as the Matoran.")],
+  ["Typing on the island", "Everything typed from the beach on.", () =>
+    type("island", "The first stone sinks. The second skips twice.\nThe third skips eleven times, all the way out to the reef.")],
   ["Someone joins", "Mist parts, their eyes come on, then their name shows.", () => {
     play("mist");
     play("eyes", { delay: 2.97 });

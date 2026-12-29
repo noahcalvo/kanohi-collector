@@ -152,6 +152,7 @@ function SceneDialog({
     typing: typed && !walking && !told,
     fast,
     startMs: calm ? 0 : TEXT_AT_MS,
+    voice: "island",
     onDone: () => setTold(true),
   });
 
