@@ -1,4 +1,4 @@
-import type { LookAction, Rarity } from "../../lib/types";
+import type { DrawResultItem, LookAction, Rarity } from "../../lib/types";
 
 // The stages of opening a pack, and what moves it from one to the next.
 
@@ -118,6 +118,20 @@ export function stageMs({ stage, index, rarities }: PackReveal): number | null {
     default:
       return null;
   }
+}
+
+/** When a level has gone up, once its mask is shown. See the bar and level animations. */
+const LEVEL_UP_MOMENTS = [2200];
+
+/**
+ * The moments of a level going up, or null if there is nothing to see. Until they have passed
+ * a press speeds them up, and only then does it go on. For useMoments.
+ */
+export function levelUpMoments(
+  item: Pick<DrawResultItem, "level_before" | "level_after"> | undefined,
+  calm: boolean,
+): readonly number[] | null {
+  return item && !calm && item.level_after > item.level_before ? LEVEL_UP_MOMENTS : null;
 }
 
 /** The last time a finger, mouse button or key went down, and came up again. */

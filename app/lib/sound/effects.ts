@@ -13,7 +13,7 @@ export interface SoundOptions {
   delay?: number;
   /** How long it lasts, for the sounds that follow a movement. */
   seconds?: number;
-  /** 0 for the first of a pair, 1 for its answer. */
+  /** 0 for the first of a pair, 1 for its answer. Or how far a filling bar has got. */
   progress?: number;
 }
 
@@ -323,11 +323,11 @@ function createRecipes(
     },
 
     /** Protodermis runs into its bar: bubbles that climb as it fills. */
-    protodermis({ dry, wet, time, seconds = 0.9 }: Moment) {
-      const bubbles = Math.round(seconds * 15);
+    protodermis({ dry, wet, time, seconds = 0.9, progress }: Moment) {
+      const bubbles = Math.max(Math.round(seconds * 15), 1);
       for (let i = 0; i < bubbles; i += 1) {
-        const k = i / bubbles;
-        const at = time + k * seconds + between(0, 0.03);
+        const at = time + (i / bubbles) * seconds + between(0, 0.03);
+        const k = progress + (1 - progress) * (i / bubbles);
         const low = 330 * 2 ** (k * 1.1) * between(0.92, 1.12);
         const place = panner(between(-0.35, 0.35), dry);
         const drop = strike(at, between(0.14, 0.24), 0.008, 0.065, place, gain(0.2, wet));

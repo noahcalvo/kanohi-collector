@@ -4,6 +4,7 @@ import {
   isSkippable,
   isStrayChoice,
   isStrayClick,
+  levelUpMoments,
   looksForMe,
   nextReveal,
   stageMs,
@@ -12,6 +13,7 @@ import {
   type RevealStage,
 } from "../app/lib/packReveal";
 import type { Rarity } from "../lib/types";
+import tailwind from "../tailwind.config";
 
 const play = (events: RevealEvent[], from: PackReveal = CLOSED) => events.reduce(nextReveal, from);
 const ready = (...rarities: Rarity[]): RevealEvent => ({ type: "ready", rarities });
@@ -178,6 +180,34 @@ describe("stageMs", () => {
     (["idle", "waiting", "sealed", "shown", "done", "error"] as const).forEach((stage) =>
       expect(stageMs(at(stage))).toBeNull(),
     );
+  });
+});
+
+describe("levelUpMoments", () => {
+  const same = { level_before: 2, level_after: 2 };
+  const up = { level_before: 2, level_after: 3 };
+
+  it("has a moment only for a level that goes up, and none with reduced motion", () => {
+    expect(levelUpMoments(up, false)).toHaveLength(1);
+    expect(levelUpMoments(same, false)).toBeNull();
+    expect(levelUpMoments(up, true)).toBeNull();
+    expect(levelUpMoments(undefined, false)).toBeNull();
+  });
+
+  it("is over when the last of its animations is", () => {
+    const animations = tailwind.theme!.extend!.animation as Record<string, string>;
+    const ends = ["bar-fill-over", "bar-refill", "level-in", "level-out"].flatMap((name) =>
+      // Each one's first time is how long it takes, and the second how long it waits.
+      animations[name].split(",").map((one) => {
+        const [lasts, waits] = one.match(/\d+(?=ms)/g)!.map(Number);
+        return lasts + waits;
+      }),
+    );
+    expect(levelUpMoments(up, false)).toEqual([Math.max(...ends)]);
+  });
+
+  it("is the same list every time, so its clock doesn't start again", () => {
+    expect(levelUpMoments(up, false)).toBe(levelUpMoments({ ...up }, false));
   });
 });
 
