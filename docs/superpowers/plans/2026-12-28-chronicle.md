@@ -211,11 +211,11 @@ usePackOpening({ …, gifts: Gift[] }) // also returns crabPacks, openCrabPack()
 CrabCard({ gift, more, opened, onOpen, busy }: { gift: Gift; more: number; opened: number; onOpen: () => void; busy: boolean })
 ```
 
-- [ ] Write the tests: `crabPacks` leaves out what was shown since the last refresh, puts a lost one first exactly once, and counts down by one per open. The card has the crab's line, `giftFor`, "Open its pack", "One mask inside is Rare or Mythic." only for a better pack, and "3 more after this one" only when more wait. The crab's picture has an empty `alt`.
-- [ ] Run `npx vitest run tests/crab.test.ts`; expect failures. Implement:
+- [x] Write the tests: `crabPacks` leaves out what was shown since the last refresh, puts a lost one first exactly once, and counts down by one per open. The card has the crab's line, `giftFor`, "Open its pack", "One mask inside is Rare or Mythic." only for a better pack, and "3 more after this one" only when more wait. The crab's picture has an empty `alt`.
+- [x] Run `npx vitest run tests/crab.test.ts`; expect failures. Implement:
   - The hook keeps a lost daily pack and a lost gift apart, so one can't hide the other. Retry and "Open next" open the same kind as the dialog on screen.
   - The card sits where the full power card does, and only while no such card shows. It has no way to dismiss it.
-- [ ] Check in the browser at 375 and 1280 px, on an in-memory store with an existing player who has 20 gifts: the count goes down in the dialog and on the card; an arrival from a gift plays after the dialog closes; with the answer blocked, the card stays and the retry shows the same masks; focus returns to the page; reduced motion works; no console errors.
+- [x] Check in the browser at 375 and 1280 px, on an in-memory store with an existing player who has 20 gifts: the count goes down in the dialog and on the card; an arrival from a gift plays after the dialog closes; with the answer blocked, the card stays and the retry shows the same masks; focus returns to the page; reduced motion works; no console errors.
 
 ### Task 7: The page
 
