@@ -1,10 +1,10 @@
 # Cache Strategy
 
-Home and Collection render on the server for one player, so their HTML is never cached. What can go stale is the browser's copy: Next's router keeps the pages it has shown or prefetched and reuses them on navigation.
+Home, Collection and the Chronicle render on the server for one player, so their HTML is never cached. What can go stale is the browser's copy: Next's router keeps the pages it has shown or prefetched and reuses them on navigation.
 
 ## 1. After an action, the page refreshes its own data
 
-Opening a pack, equipping and changing a colour call `refreshMe` and/or `refreshStatus`. The page stays mounted, with its focus, scroll and open panels.
+Opening a pack or a gift, equipping and changing a colour call `refreshMe` and/or `refreshStatus`. The page stays mounted, with its focus, scroll and open panels.
 
 **Don't call `router.refresh()` for this.** Next discards it if the player navigates before it finishes, and the pages wouldn't show its data: the hooks read server data only when the page mounts.
 

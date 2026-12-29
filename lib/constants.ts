@@ -1,4 +1,4 @@
-import type { BuffType } from "./types";
+import type { BuffType, GiftKind } from "./types";
 
 export const RARITY_BASE_PROBS = {
   MYTHIC: 0.005,
@@ -40,11 +40,17 @@ const parsedPackUnitSeconds = PACK_UNIT_SECONDS_ENV ? Number(PACK_UNIT_SECONDS_E
 export const PACK_UNIT_SECONDS = Number.isFinite(parsedPackUnitSeconds) ? parsedPackUnitSeconds : PACK_UNIT_SECONDS_DEFAULT;
 export const PACK_UNITS_PER_PACK = 5;
 export const DAILY_PACK_ID = "free_daily_v1";
+export const GIFT_PACK_IDS: Record<GiftKind, string> = {
+  pack: "gift_pack_v1",
+  better: "gift_better_pack_v1",
+};
 // Error code of /api/packs/open when no pack is ready and this request opened none.
 export const PACK_NOT_READY = "PACK_NOT_READY";
 // Its error code and words when the pack someone chose about isn't waiting anymore.
 export const LOOK_GONE = "LOOK_GONE";
 export const LOOK_GONE_LINE = "This pack was already opened.";
+// Error code of /api/packs/gift when there is no such gift for this player, or not anymore.
+export const NO_GIFT = "NO_GIFT";
 // Pack stacking: maximum number of full packs a player can store without opening.
 // Additional storage comes from PACK_STACKING buffs.
 export const BASE_PACK_STORAGE_CAP = 3;

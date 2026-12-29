@@ -1,20 +1,14 @@
+import { ShimmerBox } from "../components/ShimmerBox";
 import {
   VILLAGE,
   VILLAGES,
+  VILLAGE_ELEMENT,
   VILLAGE_HEADS,
   VILLAGE_LINE,
   VILLAGE_NAME,
   YOU_BOX,
   YOU_HEAD,
 } from "../lib/companyLayout";
-
-function ShimmerBox({ className }: { className?: string }) {
-  return (
-    <div className={`relative overflow-hidden bg-slate-200 ${className || ""}`}>
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-slate-200 via-slate-100 to-slate-200 motion-reduce:animate-none" />
-    </div>
-  );
-}
 
 export default function HomeLoading() {
   return (
@@ -38,7 +32,10 @@ export default function HomeLoading() {
           {Array.from({ length: 6 }, (_, index) => (
             <div key={index} className={`${VILLAGE} bg-white/40`}>
               <div className={VILLAGE_NAME}>
-                <ShimmerBox className="mx-auto h-5 w-16 rounded" />
+                <ShimmerBox className="h-5 w-20 rounded" />
+              </div>
+              <div className={VILLAGE_ELEMENT}>
+                <ShimmerBox className="mx-auto h-4 w-10 rounded" />
               </div>
               <div className={VILLAGE_HEADS}>
                 <ShimmerBox className="aspect-square rounded-2xl" />

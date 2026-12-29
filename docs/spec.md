@@ -17,8 +17,9 @@
 
 - Top: timers / pack progress (1 free pack every 6 hours baseline).
 - Large center: "Open Pack" button (enabled only when pack ready).
+- Below it: the crab, when it has a gift pack for you.
 - Middle: your company. You, then six villages with their Toa and Turaga. Anyone you haven't met is a shape in the mist.
-- Bottom nav: Collection, Friends, Shop/Events (shop minimal, events minimal).
+- Bottom nav: Home, Collection, Chronicle, Settings.
 
 ### 3. Pack opening
 
@@ -52,7 +53,26 @@ Up to thirteen characters each wear one mask (`lib/company/`):
 
 Whoever joins gets a short scene, shown once. Every moment of the story is saved the first time it's reached (`lib/story/entries.ts`).
 
-### 6. Friends page
+### 6. The Chronicle and the crab's packs
+
+The Chronicle (`/chronicle`) is the story so far, newest first, with the dates of the player's own time zone. Moments from before the story was saved come last, without a date. At the top are at most three things that aren't written yet: the closest one of each kind.
+
+| Chapter | Moments | The crab brings |
+|---|---|---|
+| Arrivals | Each Toa and Turaga who joins | Nothing |
+| Favor | Each one's full power | Nothing |
+| Discoveries | All six Commons; all six Rares | A pack; a better pack |
+| Colors | A mask in the six colors that Toa or Turaga wear | A pack for a Common, a better one for a Rare |
+| Mastery | A Common at levels 5, 6, 7, 8 and 10; a Rare at 2, 3 and 5 | A pack for a Common, a better one for a Rare |
+
+- A gift pack holds 2 masks and doesn't touch the pack timer, the stored packs or the pity counter. A better one has at least one Rare or Mythic.
+- It can't be looked into: that's for packs from the timer.
+- Each opens once, and none expires. The crab shows them one at a time on Home, the one that has waited longest first.
+- A moment whose scene hasn't been shown yet isn't in the Chronicle, and nothing there names anyone the player hasn't met.
+- With Nokama's arrival, the player is the Chronicler.
+- Which moments exist and what they need is in `lib/story/entries.ts`, what the page may show in `lib/story/chronicle.ts`.
+
+### 7. Friends page
 
 - List friends (import/contact/search later, MVP minimal) showing their equipped Toa mask and one-line brag.
 - See a small passive bonus icon when a friend is online.
@@ -114,7 +134,7 @@ Use relational DB (Postgres) or document store with equivalent fields.
 - `key` (string) — such as `joined:tahu`; one row per player and key
 - `reached_at` — null if it was reached before the story was saved
 - `seen_at` — null until its scene has been shown
-- `gift_opened_at` — for later use
+- `gift_opened_at` — null until its gift pack is opened. Set once, in the same transaction that saves the masks.
 
 #### `packs` (catalog of pack types — MVP has one free pack type)
 
@@ -329,7 +349,7 @@ But to support fractional/invisible units (for future currency), use the `fracti
 
 ### Account
 
-- `GET /api/me` -> user payload + company + scenes still to be shown + collection summary
+- `GET /api/me` -> user payload + company + scenes still to be shown + `chronicle` (written moments, newest first) + `gifts` (`waiting`, next one first, and how many were `opened`) + collection summary
 
 ### Packs
 
@@ -338,6 +358,7 @@ But to support fractional/invisible units (for future currency), use the `fracti
   - With `can_look: true` it may answer `{look: {by, masks}}` instead, and nothing is opened. The page then sends the same `client_request_id` with `choice: {action: "keep" | "swap", mask_ids}`, where `mask_ids` are the ones it was shown.
   - If that pack isn't waiting anymore, it answers 409 with the code `LOOK_GONE`, and opens nothing.
   - Without `can_look`, a waiting pack is opened as if it was kept.
+- `POST /api/packs/gift` {key} -> opens the gift pack of a moment such as `level:7:5`, and returns the same as `open`. Asking again returns the same masks, so a lost answer can be asked for again. An error if the moment hasn't been reached or has no gift.
 
 ### Collection
 

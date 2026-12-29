@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /** These load nothing that connects to a database. */
-const SAFE = [/^node:/, /^vitest$/, /^\.\.\/lib\/constants$/];
+const SAFE = [/^node:/, /^vitest$/, /^\.\.\/lib\/constants$/, /^\.\/overlap$/];
 
 // The database client takes its address as soon as anything imports it. Imported at the top of
 // a file, that's before the test's own address is set, so it could be the live database.

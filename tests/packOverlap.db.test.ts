@@ -2,13 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PACK_NOT_READY, PACK_UNITS_PER_PACK } from "../lib/constants";
-
-// Needs real transactions, so it only runs with a local throwaway Postgres.
-// See "Testing" in README.md.
-const url = process.env.TEST_DATABASE_URL;
-if (url && !["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)) {
-  throw new Error("TEST_DATABASE_URL must point at this computer");
-}
+import { TEST_DATABASE_URL, untilWaiting } from "./overlap";
 
 const actor = vi.hoisted(() => ({ userId: "", isGuest: true, setCookie: false }));
 vi.mock("../lib/auth", () => ({
@@ -22,13 +16,13 @@ const TUTORIAL_KEY = "overlap_test";
 
 type Hold = (tx: Prisma.TransactionClient) => Promise<unknown>;
 
-describe.skipIf(!url)("two overlapping requests for one pack", () => {
+describe.skipIf(!TEST_DATABASE_URL)("two overlapping requests for one pack", () => {
   let prisma: PrismaClient;
   let postPack: (req: Request) => Promise<Response>;
   let postStarterPack: (req: Request) => Promise<Response>;
 
   beforeAll(async () => {
-    process.env.DATABASE_URL = url;
+    process.env.DATABASE_URL = TEST_DATABASE_URL;
     ({ prisma } = await import("../lib/db/prisma"));
     ({ POST: postPack } = await import("../app/api/packs/open/route"));
     ({ POST: postStarterPack } = await import(
@@ -64,19 +58,6 @@ describe.skipIf(!url)("two overlapping requests for one pack", () => {
   const openStarterPack = () =>
     post((req) => postStarterPack(req), { tutorialKey: TUTORIAL_KEY });
 
-  async function untilWaiting(count: number) {
-    await vi.waitFor(
-      async () => {
-        const [{ waiting }] = await prisma.$queryRaw<[{ waiting: number }]>`
-          SELECT count(*)::int AS waiting FROM pg_stat_activity
-          WHERE datname = current_database() AND wait_event_type = 'Lock'
-        `;
-        expect(waiting).toBe(count);
-      },
-      { timeout: 3_000, interval: 10 },
-    );
-  }
-
   // Stops the first request where it saves a drawn mask. Any later and it has updated
   // the pack progress, which getOrCreateUser makes the second one wait for.
   const holdDraw: Hold = (tx) => tx.$executeRaw`LOCK TABLE "UserMask" IN SHARE MODE`;
@@ -90,9 +71,9 @@ describe.skipIf(!url)("two overlapping requests for one pack", () => {
     await prisma.$transaction(async (tx) => {
       await hold(tx);
       const first = send();
-      await untilWaiting(1);
+      await untilWaiting(prisma, 1);
       answers = [first, send()];
-      await untilWaiting(2);
+      await untilWaiting(prisma, 2);
     });
     return Promise.all(answers) as Promise<[T, T]>;
   }

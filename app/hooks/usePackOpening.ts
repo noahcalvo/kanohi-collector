@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { LOOK_GONE_LINE } from "../../lib/clientConstants";
 import { isLook } from "../../lib/packs/look";
-import type { LookAction, LookChoice, PackAnswer } from "../../lib/types";
+import type { Gift, LookAction, LookChoice, PackAnswer } from "../../lib/types";
+import { crabPacks as packsOfCrab } from "../lib/crabPacks";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
 import {
@@ -22,23 +23,36 @@ const SWAP_LEAVE_MS = 450;
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** Where the pack in the dialog came from. */
+export type PackSource = "daily" | "crab";
+
 export function usePackOpening(args: {
   packReady: boolean;
+  /** The packs the crab has, as last fetched. */
+  gifts: Gift[];
   refreshStatus: () => void;
   refreshMe: () => void;
 }) {
-  const { packReady, refreshStatus, refreshMe } = args;
+  const { packReady, gifts, refreshStatus, refreshMe } = args;
 
   const [opening, setOpening] = useState(false);
   const { reveal, begin, showLook, ready, fail, close, dialog, isOpen } = usePackReveal();
   const { stage } = reveal;
   const { look, calm } = dialog;
+  const [source, setSource] = useState<PackSource>("daily");
 
   const [packError, setPackError] = useState<string | null>(null);
-  // Outlives the dialog, so opening again after a lost answer shows that same pack.
+  // These two outlive the dialog, so opening again after a lost answer shows that same
+  // pack. They're apart, so one kind of pack can't hide the other.
   const [unfinished, setUnfinished] = useState<PackRequest | null>(null);
+  const [lostGift, setLostGift] = useState<Gift | null>(null);
+  const [shownGifts, setShownGifts] = useState<string[]>([]);
   // The pack they chose about was opened somewhere else, so there is nothing to try again.
   const [gone, setGone] = useState(false);
+  const crabPacks = useMemo(
+    () => packsOfCrab(gifts, shownGifts, lostGift),
+    [gifts, lostGift, shownGifts],
+  );
 
   const closePackOverlay = useCallback(() => {
     if (!canClose(stage)) return;
@@ -54,68 +68,113 @@ export function usePackOpening(args: {
     setPackError(null);
   }, []);
 
-  const send = useCallback(async (choice?: LookChoice) => {
-    const requestId = unfinished?.id ?? crypto.randomUUID();
+  const open = useCallback(
+    async (
+      from: PackSource,
+      request: {
+        url: string;
+        body: unknown;
+        /** What they chose about the pack they looked into. */
+        choice?: LookAction;
+        onLook?: () => void;
+        onOpened: () => void;
+        onFailed: (err: unknown) => void;
+      },
+    ) => {
+      begin(request.choice);
+      setSource(from);
+      setOpening(true);
+      setPackError(null);
+      setGone(false);
 
-    begin(choice?.action);
-    setOpening(true);
-    setPackError(null);
-    setGone(false);
-
-    try {
-      const [data] = await Promise.all([
-        saveChange(() =>
-          fetchJson<PackAnswer>("/api/packs/open", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              pack_id: "free_daily_v1",
-              client_request_id: requestId,
-              can_look: true,
-              choice,
+      try {
+        const [data] = await Promise.all([
+          saveChange(() =>
+            fetchJson<PackAnswer>(request.url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(request.body),
             }),
-          }),
-        ),
-        choice?.action === "swap" && !calm ? wait(SWAP_LEAVE_MS) : undefined,
-      ]);
-      if (isLook(data)) {
-        // Nothing was opened yet. The choice goes with the same id.
-        setUnfinished({ id: requestId, lost: false });
-        showLook(data.look);
-        return;
+          ),
+          request.choice === "swap" && !calm ? wait(SWAP_LEAVE_MS) : undefined,
+        ]);
+        if (isLook(data)) {
+          request.onLook?.();
+          showLook(data.look);
+          return;
+        }
+        // Whoever this pack brought is part of the choice of who wears its masks. The dialog
+        // covers the page, so the page can show them now without anyone seeing it.
+        refreshMe();
+        await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id, m.color)));
+        request.onOpened();
+        ready(data);
+        refreshStatus();
+      } catch (err) {
+        request.onFailed(err);
+        setGone(isLookGone(err));
+        setPackError(isLookGone(err) ? LOOK_GONE_LINE : formatApiErrorMessage(err));
+        fail();
+      } finally {
+        setOpening(false);
       }
-      // Whoever this pack brought is part of the choice of who wears its masks. The dialog
-      // covers the page, so the page can show them now without anyone seeing it.
-      refreshMe();
-      await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id, m.color)));
-      setUnfinished(null);
-      ready(data);
-      refreshStatus();
-    } catch (err) {
-      setUnfinished(afterFailedOpen(unfinished, requestId, err, choice));
-      setGone(isLookGone(err));
-      setPackError(isLookGone(err) ? LOOK_GONE_LINE : formatApiErrorMessage(err));
-      fail();
-    } finally {
-      setOpening(false);
-    }
-  }, [begin, calm, fail, ready, refreshMe, refreshStatus, showLook, unfinished]);
+    },
+    [begin, calm, fail, ready, refreshMe, refreshStatus, showLook],
+  );
+
+  const openDaily = useCallback(
+    async (choice?: LookChoice) => {
+      const requestId = unfinished?.id ?? crypto.randomUUID();
+      await open("daily", {
+        url: "/api/packs/open",
+        body: {
+          pack_id: "free_daily_v1",
+          client_request_id: requestId,
+          can_look: true,
+          choice,
+        },
+        choice: choice?.action,
+        // Nothing was opened yet. The choice goes with the same id.
+        onLook: () => setUnfinished({ id: requestId, lost: false }),
+        onOpened: () => setUnfinished(null),
+        onFailed: (err) => setUnfinished(afterFailedOpen(unfinished, requestId, err, choice)),
+      });
+    },
+    [open, unfinished],
+  );
 
   /** Opens the next pack. After an error, tries again what failed. */
   const openPack = useCallback(async () => {
     // An unfinished open may already have spent the last pack.
     if ((!packReady && !unfinished) || opening) return;
-    await send(unfinished?.choice);
-  }, [opening, packReady, send, unfinished]);
+    await openDaily(unfinished?.choice);
+  }, [openDaily, opening, packReady, unfinished]);
 
   /** Keeps the pack they looked into, or swaps it for another. */
   const choosePack = useCallback(
     (action: LookAction) => {
       if (stage !== "look" || !look || opening) return;
-      void send({ action, mask_ids: look.masks.map((mask) => mask.mask_id) });
+      void openDaily({ action, mask_ids: look.masks.map((mask) => mask.mask_id) });
     },
-    [look, opening, send, stage],
+    [look, openDaily, opening, stage],
   );
+
+  const openCrabPack = useCallback(async () => {
+    const gift = crabPacks[0];
+    if (!gift || opening) return;
+    await open("crab", {
+      url: "/api/packs/gift",
+      body: { key: gift.key },
+      onOpened: () => {
+        setLostGift(null);
+        setShownGifts((keys) => [...keys, gift.key]);
+      },
+      onFailed: (err) => {
+        const kept = lostGift && { id: gift.key, lost: true };
+        setLostGift(afterFailedOpen(kept, gift.key, err)?.lost ? gift : null);
+      },
+    });
+  }, [crabPacks, lostGift, open, opening]);
 
   return {
     opening,
@@ -124,6 +183,7 @@ export function usePackOpening(args: {
     packOverlayStage: stage,
     /** For the dialog that shows the reveal. */
     packDialog: dialog,
+    source,
 
     packError,
     clearPackError,
@@ -135,6 +195,8 @@ export function usePackOpening(args: {
 
     openPack,
     choosePack,
+    crabPacks,
+    openCrabPack,
     closePackOverlay,
   };
 }

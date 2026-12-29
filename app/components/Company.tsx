@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { CAST, character } from "../../lib/company/cast";
 import type { CompanyView } from "../../lib/company/choices";
-import { colorLabel, listNames, maskName, someoneIn } from "../../lib/labels";
+import { colorLabel, elementOf, listNames, maskName, someoneIn } from "../../lib/labels";
 import type { CharacterId, CollectionMask, CompanyMember } from "../../lib/types";
 import type { WearHandler, Wearing } from "../hooks/useWear";
 import {
   VILLAGE,
   VILLAGES,
+  VILLAGE_ELEMENT,
   VILLAGE_HEADS,
   VILLAGE_LINE,
   VILLAGE_NAME,
@@ -19,6 +20,7 @@ import { restoreFocus } from "../lib/returnFocus";
 import { CharacterHead } from "./CharacterHead";
 import { CharacterView } from "./CharacterView";
 import { headShapeStyle } from "./Head";
+import { RegionSign } from "./RegionSign";
 
 const REGIONS = CAST.filter((c) => c.kind === "toa").map((c) => c.region!);
 const PRESS =
@@ -75,7 +77,11 @@ export function Company(props: CompanyProps) {
           const names = people.filter(isMember).map((member) => member.character);
           return (
             <li key={region} className={`${VILLAGE} ${names.length > 0 ? "bg-white/70" : "bg-white/40"}`}>
-              <h3 className={VILLAGE_NAME}>{region}</h3>
+              <h3 className={VILLAGE_NAME}>
+                <RegionSign region={region} />
+                {region}
+              </h3>
+              <p className={VILLAGE_ELEMENT}>{elementOf(region)}</p>
               <div className={VILLAGE_HEADS}>
                 {people.map((member, index) =>
                   member ? (

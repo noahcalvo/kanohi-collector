@@ -89,6 +89,11 @@ export function unmet(scenes: Scene[]): CharacterId[] {
   );
 }
 
+/** Nokama has asked you to write things down, and the player has seen it. */
+export function isChronicler({ company, unmet }: Pick<CompanyView, "company" | "unmet">): boolean {
+  return company.some(({ character }) => character === "nokama") && !unmet.includes("nokama");
+}
+
 /** Who wears a mask in any color, with you last. */
 export function wearersOf(maskId: string, { company, unmet: strangers }: CompanyView): Known[] {
   const wearers = company.filter((m) => m.worn?.mask_id === maskId).map((m) => m.character);

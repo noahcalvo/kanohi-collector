@@ -39,6 +39,7 @@ View my mask pixel art in [`art/masks`](art/masks), and every color of it in `pu
 * 📊 Discovery rerolls (todo)
 * 🏝️ Toa and Turaga who join you, each wearing a mask from your collection
 * ⚡ Mask powers that grow as they come to trust you
+* 📖 A Chronicle of your own story, and a crab that brings packs for its big moments
 * 🔭 X-ray looks into a pack with Kopaka's Akaku, to keep it or swap it
 * 🌊 Optional ambient island music, generated in the browser
 * 💾 Persistent storage with Prisma & Postgres
@@ -138,6 +139,7 @@ Focus for now: pack logic, rarity distribution, equip constraints. More tests (s
 | ------------------------------- | ------ | --------------------------- |
 | `/api/packs/status`             | GET    | Pack readiness & pity state |
 | `/api/packs/open`               | POST   | Open or look into a pack    |
+| `/api/packs/gift`               | POST   | Open a gift pack            |
 | `/api/me`                       | GET    | User summary                |
 | `/api/company/{character}/wear` | POST   | Put a mask on someone       |
 | `/api/story/seen`               | POST   | Mark scenes as shown        |

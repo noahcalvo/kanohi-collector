@@ -6,12 +6,11 @@ import {
   isLookGone,
   type PackRequest,
 } from "../app/lib/packRequest";
-import { LOOK_GONE, PACK_NOT_READY } from "../lib/clientConstants";
+import { LOOK_GONE, NO_GIFT, PACK_NOT_READY } from "../lib/clientConstants";
 import type { LookChoice } from "../lib/types";
 
 const lostConnection = new TypeError("Failed to fetch");
 const answered = (status: number) => new ApiError("x", status, null, null);
-const notReady = new ApiError("Pack not ready", 400, { code: PACK_NOT_READY }, null);
 
 describe("afterFailedOpen", () => {
   it.each([
@@ -35,11 +34,9 @@ describe("afterFailedOpen", () => {
   });
 
   // The server looks for an opened pack first, so this means there isn't one.
-  it("stops calling the pack lost once the server says none is ready", () => {
-    expect(afterFailedOpen({ id: "a", lost: true }, "a", notReady)).toEqual({
-      id: "a",
-      lost: false,
-    });
+  it.each([PACK_NOT_READY, NO_GIFT])("stops calling the pack lost once the server says %s", (code) => {
+    const err = new ApiError("x", 400, { code }, null);
+    expect(afterFailedOpen({ id: "a", lost: true }, "a", err)).toEqual({ id: "a", lost: false });
   });
 
   it.each([401, 409, 429])("drops a new id that was rejected with %i", (status) => {

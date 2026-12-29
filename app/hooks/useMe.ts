@@ -5,6 +5,7 @@ import { applySavedColor } from "../../lib/maskColors";
 import type { MePayload } from "../../lib/types";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
+import { latestMe } from "../lib/latestMe";
 import { isOutdated, trackPage } from "../lib/savedChanges";
 
 export function useMe(options: {
@@ -34,7 +35,7 @@ export function useMe(options: {
       });
       // A newer request or a saved change may have superseded this one.
       if (controller.signal.aborted) return;
-      setMe(data);
+      setMe((before) => latestMe(before, data));
       setOutdated(false);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
