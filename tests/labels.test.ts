@@ -10,6 +10,7 @@ import {
   listNames,
   nowWearing,
   titleOf,
+  toDiscoverLine,
   RARITY_LABELS,
   TUTORIAL_STEP_LABELS,
   wornByLine,
@@ -95,5 +96,12 @@ describe("foundLine", () => {
     expect(foundLine(1, "mask")).toBe("1 mask found");
     expect(foundLine(9, "mask")).toBe("9 masks found");
     expect(foundLine(0, "color")).toBe("0 colors found");
+  });
+});
+
+describe("toDiscoverLine", () => {
+  it("counts what's left", () => {
+    expect(toDiscoverLine(1)).toBe("1 to discover");
+    expect(toDiscoverLine(13)).toBe("13 to discover");
   });
 });

@@ -3,10 +3,10 @@
 import { useMemo, useState } from "react";
 import { buildAlbum, openingMask } from "../../../lib/album";
 import { unmet, wearersOf } from "../../../lib/company/choices";
-import { MORE_IN_THE_MIST, foundLine, wornByLine } from "../../../lib/labels";
+import { foundLine, wornByLine } from "../../../lib/labels";
 import type { CollectionMask, Mask, MePayload } from "../../../lib/types";
 import { InlineNotice } from "../../components/InlineNotice";
-import { Mist } from "../../components/Mist";
+import { UndiscoveredMasks } from "../../components/UndiscoveredMasks";
 import { useColorPicker } from "../../hooks/useColorPicker";
 import { useMe } from "../../hooks/useMe";
 import CollectionLoading from "../loading";
@@ -39,7 +39,7 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
   });
 
   const [pickedId, setPickedId] = useState<string | null>(null);
-  const { found, more, colorsFound } = useMemo(
+  const { found, toDiscover, colorsFound } = useMemo(
     () => buildAlbum(allMasks, collection),
     [allMasks, collection],
   );
@@ -62,7 +62,7 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
           </p>
           <MaskStrip
             masks={found}
-            more={more}
+            toDiscover={toDiscover}
             pickedId={mask.mask_id}
             colorOf={colorOf}
             onPick={setPickedId}
@@ -83,7 +83,9 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
           <p className="text-slate-600">
             No masks owned yet. Open a pack to start collecting.
           </p>
-          <Mist label={MORE_IN_THE_MIST} className="mt-4 h-40" />
+          <div className="mt-4 flex justify-center">
+            <UndiscoveredMasks count={toDiscover} />
+          </div>
         </section>
       )}
 

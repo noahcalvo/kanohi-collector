@@ -1,21 +1,20 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { MORE_IN_THE_MIST } from "../../../lib/labels";
 import type { CollectionMask } from "../../../lib/types";
 import { MaskThumb } from "../../components/MaskThumb";
-import { Mist } from "../../components/Mist";
+import { UndiscoveredMasks } from "../../components/UndiscoveredMasks";
 
-/** Every mask found, to pick one from. The rest are in the mist at its end. */
+/** Every mask found, to pick one from. One shape at its end stands for the rest. */
 export function MaskStrip({
   masks,
-  more,
+  toDiscover,
   pickedId,
   colorOf,
   onPick,
 }: {
   masks: CollectionMask[];
-  more: boolean;
+  toDiscover: number;
   pickedId: string;
   colorOf: (mask: CollectionMask) => string;
   onPick: (maskId: string) => void;
@@ -52,7 +51,7 @@ export function MaskStrip({
             onPick={() => onPick(mask.mask_id)}
           />
         ))}
-        {more && <Mist label={MORE_IN_THE_MIST} className="w-40 shrink-0" />}
+        {toDiscover > 0 && <UndiscoveredMasks count={toDiscover} />}
       </div>
     </div>
   );

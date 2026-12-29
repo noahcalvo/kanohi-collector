@@ -15,13 +15,13 @@ It serves **Playfulness** (a mask is an object you turn in your fingers), **Wond
 - Nobody is equipped from the Collection.
 - It shows masks, their levels, their powers and your progress.
 - One mask at a time, large, in the 3D the pack reveal uses, with a shimmer.
-- Masks you haven't found are only mist: no outlines.
+- Masks you haven't found are one silhouette of a generic mask, with a white question mark in it and "4 to discover" under it, where other masks have their level. This replaced a bank of mist, "More in the mist", on 2026-12-29.
 - No mist at a mask's colors.
 
 ## The page, from the top
 
 1. **Progress:** "9 masks found" and "23 colors found". Gray isn't counted, since every mask can be gray.
-2. **The strip:** every mask you've found, in the color you chose, with its level. They're in the usual mask order, with no gaps where one is missing. It scrolls sideways on a phone, wraps on a wide screen, and ends in one bank of mist, "More in the mist", which is gone once you have them all.
+2. **The strip:** every mask you've found, in the color you chose, with its level. They're in the usual mask order, with no gaps where one is missing. It scrolls sideways on a phone, wraps on a wide screen, and ends in the silhouette with how many are left, which is gone once you have them all.
 3. **The mask,** large and in 3D, with its name, rarity and who wears it now.
 4. **Its colors:** the ones you've found, plus gray, each a small picture with its name. Tapping one changes how the mask is displayed, not what anyone wears. Vahi only comes in gold, so it has none to pick.
 5. **Its level** and protodermis bar.
@@ -55,7 +55,7 @@ For the 3D, a small new component uses the pack's renderer and motion. Reusing t
 
 ## Claude's calls, for Noah to change
 
-- One bank of mist, as a patch per missing mask could be counted. For the same reason "9 of 13" becomes "9 found".
+- The silhouette matches no real mask, so it doesn't hint at which are missing. It can't be tapped.
 - Nothing on the page says a mask has more colors to find.
 - Masks change by tapping the strip, not by swiping the big one, since a sideways drag tilts it.
 - Sparkles on Rares and Mythics stay special to opening a pack.
@@ -69,9 +69,9 @@ For the 3D, a small new component uses the pack's renderer and motion. Reusing t
 
 ## Building it
 
-- `lib/album.ts` returns the masks found in order, whether any are missing, and the two counts. It never says how many or which are missing. Tested.
+- `lib/album.ts` returns the masks found in order, how many are missing, and the two counts of what's found. It never says which are missing. Tested.
 - `<HeldMask>` holds the single 3D canvas and reuses `app/lib/relief/` and `app/lib/revealMotion.ts`. The 3D code loads after the page, with the still picture in its place until then. The drag handling in `PackRevealScene` moves to a shared hook.
-- `<Mist>` draws the bank.
+- `<UndiscoveredMasks>` draws the silhouette and its count.
 - The Collection stops using `useWear`. `Album`, `GenerationSection`, `FullCollection`, `MaskCards`, `ArtCard` and `Chevron` go, with anything only they used.
 - The loading page takes the new shape.
 - `docs/spec.md` (Collection page, equipping) and `docs/UI.md` (motion, shared components) change with it.

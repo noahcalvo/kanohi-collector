@@ -32,8 +32,8 @@
 
 For looking and reading. Nobody is equipped here.
 
-- How many masks and colors you've found. Never how many are left.
-- A strip of every mask you've found, with its level. While any are missing it ends in mist, which doesn't say how many or which.
+- How many masks and colors you've found.
+- A strip of every mask you've found, with its level. While any are missing it ends in one plain mask shape with a question mark and how many are left ("4 to discover"), but never which. Colors left to find aren't counted.
 - The picked mask, large and in 3D. It opens on the one you wear, or else the first.
 - About that mask: rarity, who wears it, the colors you've found, level and protodermis, what it gives at full power, its description and who first wore it.
 - Picking a color changes how the mask is displayed, not what anyone wears.

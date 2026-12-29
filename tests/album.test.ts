@@ -27,13 +27,13 @@ describe("buildAlbum", () => {
 
   it("doesn't count a mask with no copies", () => {
     const none = owned("2", "COMMON", { owned_count: 0, unlocked_colors: ["lime"] });
-    expect(buildAlbum(catalogue, [none])).toEqual({ found: [], more: true, colorsFound: 0 });
+    expect(buildAlbum(catalogue, [none])).toEqual({ found: [], toDiscover: 4, colorsFound: 0 });
   });
 
-  it("has more until every mask is found", () => {
+  it("counts the masks still to discover, down to none", () => {
     const all = catalogue.map((mask) => owned(mask.mask_id, mask.base_rarity));
-    expect(buildAlbum(catalogue, all.slice(1)).more).toBe(true);
-    expect(buildAlbum(catalogue, all).more).toBe(false);
+    expect(buildAlbum(catalogue, all.slice(1)).toDiscover).toBe(1);
+    expect(buildAlbum(catalogue, all).toDiscover).toBe(0);
   });
 
   it("counts every color found once per mask, and never gray", () => {
@@ -46,9 +46,10 @@ describe("buildAlbum", () => {
     expect(colorsFound).toBe(4);
   });
 
-  it("looks the same however many masks are missing", () => {
+  it("says how many masks are missing, but not which", () => {
     const mine = [owned("2", "COMMON")];
-    expect(buildAlbum(catalogue, mine)).toEqual(buildAlbum(catalogue.slice(0, 3), mine));
+    const others = [catalogue[1], def("5", "RARE"), def("8", "COMMON"), def("9", "COMMON")];
+    expect(buildAlbum(catalogue, mine)).toEqual(buildAlbum(others, mine));
   });
 
   it("does not mutate its inputs", () => {

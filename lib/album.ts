@@ -2,12 +2,12 @@ import { selectableColors } from "./maskColors";
 import { compareMaskIds } from "./maskOrder";
 import type { CollectionMask, CompanyMember, Mask } from "./types";
 
-/** What the Collection shows. Nothing here says how many masks or colors are missing, or which. */
+/** What the Collection shows. Nothing here says which masks are missing, or how many colors. */
 export interface Album {
   /** In mask order, with no gaps. */
   found: CollectionMask[];
-  /** Whether any mask is still in the mist. */
-  more: boolean;
+  /** How many masks haven't been found. */
+  toDiscover: number;
   colorsFound: number;
 }
 
@@ -17,7 +17,7 @@ export function buildAlbum(allMasks: Mask[], collection: CollectionMask[]): Albu
     .sort((a, b) => compareMaskIds(a.mask_id, b.mask_id));
   return {
     found,
-    more: allMasks.some((def) => !found.some((mask) => mask.mask_id === def.mask_id)),
+    toDiscover: allMasks.filter((def) => !found.some((mask) => mask.mask_id === def.mask_id)).length,
     // Every mask can be gray, so only the colors that had to be found count.
     colorsFound: found.reduce(
       (sum, mask) => sum + selectableColors(mask).filter((color) => color !== "standard").length,

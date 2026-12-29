@@ -50,8 +50,10 @@ export function foundLine(count: number, thing: "mask" | "color"): string {
   return `${count} ${thing}${count === 1 ? "" : "s"} found`;
 }
 
-/** For masks the player hasn't found. It doesn't say how many. */
-export const MORE_IN_THE_MIST = "More in the mist";
+/** Under the shape that stands for every mask not found yet: "4 to discover". */
+export function toDiscoverLine(count: number): string {
+  return `${count} to discover`;
+}
 
 /** People in a sentence: "Tahu, Gali and you". */
 export function listNames(people: Known[]): string {
