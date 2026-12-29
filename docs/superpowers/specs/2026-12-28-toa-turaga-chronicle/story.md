@@ -192,7 +192,7 @@ Ends with "12 friends have joined you.", with the real number.
 |---|---|
 | Your mask, with nothing else on | Your old mask |
 | Its power | It has no power. It's still yours. |
-| Favor, a Toa | Red Rares 2 of 3 |
+| Favor, a Toa | Red Rares 2 of 4 |
 | Favor, a Turaga | Orange Commons 4 of 6 |
 | Favor reached | Full power |
 | Equipping | Who wears it? |

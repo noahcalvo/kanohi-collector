@@ -112,7 +112,7 @@ describe("the Chronicle's words", () => {
   });
 
   it("says how far along you are, without rounding a level up", () => {
-    expect(goal("full:tahu", 2)).toBe("Red Rares 2 of 3");
+    expect(goal("full:tahu", 2)).toBe("Red Rares 2 of 4");
     expect(goal("level:7:7", 6.5)).toBe("Level 6 now");
     expect(goal("colors:7", 4)).toBe("4 of 6 colors");
     expect(goal("all-rares", 3)).toBe("3 of 6 found");

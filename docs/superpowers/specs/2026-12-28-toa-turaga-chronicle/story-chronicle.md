@@ -230,7 +230,7 @@ One line on Home while a pack waits. The first is for the very first pack. The r
 | Entry | Its name | How far you are |
 |---|---|---|
 | Joining | Tahu joined you | |
-| Full power | Tahu's full power | Red Rares 2 of 3 |
+| Full power | Tahu's full power | Red Rares 2 of 4 |
 | A level | Huna, level 7 | Level 6 now |
 | Every color | Huna in every color | 4 of 6 colors |
 | Discoveries | All six Rares | 3 of 6 found |

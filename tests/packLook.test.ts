@@ -171,7 +171,7 @@ describe("what a look says", () => {
     });
 
     it("names whoever gives the most power", () => {
-      const redRares = ["1", "2"].map((id) => owned(id, { unlocked_colors: ["red"] }));
+      const redRares = ["1", "2", "3"].map((id) => owned(id, { unlocked_colors: ["red"] }));
       expect(by([wears("you", "standard"), wears("tahu", "red")], redRares)).toBe("tahu");
     });
 

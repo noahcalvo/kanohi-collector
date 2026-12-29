@@ -13,7 +13,7 @@ Asked for by Noah on 29 December 2026. Begun in Codex and finished in Claude Cod
 
 ## Decisions
 
-- **A region's pack** holds one Common in the Turaga's color and one Rare in the Toa's. Noah chose this over orange or red for everyone. If the player has both colors already, it still gives them, as duplicates.
+- **A region's pack** holds one Common in the Turaga's color and one Rare in the Toa's. Noah chose this over orange or red for everyone. The Rare is always one the Toa doesn't have yet, until they have all 6, as Noah asked later that day. The Common can be a duplicate, and so can the Rare once the Toa has all 6.
 - **The title** is "Ally of the Ta-Matoran", and so on for each region. Matoran is the word for the people who live there.
 - **Existing players** get every pack they've already earned, on their next visit, and see the scenes once. They can skip them.
 - **The first level and the account have no entry in the Chronicle.** Nobody has written words for them.

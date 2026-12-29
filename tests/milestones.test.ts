@@ -60,6 +60,21 @@ describe("regional allies", () => {
     await expect(open(store, "ally:gali")).rejects.toMatchObject(noGift);
   });
 
+  it("always brings a Rare its Toa doesn't have yet, even one you own in other colors", async () => {
+    for (const missing of ["1", "2", "3", "4", "5", "6"]) {
+      for (let seed = 0; seed < 20; seed += 1) {
+        const store = await playerWith([
+          ...["1", "2", "3", "4", "5", "6"].map((id) =>
+            owned(id, { unlocked_colors: id === missing ? ["blue"] : ["blue", "red"] }),
+          ),
+          owned("7", { unlocked_colors: ["orange"] }),
+        ]);
+        const { masks } = await open(store, "ally:tahu", `s${seed}`);
+        expect(masks[1]).toMatchObject({ mask_id: missing, color: "red", was_color_new: true });
+      }
+    }
+  });
+
   it("keeps both colors even when every mask already has them", async () => {
     const store = await playerWith(Array.from({ length: 12 }, (_, i) =>
       owned(String(i + 1), { unlocked_colors: [i < 6 ? "red" : "orange"] }),
