@@ -104,6 +104,7 @@ const config: Config = {
         float: "float 6s ease-in-out infinite",
         "reveal-in": "reveal-in 700ms ease-out both",
         "reveal-fade": "reveal-fade 700ms ease-out both",
+        "fade-out": "fade-out 700ms ease-out both",
         "pack-rock": "pack-rock 3600ms ease-in-out infinite",
         // As long as SWAP_LEAVE_MS in usePackOpening.ts.
         "pack-leave": "pack-leave 450ms ease-in both",

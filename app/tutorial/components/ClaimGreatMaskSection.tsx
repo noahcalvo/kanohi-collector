@@ -88,6 +88,8 @@ export function ClaimGreatMaskSection(props: {
   const [selectedMaskId, setSelectedMaskId] = useState<StarterMaskId | null>(
     null,
   );
+  /** The dialog is fading out. It keeps its mask until it's gone. */
+  const [closing, setClosing] = useState(false);
   const pickButtonRef = useRef<HTMLButtonElement>(null);
   const mountedRef = useRef(true);
   const [claiming, setClaiming] = useState(false);
@@ -130,7 +132,7 @@ export function ClaimGreatMaskSection(props: {
 
   // No more choosing: nothing is granted in review, and a saved claim is final.
   const locked = props.reviewMode || Boolean(props.saved);
-  const dialogOpen = selectedInfo !== null && !locked;
+  const dialogOpen = selectedInfo !== null && !locked && !closing;
   // The section takes focus if the chosen mask can't have it back.
   useReturnFocus(dialogOpen, sectionRef);
   useFocusTrap(dialogRef, dialogOpen);
@@ -155,7 +157,7 @@ export function ClaimGreatMaskSection(props: {
     if (!dialogOpen) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !busy) setSelectedMaskId(null);
+      if (e.key === "Escape" && !busy) setClosing(true);
     };
     window.addEventListener("keydown", onKeyDown);
     if (!busy) pickButtonRef.current?.focus({ preventScroll: true });
@@ -165,7 +167,7 @@ export function ClaimGreatMaskSection(props: {
 
   const closeDialog = () => {
     if (claiming) return;
-    setSelectedMaskId(null);
+    setClosing(true);
   };
 
   return (
@@ -213,6 +215,7 @@ export function ClaimGreatMaskSection(props: {
                       // Safari doesn't focus a clicked button; the dialog returns focus here.
                       e.currentTarget.focus({ preventScroll: true });
                       setClaimError(null);
+                      setClosing(false);
                       setSelectedMaskId(maskId);
                     }}
                     className={`flex flex-col items-center gap-2 rounded-3xl p-3 transition duration-500 ease-out enabled:hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 motion-reduce:transform-none motion-reduce:transition-none ${
@@ -235,8 +238,15 @@ export function ClaimGreatMaskSection(props: {
         </div>
       </div>
 
-      {dialogOpen && (
-        <div className="fixed inset-0 z-dialog animate-reveal-fade overflow-y-auto overscroll-contain bg-slate-200/70 backdrop-blur-sm [animation-duration:500ms]">
+      {selectedInfo && !locked && (
+        <div
+          className={`fixed inset-0 z-dialog overflow-y-auto overscroll-contain bg-slate-200/70 backdrop-blur-sm [animation-duration:333ms] ${
+            closing ? "pointer-events-none animate-fade-out" : "animate-reveal-fade"
+          }`}
+          onAnimationEnd={(e) => {
+            if (closing && e.target === e.currentTarget) setSelectedMaskId(null);
+          }}
+        >
           <div
             className="flex min-h-full items-center justify-center p-4"
             onClick={(e) => {
