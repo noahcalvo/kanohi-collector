@@ -212,6 +212,7 @@ export function TutorialSlideshow(props: {
                       ? BEACH_START_MS
                       : START_MS
               }
+              voice={legend ? "legend" : "island"}
               onTyped={() => onTime({ type: "typed", beat: reading.beat })}
               className={`space-y-6 text-lg leading-loose sm:text-xl sm:leading-loose ${
                 legend ? "text-white" : "text-slate-800"

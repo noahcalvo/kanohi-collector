@@ -1,6 +1,6 @@
 # Sound effects: design
 
-**Status:** approved by Noah on 2026-12-28, after listening. Noah then asked for two changes: a smoother, sheer tear instead of small rips, and an equip click without a low beat under it and with a stronger snap into place. From two rounds of options, Noah picked the tear called "Paper into Ribbon", and asked for less climb in the smooth part of it. On 2026-12-29 Noah asked for a final tear in place of the pop that ended it, which sounded like an 808 drum, and picked "Snap off" from three. Items marked *(my call)* were decided by Claude and are Noah's to change.
+**Status:** approved by Noah on 2026-12-28, after listening. Noah then asked for two changes: a smoother, sheer tear instead of small rips, and an equip click without a low beat under it and with a stronger snap into place. From two rounds of options, Noah picked the tear called "Paper into Ribbon", and asked for less climb in the smooth part of it. On 2026-12-29 Noah asked for a final tear in place of the pop that ended it, which sounded like an 808 drum, and picked "Snap off" from three. Later that day Noah asked for typing sounds in the tutorial, which had been silent: a typewriter on black, and a "blip bloop" on white. Items marked *(my call)* were decided by Claude and are Noah's to change.
 
 ## Why
 
@@ -53,6 +53,8 @@ Music stays off until it's turned on.
 | A pack is swapped | A rush of air out to the left, another in from the right | With the two movements |
 | Someone joins | Mist, then a low note as their eyes come on, then the sound of a new Rare as their name shows | With the picture, also when a press fast forwards it |
 | A starter mask is claimed in the tutorial *(my call)* | The new Rare landing | Once it's saved |
+| The legend is typed, white on black | Typewriter keys | With the letters, at most one every 75 ms *(my call)* |
+| Words are typed on the pale pages | A wet blip for a consonant, a lower bloop for a vowel *(my call)*, in key | With the letters, at most one every 100 ms *(my call)* |
 
 A Mythic always gets its own landing, even a duplicate, as it does with light (`lib/revealEffects.ts`).
 

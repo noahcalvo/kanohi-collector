@@ -106,6 +106,7 @@ export function ClaimGreatMaskSection(props: {
     typing: phase === "typing",
     fast,
     startMs: START_MS,
+    voice: "island",
     onDone: () => setPhase("resting"),
   });
   useMoments(phase === "resting" ? REST : null, fast, () => setPhase("choosing"));

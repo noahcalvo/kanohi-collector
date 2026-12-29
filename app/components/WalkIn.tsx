@@ -25,6 +25,7 @@ export function WalkIn({ region, onArrive }: { region: string | null; onArrive: 
     typing: part === "typing",
     fast,
     startMs: START_MS,
+    voice: "island",
     onDone: () => setPart("read"),
   });
   useMoments(part === "typing" ? null : PART_ENDS, fast, (ended) => {

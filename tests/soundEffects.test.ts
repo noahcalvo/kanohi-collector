@@ -13,13 +13,13 @@ function setup() {
 const SOUNDS: SoundName[] = [
   "snap", "tearOff", "rise", "flood", "newCommon", "newRare", "mythic", "duplicate", "newColor",
   "protodermis", "levelUp", "packReady", "found", "packLeaves", "packArrives", "mist", "eyes",
-  "wave",
+  "wave", "typeKey", "blip", "bloop",
 ];
 
 /** The ones that play notes. The others are noises, or slide. */
 const MUSICAL: SoundName[] = [
   "rise", "flood", "newCommon", "newRare", "mythic", "duplicate", "newColor", "levelUp",
-  "packReady", "found", "eyes",
+  "packReady", "found", "eyes", "blip", "bloop",
 ];
 const D_DORIAN = ["D", "E", "F", "G", "A", "B", "C"];
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];

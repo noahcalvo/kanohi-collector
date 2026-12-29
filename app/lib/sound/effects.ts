@@ -179,6 +179,16 @@ function createRecipes(
     hiss(time, seconds, tone);
   };
 
+  /** A small wet note, one of these pitches. It slides there from `from` times as high. */
+  const droplet = ({ dry, wet, time }: Moment, pitches: number[], from: number) => {
+    const pitch = frequencyOf(pitches[Math.floor(random() * pitches.length)]);
+    const place = panner(between(-0.15, 0.15), dry);
+    const drop = strike(time, 0.075, 0.006, 0.09, place, gain(0.25, wet));
+    const tone = oscillator("sine", pitch, time, time + 0.1, drop);
+    tone.frequency.setValueAtTime(pitch * from, time);
+    tone.frequency.exponentialRampToValueAtTime(pitch, time + 0.035);
+  };
+
   return {
     /** A plastic part pushed home: it lets go, then locks 34 ms later, as the mask does. */
     snap({ dry, time }: Moment) {
@@ -365,6 +375,28 @@ function createRecipes(
     /** One wave on the beach where you wake up, for whoever has no music on. */
     wave({ dry, time, seconds = 6.5 }: Moment) {
       surf(dry, time, { duration: seconds, strength: 0.9 });
+    },
+
+    /** One key of a typewriter: the finger lands, then the letter hits the paper. No two are alike. */
+    typeKey({ dry, wet, time }: Moment) {
+      const force = between(0.75, 1);
+      const place = panner(between(-0.12, 0.12), dry);
+      hiss(time, 0.012, filter("bandpass", 1500, 0.8, strike(time, 0.09 * force, 0.001, 0.01, place)));
+      const hit = time + between(0.014, 0.02);
+      const paper = strike(hit, 0.3 * force, 0.0008, 0.032, place, gain(0.12, wet));
+      hiss(hit, 0.036, filter("bandpass", between(2300, 3000), 1.1, paper));
+      // The roller behind the paper, which makes it a machine and not a tap.
+      const roller = strike(hit, 0.075 * force, 0.001, 0.05, place);
+      oscillator("triangle", between(560, 640), hit, hit + 0.055, roller);
+    },
+
+    /** Two halves of the island's typing. A blip is a high drop that falls a little... */
+    blip(moment: Moment) {
+      droplet(moment, [81, 83, 86], 1.12);
+    },
+    /** ...and a bloop a lower one that comes up through the water. */
+    bloop(moment: Moment) {
+      droplet(moment, [69, 72, 74], 0.72);
     },
 
     /** Their eyes come on: a flicker, then they stay lit. */
