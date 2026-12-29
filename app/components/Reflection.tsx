@@ -14,19 +14,37 @@ import styles from "./Reflection.module.css";
 export function Reflection({
   worn,
   expanded = false,
+  lights = false,
   motion,
 }: {
   /** Null is your old mask. */
   worn: Worn | null;
   expanded?: boolean;
+  /** Lights up with a pointer on the head or its bubble. For where a press does something. */
+  lights?: boolean;
   motion?: EquipMotion;
 }) {
   const { mask_id, color } = worn ?? OLD_MASK;
   const def = masks.find((m) => m.mask_id === mask_id);
   return (
-    <div aria-hidden="true" className={styles.stage} data-expanded={expanded}>
+    <div
+      aria-hidden="true"
+      className={styles.stage}
+      data-expanded={expanded}
+      data-lights={lights || undefined}
+    >
+      <div className={styles.aura} />
       <div className={styles.glass} />
-      <div className={styles.pool} />
+      <div className={styles.pool}>
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className={styles.glints}>
+        <i />
+        <i />
+        <i />
+      </div>
       <div className={styles.face}>
         <CharacterHead character="you" worn={worn} size={expanded ? "xl" : "lg"} motion={motion} />
       </div>

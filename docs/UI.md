@@ -72,8 +72,9 @@ UI components should appear soft and touch-friendly:
 On Home you stand above still water that gives your mask back faintly (`<Reflection>`). Only you get this.
 
 - The pack stays the biggest thing on Home. The head is 8rem wide, the picture around it 14.8 by 11.68rem, and the loading placeholder is the same size (`YOU_HEAD`). On your own sheet the head is 9rem.
-- The face is sharp and has the page's only pair of your eyes. Under it is only the mask, blurred and broken into thin lines. The light doesn't move, and the reflection stays still while a mask snaps on.
-- The portrait, your name and **Change mask** are one button with one name. Under a pointer only the portrait grows, and the words and the pill stay still.
+- The face is sharp and has the page's only pair of your eyes. Under it is only the mask, blurred and broken into thin lines. The glow behind you brightens and dims very slowly, over 8 seconds each way, and holds still with reduced motion. The reflection stays still while a mask snaps on.
+- The portrait, your name and **Change mask** are one button with one name. Pressing any of it opens your sheet.
+- It lights up with a pointer on the head or its bubble: a white ring around the bubble, a brighter inside, and everything a touch lighter. Nothing grows or moves. The words, the pill, the water and the glow around the bubble don't set it off, and neither does a finger. On your own sheet it doesn't light up, as pressing it does nothing there.
 - Your title is next to your name once you've earned it, never as a rank.
 
 The button opens your sheet, where you try masks on the same face:
