@@ -1,10 +1,11 @@
 "use client";
 
 import { OLD_MASK } from "../../lib/company/cast";
+import { masks } from "../../lib/staticData";
 import type { CharacterId } from "../../lib/types";
 import type { EquipMotion } from "../hooks/useEquipMotion";
 import { useMaskReady } from "../hooks/useMaskReady";
-import { ColoredMask, maskOffset, maskShapeStyle } from "./ColoredMask";
+import { ColoredMask, maskPlaced, maskShapeStyle } from "./ColoredMask";
 import { EyeLight, Head, headRaise } from "./Head";
 
 const SIZES = {
@@ -51,6 +52,7 @@ export function HeroImage({
   // The motion fades these in, so they start out of sight.
   const hidden = !showBaseHead;
   const raise = wearer ? headRaise(wearer, maskId) : 0;
+  const scale = masks.find((m) => m.mask_id === maskId)?.maskScale ?? 1;
   const old = maskId === OLD_MASK.mask_id && color === OLD_MASK.color;
 
   return (
@@ -64,7 +66,7 @@ export function HeroImage({
       }}
     >
       {onHead && <Head hidden={hidden} wearer={wearer} raise={raise} />}
-      <div className="absolute inset-0 z-10" style={{ transform: maskOffset(maskOffsetY) }}>
+      <div className="absolute inset-0 z-10" style={{ transform: maskPlaced(maskOffsetY, scale) }}>
         <div data-part="mask" className="relative h-full w-full">
           <ColoredMask
             maskId={maskId}
@@ -91,7 +93,7 @@ export function HeroImage({
           hidden={hidden}
           wearer={wearer}
           raise={raise}
-          cover={transparent ? undefined : { maskId, offsetY: maskOffsetY }}
+          cover={transparent ? undefined : { maskId, offsetY: maskOffsetY, scale }}
         />
       )}
     </div>

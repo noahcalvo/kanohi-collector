@@ -4,7 +4,7 @@ import { character } from "../../lib/company/cast";
 import type { CharacterId } from "../../lib/types";
 import { useMaskReady } from "../hooks/useMaskReady";
 import { maskImageUrl } from "../lib/preloadImages";
-import { maskOffset, maskOffsetPercent } from "./ColoredMask";
+import { maskOffsetPercent, maskPlaced, maskUnplaced } from "./ColoredMask";
 
 interface HeadArt {
   base: string;
@@ -39,12 +39,13 @@ const HUNA = "7";
 
 /**
  * How far a head goes up to look through a mask, in the same pixels as `maskOffset`. Masks
- * are placed for the Toa's head, and a Matoran's eyes sit lower. The head moves and not the
- * mask, so a mask stays in place whoever wears it.
+ * are placed for the Toa's head, and a Matoran's eyes sit lower. The Huna is placed for a
+ * Matoran's, and sits lower on a Toa's. The head moves and not the mask, so a mask stays in
+ * place whoever wears it.
  */
 export function headRaise(wearer: CharacterId, maskId: string): number {
-  if (headOf(wearer) !== MATORAN) return 0;
-  return maskId === HUNA ? 10 : 8;
+  if (headOf(wearer) === MATORAN) return 8;
+  return maskId === HUNA ? 4 : 0;
 }
 
 /** Moves the box itself: a transform would stop the glow from blending with the mask. */
@@ -143,6 +144,7 @@ function everywhereBut(url: string): CSSProperties {
 export interface EyeCover {
   maskId: string;
   offsetY: number;
+  scale: number;
 }
 
 /**
@@ -186,11 +188,11 @@ export function EyeLight({
         className="h-full w-full"
         style={{
           ...everywhereBut(maskImageUrl(cover.maskId)),
-          transform: maskOffset(down),
+          transform: maskPlaced(down, cover.scale),
           visibility: coverReady ? "visible" : "hidden",
         }}
       >
-        <div className="h-full w-full" style={{ transform: maskOffset(-down) }}>
+        <div className="h-full w-full" style={{ transform: maskUnplaced(down, cover.scale) }}>
           {both}
         </div>
       </div>

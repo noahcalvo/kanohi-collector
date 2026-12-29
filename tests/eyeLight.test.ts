@@ -27,6 +27,15 @@ describe("the light of the eyes", () => {
     expect(worn({ maskId: "2", transparent: true })).not.toContain("/masks/2/standard.png");
   });
 
+  it("comes through the same holes when a mask is drawn larger", () => {
+    const html = worn({ maskId: "7" });
+    // The mask itself, and the holes in both layers of light.
+    expect(html.match(/transform:translateY\(-7\.8125%\) scale\(1\.1875\)/g)).toHaveLength(3);
+    // The eyes stay the size they are.
+    expect(html.match(/transform:scale\(0\.842\d+\) translateY\(7\.8125%\)/g)).toHaveLength(2);
+    expect(worn({ maskId: "1" })).not.toContain("scale(");
+  });
+
   it("isn't cut on a bare head", () => {
     expect(renderToStaticMarkup(createElement(EyeLight))).not.toContain("/masks/");
   });
@@ -66,6 +75,12 @@ describe("whose head it is", () => {
     // The holes in the light are the mask's, so they don't go up with the head.
     expect(yours.match(/translateY\(-1\.5625%\)/g)).toHaveLength(2);
     expect(worn({ maskId: "1" })).not.toContain("6.25%");
+  });
+
+  it("goes up a pixel of the drawing behind the Huna, and only on a Toa's head", () => {
+    expect(worn({ maskId: "7", wearer: "vakama" }).match(/top:-3\.125%;bottom:3\.125%/g)).toHaveLength(3);
+    expect(worn({ maskId: "7", wearer: "you" }).match(/top:-6\.25%;bottom:6\.25%/g)).toHaveLength(3);
+    expect(worn({ maskId: "8", wearer: "vakama" })).not.toContain("top:-");
   });
 
   it("fades your old mask, and no other", () => {
