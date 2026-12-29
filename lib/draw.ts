@@ -267,6 +267,7 @@ function trySampleMaskByRarity(
   return weightedSample(candidates, weights, rand);
 }
 
+/** Gives a duplicate a few chances to become a mask the player doesn't own. A new mask is kept. */
 function discoveryReroll(
   rarity: Rarity,
   rand: () => number,
@@ -276,13 +277,12 @@ function discoveryReroll(
 ): Mask {
   if (!discoveryBonus) return currentMask;
   let selected = currentMask;
-  for (let i = 0; i < DISCOVERY_ATTEMPTS_LIMIT; i += 1) {
+  for (let i = 0; i < DISCOVERY_ATTEMPTS_LIMIT && ownedMaskIds.has(selected.mask_id); i += 1) {
     const chance = Math.min(discoveryBonus, DISCOVERY_REROLL_CAP);
     if (rand() >= chance) break;
     const candidate = trySampleMaskByRarity(rarity, rand, ownedMaskIds, selected.mask_id);
     if (!candidate) break;
     selected = candidate;
-    if (!ownedMaskIds.has(candidate.mask_id)) break;
   }
   return selected;
 }
