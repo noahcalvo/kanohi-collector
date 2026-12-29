@@ -122,6 +122,7 @@ describe("the Chronicle's words", () => {
     expect(giftFor("level:7:5")).toBe("For your Huna at level 5");
     expect(giftFor("colors:7")).toBe("For your Huna in every color");
     expect(giftFor("all-commons")).toBe("For all six Commons");
+    expect(giftFor("ferry:crossing")).toBe("For drawing the ferry for Nokama");
     expect(CRAB.more(3)).toBe("3 more after this one");
   });
 

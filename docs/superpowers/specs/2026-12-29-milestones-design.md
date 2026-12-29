@@ -27,5 +27,5 @@ Asked for by Noah on 29 December 2026. Begun in Codex and finished in Claude Cod
 - For leveling up your first mask
 - For meeting Nokama
 - For Nokama's request
-- For the first crossing
+- For drawing the ferry for Nokama
 - One orange Common and one red Rare. (and so on for each region)

@@ -243,7 +243,7 @@ export function giftFor(key: string): string {
   if (key === FIRST_LEVEL) return "For leveling up your first mask";
   if (key === NOKAMA_JOINED) return "For meeting Nokama";
   if (key === REQUEST) return "For Nokama's request";
-  if (key === CROSSING) return "For the first crossing";
+  if (key === CROSSING) return "For drawing the ferry for Nokama";
   const pair = allyFor(key);
   if (pair) return pair.title;
   const { kind, id, level } = parts(key);
