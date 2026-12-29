@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { FAST_FORWARD } from "../app/lib/pace";
 import { stageMs, type PackReveal, type RevealStage } from "../app/lib/packReveal";
-import { landingSound, revealCues } from "../app/lib/sound/revealSounds";
+import { hurryCue, landingSound, revealCues } from "../app/lib/sound/revealSounds";
 import type { DrawResultItem, Rarity } from "../lib/types";
 
 const pull = (over: Partial<DrawResultItem> = {}) =>
@@ -92,6 +93,11 @@ describe("revealCues", () => {
     ]);
   });
 
+  it("chimes for gray only when it's found later, on a mask you already had", () => {
+    expect(heard(at("turn"), pull())).not.toContain("newColor 1.6");
+    expect(heard(at("turn"), pull({ is_new: false }))).toContain("newColor 1.6");
+  });
+
   it("lets a landing ring on when the player continues", () => {
     revealCues(at("turn"), pull({ color: "orange" }), false).forEach((cue) => {
       expect(cue.stops).toBeUndefined();
@@ -133,5 +139,33 @@ describe("revealCues", () => {
     });
     expect(revealCues(at("turn"), undefined, false)).toEqual([]);
     expect(revealCues(at("shown"), undefined, true)).toEqual([]);
+  });
+});
+
+describe("hurryCue", () => {
+  const leveled = pull({ is_new: false, essence_awarded: 100, level_after: 2 });
+  const [fills, levelUp] = revealCues(at("shown"), leveled, false);
+
+  it("brings on sooner what is still to come, and skips none of it", () => {
+    expect(hurryCue(levelUp, 0.5)).toEqual({
+      ...levelUp,
+      options: { delay: 1 / FAST_FORWARD },
+    });
+    const { options } = hurryCue(fills, 0.1)!;
+    expect(options!.delay).toBeCloseTo(0.5 / FAST_FORWARD);
+    expect(options!.seconds).toBeCloseTo(0.9 / FAST_FORWARD);
+    expect(options!.progress).toBe(0);
+  });
+
+  it("goes on with the filling bar from where it was", () => {
+    const { options } = hurryCue(fills, 0.9)!;
+    expect(options!.delay).toBe(0);
+    expect(options!.seconds).toBeCloseTo(0.6 / FAST_FORWARD);
+    expect(options!.progress).toBeCloseTo(1 / 3);
+  });
+
+  it("leaves alone what is over, or already rings", () => {
+    expect(hurryCue(fills, 1.6)).toBeNull();
+    expect(hurryCue(levelUp, 1.6)).toBeNull();
   });
 });

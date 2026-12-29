@@ -35,7 +35,7 @@
 
 For looking and reading. Nobody is equipped here.
 
-- How many masks and colors you've found.
+- How many masks and colors you've found. Gray counts once it's found.
 - A strip of every mask you've found, with its level. While any are missing it ends in one plain mask shape with a question mark. A line under it hints at how many are left, and never says how many or which: "An island of masks to discover" (6 or more left), "Secrets remain in Mata Nui" (3 to 5) or "Something ancient is still waiting" (1 or 2).
 - The picked mask, large and in 3D. It opens on the one you wear, or else the first.
 - About that mask: rarity, who wears it, the colors you've found, level and protodermis, what it gives at full power, its description and who first wore it, once you've met them.
@@ -57,7 +57,8 @@ Up to thirteen characters each wear one mask (`lib/company/`):
 - Without full power, a mask gives half of its power.
 - Each color counts as its own mask. Two characters can wear the same mask in different colors, never in the same one.
 - Toa and Turaga always wear something. Only you can take a mask off, which puts your old one back on: a pale blue Pakari without power.
-- If a friend takes the color you're wearing, your mask turns gray and keeps its power.
+- Gray is a color like any other: you have it once you've found the mask in gray. A mask found in red can only be worn in red, so while a friend wears it, you can't. Masks from before this rule keep the gray they always had (`legacy_gray`).
+- If you give a friend the color you're wearing, yours turns gray and keeps its power, if you've found gray. Otherwise your old mask goes back on. The list says which before you choose.
 - White Matatu counts as light gray for Nuju, as no other Common is white.
 - Powers add up, each to a limit: see "Buff scaling by level".
 - A change that lowers pack storage costs only the packs in the room it takes away, and only after the player confirms.
@@ -135,7 +136,8 @@ Use relational DB (Postgres) or document store with equivalent fields.
 - `essence` (int) — accumulated protodermis (auto from duplicates)
 - `level` (int)
 - `equipped_slot` (enum: NONE, TOA, TURAGA) — from before the company. Read once, on a player's first visit since, and never written.
-- `unlocked_colors` (array) — list of color variants unlocked for this mask
+- `unlocked_colors` (array) — the colors found for this mask, with gray as `standard`
+- `legacy_gray` (bool) — true for a row from before gray had to be found, or one that older code made. Such a mask has gray too, unless it's a Mythic. The next save writes gray into `unlocked_colors` and sets this to false.
 - `last_acquired_at`
 
 #### `company_members`

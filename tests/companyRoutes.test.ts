@@ -26,7 +26,7 @@ describe("company routes", () => {
   let store: GameStore;
 
   beforeEach(async () => {
-    store = await playerWith([owned("1", { unlocked_colors: ["red"] })]);
+    store = await playerWith([owned("1", { unlocked_colors: ["red", "standard"] })]);
     Object.assign(who, { userId: PLAYER, store });
   });
 
@@ -48,6 +48,12 @@ describe("company routes", () => {
         { character: "tahu", worn: { mask_id: "1", color: "red" } },
       ],
     });
+  });
+
+  it("refuses a gray copy of a red-only mask, even if the client omits the color", async () => {
+    await store.upsertUserMask(owned("1", { unlocked_colors: ["red"], equipped_color: "red" }));
+    expect((await wear("you", { mask_id: "1", color: "standard" })).status).toBe(400);
+    expect((await wear("you", { mask_id: "1" })).status).toBe(409);
   });
 
   it("says why it can't", async () => {

@@ -131,7 +131,7 @@ describe("the lesson of a pack", () => {
   });
 
   it("is nothing for a gray new mask, or for Vahi, which brings nobody", () => {
-    expect(packLesson([pull({})], all)).toBeNull();
+    expect(packLesson([pull({ was_color_new: true })], all)).toBeNull();
     const vahi = pull({ mask_id: "13", rarity: "MYTHIC", color: "gold", was_color_new: true });
     expect(packLesson([vahi], all)).toBeNull();
   });

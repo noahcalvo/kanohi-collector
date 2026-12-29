@@ -11,9 +11,9 @@ export const GUESS_LINE = "Which mask is it?";
 /** For screen readers, which take swipes for themselves. */
 export const TEAR_ANNOUNCEMENT = `Your pack is ready. ${TEAR_LINE}, or press ${TEAR_BUTTON}.`;
 
-/** Null unless this pull unlocked a color. Gray comes with every mask. */
-export function newColorLabel(item: Pick<DrawResultItem, "was_color_new" | "color">): string | null {
-  if (!item.was_color_new || item.color === "standard") return null;
+/** A first gray mask needs only the new mask badge. Gray found later is a new color. */
+export function newColorLabel(item: Pick<DrawResultItem, "was_color_new" | "color" | "is_new">): string | null {
+  if (!item.was_color_new || (item.is_new && item.color === "standard")) return null;
   return `New color: ${colorLabel(item.color)}`;
 }
 

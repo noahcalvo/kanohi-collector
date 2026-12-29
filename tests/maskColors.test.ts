@@ -3,16 +3,15 @@ import { applySavedColor, selectableColors } from "../lib/maskColors";
 import type { MePayload } from "../lib/types";
 
 describe("selectableColors", () => {
-  it("offers gray first, then the unlocked colours", () => {
-    expect(selectableColors({ rarity: "COMMON", unlocked_colors: ["red", "blue"] })).toEqual([
-      "standard",
-      "red",
-      "blue",
+  it("offers only the colors found, even after several colored pulls", () => {
+    expect(selectableColors({ rarity: "COMMON", unlocked_colors: ["lime", "tan"] })).toEqual([
+      "lime",
+      "tan",
     ]);
   });
 
-  it("offers gray when nothing is unlocked", () => {
-    expect(selectableColors({ rarity: "RARE", unlocked_colors: [] })).toEqual(["standard"]);
+  it("doesn't invent a color for an empty list", () => {
+    expect(selectableColors({ rarity: "RARE", unlocked_colors: [] })).toEqual([]);
   });
 
   it("drops duplicates, including a stored gray", () => {

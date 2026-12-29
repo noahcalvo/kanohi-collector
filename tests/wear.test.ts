@@ -57,7 +57,7 @@ describe("who may wear what", () => {
   });
 
   it("lets only you take a mask off", async () => {
-    const store = await visited([owned(HAU, colors("red"))]);
+    const store = await visited([owned(HAU, colors("red", "standard"))]);
     await wear(store, { character: "you", maskId: HAU });
     expect(await worn(store, "you")).toBe("1 standard");
     await wear(store, { character: "you", maskId: null });
@@ -68,7 +68,7 @@ describe("who may wear what", () => {
     expect(await worn(store, "tahu")).toBe("1 red");
   });
 
-  it("uses the color only for you, and only gray or unlocked ones", async () => {
+  it("uses the color only for you, and only unlocked ones", async () => {
     const store = await visited([owned(HAU, colors("red")), owned(MIRU, colors("red", "blue"))]);
     await wear(store, { character: "tahu", maskId: MIRU, color: "blue" });
     expect(await worn(store, "tahu")).toBe("3 red");
@@ -97,8 +97,17 @@ describe("who may wear what", () => {
     });
   });
 
-  it("turns yours gray when a Toa takes the one you're wearing", async () => {
+  it("puts your old mask back on when a Toa takes the only copy", async () => {
     const store = await visited([owned(HAU, colors("red")), owned(MIRU, colors("red"))]);
+    await wear(store, { character: "you", maskId: MIRU, color: "red" });
+    await wear(store, { character: "tahu", maskId: MIRU });
+    expect(await worn(store, "tahu")).toBe("3 red");
+    expect(await worn(store, "you")).toBeNull();
+    expect((await powers(store)).protodermis).toBeCloseTo(0.05, 12);
+  });
+
+  it("turns yours gray when a Toa takes the one you're wearing and you have gray", async () => {
+    const store = await visited([owned(HAU, colors("red")), owned(MIRU, colors("red", "standard"))]);
     await wear(store, { character: "you", maskId: MIRU, color: "red" });
     await wear(store, { character: "tahu", maskId: MIRU });
     expect(await worn(store, "tahu")).toBe("3 red");
@@ -108,7 +117,7 @@ describe("who may wear what", () => {
   });
 
   it("answers with the whole company", async () => {
-    const store = await visited([owned(HAU, colors("red"))]);
+    const store = await visited([owned(HAU, colors("red", "standard"))]);
     expect(await wear(store, { character: "you", maskId: HAU })).toEqual([
       { character: "you", worn: { mask_id: HAU, color: "standard" } },
       { character: "tahu", worn: { mask_id: HAU, color: "red" } },
@@ -156,6 +165,25 @@ describe("stored packs in a change of masks", () => {
     expect(await storedPacks(store)).toBe(7);
   });
 
+  it("asks too when giving your only copy away puts your old mask back on", async () => {
+    // With Vahi you give a Matatu's full power, and Vakama half of it.
+    const matatu = { ...colors("orange"), level: 10 };
+    const store = await visited(
+      [owned("7", colors("orange")), owned(VAHI, colors("gold")), owned("12", matatu)],
+      0,
+    );
+    await wear(store, { character: "vakama", maskId: "7" });
+    await wear(store, { character: "you", maskId: "12", color: "orange" });
+    const full = 3 + Math.floor((await powers(store)).pack_stacking);
+    await setPacks(store, full, NOW);
+    const handoff: Change = { character: "vakama", maskId: "12" };
+    await expect(wear(store, handoff)).rejects.toMatchObject({
+      extra: { code: "PACK_STORAGE_TRIM_CONFIRM" },
+    });
+    expect(await worn(store, "you")).toBe("12 orange");
+    expect(await storedPacks(store)).toBe(full);
+  });
+
   it("doesn't ask when every pack still fits", async () => {
     const store = await roomForFour(3);
     await wear(store, lowering);
@@ -179,7 +207,7 @@ describe("stored packs in a change of masks", () => {
 
 describe("two changes at once", () => {
   it("leave each mask and color on one character", async () => {
-    const store = withLocks(await visited([owned(HAU, colors("red")), owned(MIRU, colors("red"))]));
+    const store = withLocks(await visited([owned(HAU, colors("red")), owned(MIRU, colors("red", "standard"))]));
     const answers = await Promise.allSettled([
       wear(store, { character: "you", maskId: MIRU, color: "red" }),
       wear(store, { character: "tahu", maskId: MIRU }),

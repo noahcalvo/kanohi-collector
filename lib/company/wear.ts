@@ -8,7 +8,7 @@ import { prismaStore } from "../store/prismaStore";
 import { syncStory } from "../story/sync";
 import type { CharacterId, CompanyMember, UserMask, Worn } from "../types";
 import { character } from "./cast";
-import { wearable, yourColors } from "./rules";
+import { afterHandoff, wearable, yourColors } from "./rules";
 
 /**
  * Gives someone in the company a mask, or takes yours off. The color only
@@ -111,7 +111,7 @@ function changesFor(
     throw refusal(colorTakenLine(holder.character, worn.color), 409);
   }
   return [
-    { character: "you", worn: { ...worn, color: "standard" } },
+    { character: "you", worn: afterHandoff(mask) },
     { character: id, worn },
   ];
 }

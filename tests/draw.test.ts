@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { openPack, openTutorialCommonsOnlyPack } from "../lib/engine";
+import { noBuffs } from "../lib/buffs";
+import { wearMask } from "../lib/company/wear";
+import { openMasks } from "../lib/draw";
+import { grantStarterMask, openPack, openTutorialCommonsOnlyPack, setMaskColor } from "../lib/engine";
+import { masks as defs } from "../lib/staticData";
 import type { OpenResult } from "../lib/types";
 import { PACK, PLAYER, owned, playerWith } from "./fakePlayer";
 
@@ -21,6 +25,37 @@ const powers = () => [
 
 // So a change to how packs are drawn is never an accident.
 describe("the draw", () => {
+  it("starts a colored Common in the color drawn, and a gray one in gray", async () => {
+    const store = await playerWith([]);
+    await openTutorialCommonsOnlyPack(true, PLAYER, { seed: "s0" }, store);
+    expect(await store.getUserMask(PLAYER, "11")).toMatchObject({
+      unlocked_colors: ["tan"], equipped_color: "tan",
+    });
+    expect(await store.getUserMask(PLAYER, "8")).toMatchObject({
+      unlocked_colors: ["standard"], equipped_color: "standard",
+    });
+  });
+
+  it("unlocks gray once on a later pull, leaving Tahu in red and the display color alone", async () => {
+    const store = await playerWith([]);
+    await grantStarterMask(PLAYER, { mask_id: "1", color: "red" }, store);
+    const hau = defs.find((m) => m.mask_id === "1")!;
+    const [first, again] = await openMasks(store, {
+      userId: PLAYER, masks: await store.getUserMasks(PLAYER), powers: noBuffs(),
+      inside: [hau, hau], rand: () => 0,
+    });
+    expect(first).toMatchObject({
+      color: "standard", is_new: false, was_color_new: true, unlocked_colors: ["red", "standard"],
+    });
+    expect(again).toMatchObject({ was_color_new: false, unlocked_colors: ["red", "standard"] });
+    expect((await store.getUserMask(PLAYER, "1"))?.equipped_color).toBe("red");
+    await setMaskColor(true, PLAYER, "1", "standard", store);
+    expect(await wearMask(true, PLAYER, { character: "you", maskId: "1" }, store)).toEqual([
+      { character: "you", worn: { mask_id: "1", color: "standard" } },
+      { character: "tahu", worn: { mask_id: "1", color: "red" } },
+    ]);
+  });
+
   it("draws the same daily packs from the same seeds", async () => {
     const packs: string[] = [];
     for (const seed of seeds(20)) {

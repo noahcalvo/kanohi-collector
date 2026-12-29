@@ -18,11 +18,7 @@ export function buildAlbum(allMasks: Mask[], collection: CollectionMask[]): Albu
   return {
     found,
     toDiscover: allMasks.filter((def) => !found.some((mask) => mask.mask_id === def.mask_id)).length,
-    // Every mask can be gray, so only the colors that had to be found count.
-    colorsFound: found.reduce(
-      (sum, mask) => sum + selectableColors(mask).filter((color) => color !== "standard").length,
-      0,
-    ),
+    colorsFound: found.reduce((sum, mask) => sum + selectableColors(mask).length, 0),
   };
 }
 

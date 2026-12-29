@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { grantStarterMask, openTutorialCommonsOnlyPack } from "../lib/engine";
+import { freeColors, wearChoices } from "../lib/company/choices";
+import { wearMask } from "../lib/company/wear";
+import { grantStarterMask, mePayload, openTutorialCommonsOnlyPack, setMaskColor } from "../lib/engine";
 import { tutorialStory } from "../lib/tutorial/service";
 import { PLAYER, playerWith } from "./fakePlayer";
 
@@ -16,6 +18,20 @@ describe("the story during the tutorial", () => {
     const story = await tutorialStory(PLAYER, false, store);
     expect(kinds(story)).toEqual(["arrival tahu"]);
     expect(story.company).toContainEqual({ character: "tahu", worn: RED_HAU });
+  });
+
+  it("leaves no second Hau to wear when Tahu takes the tutorial's red one", async () => {
+    const store = await playerWith([]);
+    await grantStarterMask(PLAYER, RED_HAU, store);
+    const { company, collection } = await mePayload(true, PLAYER, store);
+    expect(freeColors("1", company, collection)).toEqual([]);
+    const choices = wearChoices({ maskId: "1", look: "red", company, masks: collection, unmet: [] });
+    expect(choices.map((c) => c.character)).toEqual(["tahu"]);
+    await expect(setMaskColor(true, PLAYER, "1", "standard", store)).rejects.toThrow("Color not unlocked");
+    for (const color of ["standard", "red", undefined]) {
+      await expect(wearMask(true, PLAYER, { character: "you", maskId: "1", color }, store)).rejects.toThrow();
+    }
+    expect(await store.getCompany(PLAYER)).toEqual(company);
   });
 
   it("plays a scene again after a reload, until it has been seen", async () => {

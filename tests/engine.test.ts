@@ -55,6 +55,8 @@ describe("engine", () => {
   });
 
   it("sets a mask back to gray after another colour", async () => {
+    const hau = (await store.getUserMask(USER_ID, "1"))!;
+    await store.upsertUserMask({ ...hau, unlocked_colors: ["standard", "red"] });
     await setMaskColor(true, USER_ID, "1", "red", store);
     await setMaskColor(true, USER_ID, "1", "standard", store);
     expect((await store.getUserMask(USER_ID, "1"))?.equipped_color).toBe("standard");
@@ -365,7 +367,7 @@ describe("the company in the game", () => {
     for (let i = 0; i < 20; i += 1) {
       const store = await playerWith([]);
       const { masks } = await openTutorialCommonsOnlyPack(true, PLAYER, { seed: `s${i}` }, store);
-      const found = masks.filter((m) => m.was_color_new).length;
+      const found = masks.filter((m) => m.color !== "standard").length;
       const entries = await store.getStoryEntries(PLAYER);
       expect(Object.keys(await companyOf(store))).toHaveLength(1 + entries.length);
       expect(entries.length).toBeGreaterThanOrEqual(found > 0 ? 1 : 0);

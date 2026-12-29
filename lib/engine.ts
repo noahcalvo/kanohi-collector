@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { companyPowers, noBuffs } from "./buffs";
+import { yourColors } from "./company/rules";
 import {
   DAILY_PACK_ID,
   GIFT_PACK_IDS,
@@ -460,7 +461,7 @@ export async function setMaskColor(
 ) {
   const user = await store.getOrCreateUser(guest, userId);
   const target = await store.getUserMask(user.id, maskId);
-  if (!target) throw new Error("User does not own mask");
+  if (!target || target.owned_count <= 0) throw new Error("User does not own mask");
 
   // Get the mask definition
   const maskDef = db.masks.find((m) => m.mask_id === maskId);
@@ -486,7 +487,7 @@ export async function setMaskColor(
   }
 
   // Verify the color is unlocked
-  if (!target.unlocked_colors.includes(color) && color !== "standard") {
+  if (!yourColors(target).includes(color)) {
     throw new Error("Color not unlocked");
   }
 

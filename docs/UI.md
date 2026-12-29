@@ -46,14 +46,14 @@ UI components should appear soft and touch-friendly:
 - Animations should feel gentle and reassuring, never snappy or aggressive.
 - Prefer fade, slide, and scale transitions with easing curves.
 - Avoid fast bounces, elastic motion, or gamey particle effects in the base UI.
-- Opening a pack is an exception, because it is the moment players collect for. The player tears the pack, a dark shape rises out of it, and it turns to face them as color fills it from the chin up. A tap skips the dark shape, but never the color. Then they hold the mask: it sways slowly and tilts under a finger. The page around it stays pale.
+- Opening a pack is an exception, because it is the moment players collect for. The player tears the pack, a dark shape rises out of it, and it turns to face them as color fills it from the chin up. A tap skips the dark shape, but never the color. Then they hold the mask: it sways slowly and tilts under a finger. When its level goes up, a press fast forwards that, sounds and all (`FAST_FORWARD`), and never skips it: only the next press after it ends goes on. The page around it stays pale.
 - Sometimes an Akaku sees into the pack first. The pack holds still under a white scope, which drifts until the player moves it. Inside it the pack turns to pale film, and the masks show as X-rays. A mask stays visible once the scope has rested on it, and "Look for me" finds both in a second. The scope shows shape and never hints at color. Once both are found the player keeps the pack, or swaps it: the old one slides off to the left as the new one comes in from the right.
 - As the color nears the top, light comes on behind the mask in that color, more of it with rarity (`lib/revealEffects.ts`). It plays once, stays behind the mask and the words, and settles to a pale tint:
   - A new Common: a small burst of pixels, with no bloom.
   - A new Rare: a bloom across the page and a bigger burst.
   - Any Mythic: slow rays and the biggest burst.
   - A Rare duplicate: only a faint bloom, while protodermis fills its bar. A Common one gets no light.
-  - A gray, black or white mask borrows the blue-green of protodermis, as its own color wouldn't show. The bloom only borrows it when the pull unlocks a new color, which plain gray never does.
+  - A gray, black or white mask borrows the blue-green of protodermis, as its own color wouldn't show. The bloom only borrows it when the pull unlocks a new color. Gray does that only when it's found on a mask the player already had: then it gets the "New color" badge, its chime and the faint bloom. A new mask that's gray is just a new mask.
 - A held mask's finish comes from its color: gray is brushed metal with a soft glint, any other color is glossy plastic with a clear band of light, and Vahi is molten gold that flows. Rarity adds sparkles on the edges: none for Common, now and then for Rare, more often for Mythic. Light only moves a pixel between its color's seven shades, so a lit mask is still pixel art.
 - The big mask in the Collection (`<HeldMask>`) is held the same way: it sways slowly and tilts under a finger. A newly picked mask carries on from the angle the last one had turned to. One band of light crosses it when it or its color is picked, and after that its shine moves as it turns. It has no sparkles, burst or rays, which belong to opening a pack. Every small mask on the page stays still.
 - Equipping a mask is the other exception. It should feel like clicking a plastic part into place: the mask lifts off, presses onto the head, sticks for a beat, then snaps shut and stops dead, with no bounce. It snaps only once the change is saved. If it can't be saved, the mask lowers again.
@@ -73,8 +73,9 @@ UI components should appear soft and touch-friendly:
 On Home you stand above still water that gives your mask back faintly (`<Reflection>`). Only you get this.
 
 - The pack stays the biggest thing on Home. The head is 8rem wide, the picture around it 14.8 by 11.68rem, and the loading placeholder is the same size (`YOU_HEAD`). On your own sheet the head is 9rem.
-- The face is sharp and has the page's only pair of your eyes. Under it is only the mask, blurred and broken into thin lines. The light doesn't move, and the reflection stays still while a mask snaps on.
-- The portrait, your name and **Change mask** are one button with one name. Under a pointer only the portrait grows, and the words and the pill stay still.
+- The face is sharp and has the page's only pair of your eyes. Under it is only the mask, blurred and broken into thin lines. The glow behind you brightens and dims very slowly, over 8 seconds each way, and holds still with reduced motion. The reflection stays still while a mask snaps on.
+- The portrait, your name and **Change mask** are one button with one name. Pressing any of it opens your sheet.
+- It lights up with a pointer on the head or its bubble: a white ring around the bubble, a brighter inside, and everything a touch lighter. Nothing grows or moves. The words, the pill, the water and the glow around the bubble don't set it off, and neither does a finger. On your own sheet it doesn't light up, as pressing it does nothing there.
 - Your title is next to your name once you've earned it, never as a rank.
 
 The button opens your sheet, where you try masks on the same face:
@@ -82,6 +83,7 @@ The button opens your sheet, where you try masks on the same face:
 - **Picked and worn are different.** The blue outline is what you're looking at, the check is what you wear. Nothing is saved until **Wear mask**, and **Cancel** or closing the sheet forgets what you picked.
 - Your old mask is always the first in the row, even with nothing else in it. **Put your old mask back on** shows only once it's picked.
 - The row of masks stays where it is while the words above and the buttons below it change.
+- Only what you can wear is in the row and among the colors: a mask is left out while friends wear every color you've found of it. Gray is there once it's been found.
 - Browsing is silent. Wearing one gets the usual snap, once, and then the sheet closes by itself. If it's saved but the page couldn't be refreshed, the sheet says so and stays.
 - At the bottom is a memory to read again: the beach, or the first ferry once that has been told. It's the shipped text, silent, with the mask you really wear, and it changes nothing. What you were trying on is still there after **Back**.
 
@@ -166,6 +168,7 @@ Use these instead of writing a parallel version.
 - **Player-facing names:** rarities, buffs, limits and colors come from `lib/labels.ts`, never the stored values. The thirteen characters' names, regions and colors come from `lib/company/cast.ts`, and what happens to them from `lib/story/text.ts`. Every other word of the Chronicle and the crab is in `lib/story/chronicleText.ts`, and which entry gets a small picture in `lib/story/pictures.ts`.
 - **Masks:** `<HeldMask>` (`app/components/HeldMask.tsx`) for one mask in 3D, and never more than one 3D mask on a page. `<MaskThumb>` for a row of small masks to pick from. They sit straight on the page with no tile behind them, and the picked one has a blue outline. `compact` leaves out the line under each, for the row on your own sheet, and `worn` adds a check.
 - **Masks to discover:** `<UndiscoveredMasks>` (`app/components/UndiscoveredMasks.tsx`) is one gray shape with a question mark, and a line under it that changes as fewer are left (`undiscoveredLine` in `lib/labels.ts`). It stands for every mask the player hasn't found, and never gives a number. Its shape belongs to no real mask, so it never says which are missing.
+- **Who wears it:** `<WearMaskButton>` (`app/components/WhoWearsIt.tsx`) asks who should wear a mask. `wearNotes` says beforehand what a choice changes for you: "You'll wear yours in gray." or "You'll put your old mask back on." A mask's card after a pack has no such button if a friend has the only copy.
 - **Characters:** `<CharacterHead>` draws anyone in the mask they wear, with their own head and eyes. `<Reflection>` is only for you, see [above](#your-reflection). A mask whose drawing is too small for a head is worn larger with `maskScale` in `lib/staticData.ts`, as the Huna is. Anyone whose arrival hasn't been shown yet stays unnamed: "Someone", or a shape in the mist.
 - **The crab:** `<Crab>` (`app/components/Crab.tsx`), `lg` on its card and `xs` in a line of text. It has no name. Its drawing is `public/crab/crab.png`, 256×256 with pixels of 8×8.
 - **Regions:** `<RegionSign>` (`app/components/RegionSign.tsx`), always next to the region's name or someone from there. On Home the element stands under it (`elementOf` in `lib/labels.ts`).

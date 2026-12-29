@@ -13,11 +13,14 @@ import { giftFrom } from "../../lib/story/chronicleText";
 import { allyFor } from "../../lib/story/milestones";
 import type { DrawResultItem, Gift, LookAction, PackLook } from "../../lib/types";
 import { useDrag } from "../hooks/useDrag";
+import { useMoments } from "../hooks/useMoments";
 import { isInteractiveTarget } from "../lib/interactiveTarget";
+import { FAST_FORWARD } from "../lib/pace";
 import {
   isSkippable,
   isStrayChoice,
   isStrayClick,
+  levelUpMoments,
   looksForMe,
   stageMs,
   type PackReveal,
@@ -27,7 +30,7 @@ import { RARITY_STYLES } from "../lib/rarityStyles";
 import { DARK_SHAPE, MASK_SHARE } from "../lib/relief/view";
 import { createRevealAnimator, type RevealAnimator } from "../lib/revealAnimator";
 import { FLASH_FROM } from "../lib/revealMotion";
-import { revealCues } from "../lib/sound/revealSounds";
+import { hurryCue, revealCues, type Cue } from "../lib/sound/revealSounds";
 import { sound } from "../lib/sound/sound";
 import { Button } from "./Button";
 import { ColoredMask, maskShapeStyle } from "./ColoredMask";
@@ -151,6 +154,18 @@ export function PackRevealScene({
     animatorRef.current?.openPack();
   };
 
+  // A press while a level goes up speeds it up, and only the next one goes on.
+  const [fastFor, setFastFor] = useState<PackReveal | null>(null);
+  const [leveledFor, setLeveledFor] = useState<PackReveal | null>(null);
+  const fast = fastFor === reveal;
+  const levelUp = shown ? levelUpMoments(item, calm) : null;
+  const leveling = levelUp !== null && leveledFor !== reveal;
+  useMoments(levelUp, fast, () => setLeveledFor(reveal));
+  const goOn = () => {
+    if (leveling) setFastFor(reveal);
+    else onAdvance();
+  };
+
   const lookForMe = () => scopeRef.current?.lookForMe();
 
   const stageAt = useRef(0);
@@ -162,9 +177,9 @@ export function PackRevealScene({
   }, [reveal, stage, found]);
 
   // For listeners that outlive a render.
-  const latest = useRef({ stage, found, onTorn, onSkip, onAdvance, openPack });
+  const latest = useRef({ stage, found, leveling, onTorn, onSkip, goOn, openPack });
   useLayoutEffect(() => {
-    latest.current = { stage, found, onTorn, onSkip, onAdvance, openPack };
+    latest.current = { stage, found, leveling, onTorn, onSkip, goOn, openPack };
   });
 
   useEffect(() => {
@@ -181,15 +196,26 @@ export function PackRevealScene({
     animatorRef.current?.show(reveal, masks, calm);
   }, [reveal, masks, calm]);
 
+  const cuesRef = useRef<{ cue: Cue; stop: () => void }[]>([]);
   useEffect(() => {
-    const stops = revealCues(reveal, item, calm).map((cue) => {
-      const stop = sound.play(cue.name, cue.options);
-      return cue.stops ? stop : null;
-    });
-    return () => stops.forEach((stop) => stop?.());
+    const play = (cue: Cue) => ({ cue, stop: sound.play(cue.name, cue.options) });
+    cuesRef.current = revealCues(reveal, item, calm).map(play);
+    return () => cuesRef.current.forEach(({ cue, stop }) => cue.stops && stop());
   }, [reveal, item, calm]);
 
-  // A tap anywhere skips the dark shape, and Space, Enter and the arrows work wherever focus is.
+  useEffect(() => {
+    if (!fast) return;
+    const played = (performance.now() - stageAt.current) / 1000;
+    cuesRef.current = cuesRef.current.map((playing) => {
+      const cue = hurryCue(playing.cue, played);
+      if (!cue) return playing;
+      playing.stop();
+      return { cue, stop: sound.play(cue.name, cue.options) };
+    });
+  }, [fast]);
+
+  // A tap anywhere skips the dark shape or speeds up a level, and Space, Enter and the arrows
+  // work wherever focus is.
   const pressRef = useRef<Press | null>(null);
   useEffect(() => {
     let start = { x: 0, y: 0 };
@@ -207,6 +233,9 @@ export function PackRevealScene({
       // Not the swipe that tore the pack, nor the press on Continue that brought up this mask.
       const began = press.downAt >= riseAt.current;
       if (tapped && began && isSkippable(latest.current.stage)) latest.current.onSkip();
+      if (tapped && press.downAt >= stageAt.current && latest.current.leveling) {
+        latest.current.goOn();
+      }
     };
     const onPointerCancel = () => {
       pressRef.current = null;
@@ -237,7 +266,7 @@ export function PackRevealScene({
       else if (looksForMe(now.stage, now.found)) scopeRef.current?.lookForMe();
       else if (isSkippable(now.stage)) now.onSkip();
       else if (now.stage === "shown" && !isStrayClick(null, stageAt.current, performance.now())) {
-        now.onAdvance();
+        now.goOn();
       }
     };
 
@@ -476,7 +505,7 @@ export function PackRevealScene({
             {guess}
           </p>
         )}
-        {shown && <MaskFacts key={index} item={item} />}
+        {shown && <MaskFacts key={index} item={item} fast={fast} />}
 
         {(stage === "sealed" || shown) && (
           <div className="mt-auto pt-4">
@@ -498,7 +527,7 @@ export function PackRevealScene({
                 className="min-w-48"
                 onClick={() => {
                   if (isStrayClick(pressRef.current, stageAt.current, performance.now())) return;
-                  onAdvance();
+                  goOn();
                 }}
               >
                 Continue
@@ -511,11 +540,19 @@ export function PackRevealScene({
   );
 }
 
-function MaskFacts({ item }: { item: DrawResultItem }) {
+function MaskFacts({ item, fast }: { item: DrawResultItem; fast: boolean }) {
   const before = beforeGain(item);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!fast) return;
+    ref.current
+      ?.getAnimations({ subtree: true })
+      .forEach((animation) => animation.updatePlaybackRate(FAST_FORWARD));
+  }, [fast]);
 
   return (
-    <div className="flex w-full animate-reveal-fade flex-col items-center gap-2.5">
+    <div ref={ref} className="flex w-full animate-reveal-fade flex-col items-center gap-2.5">
       <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{item.name}</h2>
       <RarityPill rarity={item.rarity} />
       <NewBadges item={item} />

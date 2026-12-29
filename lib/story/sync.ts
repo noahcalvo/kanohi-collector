@@ -1,6 +1,6 @@
 import { addPowers } from "../buffs";
 import { CAST, inCastOrder } from "../company/cast";
-import { favor, powerShare, wearable } from "../company/rules";
+import { afterHandoff, favor, powerShare, wearable } from "../company/rules";
 import { DAILY_PACK_ID } from "../constants";
 import { settleTimer } from "../packTimer";
 import { masks as maskDefs } from "../staticData";
@@ -134,11 +134,12 @@ export function fromOldSlots(masks: UserMask[]): CompanyMember[] {
   const you = company.find((member) => member.character === "you");
   const yours = you?.worn ?? null;
   const taken =
-    yours !== null &&
-    company.some((member) => member !== you && member.worn && isSame(member.worn, yours));
+    yours && company.some((m) => m !== you && m.worn && isSame(m.worn, yours))
+      ? masks.find((mask) => mask.mask_id === yours.mask_id)
+      : null;
   return inCastOrder([
     ...company.filter((member) => member !== you),
-    { character: "you", worn: yours && taken ? { ...yours, color: "standard" } : yours },
+    { character: "you", worn: taken ? afterHandoff(taken) : yours },
   ]);
 }
 
