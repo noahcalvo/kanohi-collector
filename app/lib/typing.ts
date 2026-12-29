@@ -25,7 +25,7 @@ export function typingTimes(text: string, startMs = 0): number[] {
 }
 
 /** How many letters show by then. */
-export function typedBy(times: number[], ms: number): number {
+export function typedBy(times: readonly number[], ms: number): number {
   const next = times.findIndex((time) => time > ms);
   return next === -1 ? times.length : next;
 }
