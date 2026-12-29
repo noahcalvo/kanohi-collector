@@ -80,6 +80,11 @@ const config: Config = {
         "fade-out": {
           to: { opacity: "0" },
         },
+        // The rule over your new title catches the light.
+        "first-light": {
+          from: { transform: "translateX(-100%)" },
+          to: { transform: "translateX(100%)" },
+        },
         // The small pictures in the Chronicle.
         "roll-in": {
           from: { opacity: "0", transform: "translateX(-60px) rotate(-360deg)" },
@@ -108,6 +113,7 @@ const config: Config = {
         "mist-right": "mist-right 3400ms ease-out both",
         "step-out": "step-out 2400ms ease-out 1000ms both",
         "eyes-on": "eyes-on 900ms ease-out 2700ms both",
+        "first-light": "first-light 1800ms ease-in-out 300ms both",
         "roll-in": "roll-in 1600ms ease-out both",
         "rise-in": "rise-in 1400ms ease-out both",
         // Behind a mask, once its color is nearly in. RevealEffects sets --reveal-delay.

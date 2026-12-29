@@ -22,6 +22,8 @@ import type { GameStore } from "./store/gameStore";
 import { prismaStore } from "./store/prismaStore";
 import { waitingGifts, writtenEntries } from "./story/chronicle";
 import { giftOf } from "./story/entries";
+import { RESTING_MS, advanceFerry, appointment } from "./story/ferry";
+import { waitingLessons } from "./story/lessons";
 import { pendingScenes } from "./story/scenes";
 import { syncStory } from "./story/sync";
 import type {
@@ -233,6 +235,7 @@ export async function openPackForUser(
   };
   await store.upsertUserPackProgress(updatedProgress);
   await syncStory(user.id, store, results.map(asWorn));
+  await advanceFerry(user.id, store);
 
   await store.appendEvent({
     event_id: randomUUID(),
@@ -365,9 +368,11 @@ export async function mePayload(
   kanohiId: boolean,
   userId: string,
   store: GameStore = prismaStore,
+  opts?: { visitsHome?: boolean },
 ): Promise<MePayload> {
   const user = await store.getOrCreateUser(kanohiId, userId);
   if (!user) throw new Error("User not found");
+  if (opts?.visitsHome) await advanceFerry(user.id, store, RESTING_MS);
   // Ensure user exists before upserting pack progress
   const { masks: userMasks, company, entries } = await syncStory(user.id, store);
   const buffs = companyPowers(company, userMasks);
@@ -418,6 +423,8 @@ export async function mePayload(
     company,
     scenes: pendingScenes(entries),
     chronicle: writtenEntries(entries),
+    appointed: appointment(entries),
+    lessons: waitingLessons(entries),
     gifts: {
       waiting: waitingGifts(entries),
       opened: entries.filter((entry) => entry.gift_opened_at !== null).length,

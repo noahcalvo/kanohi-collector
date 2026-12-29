@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { ChronicleClient } from "../app/chronicle/components/ChronicleClient";
 import { masks as defs } from "../lib/staticData";
 import { nextGoals } from "../lib/story/chronicle";
-import { PAGE, entryText, entryTitle } from "../lib/story/chronicleText";
+import { APPOINTED, PAGE, entryText, entryTitle } from "../lib/story/chronicleText";
+import { CROSSING, REQUEST } from "../lib/story/ferry";
 import type { CharacterId, CollectionMask, MePayload, WrittenEntry } from "../lib/types";
 
 const own = (mask_id: string, colors: string[], level = 1): CollectionMask => {
@@ -119,20 +120,32 @@ describe("the Chronicle's page", () => {
     expect(words(page({ chronicle: [on("joined:tahu", null)] }))).not.toContain(PAGE.empty);
   });
 
-  it("is yours to keep once Nokama's arrival has been shown", () => {
+  it("changes its byline when Nokama asks, and again when you've shown up", () => {
     const company = [you, wears("nokama", "8", "perriwinkle")];
     const collection = [own("8", ["perriwinkle"])];
-    expect(words(page({ company, collection }))).toContain(PAGE.chronicler);
-    const waiting = words(
-      page({
-        company,
-        collection,
-        scenes: [{ kind: "arrival", keys: ["joined:nokama"], characters: ["nokama"] }],
-      }),
-    );
-    expect(waiting).toContain(PAGE.intro);
-    expect(waiting).not.toContain(PAGE.chronicler);
-    expect(waiting).not.toContain("Nokama");
+    const byline = (me: Partial<MePayload>) => {
+      const text = words(page({ company, collection, ...me }));
+      return [PAGE.intro, PAGE.asked, PAGE.chronicler].filter((line) => text.includes(line));
+    };
+    const arriving = [
+      { kind: "arrival" as const, keys: ["joined:nokama"], characters: ["nokama" as const] },
+    ];
+    expect(PAGE.asked).toBe("You were going to write it down anyway.");
+    expect(byline({ scenes: arriving })).toEqual([PAGE.intro]);
+    expect(words(page({ company, collection, scenes: arriving }))).not.toContain("Nokama");
+    expect(byline({ appointed: null })).toEqual([PAGE.asked]);
+    expect(byline({ appointed: "ferry" })).toEqual([PAGE.chronicler]);
+    expect(byline({ appointed: "earlier" })).toEqual([PAGE.chronicler]);
+  });
+
+  it("keeps the title under the first ferry, for whoever earned it there", () => {
+    const company = [you, wears("nokama", "8", "perriwinkle")];
+    const chronicle = [on(CROSSING, null), on(REQUEST, null)];
+    const read = (appointed: MePayload["appointed"]) => page({ company, chronicle, appointed });
+    const lastLine = entryText(CROSSING).split("\n\n")[1];
+    expect(words(read("ferry"))).toContain(`${lastLine} ${APPOINTED} The first ferry`);
+    expect(read("ferry")).not.toMatch(/animate-(first-light|reveal-fade)/);
+    expect(words(read("earlier"))).toContain(`${lastLine} The first ferry`);
   });
 
   it("draws friends in what they wear now, and masks in the color you picked", () => {

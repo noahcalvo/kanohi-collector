@@ -49,7 +49,7 @@ reverb and stays quiet.
 
 ## Behaviour
 
-- Music is off until the player turns it on.
+- Music is off until the player turns it on. Since 2026-12-29 the tutorial turns it on at the beach, with a mute button in the corner, unless the player has ever chosen for themselves.
 - A round speaker button sits at the right of the Home title. Settings gets a
   matching "Music" switch. Both always show the same state.
 - The choice is remembered on the device. On a later visit with music on, it

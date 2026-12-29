@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { freeColors, unmet, wearChoices } from "../lib/company/choices";
+import { bearerUnmet, freeColors, unmet, wearChoices } from "../lib/company/choices";
 import type { CharacterId, CompanyMember, OwnedMask, Scene, Worn } from "../lib/types";
 
 const HAU = "1";
@@ -162,5 +162,11 @@ describe("who you haven't met", () => {
       { kind: "full-power", keys: [], characters: ["onua"] },
     ];
     expect(unmet(scenes)).toEqual(["tahu", "gali", "lewa"]);
+  });
+
+  it("keeps the first wearer of a mask a secret until they arrive", () => {
+    expect(bearerUnmet(HAU, { unmet: ["tahu"] })).toBe(true);
+    expect(bearerUnmet(MIRU, { unmet: ["tahu"] })).toBe(false);
+    expect(bearerUnmet(HAU, { unmet: [] })).toBe(false);
   });
 });

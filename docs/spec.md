@@ -11,7 +11,10 @@
 ### 1. Onboarding (first run)
 
 - Create account / anonymous local guest option (persist to server when signed in).
-- Short tutorial: you wake on the beach, learn what masks do and who wears them, claim a Great Mask, which brings its Toa, and open a starter pack, whose Turaga arrive after it.
+- Short tutorial, with its text typed out and everything else waiting for it: four black slides and an empty one tell the legend, then you wake on the beach, find six masks, and claim one, which brings its Toa. A starter pack follows, and its Turaga arrive after it. Then you're on Home, as a guest or not.
+- The picker says what each mask does, but not how rare it is or whose it was.
+- The rules are explained later, by six lessons that each show once: packs on Home, powers in the Collection, choosing a wearer, a new color, a mask found again, and a friend's full power. One at a time, never over a pack or a scene. They start when a player first finishes the tutorial, so whoever finished it before there were lessons gets none.
+- A guest is offered an account on Home, once no story or lesson is there.
 
 ### 2. Main screen
 
@@ -35,7 +38,7 @@ For looking and reading. Nobody is equipped here.
 - How many masks and colors you've found.
 - A strip of every mask you've found, with its level. While any are missing it ends in one plain mask shape with a question mark. A line under it hints at how many are left, and never says how many or which: "An island of masks to discover" (6 or more left), "Secrets remain in Mata Nui" (3 to 5) or "Something ancient is still waiting" (1 or 2).
 - The picked mask, large and in 3D. It opens on the one you wear, or else the first.
-- About that mask: rarity, who wears it, the colors you've found, level and protodermis, what it gives at full power, its description and who first wore it.
+- About that mask: rarity, who wears it, the colors you've found, level and protodermis, what it gives at full power, its description and who first wore it, once you've met them.
 - Picking a color changes how the mask is displayed, not what anyone wears.
 
 ### 5. Equip
@@ -76,7 +79,8 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 - It can't be looked into: that's for packs from the timer.
 - Each opens once, and none expires. The crab shows them one at a time on Home, the one that has waited longest first.
 - A moment whose scene hasn't been shown yet isn't in the Chronicle, and nothing there names anyone the player hasn't met.
-- With Nokama's arrival, the player is the Chronicler.
+- After Nokama's arrival come two moments that no mask unlocks: she asks for a drawing (`ferry:request`), and you turn up to draw (`ferry:crossing`). When the second is over, the player is the Chronicler. Each comes as a card on Home after the next pack, once the one before it is over, or with a visit to Home when that was three days ago. They bring no gift.
+- Whoever met Nokama before the ferry existed was made the Chronicler then, and stays it. The rules are in `lib/story/ferry.ts`.
 - Which moments exist and what they need is in `lib/story/entries.ts`, what the page may show in `lib/story/chronicle.ts`.
 
 ### 7. Friends page
@@ -138,7 +142,7 @@ Use relational DB (Postgres) or document store with equivalent fields.
 
 - `id`
 - `user_id`
-- `key` (string) — such as `joined:tahu`; one row per player and key
+- `key` (string) — such as `joined:tahu`; one row per player and key. Besides the moments, `ferry:asked` marks that Nokama's arrival ended without giving the title, `lessons:begin` that the player gets lessons, and `lesson:packs` and the like that one was shown.
 - `reached_at` — null if it was reached before the story was saved
 - `seen_at` — null until its scene has been shown
 - `gift_opened_at` — null until its gift pack is opened. Set once, in the same transaction that saves the masks.
@@ -368,7 +372,7 @@ But to support fractional/invisible units (for future currency), use the `fracti
 
 ### Account
 
-- `GET /api/me` -> user payload + company + scenes still to be shown + `chronicle` (written moments, newest first) + `gifts` (`waiting`, next one first, and how many were `opened`) + collection summary
+- `GET /api/me` -> user payload + company + scenes still to be shown + `chronicle` (written moments, newest first) + `gifts` (`waiting`, next one first, and how many were `opened`) + `appointed` (how the player became the Chronicler, or null) + `lessons` (the ones they haven't seen) + collection summary
 
 ### Packs
 
@@ -389,7 +393,7 @@ But to support fractional/invisible units (for future currency), use the `fracti
 ### Company and story
 
 - `POST /api/company/{character}/wear` {mask_id, color?, confirm_pack_trim?} -> puts a mask on someone and returns the company. `mask_id: null` takes yours off. 409 if it would cost stored packs and `confirm_pack_trim` isn't set.
-- `POST /api/story/seen` {keys} -> marks scenes as shown
+- `POST /api/story/seen` {keys} -> marks scenes and lessons as shown
 
 ### Friends
 

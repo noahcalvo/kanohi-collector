@@ -13,12 +13,14 @@ import {
   shareLabel,
 } from "../../lib/labels";
 import { masks as maskDefs } from "../../lib/staticData";
+import { lessonText } from "../../lib/story/lessons";
 import { usePopup } from "../hooks/usePopup";
 import { useTapGuard } from "../hooks/useTapGuard";
 import { maskImageUrl, preloadImages } from "../lib/preloadImages";
 import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
 import { HEAD_IMAGES } from "./Head";
+import { Lesson } from "./Lesson";
 import { Sheet } from "./Sheet";
 
 /** What to know before giving someone a mask. `look` is the color you picked for it. */
@@ -149,6 +151,7 @@ export function WearMaskButton({
       {open && (
         <Sheet label="Who wears it?" onClose={close}>
           <h2 className="px-2 text-lg font-semibold tracking-tight">Who wears it?</h2>
+          <Lesson id="wearer" text={lessonText.wearer} className="mt-2" />
           <div className="mt-2">
             <WearChoiceList
               choices={choices}
