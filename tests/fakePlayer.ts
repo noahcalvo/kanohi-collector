@@ -16,7 +16,7 @@ export function owned(mask_id: string, more: Partial<UserMask> = {}): UserMask {
     essence: 0,
     level: 1,
     equipped_slot: "NONE",
-    unlocked_colors: [],
+    unlocked_colors: ["standard"],
     equipped_color: "standard",
     last_acquired_at: new Date("2026-01-01T00:00:00.000Z"),
     ...more,

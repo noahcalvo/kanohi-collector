@@ -33,7 +33,7 @@ function facts(maskId: string, masks: OwnedMask[]): LookMask {
     def.base_rarity === "MYTHIC"
       ? []
       : getAvailableColors(def.base_rarity, def.generation, def.original_color).filter(
-          (color) => color !== "standard" && !mine?.unlocked_colors.includes(color),
+          (color) => !mine?.unlocked_colors.includes(color),
         );
   return {
     mask_id: maskId,

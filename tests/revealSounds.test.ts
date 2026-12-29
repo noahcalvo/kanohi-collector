@@ -92,6 +92,11 @@ describe("revealCues", () => {
     ]);
   });
 
+  it("chimes for gray only when it's found later, on a mask you already had", () => {
+    expect(heard(at("turn"), pull())).not.toContain("newColor 1.6");
+    expect(heard(at("turn"), pull({ is_new: false }))).toContain("newColor 1.6");
+  });
+
   it("lets a landing ring on when the player continues", () => {
     revealCues(at("turn"), pull({ color: "orange" }), false).forEach((cue) => {
       expect(cue.stops).toBeUndefined();

@@ -170,9 +170,16 @@ describe("one character up close", () => {
     expect(words(html)).not.toContain("Put your old mask back on");
   });
 
-  it("offers you every mask, the free colors, and your old mask", () => {
+  it("leaves out masks with no free color", () => {
+    const company = [you(), wears("tahu", "1", "red")];
+    const html = card("you", { company, masks: [own("1", ["red"]), own("7", ["standard"])] });
+    expect(names(html)).toContain("Huna");
+    expect(names(html)).not.toContain("Hau");
+  });
+
+  it("offers you the free colors and your old mask", () => {
     const company = [you({ mask_id: "1", color: "standard" }), wears("tahu", "1", "red")];
-    const masks = [own("1", ["red", "blue"]), own("7", ["orange"])];
+    const masks = [own("1", ["red", "blue", "standard"]), own("7", ["orange"])];
     const html = card("you", { company, masks });
     expect(names(html)).toEqual(expect.arrayContaining(["Hau", "Huna", "Gray", "Blue"]));
     expect(names(html)).not.toContain("Red");

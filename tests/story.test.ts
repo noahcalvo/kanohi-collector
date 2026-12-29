@@ -234,11 +234,13 @@ describe("an existing player's first visit", () => {
     });
   });
 
-  it("turns your mask gray if someone has the same one", () => {
+  it("only turns your mask gray if that color is available", () => {
     const masks = [
       owned("13", { unlocked_colors: ["gold"] }),
       old("TOA", "3", { ...look("red"), level: 4 }),
     ];
+    expect(wornBy(fromOldSlots(masks))).toEqual({ you: null, tahu: "3 red" });
+    masks[1].unlocked_colors.push("standard");
     expect(wornBy(fromOldSlots(masks))).toEqual({ you: "3 standard", tahu: "3 red" });
   });
 

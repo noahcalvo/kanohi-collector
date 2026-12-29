@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { character } from "../../lib/company/cast";
-import type { CompanyView, WearChoice } from "../../lib/company/choices";
+import { wearChoices, type CompanyView, type WearChoice } from "../../lib/company/choices";
 import { newColorLabel, protodermisGain } from "../../lib/revealCopy";
 import { lessonText } from "../../lib/story/lessons";
 import type { DrawResultItem } from "../../lib/types";
@@ -45,10 +45,18 @@ export function PackRevealCard(props: {
   const wearsIt = wornNow?.mask_id === item.mask_id;
   // Until the page has heard who this pack brought, it can't say who's free to wear it.
   const known = wear?.view.masks.some(
-    (m) =>
-      m.mask_id === item.mask_id &&
-      (item.color === "standard" || m.unlocked_colors.includes(item.color)),
+    (m) => m.mask_id === item.mask_id && m.unlocked_colors.includes(item.color),
   );
+  // No button if a friend has the only copy. It stays once it's been used, and while you
+  // wear the mask, as that's also where you take it off.
+  const canEquip =
+    wear &&
+    isWearNews(item) &&
+    (!known ||
+      choice !== null ||
+      wearChoices({ ...wear.view, maskId: item.mask_id, look: item.color }).some(
+        (c) => !c.wearingIt || c.character === "you",
+      ));
 
   // The mask stays on the head until its wearer changes. Checked when what they wear
   // changes, not when `wearsIt` does: it's still false between the snap and the refresh.
@@ -84,7 +92,7 @@ export function PackRevealCard(props: {
           leveledUp={item.final_level_after > item.level_before}
         />
 
-        {wear && isWearNews(item) ? (
+        {canEquip ? (
           <div>
             {/* The head and eyes say it on screen. */}
             <p className="sr-only" role="status">

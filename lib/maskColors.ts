@@ -1,10 +1,11 @@
 import type { MePayload, Rarity } from "./types";
 
-/** The colours a player can put on an owned mask: gray first, except on Mythics. */
+/** Only colors found for this mask, with gray first when owned. */
 export function selectableColors(mask: { rarity: Rarity; unlocked_colors: string[] }): string[] {
-  const unlocked = Array.from(new Set(mask.unlocked_colors));
-  if (mask.rarity === "MYTHIC") return unlocked;
-  return ["standard", ...unlocked.filter((color) => color !== "standard")];
+  const unlocked = new Set(mask.unlocked_colors);
+  const hasGray = unlocked.delete("standard");
+  const colors = Array.from(unlocked);
+  return hasGray && mask.rarity !== "MYTHIC" ? ["standard", ...colors] : colors;
 }
 
 /** `me` with a colour the server has confirmed, without waiting for a refetch. */

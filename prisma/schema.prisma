@@ -80,6 +80,8 @@ model UserMask {
   essence       Int      @default(0)
   level         Int      @default(1)
   equippedSlot  EquipSlot @default(NONE)
+  // Older versions gave every owned non-Mythic a gray copy without recording it.
+  legacyGray    Boolean  @default(true)
   unlockedColors String[] @default([])
   equippedColor String   @default("standard")
   lastAcquiredAt DateTime @default(now())

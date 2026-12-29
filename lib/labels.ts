@@ -117,6 +117,7 @@ export function someoneIn(region: string): string {
 }
 
 export const YOURS_TURNS_GRAY = "You'll wear yours in gray.";
+export const YOURS_GOES_BACK = "You'll put your old mask back on.";
 export const OLD_MASK_BACK_ON = "Put your old mask back on";
 
 export function limitLine(buff: BuffType, thanksTo: Known[]): string {

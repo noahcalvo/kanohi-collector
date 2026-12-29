@@ -8,6 +8,7 @@ import { FullPowerCard } from "../app/components/FullPowerCard";
 import { LessonsContext } from "../app/components/Lesson";
 import { PackArea } from "../app/components/PackArea";
 import { PackRevealCard } from "../app/components/PackRevealCard";
+import type { CompanyView } from "../lib/company/choices";
 import { masks as defs } from "../lib/staticData";
 import { lessonText } from "../lib/story/lessons";
 import { FULL_POWER } from "../lib/story/text";
@@ -127,6 +128,36 @@ describe("where the lessons are", () => {
     expect(reveal("colors", "colors")).toContain(lessonText.colors);
     expect(reveal("leveling", "leveling")).toContain(lessonText.leveling);
     expect(reveal(undefined, "colors")).not.toContain(lessonText.colors);
+  });
+
+  describe("the equip button on a new mask's card", () => {
+    const cardOf = (mask: CollectionMask, color: string, view: Partial<CompanyView>) => {
+      const item = {
+        ...mask,
+        color,
+        is_new: true,
+        was_color_new: true,
+        essence_awarded: 0,
+        level_before: 1,
+        final_level_after: 1,
+        final_essence_remaining: 0,
+      } as unknown as DrawResultItem;
+      const wear = { ...saving, view: { company, masks: [mask], unmet: [], ...view } };
+      return during(null, createElement(PackRevealCard, { item, wear }));
+    };
+
+    it("isn't there when a friend has the only copy, met or still to arrive", () => {
+      const hau = own("1", ["red"]);
+      expect(cardOf(hau, "red", {})).not.toContain("Equip mask");
+      expect(cardOf(hau, "red", { unmet: ["tahu"] })).not.toContain("Equip mask");
+    });
+
+    it("stays once you wear it, as it's also how you take it off", () => {
+      const huna = own("7", ["lime"]);
+      expect(cardOf(huna, "lime", {})).toContain("Equip mask");
+      const wearing = [{ character: "you" as const, worn: { mask_id: "7", color: "lime" } }];
+      expect(cardOf(huna, "lime", { company: wearing })).toContain("Equip mask");
+    });
   });
 
   it("explains trust after what a friend has to say", () => {

@@ -36,14 +36,14 @@ describe("buildAlbum", () => {
     expect(buildAlbum(catalogue, all).toDiscover).toBe(0);
   });
 
-  it("counts every color found once per mask, and never gray", () => {
+  it("counts every color found once per mask, including gray when found", () => {
     const { colorsFound } = buildAlbum(catalogue, [
       owned("2", "COMMON", { unlocked_colors: ["lime", "standard", "tan", "lime"] }),
       owned("10", "COMMON", { unlocked_colors: ["lime"] }),
-      owned("7", "RARE"),
+      owned("7", "RARE", { unlocked_colors: ["standard"] }),
       owned("13", "MYTHIC", { unlocked_colors: ["gold"] }),
     ]);
-    expect(colorsFound).toBe(4);
+    expect(colorsFound).toBe(6);
   });
 
   it("says how many masks are missing, but not which", () => {

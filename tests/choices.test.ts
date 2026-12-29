@@ -24,7 +24,7 @@ const who = (list: { character: CharacterId }[]) => list.map((c) => c.character)
 
 describe("who is asked", () => {
   it("only you for a mask that's just gray", () => {
-    expect(choices({ masks: [own(HAU)] })).toEqual([
+    expect(choices({ masks: [own(HAU, ["standard"])] })).toEqual([
       {
         character: "you",
         now: null,
@@ -33,7 +33,7 @@ describe("who is asked", () => {
         value: 0.5,
         wearingIt: false,
         colorTakenBy: null,
-        yoursTurnsGray: false,
+        yourFallback: null,
         limitThanksTo: [],
       },
     ]);
@@ -69,7 +69,7 @@ describe("who is asked", () => {
 });
 
 describe("the color you get", () => {
-  const masks = [own(HAU, ["red", "blue"])];
+  const masks = [own(HAU, ["red", "blue", "standard"])];
   const yours = (args: Partial<Parameters<typeof wearChoices>[0]>) =>
     choices({ masks, ...args }).find((c) => c.character === "you")!;
 
@@ -90,6 +90,18 @@ describe("the color you get", () => {
     });
   });
 
+  it("offers another free color when the picked one is worn and gray hasn't been found", () => {
+    const company = [you(), wears("tahu", HAU, "red")];
+    expect(yours({ look: "red", company, masks: [own(HAU, ["red", "blue"])] })).toMatchObject({
+      next: { color: "blue" }, colorTakenBy: "tahu",
+    });
+  });
+
+  it("offers nobody when the only copy is on someone you haven't met", () => {
+    const company = [you(), wears("tahu", HAU, "red")];
+    expect(choices({ look: "red", company, masks: [own(HAU, ["red"])], unmet: ["tahu"] })).toEqual([]);
+  });
+
   it("counts as worn only in the same color", () => {
     const company = [you({ mask_id: HAU, color: "red" })];
     expect(yours({ look: "red", company }).wearingIt).toBe(true);
@@ -99,10 +111,16 @@ describe("the color you get", () => {
   it("turns gray when a Toa takes the one you wear", () => {
     const company = [you({ mask_id: HAU, color: "red" }), wears("tahu", MIRU, "red")];
     const list = choices({ masks: [...masks, own(MIRU, ["red"])], company });
-    expect(list.map((c) => [c.character, c.yoursTurnsGray])).toEqual([
-      ["tahu", true],
-      ["you", false],
+    expect(list.map((c) => [c.character, c.yourFallback])).toEqual([
+      ["tahu", "gray"],
+      ["you", null],
     ]);
+  });
+
+  it("warns that you'll put your old mask back on if you give up your only copy", () => {
+    const company = [you({ mask_id: HAU, color: "red" }), wears("tahu", MIRU, "red")];
+    const list = choices({ masks: [own(HAU, ["red"]), own(MIRU, ["red"])], company });
+    expect(list[0]).toMatchObject({ character: "tahu", yourFallback: "old" });
   });
 });
 
@@ -128,7 +146,7 @@ describe("a power at its limit", () => {
 
   it("is reached by Kopaka alone with a level 5 Akaku", () => {
     const company = [you(), wears("kopaka", AKAKU, "white")];
-    const list = choices({ maskId: AKAKU, masks: [own(AKAKU, ["white"], 5)], company });
+    const list = choices({ maskId: AKAKU, masks: [own(AKAKU, ["white", "standard"], 5)], company });
     expect(list.map((c) => [c.character, c.limitThanksTo])).toEqual([
       ["kopaka", []],
       ["you", ["kopaka"]],
@@ -142,10 +160,10 @@ describe("a power at its limit", () => {
 });
 
 describe("your colors", () => {
-  it("are gray and the unlocked ones nobody else wears", () => {
+  it("are only the unlocked ones nobody else wears", () => {
     const masks = [own(HAU, ["red", "blue"])];
     const company = [you({ mask_id: HAU, color: "blue" }), wears("tahu", HAU, "red")];
-    expect(freeColors(HAU, company, masks)).toEqual(["standard", "blue"]);
+    expect(freeColors(HAU, company, masks)).toEqual(["blue"]);
     expect(freeColors(MIRU, company, masks)).toEqual([]);
   });
 
