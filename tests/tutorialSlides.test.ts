@@ -9,7 +9,6 @@ import {
 
 const beats = beatsOf([
   { paragraphs: ["a", "b"] },
-  { paragraphs: [] },
   { paragraphs: ["c", "d", "e"], firstAlone: true },
   { paragraphs: ["f"] },
 ]);
@@ -25,13 +24,12 @@ const readOut = (beat: number): ReadingEvent[] => [
 const start = startReading(beats, "first");
 
 describe("going through a deck", () => {
-  it("waits for the player at every slide, at an empty one, and after a lone first line", () => {
+  it("waits for the player at every slide, and after a lone first line", () => {
     expect(beats).toEqual([
       { slide: 0, from: 0, to: 2 },
-      { slide: 1, from: 0, to: 0 },
+      { slide: 1, from: 0, to: 1 },
+      { slide: 1, from: 1, to: 3 },
       { slide: 2, from: 0, to: 1 },
-      { slide: 2, from: 1, to: 3 },
-      { slide: 3, from: 0, to: 1 },
     ]);
   });
 
@@ -49,12 +47,12 @@ describe("going through a deck", () => {
     expect(go(pressed, next, next, next)).toMatchObject({ beat: 0 });
   });
 
-  it("goes back past an empty slide, and types nothing twice", () => {
-    const lone = go(start, ...readOut(0), next, ...readOut(1), next, ...readOut(2));
+  it("types nothing twice", () => {
+    const lone = go(start, ...readOut(0), next, ...readOut(1));
     const first = go(lone, back);
     expect(first).toMatchObject({ beat: 0, phase: "ready" });
-    expect(go(first, next, next)).toMatchObject({ beat: 2, phase: "ready" });
-    expect(go(first, next, next, next)).toMatchObject({ beat: 3, phase: "typing" });
+    expect(go(first, next)).toMatchObject({ beat: 1, phase: "ready" });
+    expect(go(first, next, next)).toMatchObject({ beat: 2, phase: "typing" });
   });
 
   it("can go back while the words still come", () => {
@@ -70,8 +68,8 @@ describe("going through a deck", () => {
   it("leaves the deck at either end, and comes back to its end with all of it read", () => {
     expect(nextReading(beats, start, back)).toBe("before");
     const end = startReading(beats, "last");
-    expect(end).toMatchObject({ beat: 4, phase: "ready" });
+    expect(end).toMatchObject({ beat: 3, phase: "ready" });
     expect(nextReading(beats, end, next)).toBe("after");
-    expect(go(end, back)).toMatchObject({ beat: 3, phase: "ready" });
+    expect(go(end, back)).toMatchObject({ beat: 2, phase: "ready" });
   });
 });

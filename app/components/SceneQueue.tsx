@@ -138,7 +138,7 @@ function SceneDialog({
   const [told, setTold] = useState(false);
   const count = useTyping(text, {
     typing: typed && moving && !walking && !told,
-    startMs: TEXT_AT_MS,
+    startMs: calm ? 0 : TEXT_AT_MS,
     onDone: () => setTold(true),
   });
   /** What comes after the words: at a set time, or once they've been typed and read. */

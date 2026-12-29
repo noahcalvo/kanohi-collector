@@ -15,7 +15,7 @@ White on pure black, in silence. See [the prologue in UI.md](../../../UI.md#the-
 >
 > For some, it began with the rattle of a plastic canister.
 
-A slide with nothing on it comes here. It waits for a press.
+Only the dark comes here, for a second and a half.
 
 **2.** The first line stands alone, and the rest joins it at a press.
 > In the time before time...

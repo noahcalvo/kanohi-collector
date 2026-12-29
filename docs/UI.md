@@ -68,8 +68,7 @@ UI components should appear soft and touch-friendly:
 
 The first slides of the tutorial are the one place that's dark: white text on pure black, with nothing around it. No card, dots, heading, picture or sound, only two small arrows next to each other (the `night` button). It's the legend, from before there was a you.
 
-- After the first slide there's one with nothing on it, only the dark. It waits for a press.
-- "In the time before time..." stands alone, and the rest of that slide waits for a press too.
+- Before "In the time before time..." there's nothing but the dark for a second and a half. Then it stands alone, and the rest of that slide waits for a press.
 - The black ends at the beach. The pale page comes up out of it, and the surf comes in with "Salt."
 
 Nothing else may be dark because of this.
@@ -78,7 +77,7 @@ Nothing else may be dark because of this.
 
 In the tutorial the words come first, and anything that could draw the eye from them waits.
 
-- The text is typed (`useTyping`, `<TypedText>`), a little slower than people read, with a pause at a comma, a longer one at the end of a sentence, and the longest between paragraphs. On the slides the line being typed stays in the middle of the screen and the ones before it rise, as on a typewriter (`<TypedSlide>`).
+- The text is typed (`useTyping`, `<TypedText>`), a little slower than people read, with a pause at a comma, a longer one at the end of a sentence, and the longest between paragraphs. On the slides it starts in the middle of the screen, and every new line lifts the ones before it, so the text is always centered as a whole (`<TypedSlide>`).
 - The arrows come a second after the last letter, the masks to choose from after the line above them, and a friend's name and Continue after their story.
 - A press while the words come shows all of them, and never skips any. What has been read once isn't typed again on the way back.
 - Between the beach and the first friend lies a walk (`<WalkIn>`): the line, nothing but mist for a while, then the name of the region you've come to. Only then does anyone step out.

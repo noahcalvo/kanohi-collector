@@ -3,11 +3,12 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { TypedText } from "@/app/components/TypedText";
 import { useTyping } from "@/app/hooks/useTyping";
+import { riseOf } from "@/app/lib/typing";
 import type { Beat } from "@/lib/tutorial/slides";
 
 /**
- * The text of a slide, typed like on paper: the line being typed stays in the middle of the
- * screen, and the ones before it rise. It fills its parent, which needs a position.
+ * The text of a slide, typed from the middle of the screen: every new line lifts the ones
+ * before it, so that together they stay in the middle. It fills its parent, which needs a position.
  */
 export function TypedSlide({
   paragraphs,
@@ -18,7 +19,7 @@ export function TypedSlide({
   className,
 }: {
   paragraphs: readonly string[];
-  /** The paragraphs that come now. The ones before them stay, the ones after wait. */
+  /** The paragraphs that come now. The ones before them stay, the ones after aren't there yet. */
   beat: Beat;
   typing: boolean;
   startMs: number;
@@ -31,9 +32,10 @@ export function TypedSlide({
   // How many letters of each paragraph show, and which one is being typed.
   let left = count;
   let current = beat.from;
-  const counts = paragraphs.map((paragraph, i) => {
+  const shownSoFar = paragraphs.slice(0, beat.to);
+  const counts = shownSoFar.map((paragraph, i) => {
     if (i < beat.from) return paragraph.length;
-    if (i >= beat.to || left < 0) return 0;
+    if (left < 0) return 0;
     current = i;
     const shown = Math.min(left, paragraph.length);
     left -= paragraph.length + 1;
@@ -48,10 +50,13 @@ export function TypedSlide({
     const [block, edge] = [blockRef.current, edgeRef.current];
     const room = block?.parentElement;
     if (!block || !edge || !room) return;
-    const middle = room.clientHeight / 2;
-    const line = edge.offsetTop + edge.offsetHeight / 2;
-    // Once it's all there, all of it can be read, even on a low screen.
-    const rise = typing ? line : Math.min(line, middle);
+    // The edge is only as high as its letters, not as the whole line.
+    const lineHeight = parseFloat(getComputedStyle(edge).lineHeight) || edge.offsetHeight;
+    const rise = riseOf({
+      typed: edge.offsetTop + (edge.offsetHeight + lineHeight) / 2,
+      room: room.clientHeight,
+      typing,
+    });
     block.style.transitionProperty = placed.current ? "" : "none";
     block.style.transform = `translateY(${-rise}px)`;
     placed.current = true;
@@ -76,7 +81,7 @@ export function TypedSlide({
         className="absolute inset-x-6 top-1/2 transition-transform duration-500 ease-out motion-reduce:transition-none sm:inset-x-8"
       >
         <div className={`mx-auto max-w-xl text-center text-balance ${className}`}>
-          {paragraphs.map((paragraph, i) => (
+          {shownSoFar.map((paragraph, i) => (
             <p key={paragraph}>
               <TypedText
                 text={paragraph}
