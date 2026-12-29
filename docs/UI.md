@@ -66,13 +66,25 @@ UI components should appear soft and touch-friendly:
 
 ### The prologue
 
-The first four slides of the tutorial are the one place that's dark: white text on pure black, with nothing around it. No card, dots, heading, picture or sound, only a quiet Back and Continue (the `night` button). It's the legend, from before there was a you.
+The first slides of the tutorial are the one place that's dark: white text on pure black, with nothing around it. No card, dots, heading, picture or sound, only two small arrows next to each other (the `night` button). It's the legend, from before there was a you.
 
-- "In the time before time..." stands alone for a moment. Going on early shows the rest of that slide, and never skips it.
+- After the first slide there's one with nothing on it, only the dark. It waits for a press.
+- "In the time before time..." stands alone, and the rest of that slide waits for a press too.
 - The black ends at the beach. The pale page comes up out of it, and the surf comes in with "Salt."
-- Everything can be passed at once. With reduced motion each slide is a cut.
 
 Nothing else may be dark because of this.
+
+### Words first
+
+In the tutorial the words come first, and anything that could draw the eye from them waits.
+
+- The text is typed (`useTyping`, `<TypedText>`), a little slower than people read, with a pause at a comma, a longer one at the end of a sentence, and the longest between paragraphs. On the slides the line being typed stays in the middle of the screen and the ones before it rise, as on a typewriter (`<TypedSlide>`).
+- The arrows come a second after the last letter, the masks to choose from after the line above them, and a friend's name and Continue after their story.
+- A press while the words come shows all of them, and never skips any. What has been read once isn't typed again on the way back.
+- Between the beach and the first friend lies a walk (`<WalkIn>`): the line, nothing but mist for a while, then the name of the region you've come to. Only then does anyone step out.
+- A screen reader gets a slide's words at once. With reduced motion nothing is typed, and what waits for the words still leaves a moment for them.
+
+Outside the tutorial nothing is typed.
 
 ## Sound
 
@@ -92,9 +104,9 @@ Stay silent for navigation, ordinary buttons, opening and closing, errors, scrol
 - **With reduced motion, sounds stay**, at the moments the calmer pictures have. Leave out the ones whose picture is gone.
 - **Sound is never the only sign.** Everything it says is also on the screen, as many play with it off.
 
-**The tutorial** is silent until the player wakes up on the beach. Then the ocean comes in: with music on, the island's own, with the instruments joining bit by bit; with only sound effects on, one wave (`wave`) that leaves it quiet again. `useTutorialAudio` does both. The ferry, your title and the lessons are silent.
+**The tutorial** is silent until the player wakes up on the beach. Then the ocean comes in, with the instruments joining bit by bit, and the island goes on from there. For whoever turned music off it's one wave (`wave`) that leaves it quiet again. `useTutorialAudio` does both. From the beach on, one button in the corner mutes everything (`<MuteButton>`). Typing makes no sound: it repeats, and the sea is enough. The ferry, your title and the lessons are silent.
 
-Sound effects are on by default and music is off. Both switches are in Settings and behind the speaker button on Home.
+Sound effects are on by default. Music turns on with the tutorial, unless the player has ever chosen for themselves, and is off for anyone who played it before that. Both switches are in Settings and behind the speaker button on Home.
 
 To add one:
 

@@ -45,6 +45,28 @@ describe("music player", () => {
     expect(loadIsland).not.toHaveBeenCalled();
   });
 
+  it("can be on for whoever never chose, and waits for a tap even then", async () => {
+    const { player, values, createContext } = setup();
+    player.onUnlessChosen();
+    expect(player.isOn()).toBe(true);
+    expect(values.get(MUSIC_KEY)).toBe("on");
+    expect(createContext).not.toHaveBeenCalled();
+    player.wake();
+    expect(createContext).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays off for whoever turned it off, before or during this visit", () => {
+    const before = setup({ stored: "off" }).player;
+    before.onUnlessChosen();
+    expect(before.isOn()).toBe(false);
+
+    const { player } = setup({ blockedStorage: true });
+    player.onUnlessChosen();
+    player.setOn(false);
+    player.onUnlessChosen();
+    expect(player.isOn()).toBe(false);
+  });
+
   it("creates the audio within the tap that turns it on", async () => {
     const { player, values, context, island, createContext } = setup();
     const listener = vi.fn();

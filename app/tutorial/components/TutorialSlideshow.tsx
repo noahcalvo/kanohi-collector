@@ -1,30 +1,25 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Play } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { TypedSlide } from "./TypedSlide";
 import { Button } from "@/app/components/Button";
 import { InlineNotice } from "@/app/components/InlineNotice";
 import { isInteractiveTarget } from "@/app/lib/interactiveTarget";
 import { DECKS, type DeckName } from "@/lib/tutorial/copy";
 import { gestureAction, keyAction, type SlideAction } from "@/lib/tutorial/slideInput";
-import { firstPlace, nextPlace } from "@/lib/tutorial/slides";
+import { beatsOf, nextReading, startReading, type ReadingEvent } from "@/lib/tutorial/slides";
 
-/** How long a first line stands alone, if the player lets it. */
-const ALONE_MS = 2600;
-
-// The legend is white on pure black, with nothing around it. See docs/UI.md.
-const LOOK: Record<DeckName, { panel: string; footer: string; button?: "night" }> = {
-  prologue: {
-    panel: "max-w-xl space-y-8 px-3 text-lg leading-loose text-white sm:text-xl sm:leading-loose",
-    footer: "justify-between",
-    button: "night",
-  },
-  beach: {
-    panel:
-      "max-w-2xl space-y-4 rounded-3xl bg-white/80 p-6 text-base leading-relaxed text-slate-700 shadow-float sm:p-9 sm:text-lg sm:leading-relaxed",
-    footer: "gap-3",
-  },
-};
+/** Before the first letter of a slide, and of the rest of one. */
+const START_MS = 500;
+const REST_OF_SLIDE_MS = 200;
+/** The pale beach comes up first. */
+const BEACH_START_MS = 1600;
+/** With the words that just came, before anything else shows. */
+const REST_MS = 1000;
+/** In the dark, with nothing to read. */
+const DARK_MS = 1800;
 
 export function TutorialSlideshow(props: {
   deck: DeckName;
@@ -42,13 +37,14 @@ export function TutorialSlideshow(props: {
 }) {
   const { deck, busy, onFinish, onBack } = props;
   const slides = DECKS[deck];
-  const look = LOOK[deck];
+  const beats = useMemo(() => beatsOf(slides), [slides]);
+  // White on pure black, with nothing around it. See docs/UI.md.
   const legend = deck === "prologue";
   const reduceMotion = useReducedMotion();
 
   // Used to give immediate UX feedback when the last slide advances the server step.
   const [finishingStep, setFinishingStep] = useState(false);
-  const [place, setPlace] = useState(() => firstPlace(slides, props.startAt ?? "first"));
+  const [reading, setReading] = useState(() => startReading(beats, props.startAt ?? "first"));
 
   const backRef = useRef<HTMLButtonElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
@@ -66,20 +62,37 @@ export function TutorialSlideshow(props: {
     setFinishingStep(false);
   }, [props.error]);
 
-  useEffect(() => {
-    if (place.whole) return;
-    const timer = setTimeout(() => setPlace({ index: place.index, whole: true }), ALONE_MS);
-    return () => clearTimeout(timer);
-  }, [place]);
-
-  const { index, whole } = place;
+  const { phase } = reading;
+  const beat = beats[reading.beat];
+  const index = beat.slide;
+  const ready = phase === "ready";
   const waiting = Boolean(busy) || finishingStep;
   const canGoBack = index > 0 || (!legend && onBack !== undefined);
+
+  /** What the clock says. The end of the deck is the player's alone. */
+  const onTime = useCallback(
+    (event: Extract<ReadingEvent, { beat: number }>) =>
+      setReading((now) => {
+        const next = nextReading(beats, now, event);
+        return typeof next === "string" ? now : next;
+      }),
+    [beats],
+  );
+
+  useEffect(() => {
+    if (phase !== "resting") return;
+    const { beat: rested } = reading;
+    const timer = setTimeout(
+      () => onTime({ type: "rested", beat: rested }),
+      beats[rested].to === 0 ? DARK_MS : REST_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [beats, onTime, phase, reading]);
 
   const act = useCallback(
     (action: SlideAction) => {
       if (waiting) return;
-      const next = nextPlace(place, action, slides);
+      const next = nextReading(beats, reading, { type: action });
       if (next === "before") {
         if (canGoBack) onBack?.();
         return;
@@ -89,13 +102,13 @@ export function TutorialSlideshow(props: {
         onFinish();
         return;
       }
-      // Back may be hidden on the first slide, so don't leave focus on it.
-      if (legend && next.index === 0 && document.activeElement === backRef.current) {
+      // Back does nothing on the first slide, so don't leave focus on it.
+      if (legend && beats[next.beat].slide === 0 && document.activeElement === backRef.current) {
         continueRef.current?.focus();
       }
-      setPlace(next);
+      setReading(next);
     },
-    [canGoBack, legend, onBack, onFinish, place, slides, waiting],
+    [beats, canGoBack, legend, onBack, onFinish, reading, waiting],
   );
 
   useEffect(() => {
@@ -122,7 +135,10 @@ export function TutorialSlideshow(props: {
     <div
       role="region"
       aria-label="Introduction"
-      className="absolute inset-0 flex select-none flex-col pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+      // The beach leaves room for the mute button in the corner.
+      className={`absolute inset-0 flex select-none flex-col pb-[max(1.25rem,env(safe-area-inset-bottom))] ${
+        legend ? "pt-6" : "pt-[max(4rem,calc(env(safe-area-inset-top)+3rem))]"
+      }`}
       style={{ touchAction: "pan-y" }}
       // A press on a button is the button's alone: it is never also a tap or swipe.
       onPointerDown={(e) => {
@@ -158,43 +174,51 @@ export function TutorialSlideshow(props: {
         ) : null}
       </div>
 
-      <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="flex min-h-full items-center justify-center px-5 pt-5 pb-10 sm:px-8" aria-live="polite">
-          <AnimatePresence
-            mode="wait"
-            onExitComplete={() => {
-              if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
-            }}
+      {/* All of what's coming at once, as a screen reader would stumble over single letters. */}
+      <p className="sr-only" role="status">
+        {slides[index].paragraphs.slice(0, beat.to).join(" ")}
+      </p>
+      <div ref={scrollerRef} aria-hidden="true" className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+        <AnimatePresence
+          mode="wait"
+          onExitComplete={() => {
+            if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
+          }}
+        >
+          <motion.div
+            key={index}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: fade(0.4) }}
+            transition={fade(0.3)}
+            className="absolute inset-0"
           >
-            <motion.div
-              key={index}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: fade(0.25) }}
-              transition={fade(0.5)}
-              className={`w-full text-pretty ${look.panel}`}
-            >
-              {slides[index].paragraphs.map((paragraph, i) => (
-                // Keeps its place while it waits, so the first line never moves.
-                <p
-                  key={paragraph}
-                  className={
-                    slides[index].firstAlone && i > 0
-                      ? `transition-opacity duration-700 motion-reduce:transition-none ${
-                          whole ? "opacity-100" : "invisible opacity-0"
-                        }`
-                      : undefined
-                  }
-                >
-                  {paragraph}
-                </p>
-              ))}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+            <TypedSlide
+              paragraphs={slides[index].paragraphs}
+              beat={beat}
+              typing={phase === "typing"}
+              startMs={
+                beat.from > 0
+                  ? REST_OF_SLIDE_MS
+                  : deck === "beach" && index === 0
+                    ? BEACH_START_MS
+                    : START_MS
+              }
+              onTyped={() => onTime({ type: "typed", beat: reading.beat })}
+              className={`space-y-6 text-lg leading-loose sm:text-xl sm:leading-loose ${
+                legend ? "text-white" : "text-slate-800"
+              }`}
+            />
+          </motion.div>
+        </AnimatePresence>
       </div>
 
-      <div className="mx-auto w-full max-w-md px-5 sm:px-8">
+      {/* Out of sight until the words have had their time. A press before that brings them all. */}
+      <div
+        className={`mx-auto w-full max-w-md px-5 transition-opacity duration-700 ease-out motion-reduce:transition-none sm:px-8 ${
+          ready || props.error ? "opacity-100" : "opacity-0"
+        }`}
+      >
         {!legend && (
           <div className="mb-3 flex justify-center gap-1.5" aria-hidden="true">
             {slides.map((_, i) => (
@@ -208,28 +232,30 @@ export function TutorialSlideshow(props: {
         <span className="sr-only">
           Slide {index + 1} of {slides.length}
         </span>
-        <div className={`flex ${look.footer}`}>
-          {/* Invisible rather than removed, so Continue never moves. */}
+        <div className="flex justify-center">
           <Button
             ref={backRef}
-            variant={look.button ?? "quiet"}
-            size={legend ? "lg" : "md"}
-            className={canGoBack ? undefined : "invisible"}
+            variant={legend ? "night" : "quiet"}
+            aria-label="Back"
+            disabled={!canGoBack}
             busy={waiting}
             onClick={() => act("back")}
           >
-            Back
+            {/* Faint rather than gone, so the two stay a pair in the middle. */}
+            <Play
+              aria-hidden="true"
+              className={`h-5 w-5 rotate-180 fill-current ${canGoBack ? "" : "opacity-30"}`}
+            />
           </Button>
           {/* busy, not disabled, so focus stays here while the step saves. */}
           <Button
             ref={continueRef}
-            variant={look.button}
-            size={legend ? "lg" : "md"}
-            className={legend ? "whitespace-nowrap" : "flex-1 whitespace-nowrap"}
+            variant={legend ? "night" : "quiet"}
+            aria-label={waiting ? "Continuing…" : "Continue"}
             busy={waiting}
             onClick={() => act("next")}
           >
-            {waiting ? "Continuing…" : "Continue"}
+            <Play aria-hidden="true" className="h-5 w-5 fill-current" />
           </Button>
         </div>
       </div>

@@ -6,11 +6,15 @@ import type { Stage } from "../lib/ambient/player";
 import { sound } from "../lib/sound/sound";
 
 /**
- * The first sound of the player's own story is a wave, as they wake up on the beach. The
- * island music brings its own ocean. Without music, one wave comes in and leaves it quiet.
+ * The first sound of the player's own story is the sea, as they wake up on the beach. The
+ * island goes on from there, unless they turned music off: then one wave comes in and leaves
+ * it quiet.
  */
 export function useTutorialAudio(stage: Stage) {
   const stopWave = useRef<() => void>();
+
+  // Already in the black, so that a tap there can unlock the audio for the beach.
+  useEffect(() => music.onUnlessChosen(), []);
 
   useEffect(() => {
     music.setStage(stage);

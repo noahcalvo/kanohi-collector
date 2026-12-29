@@ -98,6 +98,10 @@ export function createMusicPlayer<Context extends Pick<AudioContext, "resume" | 
       if (next) start();
       else stop();
     },
+    /** On from here for whoever never chose. The next tap starts it, as this isn't one. */
+    onUnlessChosen() {
+      if (!setting.isChosen()) setting.set(true);
+    },
     /** Call on any tap or key press: starts music left on from an earlier visit. */
     wake() {
       if (mayPlay()) start();

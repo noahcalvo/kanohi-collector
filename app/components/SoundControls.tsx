@@ -10,6 +10,31 @@ import { Sheet } from "./Sheet";
 const FOCUS_RING =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60";
 
+const ROUND = `flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200/70 bg-white/70 shadow-soft transition ease-out hover:bg-white/80 active:scale-[0.99] ${FOCUS_RING}`;
+
+/** Turns everything off or on at one press, for where a list of settings would distract. */
+export function MuteButton() {
+  const { supported, music, effects } = useSoundSettings();
+  if (!supported) return null;
+  const on = music.on || effects.on;
+  const Icon = on ? Volume2 : VolumeX;
+
+  return (
+    <button
+      type="button"
+      aria-label={on ? "Mute" : "Turn sound on"}
+      title={on ? "Mute" : "Turn sound on"}
+      onClick={() => {
+        music.setOn(!on);
+        effects.setOn(!on);
+      }}
+      className={`${ROUND} ${on ? "text-slate-900" : "text-slate-500"}`}
+    >
+      <Icon aria-hidden="true" className="h-5 w-5" />
+    </button>
+  );
+}
+
 /** The round speaker button. It opens the switches, and is crossed out when nothing can play. */
 export function SoundButton() {
   const { supported, music, effects } = useSoundSettings();
@@ -27,7 +52,7 @@ export function SoundButton() {
         aria-haspopup="dialog"
         title="Sound"
         onClick={show}
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200/70 bg-white/70 shadow-soft transition ease-out hover:bg-white/80 active:scale-[0.99] ${FOCUS_RING} ${on ? "text-slate-900" : "text-slate-500"}`}
+        className={`${ROUND} ${on ? "text-slate-900" : "text-slate-500"}`}
       >
         <Icon aria-hidden="true" className="h-5 w-5" />
       </button>

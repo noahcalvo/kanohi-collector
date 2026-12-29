@@ -6,6 +6,7 @@ import { Button } from "@/app/components/Button";
 import { InlineNotice } from "@/app/components/InlineNotice";
 import { PackOpeningModalLazy } from "@/app/components/PackOpeningModalLazy";
 import { SceneQueue } from "@/app/components/SceneQueue";
+import { MuteButton } from "@/app/components/SoundControls";
 import { usePackReveal } from "@/app/hooks/usePackReveal";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 import { useScenes } from "@/app/hooks/useScenes";
@@ -53,6 +54,8 @@ const DECK_OF: Partial<Record<TutorialStep, DeckName>> = {
 };
 
 const SURFACE_CLASSES = "bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100";
+/** As long as the masks take to fade before the mist comes. */
+const SET_OFF_MS = 700;
 const SAVED_NOT_LOADED = "Your progress is saved, but the next step didn’t load.";
 // Covers the app's layout, nav included.
 const SCREEN_CLASSES = `fixed inset-0 z-screen text-slate-900 ${SURFACE_CLASSES}`;
@@ -199,6 +202,8 @@ export default function TutorialPage() {
     }
   }, [advance, advancingIntro, lookingBack]);
 
+  const [settingOff, setSettingOff] = useState(false);
+
   // Returns why the claim failed, for the dialog to show, or null once it is saved.
   const claimMask = useCallback(
     async (maskId: string): Promise<string | null> => {
@@ -215,10 +220,14 @@ export default function TutorialPage() {
         return formatApiErrorMessage(err, "Could not claim mask");
       }
       sound.play("newRare");
+      // The beach is left behind before the mist comes in.
+      setSettingOff(true);
+      if (!prefersReducedMotion) await new Promise((r) => setTimeout(r, SET_OFF_MS));
       await refreshAfterWrite();
+      setSettingOff(false);
       return null;
     },
-    [refreshAfterWrite],
+    [prefersReducedMotion, refreshAfterWrite],
   );
 
   const openStarterPack = useCallback(async () => {
@@ -299,6 +308,13 @@ export default function TutorialPage() {
     />
   );
 
+  // From the beach on there's something to hear, and nowhere else to turn it off.
+  const mute = (
+    <div className="fixed right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-raised animate-reveal-fade">
+      <MuteButton />
+    </div>
+  );
+
   if (loading) {
     return (
       <main className={`${SCREEN_CLASSES} flex items-center justify-center p-8`}>
@@ -327,6 +343,7 @@ export default function TutorialPage() {
           onBack={() => setLookingBack(true)}
           onRetry={!progress || needsReload ? refresh : undefined}
         />
+        {deck === "beach" && mute}
       </main>
     );
   }
@@ -334,6 +351,7 @@ export default function TutorialPage() {
   return (
     <main className={`${SCREEN_CLASSES} overflow-y-auto`}>
       {night}
+      {mute}
       <div
         aria-hidden
         className={
@@ -358,6 +376,7 @@ export default function TutorialPage() {
         company={progress?.company ?? []}
         // Only the first mask brings someone before the pack is open.
         fromTheBeach={!progress?.starter_pack_opened_at}
+        typed
         onDone={scenes.done}
         onSkip={scenes.skipAll}
         focusAfterRef={contentRef}
@@ -367,7 +386,10 @@ export default function TutorialPage() {
         <div
           ref={contentRef}
           tabIndex={-1}
-          className="mx-auto w-full max-w-2xl space-y-6 rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+          // Not behind a scene, which comes up slowly and would show it.
+          className={`mx-auto w-full max-w-2xl space-y-6 rounded-3xl transition-opacity duration-700 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 motion-reduce:transition-none ${
+            settingOff || sceneShowing ? "opacity-0" : "opacity-100"
+          }`}
         >
           {/* The open dialog reports its own errors. */}
           {error && !packOverlayOpen && (

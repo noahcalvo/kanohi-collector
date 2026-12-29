@@ -41,6 +41,12 @@ describe("choosing a first mask", () => {
     expect(words(picker(true))).toContain("Review mode");
   });
 
+  it("keeps the masks out of reach until the line above them has been read", () => {
+    const [line, masks] = picker().split("Choose your first Kanohi.");
+    expect(line).toMatch(/class="[^"]*\binvisible\b[^"]*"/);
+    expect(masks.match(/<button/g)).toHaveLength(6);
+  });
+
   it("previews the power of the legend, then what it does here", () => {
     expect(previews.map(words)).toEqual([
       "Hau Great Mask of Shielding You can store one extra pack.",

@@ -2,7 +2,7 @@
 
 export interface TutorialSlide {
   paragraphs: string[];
-  /** The first paragraph shows on its own before the rest do. */
+  /** The first paragraph stays on its own until the player goes on. */
   firstAlone?: boolean;
 }
 
@@ -17,6 +17,8 @@ export const DECKS: Record<DeckName, readonly TutorialSlide[]> = {
         `For some, it began with the rattle of a plastic canister.`,
       ],
     },
+    // Only the dark, before the oldest words there are.
+    { paragraphs: [] },
     {
       firstAlone: true,
       paragraphs: [

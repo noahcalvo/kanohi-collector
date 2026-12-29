@@ -15,7 +15,9 @@ White on pure black, in silence. See [the prologue in UI.md](../../../UI.md#the-
 >
 > For some, it began with the rattle of a plastic canister.
 
-**2.** The first line stands alone, then the rest joins it.
+A slide with nothing on it comes here. It waits for a press.
+
+**2.** The first line stands alone, and the rest joins it at a press.
 > In the time before time...
 >
 > The Great Spirit Mata Nui watched over a people known as the Matoran. In his honor, they gave their island his name.

@@ -188,7 +188,9 @@ describe("a scene", () => {
         onSkip: () => {},
       }),
     );
-    expect(words(html)).toContain(`${PATH} ${ARRIVALS.tahu} Tahu has joined you.`);
+    // Nobody is there yet, and nothing says who it will be.
+    expect(words(html)).toBe(PATH);
+    expect(html).not.toContain("/masks/");
     expect(queue(arrival)).not.toContain(PATH);
   });
 
