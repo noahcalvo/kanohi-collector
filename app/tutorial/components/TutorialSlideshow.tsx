@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TypedSlide } from "./TypedSlide";
 import { Button } from "@/app/components/Button";
 import { InlineNotice } from "@/app/components/InlineNotice";
+import { useMoments } from "@/app/hooks/useMoments";
 import { isInteractiveTarget } from "@/app/lib/interactiveTarget";
 import { DECKS, type DeckName } from "@/lib/tutorial/copy";
 import { gestureAction, keyAction, type SlideAction } from "@/lib/tutorial/slideInput";
@@ -19,7 +20,7 @@ const BEACH_START_MS = 1600;
 /** Nothing but the dark, before the oldest words there are. */
 const DARK_MS = 1500;
 /** With the words that just came, before anything else shows. */
-const REST_MS = 1000;
+const REST = [1000];
 
 export function TutorialSlideshow(props: {
   deck: DeckName;
@@ -79,12 +80,9 @@ export function TutorialSlideshow(props: {
     [beats],
   );
 
-  useEffect(() => {
-    if (phase !== "resting") return;
-    const { beat: rested } = reading;
-    const timer = setTimeout(() => onTime({ type: "rested", beat: rested }), REST_MS);
-    return () => clearTimeout(timer);
-  }, [onTime, phase, reading]);
+  useMoments(phase === "resting" ? REST : null, reading.fast, () =>
+    onTime({ type: "rested", beat: reading.beat }),
+  );
 
   const act = useCallback(
     (action: SlideAction) => {
@@ -204,6 +202,7 @@ export function TutorialSlideshow(props: {
               paragraphs={slides[index].paragraphs}
               beat={beat}
               typing={phase === "typing"}
+              fast={reading.fast}
               startMs={
                 beat.from > 0
                   ? REST_OF_SLIDE_MS
@@ -222,7 +221,7 @@ export function TutorialSlideshow(props: {
         </AnimatePresence>
       </div>
 
-      {/* Out of sight until the words have had their time. A press before that brings them all. */}
+      {/* Out of sight until the words have had their time. A press before that speeds them up. */}
       <div
         className={`mx-auto w-full max-w-md px-5 transition-opacity duration-700 ease-out motion-reduce:transition-none sm:px-8 ${
           ready || props.error ? "opacity-100" : "opacity-0"

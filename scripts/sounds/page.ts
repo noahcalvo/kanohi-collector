@@ -244,7 +244,7 @@ const LIST: [string, string, () => void][] = [
   ["Mask rises", "The dark shape comes up. The same for every mask.", () => play("rise", { seconds: 2.3 })],
   ["Color floods in", "Builds until the color reaches the top.", () => play("flood", { seconds: 0.85 })],
   ["New Common", "Lands as the light comes on.", () => play("newCommon")],
-  ["New Rare", "Also when a starter mask is claimed.", () => play("newRare")],
+  ["New Rare", "Also when a starter mask is claimed, and as the name of someone who joined shows.", () => play("newRare")],
   ["Mythic", "The biggest moment in the game.", () => play("mythic")],
   ["Duplicate", "Quiet on purpose.", () => play("duplicate")],
   ["New color", "On top of any of the four above.", () => play("newColor")],
@@ -260,9 +260,10 @@ const LIST: [string, string, () => void][] = [
     play("packArrives", { delay: 0.6 });
   }],
   ["A wave", "You wake up on the beach, with music off.", () => play("wave")],
-  ["Someone joins", "Mist parts, then their eyes come on.", () => {
+  ["Someone joins", "Mist parts, their eyes come on, then their name shows.", () => {
     play("mist");
     play("eyes", { delay: 2.97 });
+    play("newRare", { delay: 4.4 });
   }],
 ];
 LIST.forEach(([name, about, onClick]) => {

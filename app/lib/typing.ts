@@ -1,8 +1,8 @@
-/** A little slower than people read, so that nobody has to hurry after the words. */
-const LETTER_MS = 42;
-const COMMA_MS = 180;
-const SENTENCE_MS = 420;
-const PARAGRAPH_MS = 700;
+/** A little faster than people read, so that nobody has to wait for the words. */
+const LETTER_MS = 28;
+const COMMA_MS = 120;
+const SENTENCE_MS = 280;
+const PARAGRAPH_MS = 467;
 
 function pauseAfter(text: string, i: number): number {
   const letter = text[i];
@@ -25,7 +25,7 @@ export function typingTimes(text: string, startMs = 0): number[] {
 }
 
 /** How many letters show by then. */
-export function typedBy(times: number[], ms: number): number {
+export function typedBy(times: readonly number[], ms: number): number {
   const next = times.findIndex((time) => time > ms);
   return next === -1 ? times.length : next;
 }

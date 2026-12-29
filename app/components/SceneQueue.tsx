@@ -9,7 +9,9 @@ import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useFullScreen } from "../hooks/useFullScreen";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { useTyping } from "../hooks/useTyping";
+import { FAST_FORWARD } from "../lib/pace";
 import { restoreFocus } from "../lib/returnFocus";
+import { sound } from "../lib/sound/sound";
 import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
 import { TypedText } from "./TypedText";
@@ -100,9 +102,10 @@ function SceneDialog({
   const [walking, setWalking] = useState(fromTheBeach);
   // Read once: it's about how this one began.
   const [walked] = useState(fromTheBeach);
-  // Moving until it ends by itself, or a press ends it.
+  // Moving until Continue is there. A press before that speeds up the rest.
   const [moving, setMoving] = useState(true);
-  useArrivalSounds(moving && !walking, calm);
+  const [fast, setFast] = useState(false);
+  useArrivalSounds(moving && !walking, calm, fast);
   useFocusTrap(dialogRef, true);
 
   // The button is out of sight at first, but Enter on it already works.
@@ -118,13 +121,13 @@ function SceneDialog({
       onDone();
       return;
     }
-    setMoving(false);
+    setFast(true);
     // A press beside the button took the focus from it.
     continueRef.current?.focus({ preventScroll: true });
   };
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") advance();
+      if (!event.repeat && ["Escape", "ArrowRight"].includes(event.key)) advance();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -137,14 +140,22 @@ function SceneDialog({
 
   const [told, setTold] = useState(false);
   const count = useTyping(text, {
-    typing: typed && moving && !walking && !told,
+    typing: typed && !walking && !told,
+    fast,
     startMs: calm ? 0 : TEXT_AT_MS,
     onDone: () => setTold(true),
   });
+  // The animations that run now, and the ones that only start once the words are there.
+  useEffect(() => {
+    if (!fast) return;
+    dialogRef.current
+      ?.getAnimations({ subtree: true })
+      .forEach((animation) => animation.updatePlaybackRate(FAST_FORWARD));
+  }, [fast, told]);
   /** What comes after the words: at a set time, or once they've been typed and read. */
   const after = (atSetTime: string, onceTold: string) => {
     if (!typed) return play(atSetTime);
-    return moving && !told ? "opacity-0" : play(onceTold);
+    return !told ? "opacity-0" : play(onceTold);
   };
 
   return (
@@ -204,6 +215,8 @@ function SceneDialog({
             </p>
             <h2
               aria-hidden="true"
+              // As the name starts to show, whatever the pace.
+              onAnimationStart={() => sound.play("newRare")}
               className={`relative mt-5 font-voya-nui text-2xl leading-tight text-balance ${after(
                 "animate-reveal-fade [animation-delay:4400ms]",
                 "animate-reveal-fade [animation-delay:900ms]",
