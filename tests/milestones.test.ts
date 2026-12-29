@@ -107,7 +107,8 @@ describe("one-time gifts", () => {
     const signedIn = () => mePayload(false, "clerk-player", linked);
     expect((await signedIn()).gifts.waiting).toEqual([{ key: "account", kind: "pack" }]);
     await openGiftForUser(user, "account", {}, store);
-    expect((await signedIn()).gifts.waiting).toEqual([]);
+    // Not that nothing waits: the pack may have brought someone with a gift of their own.
+    expect((await signedIn()).gifts.waiting.map((g) => g.key)).not.toContain("account");
     await expect(openGiftForUser(user, "account", {}, store)).rejects.toMatchObject(noGift);
   });
 });
