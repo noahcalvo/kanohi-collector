@@ -2,6 +2,8 @@
 
 **Status:** design approved by Noah on 2026-12-28. Items marked *(my call)* were decided by Claude and are his to change.
 
+**Changed on 2026-12-29:** gray now has to be found, like any other color. Where this design says you can always wear a mask in gray, that's only true once you've found it, or for a mask from before the change. The rule is in [the spec](../../spec.md#5-equip).
+
 ## Why
 
 Playing takes about two minutes a day, then the player waits for packs. Noah wants more to do, while keeping "the core of the game core": opening packs, collecting and equipping. He also said "the flavor/lore is almost more important than the feature and should guide how it's implemented."

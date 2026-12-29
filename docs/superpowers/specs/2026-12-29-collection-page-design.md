@@ -2,6 +2,8 @@
 
 **Status:** approved by Noah on 2026-12-29. The [mockup](2026-12-29-collection-page/mockup-one-at-a-time.html) has an invented player and the game's own 3D code. The [three layouts](2026-12-29-collection-page/mockups-layouts.html) Noah chose from are kept as they were shown.
 
+**Changed on 2026-12-29:** gray now has to be found, like any other color. So it counts among the colors found, and a mask's colors include it only once it's been found, or if the mask is from before the change. The rule is in [the spec](../../spec.md#5-equip).
+
 ## Why
 
 Six Toa and six Turaga can now wear masks, so Noah wants equipping to happen on Home only. The Collection becomes the place to look at masks, read about them and see how far you've come.
