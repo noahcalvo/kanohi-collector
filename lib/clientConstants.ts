@@ -10,6 +10,7 @@ import {
   PACK_UNITS_PER_PACK,
   PACK_UNIT_SECONDS,
   POWER_LIMITS,
+  TIME_RETURNS_HOURS,
 } from "./constants";
 import type { BuffType, Rarity } from "./types";
 
@@ -17,6 +18,7 @@ export {
   LOOK_GONE,
   LOOK_GONE_LINE,
   NO_GIFT,
+  NO_TIME,
   PACK_NOT_READY,
   PACK_UNITS_PER_PACK,
 } from "./constants";
@@ -38,12 +40,8 @@ export function computeMaskBuffValue(
   return buffBaseValue * level * share;
 }
 
-// Buffs whose power is planned but not built yet. They must not promise an effect.
-// todo: implement friend bonus (FRIEND_BONUS)
-const UNBUILT_BUFF_TYPES: readonly BuffType[] = ["FRIEND_BONUS"];
-
 export function hasPower(buffType: BuffType): boolean {
-  return buffType !== "VISUAL" && !UNBUILT_BUFF_TYPES.includes(buffType);
+  return buffType !== "VISUAL";
 }
 
 // Format buff value as percentage or time reduction
@@ -51,7 +49,6 @@ export function formatBuffValue(
   buffType: BuffType,
   value: number,
 ): string {
-  if (UNBUILT_BUFF_TYPES.includes(buffType)) return "No power yet";
   if (value === 0) return "No effect";
 
   switch (buffType) {
@@ -79,6 +76,8 @@ export function formatBuffValue(
       return `+${Math.min(value, POWER_LIMITS.PACK_STACKING!)} pack storage`;
     case "INSPECTION":
       return `Sees into ${(Math.min(value, POWER_LIMITS.INSPECTION!) * 100).toFixed(0)}% of packs`;
+    case "TIME":
+      return `${value} extra pack${value === 1 ? "" : "s"} every ${TIME_RETURNS_HOURS} hours`;
     case "VISUAL":
       return "Cosmetic only";
     default:
@@ -97,8 +96,7 @@ export function getBuffDescription(buffType: BuffType): string {
     INSPECTION:
       "Sometimes shows the masks in a pack before you open it, and lets you swap that pack once",
     COLOR_VARIANTS: "Increases chance of unlocking new mask colors",
-    FRIEND_BONUS:
-      "Friend bonuses aren't available yet, so equipping this mask does nothing for now.",
+    TIME: "Lets you call time forward on Home, which opens a pack right away",
     PACK_STACKING: "Enables accumulation of multiple packs",
   };
   return buffDescriptions[buffType] || "Unknown buff";

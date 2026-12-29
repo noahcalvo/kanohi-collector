@@ -1,6 +1,6 @@
 "use client";
 
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { STORAGE_FULL_LINE, packHeadline } from "../../lib/packCopy";
 import { lessonText } from "../../lib/story/lessons";
 import { PACK_BOX } from "../lib/packLayout";
@@ -20,6 +20,7 @@ export function PackArea({
   onCountdownReady,
   canOpen,
   onOpen,
+  children,
 }: {
   /** Focusable from code, for when the pack can't take focus back. */
   areaRef: RefObject<HTMLElement>;
@@ -34,6 +35,8 @@ export function PackArea({
   onCountdownReady: () => void;
   canOpen: boolean;
   onOpen: () => void;
+  /** Another way to a pack, under the timer. */
+  children?: ReactNode;
 }) {
   return (
     <section
@@ -64,6 +67,7 @@ export function PackArea({
           <TimeToReadyCountdown seconds={secondsToNext} syncKey={syncKey} onReady={onCountdownReady} />
         )}
       </div>
+      {children}
       <Lesson
         id="packs"
         when={teach}

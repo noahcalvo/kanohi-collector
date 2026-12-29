@@ -15,6 +15,7 @@ import { LessonsContext } from "../components/Lesson";
 import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy, preloadPackDialog } from "../components/PackOpeningModalLazy";
 import { SceneQueue } from "../components/SceneQueue";
+import { TimeCall } from "../components/TimeCall";
 import { useLessons } from "../hooks/useLessons";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
@@ -63,6 +64,7 @@ export function HomeClient({
   const currentMe = me ?? initialMe;
   const packAreaRef = useRef<HTMLElement>(null);
 
+  const timeCalls = currentStatus.time_calls;
   const secondsFromServer = currentStatus?.time_to_next_pack ?? currentStatus?.time_to_ready ?? 0;
 
   const {
@@ -83,10 +85,13 @@ export function HomeClient({
     choosePack,
     crabPacks,
     openCrabPack,
+    openTimePack,
+    timePackLost,
     closePackOverlay,
   } = usePackOpening({
     packReady: Boolean(currentStatus?.pack_ready),
     gifts: currentMe.gifts.waiting,
+    timeLeft: timeCalls?.left ?? 0,
     refreshStatus,
     refreshMe,
   });
@@ -107,9 +112,11 @@ export function HomeClient({
       // Preserve prior behavior: opening a pack clears any existing error.
       clearPackError();
       clearWearError();
-      await (from === "crab" ? openCrabPack(giftKey) : openDailyPack());
+      if (from === "crab") await openCrabPack(giftKey);
+      else if (from === "time") await openTimePack();
+      else await openDailyPack();
     },
-    [clearPackError, clearWearError, openCrabPack, openDailyPack],
+    [clearPackError, clearWearError, openCrabPack, openDailyPack, openTimePack],
   );
   // The dialog goes on with packs from wherever its first one came from.
   const openAnother = useCallback(() => openFrom(source), [openFrom, source]);
@@ -125,7 +132,11 @@ export function HomeClient({
   const giftsOpened = crabVisits(currentMe.gifts, crabPacks);
   // A Toa's pack doesn't lead on to the crab's before the crab has introduced itself.
   const crabPacksNext = openedGift?.kind === "region" && giftsOpened === 0 ? 0 : crabPacks.length;
-  const packsLikeThis = source === "crab" ? crabPacksNext : packsAvailable;
+  const packsLikeThis = {
+    crab: crabPacksNext,
+    time: timeCalls?.left ?? 0,
+    daily: packsAvailable,
+  }[source];
   const earningPaused = Boolean(currentStatus?.earning_paused);
 
   const scenes = useScenes(currentMe.scenes);
@@ -271,7 +282,16 @@ export function HomeClient({
             onCountdownReady={onCountdownReady}
             canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
             onOpen={() => openFrom("daily")}
-          />
+          >
+            <TimeCall
+              calls={timeCalls}
+              lost={timePackLost}
+              busy={opening || packOverlayOpen}
+              syncKey={currentStatus}
+              onReady={refreshStatus}
+              onCall={() => openFrom("time")}
+            />
+          </PackArea>
 
           {card && (
             <FullPowerCard

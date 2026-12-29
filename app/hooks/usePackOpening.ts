@@ -24,16 +24,18 @@ const SWAP_LEAVE_MS = 450;
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Where the pack in the dialog came from. */
-export type PackSource = "daily" | "crab";
+export type PackSource = "daily" | "crab" | "time";
 
 export function usePackOpening(args: {
   packReady: boolean;
   /** The packs the crab has, as last fetched. */
   gifts: Gift[];
+  /** How often time can be called forward now. */
+  timeLeft: number;
   refreshStatus: () => void;
   refreshMe: () => void;
 }) {
-  const { packReady, gifts, refreshStatus, refreshMe } = args;
+  const { packReady, gifts, timeLeft, refreshStatus, refreshMe } = args;
 
   const [opening, setOpening] = useState(false);
   const { reveal, begin, showLook, ready, fail, close, dialog, isOpen } = usePackReveal();
@@ -44,9 +46,10 @@ export function usePackOpening(args: {
   const [gift, setGift] = useState<Gift | null>(null);
 
   const [packError, setPackError] = useState<string | null>(null);
-  // These two outlive the dialog, so opening again after a lost answer shows that same
-  // pack. They're apart, so one kind of pack can't hide the other.
+  // These three outlive the dialog, so opening again after a lost answer shows that same
+  // pack. They're apart, so one kind of pack can't hide another.
   const [unfinished, setUnfinished] = useState<PackRequest | null>(null);
+  const [unfinishedCall, setUnfinishedCall] = useState<PackRequest | null>(null);
   const [lostGifts, setLostGifts] = useState<Gift[]>([]);
   const [shownGifts, setShownGifts] = useState<string[]>([]);
   // The pack they chose about was opened somewhere else, so there is nothing to try again.
@@ -177,6 +180,19 @@ export function usePackOpening(args: {
     });
   }, [crabPacks, open, opening]);
 
+  /** Calls time forward. After an error, tries the same call again. */
+  const openTimePack = useCallback(async () => {
+    // An unfinished call may already have spent the last use.
+    if ((timeLeft < 1 && !unfinishedCall) || opening) return;
+    const requestId = unfinishedCall?.id ?? crypto.randomUUID();
+    await open("time", {
+      url: "/api/packs/time",
+      body: { client_request_id: requestId },
+      onOpened: () => setUnfinishedCall(null),
+      onFailed: (err) => setUnfinishedCall(afterFailedOpen(unfinishedCall, requestId, err)),
+    });
+  }, [open, opening, timeLeft, unfinishedCall]);
+
   return {
     opening,
 
@@ -200,6 +216,9 @@ export function usePackOpening(args: {
     choosePack,
     crabPacks,
     openCrabPack,
+    openTimePack,
+    /** A pack that was called forward may be waiting to be seen, even with no use left. */
+    timePackLost: Boolean(unfinishedCall?.lost),
     closePackOverlay,
   };
 }

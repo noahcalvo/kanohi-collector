@@ -136,11 +136,29 @@ describe("powerRows", () => {
     expect(row.givers.map(({ who }) => who)).toEqual(["tahu", "lewa", "someone"]);
   });
 
-  it("has no row for your old mask or Vahi", () => {
-    expect(rows({}).given).toEqual([]);
-    const vahi = rows({ company: [wears("you", "13", "gold")], masks: [own("13", ["gold"])] });
-    expect(vahi.given).toEqual([]);
-    expect(vahi.missing).toHaveLength(7);
-    expect(vahi.missing).not.toContain("Friend bonus");
+  it("has no row for your old mask, and doesn't give Vahi away", () => {
+    const { given, missing } = rows({});
+    expect(given).toEqual([]);
+    expect(missing).toHaveLength(7);
+    expect(missing).not.toContain("Time");
+  });
+
+  it("has a row for Vahi while you wear it", () => {
+    const row = only({ company: [wears("you", "13", "gold")], masks: [own("13", ["gold"], 2)] });
+    expect(row).toMatchObject({
+      name: "Time",
+      total: "2 packs every 20 hours",
+      meaning: "Call time forward on Home to open one right away.",
+      atLimit: false,
+    });
+    expect(row.filled).toBeCloseTo(2 / 3);
+    expect(row.givers).toEqual([
+      {
+        who: "you",
+        worn: { mask_id: "13", color: "gold" },
+        detail: "Vahi level 2 · Full power",
+        part: "2 packs",
+      },
+    ]);
   });
 });

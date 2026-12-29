@@ -6,7 +6,7 @@ import {
   isLookGone,
   type PackRequest,
 } from "../app/lib/packRequest";
-import { LOOK_GONE, NO_GIFT, PACK_NOT_READY } from "../lib/clientConstants";
+import { LOOK_GONE, NO_GIFT, NO_TIME, PACK_NOT_READY } from "../lib/clientConstants";
 import type { LookChoice } from "../lib/types";
 
 const lostConnection = new TypeError("Failed to fetch");
@@ -34,7 +34,7 @@ describe("afterFailedOpen", () => {
   });
 
   // The server looks for an opened pack first, so this means there isn't one.
-  it.each([PACK_NOT_READY, NO_GIFT])("stops calling the pack lost once the server says %s", (code) => {
+  it.each([PACK_NOT_READY, NO_GIFT, NO_TIME])("stops calling the pack lost once the server says %s", (code) => {
     const err = new ApiError("x", 400, { code }, null);
     expect(afterFailedOpen({ id: "a", lost: true }, "a", err)).toEqual({ id: "a", lost: false });
   });

@@ -314,6 +314,14 @@ export function createPrismaStore(
       },
     });
   },
+
+  async getEventTimes(userId: string, type: string, since: Date): Promise<Date[]> {
+    const rows = await client.eventRow.findMany({
+      where: { userId, type, timestamp: { gt: since } },
+      select: { timestamp: true },
+    });
+    return rows.map((row) => row.timestamp);
+  },
   };
   return store;
 }

@@ -12,12 +12,15 @@ interface TimeToReadyCountdownProps {
   /** Changes on every server reply, even one with the same `seconds`. */
   syncKey: unknown;
   onReady?: () => void;
+  /** What to say with the seconds that are left. */
+  line?: (seconds: number) => string;
 }
 
 export function TimeToReadyCountdown({
   seconds,
   syncKey,
   onReady,
+  line = nextPackLine,
 }: TimeToReadyCountdownProps) {
   const [remaining, setRemaining] = useState(seconds);
   const zeroRepliesRef = useRef<{ syncKey: unknown; count: number } | null>(
@@ -70,5 +73,5 @@ export function TimeToReadyCountdown({
   }, [syncKey, seconds]);
 
   // No live region: a screen reader shouldn't hear the countdown tick.
-  return <p className="text-sm text-slate-600">{nextPackLine(remaining)}</p>;
+  return <p className="text-sm text-slate-600">{line(remaining)}</p>;
 }

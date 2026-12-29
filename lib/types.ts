@@ -6,7 +6,7 @@ export type BuffType =
   | "DISCOVERY"
   | "COLOR_VARIANTS"
   | "INSPECTION"
-  | "FRIEND_BONUS"
+  | "TIME"
   | "PACK_STACKING"
   | "VISUAL";
 export type EquipSlot = "NONE" | "TOA" | "TURAGA";
@@ -261,6 +261,13 @@ export interface MePayload {
   collection: CollectionMask[];
 }
 
+/** What's left of calling time forward, while you wear Vahi. */
+export interface TimeCalls {
+  left: number;
+  // When the next use returns. Null while there's one left.
+  next_in_seconds: number | null;
+}
+
 export interface StatusPayload {
   pack_ready: boolean;
   time_to_ready: number;
@@ -272,6 +279,8 @@ export interface StatusPayload {
   stored_packs: number;
   pack_cap: number;
   earning_paused: boolean;
+  // Null while you aren't wearing Vahi.
+  time_calls: TimeCalls | null;
 }
 
 export interface BuffTotals {
@@ -281,6 +290,6 @@ export interface BuffTotals {
   discovery: number;
   inspection: number;
   color_variants: number;
-  friend_bonus: number;
+  time_calls: number;
   pack_stacking: number;
 }

@@ -11,7 +11,7 @@ export const TOTAL_FOR: Partial<Record<BuffType, keyof BuffTotals>> = {
   DISCOVERY: "discovery",
   INSPECTION: "inspection",
   COLOR_VARIANTS: "color_variants",
-  FRIEND_BONUS: "friend_bonus",
+  TIME: "time_calls",
   PACK_STACKING: "pack_stacking",
 };
 
@@ -23,7 +23,7 @@ export function noBuffs(): BuffTotals {
     discovery: 0,
     inspection: 0,
     color_variants: 0,
-    friend_bonus: 0,
+    time_calls: 0,
     pack_stacking: 0,
   };
 }

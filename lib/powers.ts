@@ -2,7 +2,7 @@ import { TOTAL_FOR, companyPowers } from "./buffs";
 import { TOTAL_PACK_COOLDOWN_SECONDS, computeMaskBuffValue } from "./clientConstants";
 import type { CompanyView, Known } from "./company/choices";
 import { powerShare } from "./company/rules";
-import { POWER_LIMITS } from "./constants";
+import { POWER_LIMITS, TIME_RETURNS_HOURS } from "./constants";
 import { BUFF_LABELS, maskName, shareLabel } from "./labels";
 import { packCap } from "./packTimer";
 import { masks as maskDefs } from "./staticData";
@@ -17,6 +17,7 @@ const POWERS = [
   "COLOR_VARIANTS",
   "PROTODERMIS",
   "INSPECTION",
+  "TIME",
 ] as const satisfies readonly BuffType[];
 type Power = (typeof POWERS)[number];
 
@@ -49,7 +50,10 @@ export function powerRows(view: CompanyView): { given: PowerRow[]; missing: stri
   const rows = POWERS.map((power) => rowOf(power, totals, view));
   return {
     given: rows.filter((row) => row.givers.length > 0),
-    missing: rows.filter((row) => row.givers.length === 0).map((row) => row.name),
+    // Only Vahi gives time. Whoever hasn't found it isn't told that there's such a power.
+    missing: rows
+      .filter((row) => row.givers.length === 0 && row.power !== "TIME")
+      .map((row) => row.name),
   };
 }
 
@@ -93,6 +97,8 @@ function totalLine(power: Power, total: number): string {
       return `${timeSaved(total)} sooner`;
     case "INSPECTION":
       return `Sees into ${percent(total)} of packs`;
+    case "TIME":
+      return `${partLine(power, total)} every ${TIME_RETURNS_HOURS} hours`;
     default:
       return `+${percent(total)}`;
   }
@@ -103,6 +109,8 @@ function partLine(power: Power, value: number): string {
   switch (power) {
     case "PACK_STACKING":
       return packs(value);
+    case "TIME":
+      return `${value} pack${value === 1 ? "" : "s"}`;
     case "CD_REDUCTION":
       return `+${percent(value)} speed`;
     case "INSPECTION":
@@ -128,6 +136,8 @@ function meaningOf(power: Power, totals: BuffTotals): string {
       return "More from every mask you find again.";
     case "INSPECTION":
       return "Shows the masks before you open the pack.";
+    case "TIME":
+      return "Call time forward on Home to open one right away.";
   }
 }
 

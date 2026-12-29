@@ -189,6 +189,12 @@ export function createMemoryStore(opts?: {
     async appendEvent(evt) {
       events.push(evt);
     },
+
+    async getEventTimes(uid, type, since) {
+      return events
+        .filter((evt) => evt.user_id === uid && evt.type === type && evt.timestamp > since)
+        .map((evt) => evt.timestamp);
+    },
   };
   return store;
 }
