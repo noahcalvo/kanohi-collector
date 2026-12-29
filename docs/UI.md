@@ -84,7 +84,7 @@ The button opens your sheet, where you try masks on the same face:
 - The row of masks stays where it is while the words above and the buttons below it change.
 - Only what you can wear is in the row and among the colors: a mask is left out while friends wear every color you've found of it. Gray is there once it's been found.
 - Browsing is silent. Wearing one gets the usual snap, once, and then the sheet closes by itself. If it's saved but the page couldn't be refreshed, the sheet says so and stays.
-- At the bottom is a memory to read again: the beach, or the first ferry once that has been told. It's the shipped text, silent, with the mask you really wear, and it changes nothing. What you were trying on is still there after **Back**.
+- At the bottom is a note to read, named after its story, and it changes with the mask you pick. Every mask has a story of its own (`lib/story/maskStories.ts`). Your old mask has a memory: the beach, or the first ferry once that has been told. It opens with your reflection in the picked mask. Reading is silent and changes nothing, and what you were trying on is still there after **Back**.
 
 ### The prologue
 

@@ -34,7 +34,7 @@ export interface CompanyProps {
   view: CompanyView<CollectionMask>;
   /** You have the title, see lib/story/ferry.ts. */
   chronicler: boolean;
-  /** The memory your own card can take you back to, see reflection.ts. */
+  /** The memory your old mask can take you back to, see reflection.ts. */
   reflectionStory?: ReflectionStory | null;
   onWear: WearHandler;
   wearing: Wearing;
