@@ -83,7 +83,7 @@ describe.skipIf(!TEST_DATABASE_URL)("requests that overlap on the company", () =
       expect(b.scenes).toEqual(a.scenes);
       expect(await saved(userId)).toEqual({
         company: { you: null, tahu: "1 red", vakama: "7 orange" },
-        keys: ["joined:tahu", "joined:vakama"],
+        keys: [...(isGuest ? [] : ["account"]), "ally:tahu", "joined:tahu", "joined:vakama"],
         members: 3,
         units: 2 * PACK_UNITS_PER_PACK,
       });

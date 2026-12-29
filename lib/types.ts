@@ -103,7 +103,7 @@ export interface StoryEntry {
 }
 
 /** What the crab brings: in a better pack, one mask is Rare or Mythic for certain. */
-export type GiftKind = "pack" | "better";
+export type GiftKind = "pack" | "better" | "region";
 
 export interface Gift {
   // The moment it's for.
@@ -126,7 +126,7 @@ export type LessonId = "packs" | "powers" | "wearer" | "colors" | "leveling" | "
 
 /** Something to show a player: who arrived, who now gives full power, or what came of the ferry. */
 export interface Scene {
-  kind: "gathering" | "arrival" | "full-power" | "ferry";
+  kind: "gathering" | "arrival" | "ally" | "full-power" | "ferry";
   // The moments it covers, to be marked as seen.
   keys: string[];
   characters: CharacterId[];

@@ -1,6 +1,7 @@
-import { brightenHex, colorToHex, isGrayish, mixHex } from "./colors";
+import { brightenHex, colorToHex, isGrayish, mixHex, rgbToHex } from "./colors";
 import { newColorLabel } from "./revealCopy";
-import type { DrawResultItem, Rarity } from "./types";
+import type { Allies } from "./story/milestones";
+import type { Character, DrawResultItem, Rarity } from "./types";
 
 // What plays behind a mask as its color fills in. RevealEffects.tsx draws it.
 
@@ -60,6 +61,13 @@ export function revealColors(color: string): { bloom: string; pixels: string[] }
       mixHex(bloom, "#ffffff", 0.5),
     ],
   };
+}
+
+/** Two colors for the Toa and two for the Turaga. The gray ones lend the light of their eyes. */
+export function alliesPixels({ toa, turaga }: Allies): string[] {
+  const own = ({ color, eyes }: Character) =>
+    color && !borrowsColor(color) ? colorToHex(color) : rgbToHex(eyes.glow);
+  return [toa, turaga].map(own).flatMap((hex) => [hex, mixHex(brightenHex(hex, 0.75), "#ffffff", 0.25)]);
 }
 
 export type BurstPixel = {

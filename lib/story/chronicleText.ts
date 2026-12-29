@@ -1,8 +1,9 @@
 import { character } from "../company/cast";
-import { favorLine, maskName } from "../labels";
+import { colorLabel, favorLine, maskName } from "../labels";
 import type { CharacterId } from "../types";
 import type { Goal } from "./chronicle";
-import { CROSSING, REQUEST } from "./ferry";
+import { CROSSING, NOKAMA_JOINED, REQUEST } from "./ferry";
+import { ACCOUNT, FIRST_LEVEL, allyFor } from "./milestones";
 import { ARRIVALS, FULL_POWER } from "./text";
 
 // Word for word from docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/story-chronicle.md.
@@ -151,6 +152,10 @@ const CRAB_LINES = [
 /** On the crab's card. */
 export const CRAB = {
   better: "One mask inside is Rare or Mythic.",
+  region: (key: string) => {
+    const { toa, turaga } = allyFor(key)!;
+    return `One ${colorLabel(turaga.color!).toLowerCase()} Common and one ${colorLabel(toa.color!).toLowerCase()} Rare.`;
+  },
   open: "Open its pack",
   more: (count: number) => `${count} more after this one`,
 };
@@ -179,6 +184,8 @@ export const APPOINTED = "You're the Chronicler now.";
 export function entryTitle(key: string): string {
   const { kind, id, level } = parts(key);
   switch (kind) {
+    case "ally":
+      return allyFor(key)!.region;
     case "joined":
       return `${character(id).name} joined you`;
     case "full":
@@ -198,6 +205,8 @@ export function entryTitle(key: string): string {
 export function entryText(key: string): string {
   const { kind, id, level } = parts(key);
   switch (kind) {
+    case "ally":
+      return allyFor(key)!.title;
     case "joined":
       return ARRIVALS[id];
     case "full":
@@ -230,6 +239,13 @@ export function goalLine({ key, progress: { have, need } }: Goal): string {
 
 /** What the crab's pack is for. */
 export function giftFor(key: string): string {
+  if (key === ACCOUNT) return "For creating an account";
+  if (key === FIRST_LEVEL) return "For leveling up your first mask";
+  if (key === NOKAMA_JOINED) return "For meeting Nokama";
+  if (key === REQUEST) return "For Nokama's request";
+  if (key === CROSSING) return "For the first crossing";
+  const pair = allyFor(key);
+  if (pair) return pair.title;
   const { kind, id, level } = parts(key);
   switch (kind) {
     case "level":

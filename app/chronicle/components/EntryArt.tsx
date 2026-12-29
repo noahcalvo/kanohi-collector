@@ -1,5 +1,6 @@
 import { masks as maskDefs } from "../../../lib/staticData";
 import { CROSSING } from "../../../lib/story/ferry";
+import { allyFor } from "../../../lib/story/milestones";
 import type { CharacterId, MePayload, Rarity } from "../../../lib/types";
 import { CharacterHead } from "../../components/CharacterHead";
 import { ColoredMask, maskShapeStyle } from "../../components/ColoredMask";
@@ -20,6 +21,18 @@ export function EntryArt({
 }) {
   const [kind, id] = entryKey.split(":");
   switch (kind) {
+    case "ally": {
+      const { toa, turaga } = allyFor(entryKey)!;
+      return (
+        <div className="flex items-center">
+          {[toa, turaga].map(({ id }) => (
+            <div key={id} className="w-1/2">
+              <HeadNow id={id} owned={owned} />
+            </div>
+          ))}
+        </div>
+      );
+    }
     case "joined":
     case "full":
       return <HeadNow id={id as CharacterId} owned={owned} />;

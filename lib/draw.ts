@@ -9,10 +9,11 @@ import {
 import { getAvailableColors } from "./maskColors";
 import { masks as maskDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
+import { allyColor, type Allies } from "./story/milestones";
 import type { BuffTotals, DrawResultItem, Mask, Rarity, UserMask } from "./types";
 
 /** What one mask in a pack can turn out to be. */
-export type Odds = "normal" | "rare-or-better" | "common";
+export type Odds = "normal" | "rare-or-better" | "common" | "rare";
 
 /** Which masks a pack holds, one for each of the `odds`. Their colors come when it's opened. */
 export function pickMasks(
@@ -45,6 +46,7 @@ export async function openMasks(
     inside,
     rand,
     source,
+    allies,
   }: {
     userId: string;
     masks: UserMask[];
@@ -52,6 +54,8 @@ export async function openMasks(
     inside: Mask[];
     rand: () => number;
     source?: string;
+    /** Whose colors these masks come in, whatever the odds say. */
+    allies?: Allies;
   },
 ): Promise<DrawResultItem[]> {
   const byId = new Map(masks.map((m) => [m.mask_id, m] as const));
@@ -60,7 +64,9 @@ export async function openMasks(
   for (const def of inside) {
     const rarity = def.base_rarity;
     const before = byId.get(def.mask_id) ?? newUserMask(userId, def.mask_id);
-    const color = sampleColor(def, before.unlocked_colors, rand, powers.color_variants);
+    const color =
+      (allies && allyColor(allies, rarity)) ??
+      sampleColor(def, before.unlocked_colors, rand, powers.color_variants);
     const isNew = before.owned_count === 0;
     const wasColorNew = color !== "standard" && !before.unlocked_colors.includes(color);
     const essenceAwarded = isNew ? 0 : Math.round(DUPLICATE_ESSENCE * (1 + powers.protodermis));
@@ -187,6 +193,7 @@ function weightedSample<T>(
 
 function sampleRarity(odds: Odds, bonus: number, rand: () => number): Rarity {
   if (odds === "common") return "COMMON";
+  if (odds === "rare") return "RARE";
   const scale = 1 + bonus;
   const rare = RARITY_BASE_PROBS.RARE * scale;
   const mythic = RARITY_BASE_PROBS.MYTHIC * scale;

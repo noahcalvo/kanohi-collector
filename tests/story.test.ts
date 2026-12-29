@@ -89,11 +89,11 @@ describe("what an entry knows", () => {
     expect(count((e) => e.chapter === "mastery")).toBe(48);
   });
 
-  it("has 37 packs and 25 better ones to give", () => {
-    expect(count((e) => e.gift === "pack")).toBe(37);
+  it("has 38 packs and 25 better ones to give", () => {
+    expect(count((e) => e.gift === "pack")).toBe(38);
     expect(count((e) => e.gift === "better")).toBe(25);
     ENTRIES.filter((e) => e.chapter === "arrivals" || e.chapter === "favor").forEach((e) =>
-      expect(e.gift).toBeNull(),
+      expect(e.gift).toBe(e.key === "joined:nokama" ? "pack" : null),
     );
     ["all-rares", "colors:1", "level:1:2"].forEach((key) => expect(entry(key).gift).toBe("better"));
     ["all-commons", "colors:7", "level:7:10"].forEach((key) => expect(entry(key).gift).toBe("pack"));

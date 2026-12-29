@@ -77,6 +77,11 @@ export function isGrayish(hex: string): boolean {
   return Math.max(...values) - Math.min(...values) < 40;
 }
 
+/** From three channels with spaces between them, as CSS takes them. */
+export function rgbToHex(rgb: string): string {
+  return toHex(rgb.split(" ").map(Number));
+}
+
 // --- helpers ---
 
 function toHex(values: number[]): string {

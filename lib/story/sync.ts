@@ -15,6 +15,7 @@ import type {
   Worn,
 } from "../types";
 import { reachedEntries } from "./entries";
+import { milestones } from "./milestones";
 
 export interface Story {
   masks: UserMask[];
@@ -31,16 +32,17 @@ export async function syncStory(
   userId: string,
   store: GameStore,
   brought: Worn[] = [],
+  hasAccount = false,
 ): Promise<Story> {
   const story = await read(userId, store);
-  if (hasStarted(story) && missingMoments(story).length === 0) return story;
+  if (hasStarted(story) && missingMoments(story, hasAccount).length === 0) return story;
 
   return store.atomically(async (tx) => {
     // Every pack open and change of masks takes this lock too. Someone may have
     // finished this work while we waited for it, so look again.
     const timer = await tx.lockUserPackProgress(userId, DAILY_PACK_ID);
     const current = await read(userId, tx);
-    const missing = missingMoments(current);
+    const missing = missingMoments(current, hasAccount);
 
     if (!hasStarted(current)) {
       if (timer) await tx.upsertUserPackProgress(settleTimer(timer, oldSlotPowers(current.masks)));
@@ -67,8 +69,11 @@ function hasStarted({ company }: Story): boolean {
   return company.some((member) => member.character === "you");
 }
 
-function missingMoments({ masks, entries }: Story): string[] {
-  return reachedEntries(masks).filter((key) => !entries.some((entry) => entry.key === key));
+function missingMoments({ masks, entries }: Story, hasAccount: boolean): string[] {
+  const reached = reachedEntries(masks);
+  return [...reached, ...milestones(masks, reached, hasAccount)].filter(
+    (key) => !entries.some((entry) => entry.key === key),
+  );
 }
 
 // --- arriving ---

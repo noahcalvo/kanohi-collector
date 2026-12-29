@@ -34,7 +34,7 @@ export function useScenes(scenes: Scene[]) {
     more: arrivals.length > 1,
     done: useCallback(() => end(arrivals.slice(0, 1)), [arrivals, end]),
     skipAll: useCallback(() => end(arrivals), [arrivals, end]),
-    /** What Home has to say once nobody arrives: a friend's full power, or the ferry. */
+    /** What Home has to say once nobody arrives: a friend's full power. */
     card,
     dismissCard: useCallback(() => end(card ? [card] : []), [card, end]),
   };

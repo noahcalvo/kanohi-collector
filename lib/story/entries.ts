@@ -3,6 +3,8 @@ import { CAST } from "../company/cast";
 import { favor, fullPowerAt } from "../company/rules";
 import { masks as maskDefs } from "../staticData";
 import type { GiftKind, OwnedMask, Rarity, UserMask } from "../types";
+import { FERRY, NOKAMA_JOINED } from "./ferry";
+import { ACCOUNT, ALLIES, FIRST_LEVEL } from "./milestones";
 
 export type Chapter = "arrivals" | "favor" | "discoveries" | "colors" | "mastery";
 
@@ -55,7 +57,7 @@ export const ENTRIES: readonly Entry[] = [
     ({ id }): Entry => ({
       key: `joined:${id}`,
       chapter: "arrivals",
-      gift: null,
+      gift: `joined:${id}` === NOKAMA_JOINED ? "pack" : null,
       progress: (masks) => ({ have: favor(id, masks), need: 1 }),
     }),
   ),
@@ -121,9 +123,16 @@ export function reachedEntries(masks: StoryMask[]): string[] {
   return ENTRIES.filter(({ progress }) => isReached(progress(masks))).map(({ key }) => key);
 }
 
+/** All saved moments in display order, including those outside the mask chapters. */
+export const MOMENTS: readonly Pick<Entry, "key" | "gift">[] = [
+  ...ENTRIES,
+  ...ALLIES.map(({ key }) => ({ key, gift: "region" as const })),
+  ...[FIRST_LEVEL, ACCOUNT, ...FERRY].map((key) => ({ key, gift: "pack" as const })),
+];
+
 /** What the crab brings for a moment. Null if it brings nothing, or there's no such moment. */
 export function giftOf(key: string): GiftKind | null {
-  return ENTRIES.find((entry) => entry.key === key)?.gift ?? null;
+  return MOMENTS.find((entry) => entry.key === key)?.gift ?? null;
 }
 
 export function isReached({ have, need }: Progress): boolean {

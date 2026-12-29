@@ -57,25 +57,39 @@ export function RevealEffects({
 
       {effects.pixels > 0 && (
         <div className="motion-reduce:hidden">
-          {burstPixels(effects.pixels).map(({ x, y, size, durationMs }, i) => (
-            <span
-              key={i}
-              className={`${CENTERED} animate-burst`}
-              style={
-                {
-                  width: size,
-                  height: size,
-                  // Sizes also go by fours, so shift to give each size every color.
-                  background: colors.pixels[(i + Math.floor(i / 4)) % 4],
-                  animationDuration: `${durationMs}ms`,
-                  "--x": `${x}px`,
-                  "--y": `${y}px`,
-                } as CSSProperties
-              }
-            />
-          ))}
+          <Burst count={effects.pixels} colors={colors.pixels} delayMs={delayMs} />
         </div>
       )}
     </div>
   );
+}
+
+/** Pixels that fly out from the middle of their parent, once, in these four colors. */
+export function Burst({
+  count,
+  colors,
+  delayMs,
+}: {
+  count: number;
+  colors: string[];
+  delayMs: number;
+}) {
+  return burstPixels(count).map(({ x, y, size, durationMs }, i) => (
+    <span
+      key={i}
+      className={`${CENTERED} animate-burst`}
+      style={
+        {
+          width: size,
+          height: size,
+          // Sizes also go by fours, so shift to give each size every color.
+          background: colors[(i + Math.floor(i / 4)) % 4],
+          animationDuration: `${durationMs}ms`,
+          "--reveal-delay": `${delayMs}ms`,
+          "--x": `${x}px`,
+          "--y": `${y}px`,
+        } as CSSProperties
+      }
+    />
+  ));
 }
