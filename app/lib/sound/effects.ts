@@ -190,21 +190,23 @@ function createRecipes(
   };
 
   return {
-    /** A plastic part pushed home: it lets go, then locks 34 ms later, as the mask does. */
+    /** The lip slips, then the two sides of the socket catch a few milliseconds apart. */
     snap({ dry, time }: Moment) {
-      const click = (at: number, level: number, ring: number) => {
-        const front = strike(at, level, 0.0005, ring, dry);
-        hiss(at, ring + 0.01, filter("highpass", 1800, 0.7, filter("peaking", 3400, 1, front)));
-      };
-      click(time, 0.4, 0.012);
       const shut = time + 0.034;
-      // Two edges meet, a hair apart. That's what makes it lock and not just tap.
-      click(shut, 0.55, 0.022);
-      click(shut + 0.007, 0.5, 0.042);
-      [[1950, 0.34, 0.06], [3150, 0.24, 0.042], [4850, 0.11, 0.022]].forEach(([tone, level, ring]) => {
-        const mode = strike(shut, level, 0.0006, ring, dry);
-        oscillator("sine", tone * between(0.985, 1.015), shut, shut + ring + 0.01, mode);
+      const tick = (at: number, level: number, top: number, ring: number) => {
+        const hit = strike(at, level, 0.002, ring, dry);
+        hiss(at, ring + 0.01, filter("lowpass", top, 0.6, filter("highpass", 530, 0.5, hit)));
+      };
+      tick(time, 0.35, 1750, 0.02);
+      tick(shut, 0.51, 1860, 0.03);
+      tick(shut + 0.006, 0.39, 1420, 0.025);
+      const size = between(0.985, 1.015);
+      [[790, 0.188, 0.056], [1380, 0.116, 0.032], [2110, 0.04, 0.024]].forEach(([hz, level, ring]) => {
+        const body = strike(shut, level, 0.002, ring, dry);
+        oscillator("sine", hz * size, shut, shut + ring + 0.01, body);
       });
+      const back = strike(shut + 0.006, 0.088, 0.002, 0.031, dry);
+      oscillator("sine", 950 * size, shut + 0.006, shut + 0.047, back);
     },
 
     /**
