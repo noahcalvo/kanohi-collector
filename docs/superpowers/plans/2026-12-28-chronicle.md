@@ -163,8 +163,8 @@ giftFor(key: string): string      // "For your Huna at level 5"
 crabLine(opened: number): string  // 0: the first line, once; then lines 2 to 12 in turn
 ```
 
-- [ ] Write the tests: each of the 86 keys the page can show has a title and a text of its own; the ban on names in `storyText.test.ts` covers every new text; no text of a mask or discovery names one of the twelve friends; `goalLine` rounds 6.5 down to "Level 6 now"; `crabLine(0)` never comes back, `crabLine(12) === crabLine(1)`.
-- [ ] Run `npx vitest run tests/storyText.test.ts`; expect failures. Implement; expect a pass. Then compare the module with `story-chronicle.md` in a throwaway script, both ways; expect no difference.
+- [x] Write the tests: each of the 86 keys the page can show has a title and a text of its own; the ban on names in `storyText.test.ts` covers every new text; no text of a mask or discovery names one of the twelve friends; `goalLine` rounds 6.5 down to "Level 6 now"; `crabLine(0)` never comes back, `crabLine(12) === crabLine(1)`.
+- [x] Run `npx vitest run tests/storyText.test.ts`; expect failures. Implement; expect a pass. Then compare the module with `story-chronicle.md` in a throwaway script, both ways; expect no difference.
 
 ### Task 5: Opening a gift
 
