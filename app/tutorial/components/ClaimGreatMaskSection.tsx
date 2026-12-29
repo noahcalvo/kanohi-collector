@@ -33,7 +33,8 @@ function StarterMaskArt({
 }) {
   const maskReady = useMaskReady(info.maskId, info.originalColor);
   return (
-    <div className={`h-24 w-24 shrink-0 ${maskReady ? "drop-shadow-art" : ""}`}>
+    // On a layer of its own: Safari squares off the shadow while a mask beside it scales.
+    <div className={`h-24 w-24 shrink-0 transform-gpu ${maskReady ? "drop-shadow-art" : ""}`}>
       <ColoredMask
         maskId={info.maskId}
         color={info.originalColor}

@@ -65,6 +65,14 @@ describe("choosing a first mask", () => {
     });
   });
 
+  it("gives every shadow a layer of its own, so Safari doesn't square it off when a mask beside it moves", () => {
+    [picker(), ...previews].forEach((html) => {
+      const art = html.match(/class="h-24 w-24[^"]*"/g) ?? [];
+      expect(art).toHaveLength(html.match(/<img/g)!.length);
+      art.forEach((classes) => expect(classes).toContain("transform-gpu"));
+    });
+  });
+
   it("never says how rare a mask is, or who will come for it", () => {
     const toa = CAST.filter(({ kind }) => kind === "toa").map(({ name }) => name);
     [picker(), ...previews].forEach((html) =>
