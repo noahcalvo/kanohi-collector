@@ -381,7 +381,7 @@ The path could explain the change of place and let the player’s feet remember 
 
 ### Nokama and the first crossing
 
-**Noah’s direction · 29 December.** Move the appointment from Nokama’s arrival to the conclusion of the second ferry entry. Give the title a quiet visual moment of its own beneath the passage. Let the Chronicle acknowledge the interval between being asked and accepting the role. Noah’s proposed dialogue and middle byline appear below for review. The trigger details and visual treatment are recommendations. Implementation is separate.
+**Noah’s direction · 29 December.** Move the appointment from Nokama’s arrival to the conclusion of the second ferry entry. Give the title a quiet visual moment of its own beneath the passage. Let the Chronicle acknowledge the interval between being asked and accepting the role. Noah’s proposed dialogue and middle byline appear below for review. The trigger details and exact appearance of the effect remain recommendations. Implementation is separate.
 
 **EXISTING · Keep · first periwinkle Common.** After the pack closes, her arrival text appears before the name in the scene.
 
@@ -417,7 +417,7 @@ The path could explain the change of place and let the player’s feet remember 
 
 **EXTENSION · proposed presentation on Home.** Leave a little space below the passage. A fine blue rule catches the light once, like the first light on the bay. The centered italic title fades in beneath it and stays still. Keep the text fully legible. Use the existing Continue control and let the player proceed immediately. No extra tap, sound or competing prompt. With reduced motion, show the finished composition at once. Read the title once, after the passage, for assistive technology.
 
-**Open for review.** I recommend keeping the divider and title beneath the saved second entry, with the light reserved for the first presentation on Home. A player who hurried through the card can find the moment again.
+**Approved · EXTENSION · rereading the Chronicle.** Keep the divider and *You're the Chronicler now.* permanently beneath the saved second ferry entry for players who earn the title here. Play the visual effect only on the first presentation on Home. On every reread, the divider and title are already in place and still.
 
 #### Three byline states
 
@@ -458,4 +458,4 @@ The [BIONICLE Encyclopedia, Chronicler and Chronicler's Staff](https://files.mas
 
 ## Next session
 
-Continue on `narrative/working-notes`. Decide whether the title stays beneath the saved ferry entry. Review the proposed middle byline, ferry dialogue and visual treatment together. Return to the mist transition, the six preview benefits and the wording of the six dashboard lessons before implementation. Keep the Kaukau investigation separate. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass.
+Continue on `narrative/working-notes`. Review the proposed middle byline, ferry dialogue and exact appearance of the one-time effect. The permanent title beneath the saved entry is settled. Return to the mist transition, the six preview benefits and the wording of the six dashboard lessons before implementation. Keep the Kaukau investigation separate. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass.
