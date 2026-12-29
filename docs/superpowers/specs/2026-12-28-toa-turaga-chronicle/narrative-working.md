@@ -1,6 +1,6 @@
 # Kanohi Collector · Narrative notebook
 
-**29 December 2026 · Spoilers for the creative team.** Phase 1 mapped against `origin/main` at `273a97e`, including PR #18. The protagonist’s motivation is settled. The event sequence is open. Noah directs and approves the writing. This is a working document only. No authorization to change the game.
+**29 December 2026 · Spoilers for the creative team.** Phase 1 mapped against `origin/main` at `273a97e`, including PR #18. The protagonist’s motivation is settled. The tutorial sequence is approved. Later story events remain open. Noah directs and approves the writing. This is a working document only. No authorization to change the game.
 
 ## Approved direction from Noah
 
@@ -10,6 +10,14 @@ Read [Identity](../../../IDENTITY.md) first. The decisions below supersede the f
 - The faded blue Pakari is who you were. You wake alone. The island gradually shows that it remembers you.
 - Nokama recognizes curiosity and teaches you to be the Chronicler. Before the Vahi, you record the present. The Vahi helps you recover your past. The Avohkii transforms you into Takanuva and you begin writing the future.
 - Transformation is the climax. Belonging is the resolution. The island goes on. Aim for two to three months as a Matoran with roughly ten enjoyable minutes available a day. A short visit is complete in itself.
+
+### Tutorial approval · 29 December 2026
+
+**Approved verbatim.** All four prologue slides and their staging, the full beach audio plan, all four beach passages, the five-mask passage and selection instructions, all six existing starter Toa arrivals, and the starter pack introduction and sequence. Preserve the reading copy below. Implementation requires a separate step.
+
+**Approved behavior.** Remove “More than armor”. Hide rarity throughout starter selection and show it at the pack reveal. Move the optional guest account invitation to Home. Teach mechanics in context with dismissible lessons, persistent history and no competing prompts. Leave the Chronicle to its existing bylines.
+
+**Open.** The transition through the mist, shorter game benefits and the six lessons’ wording are drafts. Discuss Nokama’s ferry and the timing of the Chronicler title next. Track the discovery bonus separately in [engineering issue #19](https://github.com/noahcalvo/kanohi-collector/issues/19).
 
 ### Approved · the first Toa’s name
 
@@ -71,7 +79,7 @@ Noah’s 29 December edit. The four text blocks below are the reading copy. The 
 >
 > The tide came in again.
 
-### Staging and dependencies
+### Staging and dependencies · approved
 
 - **EXISTING · text.** Start collecting opens the first deck. No previous knowledge required. Slide 1 introduces the toy. Advance to the legend on slide 2, then the prophecy on slide 3 and its fulfillment on slide 4. These replace the historical and legendary interludes after the beach. Keep the first mask preview brief. Teach the remaining rules as they become relevant on the dashboard.
 - **EXTENSION · all four black slides.** Set the white text directly on pure black. Give it generous margins and space between paragraphs. Omit the white card, decorative borders, progress dots, heading and subheading, including the tutorial label. Use quiet navigation. No forced delays. The black treatment ends at the beach and is a deliberate exception to [UI.md](../../../UI.md).
@@ -92,21 +100,21 @@ Noah’s 29 December edit. The four text blocks below are the reading copy. The 
 - This is a brief history of how the franchise began and how the island legend opens. Later eras and the ending would give away discoveries. The canister rattle and the returning tide are newly written sensory details. The precise timing of the tide is our own.
 - Sources for review are [LEGO's retrospective on the toys and their stories](https://www.lego.com/en-us/themes/retired/lego-bionicle), [the original packaging concept](https://files.maskofdestiny.com/marketing/storyselling/TheBionicleStory.pdf#page=13), [the legend and the canisters in the game manual](https://files.maskofdestiny.com/gms/console/Manuals/BIONICLE%20PC.pdf#page=7) and [the 2001 comic on the elders and the search for the masks](https://files.maskofdestiny.com/story/comics/bionicle/2001/BIONICLE%20Comic_Issue%202.pdf#page=2).
 
-### Beach audio · proposal awaiting Noah’s decision
+### Beach audio · approved in full
 
 **EXTENSION.** Keep all four black slides silent, including “The tide came in again.” Trigger the first soft wash of surf when “Salt.” first appears on the pale beach slide. The player needs no prior audio cue. Never hold the text for audio, change a saved preference or introduce a sound prompt.
 
 **Current behavior.** [AppAudio](../../../../app/components/AppAudio.tsx) wakes enabled audio on taps and key presses across the app. [Music](../../../../app/lib/ambient/player.ts) defaults off. [Sound effects](../../../../app/lib/sound/player.ts) default on. The ongoing [ocean and wind](../../../../app/lib/ambient/island.ts) share a mix with the instruments. Simply starting that mix would start music too.
 
-**Recommended behavior, pending approval.** Let the first wave be the first sound of the player's own story. Use the same surf texture for both cases.
+**Approved behavior.** Let the first wave be the first sound of the player's own story. Use the same surf texture for both cases.
 
-| Already enabled at the beach | Proposed experience |
+| Already enabled at the beach | Approved experience |
 |---|---|
 | Music, with or without effects | Hold the island mix through the prologue. Bring in the ocean at the beach, then let the instruments join gradually. Avoid a second wave effect. |
 | Sound effects only | Play one soft wave as the beach appears. It recedes into silence. No ongoing ambience or music. |
 | Neither, or audio unavailable | Stay silent. The text and timing are identical. |
 
-Reuse the existing wave generation and separate its start from the instrumental layers for this transition. A simpler version would let only players with Music enabled hear the existing mix starting at the beach, with instruments included. On Back, silence the prologue again. Do not stack waves, restart the cue on refocus or play a late cue over a later slide. Resume the usual audio behavior when the player leaves the tutorial.
+Reuse the existing wave generation and separate its start from the instrumental layers for this transition. On Back, silence the prologue again. Do not stack waves, restart the cue on refocus or play a late cue over a later slide. Resume the usual audio behavior when the player leaves the tutorial.
 
 ## Approved beach opening · awaiting implementation
 
@@ -153,6 +161,22 @@ Reuse the existing wave generation and separate its start from the instrumental 
 > The water is warm around your ankles. Far up the beach, a line of white shells winds out of the sea and into the trees.
 >
 > Each shell has a little hole drilled through it.
+
+### Slide 8 · Discovering the six Kanohi
+
+**8 · The masks · EXISTING · approved.** Advance from the shells. Introduce the collectible and the people it belongs to. Preserve the distinction between the island’s protectors and elders. The chosen Toa can come from any region. No name or preferred starter here.
+
+**Original body**
+
+> Elemental warriors called Toa washed onto the shore, sent to protect the island from evil.
+>
+> Turaga, the elders of the island clans, knew their arrival was destined.
+
+**Approved · Keep verbatim**
+
+> Just inside the trees, six masks rest in the crook of an enormous root. Someone has been very careful to keep them out of the rain.
+>
+> Kanohi. You know the word for them.
 
 [Arrivals and trust](story.md) and [mask entries and crab](story-chronicle.md) remain intact.
 
@@ -236,18 +260,18 @@ The switch to first person would be a deliberate exception for a line visibly wr
 
 ### Onboarding sequence · 29 December
 
-Noah's proposed order supersedes the earlier tutorial draft. Remove the entire four-slide “More than armor” lesson from onboarding. The first eight slides tell the story. The next five steps are actions and encounters. A player can reach Home without knowing the rarity system. Preserve the prologue, approved beach opening and Noah’s exact selection text. Beach slide 8, preview benefits, additional interface changes and the dashboard tip wording remain drafts.
+**Approved sequence.** The first eight slides tell the story. The next five steps are actions and encounters. Go from the root directly to the choice. Remove all four “More than armor” slides. The first rarity label appears when the starter pack opens.
 
 | Step | Trigger and experience | Support |
 |---|---|---|
 | 1–4 | Start collecting. Black prologue, from the plastic canister to the returning tide. | EXISTING copy, EXTENSION presentation |
-| 5 | Advance to the pale beach. Wake up in the old mask. | EXISTING copy, EXTENSION transition and optional surf |
+| 5 | Advance to the pale beach. Wake up in the old mask. | EXISTING copy, EXTENSION transition and surf per audio settings |
 | 6 | Continue. Skip stones and look for an audience. | EXISTING |
 | 7 | Continue. Follow the shells inland. | EXISTING |
 | 8 | Continue. Find the six Kanohi at the root. | EXISTING |
-| 9 | Continue directly to the picker. Preview any mask without naming its Toa, then choose one. | EXISTING choice, EXTENSION preview |
+| 9 | Continue directly to the picker. Preview a mask without naming its Toa or showing rarity, then choose one. | EXISTING choice, EXTENSION preview |
 | 10 | Confirm. Meet the Toa who wears that mask. | EXISTING |
-| 11 | Continue after the arrival. Open the starter pack. | EXISTING |
+| 11 | Continue after the arrival. Open the starter pack and see rarity on reveal. | EXISTING |
 | 12 | Close the pack. Meet zero, one or two Turaga. | EXISTING |
 | 13 | Finish the last arrival, if any. Enter Home. | EXISTING for signed-in players, EXTENSION for guests |
 
@@ -261,25 +285,13 @@ Noah's proposed order supersedes the earlier tutorial draft. Remove the entire f
 
 **7 · Following the shells · EXISTING · approved.** Use the [approved passage](#slide-7--following-the-shells) unchanged.
 
-**8 · The masks · EXISTING · Rework.** Advance from the shells. Introduce the collectible and the people it belongs to. Preserve the distinction between the island’s protectors and elders. The chosen Toa can come from any region. No name or preferred starter here.
-
-**Original body**
-
-> Elemental warriors called Toa washed onto the shore, sent to protect the island from evil.
->
-> Turaga, the elders of the island clans, knew their arrival was destined.
-
-**Proposed**
-
-> Just inside the trees, six masks rest in the crook of an enormous root. Someone has been very careful to keep them out of the rain.
->
-> Kanohi. You know the word for them.
+**8 · The masks · EXISTING · approved.** Use the [approved passage](#slide-8--discovering-the-six-kanohi) unchanged.
 
 **EXTENSION · handoff to step 9.** Replace the live **Learn about mask powers** button with the same quiet **Continue** used on the preceding beach slides. Move straight to the six masks. No intervening explanation. The shells and root are scenery in the writing. The choice grants one mask.
 
 ### 9 · Choose your first Kanohi
 
-**Noah’s selection copy, verbatim.** Keep the joke above the six selectable masks. It is the first moment the player can act on the Matoran's curiosity. Give it room. Follow it with the short instruction and its consequence on the same screen.
+**Approved selection copy · Keep verbatim.** Keep the joke above the six selectable masks. It is the first moment the player can act on the Matoran's curiosity. Give it room. Follow it with the short instruction and its consequence on the same screen.
 
 > You try to pick up all six. For a moment, you have a very good hold on five.
 >
@@ -289,24 +301,36 @@ Noah's proposed order supersedes the earlier tutorial draft. Remove the entire f
 
 **Rework · EXISTING copy.** The current picker says “Choose your starter mask” and “Claim a Great Mask”. It makes the choice clear, but repeats the instruction and breaks away from the root. The passage above carries the story into the choice. “First” means the first mask the player chooses for the collection. Keep the faded blue mask on the player.
 
-**EXTENSION · preview before commitment.** The [existing picker](../../../../app/tutorial/components/ClaimGreatMaskSection.tsx) already opens a confirmation dialog with art, a name, a Rare badge, an original bearer and a combined description. Keep the art, mask name and reversible preview. Separate the power in the legend from the benefit in the game. Remove the original-bearer row for all six choices, including in the accessible text. Omitting the rarity badge is a separate recommendation. Leave **Close** and **Pick this mask** available. Only the latter grants it. A preview never equips the player or starts an arrival.
+**EXTENSION · preview before commitment.** The [existing picker](../../../../app/tutorial/components/ClaimGreatMaskSection.tsx) already opens a confirmation dialog with art, a name, a Rare badge, an original bearer and a combined description. Keep the art, mask name and reversible preview. Separate the power in the legend from the benefit in the game. Remove the original-bearer row for all six choices, including in the accessible text. Hide rarity in both the picker and preview, including accessible labels. Leave **Close** and **Pick this mask** available. Only the latter grants it. A preview never equips the player or starts an arrival.
 
-**Preview writing for review.** Read each row as artwork and name, then the power and a plain statement of the starter benefit. The source descriptions are preserved here for comparison. The canonical names follow [The Official Guide to BIONICLE, Kanohi Masks of Power](https://files.maskofdestiny.com/story/books/guides/The%20Official%20Guide%20to%20Bionicle.pdf#page=8). The game benefits assume a new collection and that the arriving Toa wears their own Great Mask. They are game rules, separate from the legend.
+**Preview writing · open for review.** The current descriptions identify each power, but language like “with protodermis gain boost” makes the player decode what changes. Keep the canonical power on its own line. Use one short, concrete benefit underneath. Save exact percentages and rules for the detailed view. [Earlier preview draft](https://github.com/noahcalvo/kanohi-collector/blob/160a95d5521dd90e244644d9fdd03227bcce74c8/docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/narrative-working.md#9--choose-your-first-kanohi).
+
+Read each row as artwork and name, then the power and a plain statement of the starter benefit. The source descriptions are preserved here for comparison. The canonical names follow [The Official Guide to BIONICLE, Kanohi Masks of Power](https://files.maskofdestiny.com/story/books/guides/The%20Official%20Guide%20to%20Bionicle.pdf#page=8). The game benefits assume a new collection and that the arriving Toa wears their own Great Mask. They are game rules, separate from the legend.
 
 | Mask | Original description | Power in the legend | Proposed benefit in the game |
 |---|---|---|---|
 | Hau | Great Mask of Shielding allowing larger storage of packs | Great Mask of Shielding | You can store one extra pack. |
-| Kaukau | Great Mask of Water Breathing with discovery boost | Great Mask of Water Breathing | You have a better chance of finding masks you don’t own yet. |
-| Miru | Great Mask of Levitation with protodermis gain boost | Great Mask of Levitation | Each duplicate gives its mask 10% more progress toward the next level. |
-| Kakama | Great Mask of Speed with cooldown reduction | Great Mask of Speed | Your next pack arrives sooner. |
-| Akaku | Great Mask of X-Ray Vision, showing what some packs hold. | Great Mask of X-Ray Vision | Sometimes you can see inside a pack and decide whether to swap it. |
-| Pakari | Great Mask of Strength empowering improved rarity odds. | Great Mask of Strength | You’re more likely to find the rarer masks. |
+| Kaukau | Great Mask of Water Breathing with discovery boost | Great Mask of Water Breathing | A duplicate can turn into a new mask. |
+| Miru | Great Mask of Levitation with protodermis gain boost | Great Mask of Levitation | Duplicates give you more protodermis. |
+| Kakama | Great Mask of Speed with cooldown reduction | Great Mask of Speed | Packs arrive sooner. |
+| Akaku | Great Mask of X-Ray Vision, showing what some packs hold. | Great Mask of X-Ray Vision | Sometimes you can peek inside a pack and swap it. |
+| Pakari | Great Mask of Strength empowering improved rarity odds. | Great Mask of Strength | Harder-to-find masks turn up more often. |
+
+**Kaukau · hold for engineering review.** This draft describes the intended duplicate rule. The current reroll can lose a new mask. Confirm behavior before approving copy. [Issue #19](https://github.com/noahcalvo/kanohi-collector/issues/19) tracks the investigation separately from narrative work.
 
 The Miru increases protodermis from duplicates. The Kakama speeds up the pack timer. The Akaku can inspect timer packs only. The Pakari increases Rare and Mythic odds. Keep those terms and exact figures in the detailed game UI. Check [mask data](../../../../lib/staticData.ts), [power shares](../../../../lib/company/rules.ts) and [draws](../../../../lib/draw.ts) if balancing changes.
 
 ### 10 · The first friend
 
-**EXISTING · Keep all six arrivals.** The confirmation grants the original color and brings its Toa. The player still wears the old mask. The mist parts, the encounter plays, then the game names the friend. No previous meeting required.
+**EXTENSION · open question for the mist.** After confirming a starter, the player has just left the sheltered root. The existing arrivals can begin somewhere quite different, especially Kopaka’s snow and ice. Consider one line as the mist gathers, before the first encounter text. Use the existing arrival, with no extra screen, Continue button or forced pause. Keep the line out of subsequent arrivals. Preserve the reading order with reduced motion and assistive technology.
+
+**Noah’s candidate · unapproved**
+
+> You follow a path you don't remember knowing.
+
+The path could explain the change of place and let the player’s feet remember the island just after they remembered the word Kanohi. Decide whether that second hint belongs here. Keep the six encounters intact either way.
+
+**EXISTING · approved · Keep all six arrivals verbatim.** The confirmation grants the original color and brings its Toa. The player still wears the old mask. The mist parts, the encounter plays, then the game names the friend. No previous meeting required.
 
 **EXTENSION · reveal timing.** The [arrival dialog](../../../../app/components/SceneQueue.tsx) uses the joined line as its accessible label from the start. Use a neutral label until the introduction, then announce the name once. Keep the same reading order when motion is reduced or the player skips the animation. If an arrival is pending after an interruption, check that the Collection’s original-bearer field cannot introduce the Toa early.
 
@@ -321,19 +345,19 @@ The Miru increases protodermis from duplicates. The Kakama speeds up the pack ti
 
 ### 11–13 · First pack, company and Home
 
-**11 · EXISTING · Polish.** After the Toa scene, keep “Open your first pack” and “Open pack”. The original “Your first pack holds two common masks.” gives a clear expectation but introduces a classification before it helps. Proposed line — “There are two masks inside.” No selection or equipment lesson here.
+**11 · EXISTING · approved verbatim.** After the Toa scene, keep “Open your first pack” and “Open pack”. The original “Your first pack holds two common masks.” gives a clear expectation but introduces a classification before it helps. Use “There are two masks inside.” No selection or equipment lesson here.
 
-**11 · EXTENSION option.** The reveal and summary currently display Common, and assistive announcements include it too. A small rarity label requires no explanation to open a pack. If we want to withhold rarity entirely, omit it in the starter reveal, summary and corresponding announcements only. Keep both mask names, colors, accurate gains and saved results. No changes to odds.
+**11 · EXISTING · approved reveal.** Show rarity when the starter pack opens. Keep “Common” on the reveal and summary and in assistive announcements. Preserve both mask names, colors, accurate gains and saved results. No extra lesson or change to odds.
 
-**12 · EXISTING · Keep.** On closing the pack, show the accompanying Turaga in the existing arrival sequence. Two gray masks can bring nobody. Two matching colors can bring the same elder only once. If no one arrives, go straight on. No empty scene. Keep Nokama’s current title behavior unless the later ferry proposal is approved independently.
+**12 · EXISTING · Keep.** On closing the pack, show the accompanying Turaga in the existing arrival sequence. Two gray masks can bring nobody. Two matching colors can bring the same elder only once. If no one arrives, go straight on. No empty scene. Keep Nokama’s current title behavior unless a separate title change is approved.
 
-**13 · EXTENSION for guests.** When the pack closes and the last pending arrival clears, go to Home. Signed-in players already do this. Guests currently see “Create an account?” with “Not now”. I recommend leaving the existing optional account invitation on Home and removing that interruption here. Keep guest progress, the sign-up path and interrupted saves intact. A returning guest already at the account prompt must still be able to finish without collecting twice.
+**13 · EXTENSION for guests.** When the pack closes and the last pending arrival clears, go to Home. Signed-in players already do this. Guests currently see “Create an account?” with “Not now”. Use the existing optional invitation on Home. Remove the tutorial account prompt. Keep the invitation quiet when a lesson or story moment has priority. Keep guest progress, the sign-up path and interrupted saves intact. A returning guest already at the account prompt must still be able to finish without collecting twice.
 
 ### First lessons on the dashboard
 
-**Noah’s proposed behavior.** Each lesson belongs next to the thing the player is already doing. Show it once, let it be dismissed and never cover the page or require a response. The copy below is a draft. The seven moments can happen in any order.
+**Approved behavior · draft wording.** Each lesson belongs next to the thing the player is already doing. Show it once, let it be dismissed and never cover the page or require a response. The copy below is a draft. The six moments can happen in any order. Only one prompt may be active at a time.
 
-**EXTENSION · placement. NEW FEATURE · remembering seven independent tips.** The existing [Collection prompt](../../../../app/components/BottomNav.tsx) uses a first-completion URL and session storage. It says “View your collection to equip your new masks!” and disappears on navigation. Keep its invitation to explore, but retire the automatic callout so it never competes with the pack tip. Durable, per-player tip history is new under the project's storage definition. A device-only version is simpler but repeats on another device or after browser data is cleared.
+**EXTENSION · placement. NEW FEATURE · remembering six independent lessons.** The existing [Collection prompt](../../../../app/components/BottomNav.tsx) uses a first-completion URL and session storage. It says “View your collection to equip your new masks!” and disappears on navigation. Keep its invitation to explore, but retire the automatic callout so it never competes with the pack tip. Durable, per-player tip history is new under the project's storage definition. History must persist across visits.
 
 | First relevant event | Place and prior knowledge | Proposed player-facing words |
 |---|---|---|
@@ -342,18 +366,21 @@ The Miru increases protodermis from duplicates. The Kakama speeds up the pack ti
 | First opening of “Who wears it?” | Above the eligible wearers before a choice. No previous assignment needed. | Choose who wears this mask. You can change your mind later. |
 | First new wearable color from a pack outside the tutorial | Beside the revealed color, once visible. No character name or promised arrival. | A new color can bring someone to your company. Toa wear Rares in their color. Turaga wear Commons in theirs. |
 | First duplicate outside the tutorial | Beside the actual protodermis gain. No level-up required. | Finding a mask again gives it protodermis. Fill the bar to raise its level. |
-| First visit to the Chronicle | Under the current byline. No need to have met Nokama. | Your discoveries are written down here, newest first. |
 | First friendship milestone displayed | After the personal line on the Home full-power card, when the friend is known. | You’ve earned {name}’s trust. Every mask they can wear now gives full power. |
+
+**EXISTING · Keep the Chronicle bylines.** No Chronicle lesson or history flag. [The existing lines](../../../../lib/story/chronicleText.ts#L140-L144) introduce the journal in the player’s own voice. “Nobody asked you to write this down.” Later, “Kept by the Chronicler. That's you now.” The timing of that change remains open.
 
 **Keep explanations accurate.** Read capacity from the live pack status, since a starter Hau changes it. Show the equip tip on the character card instead if the player starts there, using “Choose a mask for this character. You can change it later.” Keep the existing power preview and storage warnings. On the player's own card the equivalent is “You can wear any mask you’ve collected.” Provide the basic color and trust rule beside the existing favor count so players can learn it before reaching full power. A Toa's own Great Mask already gives full power. The milestone extends it to the other masks.
 
 **No pileups.** Give the story priority. Never place a tip over a reveal, character arrival or the words of a friend. Show at most one tip at a time. A duplicate that also adds a color can teach color first and leave leveling for the next relevant duplicate. When the starter pack contains a color or duplicate, keep its outcome and save the lesson for the next matching dashboard context. An Akaku look alone earns no color tip. No tips in tutorial review. No alerts or extra sounds. A skipped tip never blocks anything.
 
-**Persistence to decide before building.** Remember a tip only when it has actually been presented, never on prefetch or while hidden. Dismissal removes it immediately. For cross-device consistency carry the record through guest upgrade. Avoid showing experienced players a backlog on rollout. Keep ordinary instructions available in place even after tips disappear. No change to masks, timers, gifts or story milestones.
+**Persistent history approved · implementation details for review.** Remember a tip only when it has actually been presented, never on prefetch or while hidden. Dismissal removes it immediately. For cross-device consistency carry the record through guest upgrade. Avoid showing experienced players a backlog on rollout. Keep ordinary instructions available in place even after tips disappear. No change to masks, timers, gifts or story milestones.
 
 **Where the old lessons go.** The [retired “More than armor” draft and original text](https://github.com/noahcalvo/kanohi-collector/blob/7cfc8029b8309747253ec04c34a2f51453b8a3c0/docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/narrative-working.md#more-than-armor) remain available for comparison. The Hau example goes in its preview, powers in Collection, wearers in the picker, color and trust beside the relevant masks and friends. The five-mask joke moves to the choice itself. The old quotations stay in the editorial record for separate source review.
 
 ### One small promise · proposed connection to Nokama
+
+**Open for the next narrative discussion.** The ferry storyline and the timing of the title are independent decisions. Neither is part of tutorial approval.
 
 **EXISTING · Keep · first periwinkle Common.** After the pack closes, her arrival text appears before the name in the scene.
 
@@ -400,4 +427,4 @@ The [BIONICLE Encyclopedia, Chronicler and Chronicler's Staff](https://files.mas
 
 ## Next session
 
-Continue on `narrative/working-notes`. Review the discovery of the six masks on slide 8. The choice screen now carries the five-mask passage. Review the seven dashboard tips once the beach and choice are settled. The ferry and possible title change remain separate decisions. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
+Continue on `narrative/working-notes`. Discuss Nokama’s ferry first, then whether the title should move. Return to the mist transition, the six preview benefits and the wording of the six dashboard lessons before implementation. Keep the Kaukau investigation separate. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass.
