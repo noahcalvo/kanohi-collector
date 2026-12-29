@@ -314,7 +314,7 @@ So a RARE mask at level 4 gives 0.0025 * 4 = 0.01 = +1% pack luck.
 
 ## Discovery logic (favor new masks)
 
-After a mask is drawn by rarity + color, do a "discovery check": if `user_masks` does not contain that `mask_id`, treat as new; else it's duplicate.
+After a mask is drawn by rarity, do a "discovery check": if the player doesn't own it, it's new, and it's kept. Discovery never rerolls a new mask. If they own it, it's a duplicate, in any color: colors are drawn later, and Discovery doesn't change their odds. A mask found earlier in the same pack counts as owned.
 
 If the user has Discovery buffs, then with some probability you can attempt to re-roll duplicates into new mask draws of the same rarity pool:
 
@@ -322,9 +322,21 @@ If the user has Discovery buffs, then with some probability you can attempt to r
 probability_of_reroll = min(DiscoveryBonus, 0.5) — cap at 50% chance to reroll a duplicate.
 ```
 
-If reroll triggers, sample again from same rarity but prefer masks user does not own.
+If reroll triggers, sample again from the same rarity, without the duplicate just drawn, but prefer masks user does not own. Stop at the first new mask, or when a reroll doesn't trigger.
 
 **Implementation note:** discovery rerolls must eventually stop after X attempts to avoid infinite loops (MVP limit 3 attempts).
+
+So more Discovery never makes a new mask less likely. The chance that a mask is new, in a rarity of six:
+
+| Owned | No bonus | 10% | 25% | 50% |
+|---|---|---|---|---|
+| 0 | 100% | 100% | 100% | 100% |
+| 1 | 96.2% | 96.5% | 97.1% | 98.1% |
+| 2 | 90.9% | 91.8% | 93.1% | 95.3% |
+| 3 | 83.3% | 84.8% | 87.1% | 91.1% |
+| 4 | 71.4% | 73.7% | 77.3% | 83.8% |
+| 5 | 50.0% | 52.9% | 57.8% | 67.7% |
+| 6 | 0% | 0% | 0% | 0% |
 
 ## Friend System (MVP)
 
