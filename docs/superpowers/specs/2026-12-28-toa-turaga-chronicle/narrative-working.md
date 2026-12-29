@@ -17,7 +17,7 @@ Read [Identity](../../../IDENTITY.md) first. The decisions below supersede the f
 
 **Approved behavior.** Remove “More than armor”. Hide rarity throughout starter selection and show it at the pack reveal. Move the optional guest account invitation to Home. Teach mechanics in context with dismissible lessons, persistent history and no competing prompts. Leave the Chronicle to its existing bylines.
 
-**Open.** The transition through the mist, shorter game benefits and the six lessons’ wording are drafts. Discuss Nokama’s ferry and the timing of the Chronicler title next. Track the discovery bonus separately in [engineering issue #19](https://github.com/noahcalvo/kanohi-collector/issues/19).
+**Open.** The transition through the mist, shorter game benefits and the six lessons’ wording are drafts. See [Nokama and the first crossing](#nokama-and-the-first-crossing) for Noah’s subsequent direction on the title. Track the discovery bonus separately in [engineering issue #19](https://github.com/noahcalvo/kanohi-collector/issues/19).
 
 ### Approved · the first Toa’s name
 
@@ -233,7 +233,8 @@ The earlier idea that the Chronicler primarily needs to give himself credit is r
 |---|---|---|---|
 | I · Awakening · EXISTING | First beach slide after the prologue | Approved fishing boat opening above. Claiming a Great Mask brings another stranger to share the island with. | Nothing. Each possible first Toa has to work alone. |
 | II · Familiar faces · EXISTING | Vakama or Whenua arrives in mist, or the first gift waits on Home | The guard greets you like an old friend, Whenua studies your mask, the delighted crab drops a pack on your foot. Keep the live passages. | No assumed order. A person or a crab may recognize you well after Nokama arrives. |
-| III · The Chronicler · EXISTING | Nokama arrives, then later reaches full power. Arrival, byline, Home card and Chronicle | Keep her invitation. Test a short teaching sequence before the title, detailed in the opening pass below. When she reads the wall, someone else has taken the trouble to record you. | Arrival needs no earlier meeting. Her wall line needs her invitation. Do not require this second encounter before Vahi can work. |
+| III · The Chronicler · EXTENSION | Nokama’s arrival, two ferry cards on Home, the Chronicle and the player’s character card | Nokama asks for a drawing. You decline to promise anything, then arrive before the first passenger. The title follows the second passage. | Meet Nokama, then see the request before the first crossing. Her full-power line about the wall is independent. No Vahi or friendship requirement. |
+
 | IV · Remembering · EXTENSION | Once Vahi is owned and Nokama's scene has cleared, offer a first memory through a Home card and save it in the Chronicle. For the race below, also require Vakama's arrival and a first crab gift opened. | The guard remembers the lengths you went to for a friend. Sample below. Other fragments can follow existing discoveries and friendships, each about a person already introduced. | Establish the guard and crab in the memory itself too. If either is missing, use a different eligible memory first. A lucky early Vahi needs an immediate sign of recognition even if the fuller recollection waits. |
 | V · The Light · NEW FEATURE | After a small sequence of memories and enough friendship moments, test the third distinct Toa full-power card as a pacing reference. Once the preceding cards have cleared, use a separate Home scene. | The Chronicler tries to work out whose mask this is, as the player has done for other masks. This time it fits them. The Avohkii transforms them. The name Takanuva comes after the change. | The player knows the job, has remembered showing up for a friend and has seen a mask bring someone to them. No specific Toa, late mastery entry, Golden Mask or past equip action required. |
 | VI · Home · EXTENSION | First subsequent ordinary pack closed after the reveal and the guard's introduction, or the next such pack if the two come in reverse order. Quiet Chronicle entry. | The first dated plan with a friend, below. The collecting loop, visits and friendships continue. | The change has happened. The guard is familiar. The line works even if the player never saw the boat. No real appointment or time limit. |
@@ -349,7 +350,7 @@ The path could explain the change of place and let the player’s feet remember 
 
 **11 · EXISTING · approved reveal.** Show rarity when the starter pack opens. Keep “Common” on the reveal and summary and in assistive announcements. Preserve both mask names, colors, accurate gains and saved results. No extra lesson or change to odds.
 
-**12 · EXISTING · Keep.** On closing the pack, show the accompanying Turaga in the existing arrival sequence. Two gray masks can bring nobody. Two matching colors can bring the same elder only once. If no one arrives, go straight on. No empty scene. Keep Nokama’s current title behavior unless a separate title change is approved.
+**12 · EXISTING · Keep.** On closing the pack, show the accompanying Turaga in the existing arrival sequence. Two gray masks can bring nobody. Two matching colors can bring the same elder only once. If no one arrives, go straight on. No empty scene. For a new player, Nokama’s arrival opens the middle byline. See the separate ferry proposal below for the title.
 
 **13 · EXTENSION for guests.** When the pack closes and the last pending arrival clears, go to Home. Signed-in players already do this. Guests currently see “Create an account?” with “Not now”. Use the existing optional invitation on Home. Remove the tutorial account prompt. Keep the invitation quiet when a lesson or story moment has priority. Keep guest progress, the sign-up path and interrupted saves intact. A returning guest already at the account prompt must still be able to finish without collecting twice.
 
@@ -368,7 +369,7 @@ The path could explain the change of place and let the player’s feet remember 
 | First duplicate outside the tutorial | Beside the actual protodermis gain. No level-up required. | Finding a mask again gives it protodermis. Fill the bar to raise its level. |
 | First friendship milestone displayed | After the personal line on the Home full-power card, when the friend is known. | You’ve earned {name}’s trust. Every mask they can wear now gives full power. |
 
-**EXISTING · Keep the Chronicle bylines.** No Chronicle lesson or history flag. [The existing lines](../../../../lib/story/chronicleText.ts#L140-L144) introduce the journal in the player’s own voice. “Nobody asked you to write this down.” Later, “Kept by the Chronicler. That's you now.” The timing of that change remains open.
+**EXISTING · Keep both current Chronicle bylines.** No Chronicle lesson or history flag. The [three bylines](#three-byline-states) below add one intermediate line and change when the last one appears. That is an **EXTENSION** to the story.
 
 **Keep explanations accurate.** Read capacity from the live pack status, since a starter Hau changes it. Show the equip tip on the character card instead if the player starts there, using “Choose a mask for this character. You can change it later.” Keep the existing power preview and storage warnings. On the player's own card the equivalent is “You can wear any mask you’ve collected.” Provide the basic color and trust rule beside the existing favor count so players can learn it before reaching full power. A Toa's own Great Mask already gives full power. The milestone extends it to the other masks.
 
@@ -378,19 +379,27 @@ The path could explain the change of place and let the player’s feet remember 
 
 **Where the old lessons go.** The [retired “More than armor” draft and original text](https://github.com/noahcalvo/kanohi-collector/blob/7cfc8029b8309747253ec04c34a2f51453b8a3c0/docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/narrative-working.md#more-than-armor) remain available for comparison. The Hau example goes in its preview, powers in Collection, wearers in the picker, color and trust beside the relevant masks and friends. The five-mask joke moves to the choice itself. The old quotations stay in the editorial record for separate source review.
 
-### One small promise · proposed connection to Nokama
+### Nokama and the first crossing
 
-**Open for the next narrative discussion.** The ferry storyline and the timing of the title are independent decisions. Neither is part of tutorial approval.
+**Noah’s direction · 29 December.** Move the appointment from Nokama’s arrival to the conclusion of the second ferry entry. Give the title a quiet visual moment of its own beneath the passage. Let the Chronicle acknowledge the interval between being asked and accepting the role. Noah’s proposed dialogue and middle byline appear below for review. The trigger details and visual treatment are recommendations. Implementation is separate.
 
 **EXISTING · Keep · first periwinkle Common.** After the pack closes, her arrival text appears before the name in the scene.
 
 > The village floats, and so do its lights. An elder is reading a wet stone wall with her fingertips, and makes room for you beside her. "You notice things," she says. "Write them down."
 
-**EXTENSION · a new Home card and Chronicle entry, “The ferry”.** After Nokama's introduction has cleared, use the next regular pack the player closes on Home, after any waiting arrivals and full-power cards. Require no specific second character or color, no time away and no trip to another screen. The player only needs to know Nokama. The ferry and its passengers are introduced here. No new sound or special gift.
+**Polish · the request.** Keep the six drawings, the sideways glance and the evasive reply. The original could be an invitation to practice. Noah’s revision gives Nokama a reason to ask for one particular drawing. The player knows who will miss the crossing.
+
+**Earlier ferry draft**
+
+> "Will you do it again tomorrow?"
+
+**Noah’s revision · “The ferry”**
+
+**EXTENSION · a new Home card and Chronicle entry.** After Nokama's introduction has cleared, use the next regular pack the player closes on Home, after any waiting arrivals and full-power cards. Require no specific second character or color, no time away and no trip to another screen. The player only needs to know Nokama. The ferry and its passengers are introduced here. No new sound or special gift.
 
 > You've drawn the little ferry six times, once for each trip across the bay. Nokama turns the page sideways to get a better look at the passengers.
 >
-> "Will you do it again tomorrow?"
+> "I'll be away tomorrow," she says. "Will you draw the first crossing for me?"
 >
 > "I might be somewhere else tomorrow."
 
@@ -400,9 +409,31 @@ The path could explain the change of place and let the player’s feet remember 
 >
 > By the time the first passenger arrives, you've drawn the ferryman asleep, his breakfast going cold, and the bird that's been helping itself.
 
-**The title · decision pending.** Main currently adds “You're the Chronicler now.” to Nokama's arrival. That clear recognition is valuable. The timing leaves no opportunity to see how the player reacts to being asked. My preferred **EXTENSION** moves that exact line to the end of the second card for new players. Update the character card and byline at the same time. Preserve the title for everyone who already has it. If the title stays on arrival, both cards still work as lessons.
+---
 
-**Order and implementation.** These two entries need their own saved keys, acknowledgement order, Home card support and Chronicle rendering. Existing players can receive them as ordinary episodes without a second appointment. A skipped or combined arrival still counts. If a player has no reason to open more packs, a later Home visit can advance one eligible card. Never infer that they read a particular dated entry. No attendance check, no actual ferry timetable, no writing input. Let an early Vahi recall something familiar without waiting on this pair.
+*You're the Chronicler now.*
+
+**Keep · the morning passage and the existing title line.** The empty landing answers Nokama’s question. The player got there early enough to draw the bird. Leave the last sentence to the bird and set the appointment apart, as above. Keep it in the game’s voice. Nokama is away.
+
+**EXTENSION · proposed presentation on Home.** Leave a little space below the passage. A fine blue rule catches the light once, like the first light on the bay. The centered italic title fades in beneath it and stays still. Keep the text fully legible. Use the existing Continue control and let the player proceed immediately. No extra tap, sound or competing prompt. With reduced motion, show the finished composition at once. Read the title once, after the passage, for assistive technology.
+
+**Open for review.** I recommend keeping the divider and title beneath the saved second entry, with the light reserved for the first presentation on Home. A player who hurried through the card can find the moment again.
+
+#### Three byline states
+
+**EXTENSION · Chronicle and character card.** Use the same story progress for both. The two outer lines come from [the live Chronicle](../../../../lib/story/chronicleText.ts#L140-L144). The middle line is Noah’s proposal.
+
+| When the player opens the Chronicle | Byline | Player’s title |
+|---|---|---|
+| Before Nokama’s introduction clears | Nobody asked you to write this down. | None |
+| After her introduction clears, including after the request, until the second card is completed | You were going to write it down anyway. | None |
+| After completing the second card, or if already appointed before rollout | Kept by the Chronicler. That's you now. | Chronicler |
+
+**Current behavior.** [The arrival dialog](../../../../app/components/SceneQueue.tsx) uses [the title line](../../../../lib/story/chronicleText.ts#L155-L160) for both individual and group introductions. [The title check](../../../../lib/company/choices.ts#L92-L95) treats meeting Nokama as appointment for both [the Chronicle](../../../../app/chronicle/components/ChronicleClient.tsx) and [the player card](../../../../app/components/CharacterView.tsx). Separate those events. Remove the early announcement from both arrival paths, including the accessible description.
+
+**EXTENSION · order and saves.** Use distinct keys in the existing story records for both entries. Extend the queue, Home cards and Chronicle to handle them. Clearing Nokama’s arrival, including a skipped or combined introduction, makes the request eligible. Acknowledge the second card to save the appointment and update both surfaces together. Never tie the title to an animation finishing. Resume an interrupted card without advancing past it. Preserve existing title holders at rollout. They can still receive both stories without a second appointment or a change of byline.
+
+**Pacing.** One eligible card per pack close. For someone who no longer opens packs, a later Home visit can advance one eligible card. No real overnight wait, missed crossing, drawing input or requirement to read the Chronicle. Give an early Vahi its own moment without making the player wait for the ferry.
 
 **A possible echo for later, still unwritten.** On the ferry the player can turn up whenever they like and draw what happens. By the Light, they should be willing to tell a friend in advance that they will be there. Home can then be the pleasure of having plans. Do not require the ferry itself, a favorite mask or a particular old page for the reveal.
 
@@ -427,4 +458,4 @@ The [BIONICLE Encyclopedia, Chronicler and Chronicler's Staff](https://files.mas
 
 ## Next session
 
-Continue on `narrative/working-notes`. Discuss Nokama’s ferry first, then whether the title should move. Return to the mist transition, the six preview benefits and the wording of the six dashboard lessons before implementation. Keep the Kaukau investigation separate. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass.
+Continue on `narrative/working-notes`. Decide whether the title stays beneath the saved ferry entry. Review the proposed middle byline, ferry dialogue and visual treatment together. Return to the mist transition, the six preview benefits and the wording of the six dashboard lessons before implementation. Keep the Kaukau investigation separate. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass.
