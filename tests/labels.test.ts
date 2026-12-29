@@ -5,10 +5,12 @@ import {
   colorLabel,
   colorTakenLine,
   favorLine,
+  foundLine,
   limitLine,
   listNames,
   nowWearing,
   titleOf,
+  undiscoveredLine,
   RARITY_LABELS,
   TUTORIAL_STEP_LABELS,
   wornByLine,
@@ -86,5 +88,27 @@ describe("player-facing labels", () => {
     expect(favorLine("tahu", 3)).toBe("Full power");
     expect(favorLine("tahu", 6)).toBe("Full power");
     expect(favorLine("you", 0)).toBeNull();
+  });
+});
+
+describe("foundLine", () => {
+  it("counts what's found, one or many", () => {
+    expect(foundLine(1, "mask")).toBe("1 mask found");
+    expect(foundLine(9, "mask")).toBe("9 masks found");
+    expect(foundLine(0, "color")).toBe("0 colors found");
+  });
+});
+
+describe("undiscoveredLine", () => {
+  const lines = (...counts: number[]) => Array.from(new Set(counts.map(undiscoveredLine)));
+
+  it("changes as fewer are left", () => {
+    expect(lines(13, 12, 9, 6)).toEqual(["An island of masks to discover"]);
+    expect(lines(5, 4, 3)).toEqual(["Secrets remain in Mata Nui"]);
+    expect(lines(2, 1)).toEqual(["Something ancient is still waiting"]);
+  });
+
+  it("never gives the number away", () => {
+    lines(1, 2, 3, 4, 5, 6, 13).forEach((line) => expect(line).not.toMatch(/\d/));
   });
 });

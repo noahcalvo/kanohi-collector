@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MASK_COLORS } from "../lib/colors";
-import { maskFinish, packLight, sparkleGapMs } from "../lib/maskFinish";
+import { isPale, maskFinish, packLight, sparkleGapMs } from "../lib/maskFinish";
 
 describe("maskFinish", () => {
   it("brushes gray and glosses every other color, whatever the rarity", () => {
@@ -35,5 +35,11 @@ describe("packLight", () => {
     expect(packLight(["COMMON", "RARE"])).toBe("RARE");
     expect(packLight(["RARE", "MYTHIC"])).toBe("MYTHIC");
     expect(packLight([])).toBe("COMMON");
+  });
+});
+
+describe("isPale", () => {
+  it("is for the colors that would melt into a pale page", () => {
+    expect(MASK_COLORS.filter(isPale)).toEqual(["white", "light gray"]);
   });
 });
