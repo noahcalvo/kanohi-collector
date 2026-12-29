@@ -31,7 +31,62 @@ Noah approved the following characterization. This is editorial guidance, never 
 
 These are the reference pair for the protagonist. The joy in showing off is real. So is the willingness to stay all night. Neither entry is a prerequisite for the main plot.
 
-### Approved player-facing prose · awaiting implementation
+<a name="before-the-beach--noahs-proposal-pending-review"></a>
+
+## Before the beach · approved prologue
+
+Noah’s 29 December edit. The four text blocks below are the reading copy. The numbers, staging and source notes are editorial only. These slides precede the approved beach opening. No game changes in this pass.
+
+### 1 · The toy
+
+> In 2001, LEGO introduced BIONICLE. Its story would span comics, games, books and films.
+>
+> For some, it began with the rattle of a plastic canister.
+
+### 2 · The island
+
+> In the time before time...
+>
+> The Great Spirit Mata Nui watched over a people known as the Matoran. In his honor, they gave their island his name.
+>
+> But his brother, Makuta, grew jealous and cast him into a deep sleep.
+
+### 3 · The promise
+
+> For a thousand years, the Matoran waited.
+>
+> The Turaga, elders of the six villages, spoke of a prophecy. Six heroes would come from across the sea to awaken the Great Spirit.
+>
+> They called them Toa.
+
+### 4 · The shore
+
+> One by one, six canisters washed ashore.
+>
+> The Toa set out across the island in search of the Kanohi, the Masks of Power.
+>
+> The tide came in again.
+
+### Staging and dependencies
+
+- **EXISTING · text.** Start collecting opens the first deck. No previous knowledge required. Slide 1 introduces the toy. Advance to the legend on slide 2, then the prophecy on slide 3 and its fulfillment on slide 4. These replace the historical and legendary interludes after the beach. Keep the practical instructions with the mask choice.
+- **EXTENSION · black prologue.** On slide 2, show only “In the time before time...” in white against pure black. No card, heading, attribution, dots or visible buttons compete with it. Let the line stand alone before the next two paragraphs appear on the same slide. The reveal should yield to a tap or key press without skipping the text. No fifth slide. Keep the opening accessible to screen readers and remove the fade for reduced motion.
+- **EXTENSION · handoff.** After “The tide came in again.” advance to the usual pale background and the approved “Salt. Sand.” passage. No intervening title, prompt or seventh canister. The Toa are already on their way. The beach belongs to the player.
+
+### Editorial record
+
+- **Polish · 1.** Keep the rattle. “For some,” leaves room for people who came to BIONICLE another way.
+- **Rework · 2–3.** The familiar opening stands alone. The island takes its name from the Great Spirit, and the long wait gives the prophecy weight.
+- **Keep · 4.** The canisters from the toy shelf wash ashore. Copy unchanged.
+- [Previous draft and original tutorial bodies](https://github.com/noahcalvo/kanohi-collector/blob/c5a9989f5360b0bdcbc662cc55b60a6a62035970/docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/narrative-working.md#before-the-beach--noahs-proposal-pending-review). [Current tutorial](../../../../lib/tutorial/copy.ts#L27-L45).
+- The first five words of slide 2 open [“The Legend of Mata Nui” in *Tale of the Toa*](https://wallofhistory.com/read/thelegendofmatanui/). The ellipsis is Noah’s pause. The rest is our retelling of the early legend, including the way it describes Makuta as a brother. [*Dark Destiny*, chapter 9](https://wallofhistory.com/read/bioniclelegends2darkdestiny/chapternine/) gives the thousand years at sea.
+
+- Save the elements for the six regions and the friends who embody them. The player needn't remember a list before meeting anyone.
+- **EXTENSION** to the existing slideshow. Its arrays already accept new text slides. The pale page, white card, tutorial heading, label, dots and button treatment are shared across slides today. Give only the prologue a black field and white type. Outside the isolated opening line, keep quiet, visible navigation, Back across the transition, keyboard controls, screen-reader position and a direct cut for reduced motion. No forced wait. This would be a deliberate exception to [UI.md](../../../UI.md) and the project’s light palette. No separate route, persistent prologue state or new interaction needed. Keep it silent, respect existing audio settings and avoid an automatic music cue.
+- This is a brief history of how the franchise began and how the island legend opens. Later eras and the ending would give away discoveries. The canister rattle and the returning tide are newly written sensory details. The precise timing of the tide is our own.
+- Sources for review are [LEGO's retrospective on the toys and their stories](https://www.lego.com/en-us/themes/retired/lego-bionicle), [the original packaging concept](https://files.maskofdestiny.com/marketing/storyselling/TheBionicleStory.pdf#page=13), [the legend and the canisters in the game manual](https://files.maskofdestiny.com/gms/console/Manuals/BIONICLE%20PC.pdf#page=7) and [the 2001 comic on the elders and the search for the masks](https://files.maskofdestiny.com/story/comics/bionicle/2001/BIONICLE%20Comic_Issue%202.pdf#page=2).
+
+## Approved beach opening · awaiting implementation
 
 **Polish · first tutorial slide.** Preserve the physical comedy of the slipping mask, the doubt about owning it and the mist. The voice calling out implies someone is looking for you too soon. The fishing boat lets the island go about its business. [Original and approval record](story.md#tutorial).
 
@@ -47,7 +102,7 @@ These are the reference pair for the protagonist. The joy in showing off is real
 >
 > Mist hides the rest of the island. Beyond the reef, a small fishing boat drifts in and out of view.
 
-No other new lines approved this session. [Arrivals and trust](story.md) and [mask entries and crab](story-chronicle.md) remain intact.
+[Arrivals and trust](story.md) and [mask entries and crab](story-chronicle.md) remain intact.
 
 ## What a player can experience on main
 
@@ -125,79 +180,15 @@ The earlier idea that the Chronicler primarily needs to give himself credit is r
 
 The switch to first person would be a deliberate exception for a line visibly written by the player. Keep second person around it. No player text input. No real-world day check. Neither draft is a quotation from another work.
 
-## Before the beach · Noah's proposal, pending review
-
-Noah proposes moving the franchise history and high-level exposition onto black slides before the character wakes. The fishing boat opening remains the first moment in the player's own voice. The draft below tries that order. No screen changes or new player-facing lines have been approved.
-
-### Prologue · four slides on black
-
-All four run within the opening tutorial deck, in order, starting when the player chooses **Start collecting**. Each advance is the player's. The numbers and headings below are for editing only. All narration is original, with no attributed quotations.
-
-**1 · The toy · EXISTING copy, EXTENSION presentation.** No prior knowledge. **Rework** the historical body on the old second slide. Keep the year and the sense that BIONICLE mattered. The claim that it saved the company on its own is too broad. Use a physical memory that leads directly to the legend.
-
-**Original**
-
-> BIONICLE launched in 2001, saving the LEGO Group from financial ruin.
-
-**Proposed**
-
-> In 2001, LEGO introduced BIONICLE. Its story would span comics, games, books and films.
->
-> For many of us, it began with the rattle of a plastic canister.
-
-**2 · The island · EXISTING copy, EXTENSION presentation.** Advance from the real world into the legend. **Rework** the old paradise slide. Keep the island and the reason for its name. Give a newcomer the two meanings of Mata Nui before using either again.
-
-**Original body**
-
-> The story told of an island paradise.
-
-**Proposed**
-
-> The Matoran named their island after the Great Spirit who watched over them, Mata Nui.
->
-> Then Makuta cast the Great Spirit into a deep sleep.
-
-**3 and 4 · The promise and the shore · EXISTING copy, EXTENSION presentation.** Advance from the Great Spirit's sleep to the elders' promise, then to its fulfillment. **Rework** the old fourth slide across two slides. Keep the prophecy, the elders, the heroes and the arrival by sea. Let the toy from slide one turn up on the shore. End with all six heroes already on their way so the player can wake alone.
-
-**Original body**
-
-> Elemental warriors called Toa washed onto the shore, sent to protect the island from evil.
->
-> Turaga, the elders of the island clans, knew their arrival was destined.
-
-**Proposed · 3**
-
-> The village elders, the Turaga, told of six heroes who would come by sea to save Mata Nui.
->
-> They called them Toa.
-
-**Proposed · 4**
-
-> One by one, six canisters washed ashore.
->
-> The Toa set out across the island in search of the Kanohi, the Masks of Power.
->
-> The tide came in again.
-
-**The handoff · EXTENSION.** On advance, fade from black to the normal pale background. The approved “Salt. Sand.” passage appears in full, unchanged, with no intervening title or prompt. The old mask belongs to a separate person. Never show a seventh canister. The next proposed moment is the stone throw. The player already knows the word Kanohi when the character recognizes it at the root.
-
-### Editorial and implementation notes
-
-- Slides 1–4 replace the old historical and legendary interludes. The [existing opening passages and epigraphs](../../../../lib/tutorial/copy.ts#L27-L45) remain unchanged on main. This version tests a continuous narrator. Keep the epigraph decision open. With this sequence the later island-only deck can omit repeated exposition. Keep practical mask and company rules beside the first choice.
-- Save the elements for the six regions and the friends who embody them. The player needn't remember a list before meeting anyone.
-- **EXTENSION** to the existing slideshow. Its arrays already accept new text slides. The pale page, white card, tutorial heading, label, dots and button treatment are shared across slides today. Give only the prologue a black field and warm white type. Keep quiet, visible navigation, Back across the transition, keyboard controls, screen-reader position and a direct cut for reduced motion. No forced wait. This would be a deliberate exception to [UI.md](../../../UI.md) and the project’s light palette. No separate route, persistent prologue state or new interaction needed. Keep it silent, respect existing audio settings and avoid an automatic music cue.
-- This is a brief history of how the franchise began and how the island legend opens. Later eras and the ending would give away discoveries. The canister rattle and the returning tide are newly written sensory details. The precise timing of the tide is our own.
-- Sources for review are [LEGO's retrospective on the toys and their stories](https://www.lego.com/en-us/themes/retired/lego-bionicle), [the original packaging concept](https://files.maskofdestiny.com/marketing/storyselling/TheBionicleStory.pdf#page=13), [the legend and the canisters in the game manual](https://files.maskofdestiny.com/gms/console/Manuals/BIONICLE%20PC.pdf#page=7) and [the 2001 comic on the elders and the search for the masks](https://files.maskofdestiny.com/story/comics/bionicle/2001/BIONICLE%20Comic_Issue%202.pdf#page=2).
-
 ## Opening pass · the beach to the first meeting
 
-**For Noah’s review.** Only the fishing boat slide is approved. The passages below are original game writing unless explicitly labeled as existing text. This pass uses the two current decks, the starter choice and the existing arrivals. The beach sequence follows the proposed black prologue within the first deck. The second explains just enough to make a choice. No new screens, inputs, items or art.
+**For Noah’s review.** The four prologue slides and the fishing boat opening are approved. The rest of this pass awaits review. The passages below are original game writing unless explicitly labeled as existing text. This pass uses the two current decks, the starter choice and the existing arrivals. The beach sequence follows the black prologue within the first deck. The second explains just enough to make a choice. No new screens, inputs, items or art.
 
 ### Welcome to Mata Nui
 
 **1 · The beach · EXISTING · approved.** First personal moment after the prologue. No required knowledge. Use the two approved paragraphs above without a quotation or illustration.
 
-**2 · The throw · EXISTING · Replace.** Advance from the beach. The player has seen the reef. Nobody is close enough to admire the throw. The original gives returning fans a date to place their childhood in. The jump to corporate history cuts short the first moment of solitude. The proposed black slides above now carry the history.
+**2 · The throw · EXISTING · Replace.** Advance from the beach. The player has seen the reef. Nobody is close enough to admire the throw. The original gives returning fans a date to place their childhood in. The jump to corporate history cuts short the first moment of solitude. The black slides above now carry the history.
 
 **Original body**
 
@@ -237,7 +228,7 @@ All four run within the opening tutorial deck, in order, starting when the playe
 >
 > Kanohi. You know the word for them.
 
-Keep the current button, **Learn about mask powers**. The shells and the root are original scenery. Following the shells happens in the text. The six masks lead into the existing choice and give no extra items. The proposed black slides above now carry the prophecy and the arrival by sea. Leave whoever arranged them unexplained.
+Keep the current button, **Learn about mask powers**. The shells and the root are original scenery. Following the shells happens in the text. The six masks lead into the existing choice and give no extra items. The black slides above now carry the prophecy and the arrival by sea. Leave whoever arranged them unexplained.
 
 ### More than armor
 
@@ -373,4 +364,4 @@ The [BIONICLE Encyclopedia, Chronicler and Chronicler's Staff](https://files.mas
 
 ## Next session
 
-Continue on `narrative/working-notes`. Review the opening pass in small sections. Start with the transition from the canisters to the beach, then the throw, shells, masks, tutorial quotations and ferry. Decide separately whether the title moves. Keep the existing title for returning Chroniclers. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
+Continue on `narrative/working-notes`. Review the opening pass in small sections. Resume with the stone throw after the approved beach opening, then the shells, masks, tutorial quotations and ferry. Decide separately whether the title moves. Keep the existing title for returning Chroniclers. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
