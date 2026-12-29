@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PackArea } from "../app/components/PackArea";
 
 const nothing = () => {};
-const buttons = (stored: number) =>
+const area = (stored: number) =>
   renderToStaticMarkup(
     createElement(PackArea, {
       areaRef: createRef<HTMLElement>(),
@@ -18,7 +18,8 @@ const buttons = (stored: number) =>
       canOpen: stored > 0,
       onOpen: nothing,
     }),
-  ).match(/<button[^>]*>/g);
+  );
+const buttons = (stored: number) => area(stored).match(/<button[^>]*>/g);
 
 describe("the pack on Home", () => {
   it("is the one button, which keyboards and screen readers can use too", () => {
@@ -30,5 +31,14 @@ describe("the pack on Home", () => {
 
   it("can't be pressed while there are none", () => {
     expect(buttons(0)?.[0]).toContain('disabled=""');
+  });
+
+  it("is a stack of the packs that are ready, with their number on it", () => {
+    const behind = (stored: number) => area(stored).match(/data-part="behind"/g)?.length ?? 0;
+    expect([0, 1, 2, 3, 5, 13].map(behind)).toEqual([0, 0, 1, 2, 4, 4]);
+    expect(area(13)).toMatch(/data-part="count"[^>]*>×(<!-- -->)?13</);
+    expect(area(1)).not.toContain('data-part="count"');
+    // The stack is a picture, so screen readers get it in words.
+    expect(area(3)).toContain("3 packs ready");
   });
 });

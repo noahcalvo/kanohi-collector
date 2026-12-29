@@ -1,10 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import type { RefObject } from "react";
 import { STORAGE_FULL_LINE, packHeadline } from "../../lib/packCopy";
 import { lessonText } from "../../lib/story/lessons";
+import { PACK_BOX } from "../lib/packLayout";
 import { Lesson } from "./Lesson";
+import { PackStack } from "./PackStack";
 import { TimeToReadyCountdown } from "./TimeToReadyCountdown";
 
 /** Home's focus: the pack, how many are ready, and when the next one comes. */
@@ -47,23 +48,16 @@ export function PackArea({
         aria-label="Open pack"
         disabled={!canOpen}
         onClick={onOpen}
-        className="w-72 max-w-full select-none transition duration-500 ease-out focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-sky-300 enabled:hover:scale-[1.03] enabled:active:scale-[0.99] disabled:opacity-60 motion-reduce:transform-none motion-reduce:transition-none"
+        className={`group ${PACK_BOX} select-none transition duration-500 ease-out focus:outline-none enabled:hover:scale-[1.03] enabled:active:scale-[0.99] disabled:opacity-60 motion-reduce:transform-none motion-reduce:transition-none`}
       >
-        <Image
-          src="/pack/pack.png"
-          alt=""
-          width={256}
-          height={192}
-          className="h-auto w-full drop-shadow-art [image-rendering:pixelated]"
-          draggable={false}
-          priority
-        />
+        <PackStack stored={stored} />
       </button>
 
-      <h2 id="pack-headline" className="mt-4 text-xl font-semibold tracking-tight text-slate-900">
+      {/* The stack shows it to everyone else. */}
+      <h2 id="pack-headline" className="sr-only">
         {packHeadline(stored)}
       </h2>
-      <div className="mt-3 min-h-5 text-pretty">
+      <div className="mt-6 min-h-5 text-pretty">
         {earningPaused ? (
           <p className="text-sm text-slate-600">{STORAGE_FULL_LINE}</p>
         ) : (

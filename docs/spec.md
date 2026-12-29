@@ -19,7 +19,7 @@
 ### 2. Main screen
 
 - Top: timers / pack progress (1 free pack every 6 hours baseline).
-- Large center: the pack. Pressing it opens it, and it's faded while none are ready. It has no button beside it, only its name, "Open pack", for screen readers.
+- Large center: the pack. Pressing it opens it, and it's faded while none are ready. It has no button beside it, only its name, "Open pack", for screen readers. With more than one ready it's a stack, with the number on the front pack. At most four show behind the first; after that only the number goes up.
 - Below it: the crab, when it has a gift pack for you.
 - Middle: your company. You, then six villages with their Toa and Turaga. Anyone you haven't met is a shape in the mist.
 - Bottom nav: Home, Collection, Chronicle, Settings.
