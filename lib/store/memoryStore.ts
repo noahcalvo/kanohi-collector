@@ -166,6 +166,13 @@ export function createMemoryStore(opts?: {
       });
     },
 
+    async markGiftOpened(uid, key, at) {
+      const entry = (stories.get(uid) ?? []).find((e) => e.key === key);
+      if (!entry || entry.gift_opened_at) return false;
+      entry.gift_opened_at = at;
+      return true;
+    },
+
     async atomically(work) {
       return work(store);
     },

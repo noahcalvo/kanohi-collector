@@ -187,16 +187,16 @@ gifts: { waiting: Gift[]; opened: number };
 
 `openGiftPayload` claims `clientRequestId: "gift:" + key` with pack id `gift_pack_v1` or `gift_better_pack_v1`, and replays the saved pack if it's taken. The daily route only takes UUIDs, so the two can't collide. Order inside the transaction: user, claim, `syncStory`, player's lock, `markGiftOpened`, draw, `syncStory` with what was drawn, pulls. That's the order daily packs use, so the two can't deadlock.
 
-- [ ] Write the tests in `gift.test.ts`, on the memory store:
+- [x] Write the tests in `gift.test.ts`, on the memory store:
   - `level:7:5` opens with no stored pack, and leaves the timer, the stored packs and a pity count of 20 as they were. Over 50 seeds, some of those packs hold no Rare, so pity wasn't used.
   - Over 200 seeds, `level:1:2` always gives a second mask that isn't Common.
   - A company with protodermis power gets more than 100 for a duplicate.
   - A second open, `joined:tahu`, a gift not reached and an unknown key all fail with status 400 and `NO_GIFT`, and change no mask.
   - A gift that lifts Huna to level 6 adds `level:7:6` to the waiting gifts, and one that brings someone new adds their scene.
   - `mePayload` gives an existing player every gift they've earned, `opened` goes up by one per gift, and the payload has no `golden:` key.
-- [ ] In `packRequest.test.ts`: a 400 with `NO_GIFT` isn't a lost pack, as with `PACK_NOT_READY`.
-- [ ] Move `untilWaiting` and `together` from `firstVisit.db.test.ts` to `tests/overlap.ts`. Write `gift.db.test.ts`, for a guest and for a signed-in player: the same gift twice at once, and again later, gives the same masks, one `PackOpen` and two masks more; two different gifts within one second both open; a gift and a daily pack at once both finish, with one stored pack less. These run in the `Test` job; without Postgres they're skipped here.
-- [ ] Run `npx vitest run tests/gift.test.ts tests/packRequest.test.ts`; expect failures. Implement, with the route modeled on `app/api/story/seen/route.ts` and `z.object({ key: z.string().max(64) })`; expect a pass.
+- [x] In `packRequest.test.ts`: a 400 with `NO_GIFT` isn't a lost pack, as with `PACK_NOT_READY`.
+- [x] Move `untilWaiting` and `together` from `firstVisit.db.test.ts` to `tests/overlap.ts`. Write `gift.db.test.ts`, for a guest and for a signed-in player: the same gift twice at once, and again later, gives the same masks, one `PackOpen` and two masks more; two different gifts within one second both open; a gift and a daily pack at once both finish, with one stored pack less. These run in the `Test` job; without Postgres they're skipped here.
+- [x] Run `npx vitest run tests/gift.test.ts tests/packRequest.test.ts`; expect failures. Implement, with the route modeled on `app/api/story/seen/route.ts` and `z.object({ key: z.string().max(64) })`; expect a pass.
 
 ### Task 6: The crab on Home
 

@@ -1,4 +1,4 @@
-import { PACK_NOT_READY } from "../../lib/clientConstants";
+import { NO_GIFT, PACK_NOT_READY } from "../../lib/clientConstants";
 import { ApiError, wasRejected } from "./fetchJson";
 
 /**
@@ -22,11 +22,12 @@ export function afterFailedOpen(
   if (err instanceof ApiError && err.status === 400) {
     // The server looks for an opened pack before it says none is ready. Any other 400
     // says nothing about an earlier attempt.
-    return { id, lost: !isNotReady(err) && Boolean(kept?.lost) };
+    return { id, lost: !hasNoPack(err) && Boolean(kept?.lost) };
   }
   return { id, lost: true };
 }
 
-function isNotReady(err: ApiError): boolean {
-  return (err.body as { code?: unknown } | null)?.code === PACK_NOT_READY;
+function hasNoPack(err: ApiError): boolean {
+  const code = (err.body as { code?: unknown } | null)?.code;
+  return code === PACK_NOT_READY || code === NO_GIFT;
 }

@@ -1,25 +1,19 @@
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PACK_UNITS_PER_PACK } from "../lib/constants";
-
-// Needs real transactions, so it only runs with a local throwaway Postgres.
-// See "Testing" in README.md.
-const url = process.env.TEST_DATABASE_URL;
-if (url && !["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)) {
-  throw new Error("TEST_DATABASE_URL must point at this computer");
-}
+import { TEST_DATABASE_URL, together } from "./overlap";
 
 const PACK_ID = "free_daily_v1";
 
-describe.skipIf(!url)("requests that overlap on the company", () => {
+describe.skipIf(!TEST_DATABASE_URL)("requests that overlap on the company", () => {
   let prisma: PrismaClient;
   let mePayload: (typeof import("../lib/engine"))["mePayload"];
   let wearMask: (typeof import("../lib/company/wear"))["wearMask"];
   let openPackPayload: (typeof import("../lib/packs/service"))["openPackPayload"];
 
   beforeAll(async () => {
-    process.env.DATABASE_URL = url;
+    process.env.DATABASE_URL = TEST_DATABASE_URL;
     ({ prisma } = await import("../lib/db/prisma"));
     ({ mePayload } = await import("../lib/engine"));
     ({ wearMask } = await import("../lib/company/wear"));
@@ -46,41 +40,6 @@ describe.skipIf(!url)("requests that overlap on the company", () => {
       },
     });
     return id;
-  }
-
-  async function untilWaiting(count: number) {
-    await vi.waitFor(
-      async () => {
-        const [{ waiting }] = await prisma.$queryRaw<[{ waiting: number }]>`
-          SELECT count(*)::int AS waiting FROM pg_stat_activity
-          WHERE datname = current_database() AND wait_event_type = 'Lock'
-        `;
-        expect(waiting).toBe(count);
-      },
-      { timeout: 3_000, interval: 10 },
-    );
-  }
-
-  /** Sends both while the player's lock is taken, so they get it one after the other. */
-  async function together<A, B>(
-    userId: string,
-    first: () => Promise<A>,
-    second: () => Promise<B>,
-  ): Promise<[A, B]> {
-    let answers!: Promise<[A, B]>;
-    await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`
-        SELECT 1 FROM "UserPackProgress" WHERE "userId" = ${userId} FOR UPDATE
-      `;
-      const a = first();
-      // Failures are reported by the caller, after the lock is gone.
-      a.catch(() => {});
-      await untilWaiting(1);
-      answers = Promise.all([a, second()]);
-      answers.catch(() => {});
-      await untilWaiting(2);
-    });
-    return answers;
   }
 
   async function saved(userId: string) {
@@ -114,6 +73,7 @@ describe.skipIf(!url)("requests that overlap on the company", () => {
     it("set up one company when two first visits meet", async () => {
       const userId = await oldPlayer(isGuest);
       const [a, b] = await together(
+        prisma,
         userId,
         () => mePayload(isGuest, userId),
         () => mePayload(isGuest, userId),
@@ -131,6 +91,7 @@ describe.skipIf(!url)("requests that overlap on the company", () => {
     it("set up one company when a first visit meets a pack open", async () => {
       const userId = await oldPlayer(isGuest);
       const [, opened] = await together(
+        prisma,
         userId,
         () => mePayload(isGuest, userId),
         () => openPack(userId),
@@ -146,6 +107,7 @@ describe.skipIf(!url)("requests that overlap on the company", () => {
       const userId = await oldPlayer(isGuest);
       await mePayload(isGuest, userId);
       const [, opened] = await together(
+        prisma,
         userId,
         () => wearMask(isGuest, userId, { character: "tahu", maskId: "3", confirmPackLoss: true }),
         () => openPack(userId),
@@ -160,6 +122,7 @@ describe.skipIf(!url)("requests that overlap on the company", () => {
       const userId = await oldPlayer(isGuest);
       await mePayload(isGuest, userId);
       await together(
+        prisma,
         userId,
         () => wearMask(isGuest, userId, { character: "you", maskId: "3", color: "red" }),
         () => wearMask(isGuest, userId, { character: "tahu", maskId: "3", confirmPackLoss: true }),

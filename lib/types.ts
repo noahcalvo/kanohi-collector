@@ -207,6 +207,10 @@ export interface MePayload {
   user: PublicUser;
   company: CompanyMember[];
   scenes: Scene[];
+  // Newest first.
+  chronicle: WrittenEntry[];
+  // The packs the crab has for them, next one first, and how many it already gave.
+  gifts: { waiting: Gift[]; opened: number };
   // Always empty. Pages opened before the company arrived still read it.
   equipped: never[];
   total_buffs: BuffTotals;

@@ -73,6 +73,15 @@ describe("company and story storage", () => {
     ]);
   });
 
+  it("opens a gift once", async () => {
+    await store.addStoryEntries(ANN, ["level:7:5"], first);
+    expect(await store.markGiftOpened(BEN, "level:7:5", first)).toBe(false);
+    expect(await store.markGiftOpened(ANN, "level:7:6", first)).toBe(false);
+    expect(await store.markGiftOpened(ANN, "level:7:5", first)).toBe(true);
+    expect(await store.markGiftOpened(ANN, "level:7:5", later)).toBe(false);
+    expect((await store.getStoryEntries(ANN))[0].gift_opened_at).toEqual(first);
+  });
+
   it("hands out copies, so a change isn't saved by accident", async () => {
     await store.saveCompanyMember(ANN, { character: "tahu", worn: { mask_id: "1", color: "red" } });
     (await store.getCompany(ANN))[0].worn!.color = "blue";

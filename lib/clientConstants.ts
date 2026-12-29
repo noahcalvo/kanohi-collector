@@ -13,7 +13,7 @@ import {
 } from "./constants";
 import type { BuffType, Rarity } from "./types";
 
-export { PACK_NOT_READY, PACK_UNITS_PER_PACK } from "./constants";
+export { NO_GIFT, PACK_NOT_READY, PACK_UNITS_PER_PACK } from "./constants";
 
 // Pack cooldown constants (client-safe subset)
 export const TOTAL_PACK_COOLDOWN_SECONDS = PACK_UNIT_SECONDS * PACK_UNITS_PER_PACK;

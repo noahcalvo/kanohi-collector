@@ -34,14 +34,14 @@ const toa = CAST.filter((c) => c.kind === "toa");
 const collectable = maskDefs.filter((def) => def.base_rarity !== "MYTHIC");
 const mask = (masks: StoryMask[], id: string) =>
   masks.find((m) => m.mask_id === id && m.owned_count > 0);
-const giftFor = (rarity: Rarity): GiftKind => (rarity === "COMMON" ? "pack" : "better");
+const giftWorth = (rarity: Rarity): GiftKind => (rarity === "COMMON" ? "pack" : "better");
 
 const allOf = (key: string, rarity: Rarity): Entry => {
   const ids = maskDefs.filter((def) => def.base_rarity === rarity).map((def) => def.mask_id);
   return {
     key,
     chapter: "discoveries",
-    gift: giftFor(rarity),
+    gift: giftWorth(rarity),
     progress: (masks) => ({
       have: ids.filter((id) => mask(masks, id) !== undefined).length,
       need: ids.length,
@@ -92,7 +92,7 @@ export const ENTRIES: readonly Entry[] = [
     ({ mask_id, base_rarity }): Entry => ({
       key: `colors:${mask_id}`,
       chapter: "colors",
-      gift: giftFor(base_rarity),
+      gift: giftWorth(base_rarity),
       progress: (masks) => {
         const own = mask(masks, mask_id);
         return { have: own ? friends.filter(({ id }) => favor(id, [own]) > 0).length : 0, need: 6 };
@@ -106,7 +106,7 @@ export const ENTRIES: readonly Entry[] = [
         (need): Entry => ({
           key: `level:${mask_id}:${need}`,
           chapter: "mastery",
-          gift: giftFor(base_rarity),
+          gift: giftWorth(base_rarity),
           progress: (masks) => ({ have: levelReached(mask(masks, mask_id), base_rarity), need }),
         }),
       ),
@@ -119,6 +119,11 @@ export const ALL_ENTRIES: string[] = ENTRIES.map(({ key }) => key);
 
 export function reachedEntries(masks: StoryMask[]): string[] {
   return ENTRIES.filter(({ progress }) => isReached(progress(masks))).map(({ key }) => key);
+}
+
+/** What the crab brings for a moment. Null if it brings nothing, or there's no such moment. */
+export function giftOf(key: string): GiftKind | null {
+  return ENTRIES.find((entry) => entry.key === key)?.gift ?? null;
 }
 
 export function isReached({ have, need }: Progress): boolean {

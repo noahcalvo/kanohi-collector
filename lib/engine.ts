@@ -2,7 +2,9 @@ import { randomUUID } from "crypto";
 import { companyPowers, noBuffs } from "./buffs";
 import {
   DAILY_PACK_ID,
+  GIFT_PACK_IDS,
   GLOBAL_SEED_SALT,
+  NO_GIFT,
   PACK_NOT_READY,
   PACK_UNITS_PER_PACK,
   PACK_UNIT_SECONDS,
@@ -15,6 +17,8 @@ import { packCap, settleTimer } from "./packTimer";
 import { masks as maskDefs, packs as packDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
 import { prismaStore } from "./store/prismaStore";
+import { waitingGifts, writtenEntries } from "./story/chronicle";
+import { giftOf } from "./story/entries";
 import { pendingScenes } from "./story/scenes";
 import { syncStory } from "./story/sync";
 import type {
@@ -186,6 +190,53 @@ export async function openPackForUser(
   return { masks: results, pity_counter: nextPity };
 }
 
+/**
+ * Opens the pack the crab brought for a moment of the story. It isn't one of the
+ * player's stored packs, so the timer and the count toward a Rare stay as they are.
+ */
+export async function openGiftForUser(
+  user: User,
+  key: string,
+  opts?: { seed?: string },
+  store: GameStore = prismaStore,
+): Promise<OpenResult> {
+  const kind = giftOf(key);
+  if (!kind) throw noGift();
+
+  await syncStory(user.id, store);
+  const progress = await store.lockUserPackProgress(user.id, DAILY_PACK_ID);
+  if (!(await store.markGiftOpened(user.id, key, new Date()))) throw noGift();
+
+  const userMasks = await store.getUserMasks(user.id);
+  const results = await drawMasks(store, {
+    userId: user.id,
+    masks: userMasks,
+    powers: companyPowers(await store.getCompany(user.id), userMasks),
+    // The certain one comes last, so the pack ends on it.
+    odds: ["normal", kind === "better" ? "rare-or-better" : "normal"],
+    seed: opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}-${key}`,
+    source: "gift",
+  });
+  await syncStory(user.id, store, results.map(asWorn));
+
+  await store.appendEvent({
+    event_id: randomUUID(),
+    user_id: user.id,
+    type: "pack_open",
+    payload: { pack_id: GIFT_PACK_IDS[kind], gift: key, results },
+    timestamp: new Date(),
+  });
+
+  return { masks: results, pity_counter: progress?.pity_counter ?? 0 };
+}
+
+function noGift(): Error {
+  return Object.assign(new Error("No gift to open"), {
+    statusCode: 400,
+    extra: { code: NO_GIFT },
+  });
+}
+
 export async function packStatus(
   guest: boolean,
   userId: string,
@@ -307,6 +358,11 @@ export async function mePayload(
     user: { created_at: user.created_at },
     company,
     scenes: pendingScenes(entries),
+    chronicle: writtenEntries(entries),
+    gifts: {
+      waiting: waitingGifts(entries),
+      opened: entries.filter((entry) => entry.gift_opened_at !== null).length,
+    },
     // A page opened before the company arrived still reads this.
     equipped: [],
     total_buffs: buffs,

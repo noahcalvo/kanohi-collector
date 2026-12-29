@@ -262,6 +262,14 @@ export function createPrismaStore(
     });
   },
 
+  async markGiftOpened(userId: string, key: string, at: Date): Promise<boolean> {
+    const { count } = await client.storyEntry.updateMany({
+      where: { userId, key, giftOpenedAt: null },
+      data: { giftOpenedAt: at },
+    });
+    return count === 1;
+  },
+
   async atomically<T>(work: (store: GameStore) => Promise<T>): Promise<T> {
     // A client that's already inside a transaction has no $transaction.
     const { $transaction } = client as Partial<PrismaLike>;
