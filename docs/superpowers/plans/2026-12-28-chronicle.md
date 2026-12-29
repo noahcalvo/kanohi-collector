@@ -261,8 +261,8 @@ useSeen(ref: RefObject<Element>): boolean                      // true from the 
 
 **Files:** Modify `docs/spec.md`, `docs/UI.md`, `docs/CACHE_STRATEGY.md`, `README.md`.
 
-- [ ] `docs/spec.md`: a section on the Chronicle and gift packs, `gift_opened_at`, `POST /api/packs/gift`, the new parts of `/api/me`, and the bottom bar as it is now. `docs/UI.md`: the crab, the mask movements, the region signs, and where the Chronicle's words live. `docs/CACHE_STRATEGY.md`: names the Chronicle with Home and Collection. README: the route, and `gift.db.test.ts` with the other two.
-- [ ] Run `npx vitest run`, `npx tsc --noEmit`, `npx eslint --no-eslintrc -c .eslintrc.json app lib tests --ext .ts,.tsx` and `yarn build`; expect all clean.
-- [ ] Read the diff once for anything that mentions gold, the light or an unmet friend.
+- [x] `docs/spec.md`: a section on the Chronicle and gift packs, `gift_opened_at`, `POST /api/packs/gift`, the new parts of `/api/me`, and the bottom bar as it is now. `docs/UI.md`: the crab, the mask movements, the region signs, and where the Chronicle's words live. `docs/CACHE_STRATEGY.md`: names the Chronicle with Home and Collection. README: the route, and `gift.db.test.ts` with the other two.
+- [x] Run `npx vitest run`, `npx tsc --noEmit`, `npx eslint --no-eslintrc -c .eslintrc.json app lib tests --ext .ts,.tsx` and `yarn build`; expect all clean.
+- [x] Read the diff once for anything that mentions gold, the light or an unmet friend.
 
 **Release:** Noah approves `story-chronicle.md` and the final crab first. Nothing to run in Neon. Previews use the live database, so a gift opened in a preview is opened for real.
