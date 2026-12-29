@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { playersZone } from "../app/hooks/useTimeZone";
 import { chronicleDays, nextGoals, waitingGifts, writtenEntries } from "../lib/story/chronicle";
 import { ALL_ENTRIES } from "../lib/story/entries";
 import type { CharacterId, StoryEntry, UserMask } from "../lib/types";
@@ -158,6 +159,25 @@ describe("days", () => {
     const written = [{ key: "level:7:5", reached_at: night }];
     expect(chronicleDays(written, "America/New_York")[0].day).toBe("December 27, 2026");
     expect(chronicleDays(written, "UTC")[0].day).toBe("December 28, 2026");
+  });
+
+  it("are in UTC for a browser that doesn't know its time zone", () => {
+    const written = [{ key: "level:7:5", reached_at: night }];
+    const { resolvedOptions } = Intl.DateTimeFormat.prototype;
+    const spy = vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions");
+    const zone = (timeZone: string) =>
+      spy.mockImplementation(function (this: Intl.DateTimeFormat) {
+        return { ...resolvedOptions.call(this), timeZone };
+      });
+    try {
+      // What Chrome answers then, but it refuses to format with it.
+      zone("Etc/Unknown");
+      expect(chronicleDays(written, playersZone())[0].day).toBe("December 28, 2026");
+      zone("America/New_York");
+      expect(playersZone()).toBe("America/New_York");
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("hold everything from that day, and the undated come last", () => {
