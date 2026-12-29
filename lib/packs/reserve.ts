@@ -35,3 +35,33 @@ export async function replayPackOpen(
   });
   return buildOpenResultReplay(pulls, pityCounterAfter ?? 0);
 }
+
+/** Saves what a claimed pack gave, so that it can be replayed. */
+export async function savePulls(
+  tx: Prisma.TransactionClient,
+  packOpenId: string,
+  { masks, pity_counter }: OpenResult,
+): Promise<void> {
+  await tx.packOpenPull.createMany({
+    data: masks.map((m, idx) => ({
+      packOpenId,
+      idx,
+      maskId: m.mask_id,
+      rarity: m.rarity,
+      color: m.color,
+      isNew: m.is_new,
+      wasColorNew: m.was_color_new,
+      essenceAwarded: m.essence_awarded,
+      essenceRemaining: m.essence_remaining,
+      finalEssenceRemaining: m.final_essence_remaining,
+      levelBefore: m.level_before,
+      levelAfter: m.level_after,
+      finalLevelAfter: m.final_level_after,
+      unlockedColors: m.unlocked_colors,
+    })),
+  });
+  await tx.packOpen.update({
+    where: { id: packOpenId },
+    data: { pityCounterAfter: pity_counter },
+  });
+}

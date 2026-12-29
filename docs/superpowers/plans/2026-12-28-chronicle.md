@@ -96,8 +96,8 @@ drawMasks(store: GameStore, draw: { userId: string; masks: UserMask[]; powers: B
 savePulls(tx: Prisma.TransactionClient, packOpenId: string, result: OpenResult): Promise<void> // and pityCounterAfter
 ```
 
-- [ ] Write the test against today's code: an inline snapshot of `mask_id`, `color`, `rarity` and `level_after` for `openPack` with seeds `s0` to `s19` (half with a pity count of 20, half with a company that has discovery and color powers) and `openTutorialCommonsOnlyPack` with `s0` to `s9`. Run `npx vitest run tests/draw.test.ts`; expect a pass, as it records what the old code draws.
-- [ ] Move the loop into `drawMasks`. The daily pack asks for `["rare-or-better", "normal"]` at the pity threshold and `["normal", "normal"]` otherwise, the tutorial for `["common", "common"]`. `"common"` uses no random number, as today. Use `savePulls` in both services. Run the whole suite; expect the snapshot unchanged.
+- [x] Write the test against today's code: an inline snapshot of `mask_id`, `color`, `rarity` and `level_after` for `openPack` with seeds `s0` to `s19` (half with a pity count of 20, half with a company that has discovery and color powers) and `openTutorialCommonsOnlyPack` with `s0` to `s9`. Run `npx vitest run tests/draw.test.ts`; expect a pass, as it records what the old code draws.
+- [x] Move the loop into `drawMasks`. The daily pack asks for `["rare-or-better", "normal"]` at the pity threshold and `["normal", "normal"]` otherwise, the tutorial for `["common", "common"]`. `"common"` uses no random number, as today. Use `savePulls` in both services. Run the whole suite; expect the snapshot unchanged.
 
 ### Task 3: What each entry knows
 

@@ -2,17 +2,13 @@ import { randomUUID } from "crypto";
 import { companyPowers, noBuffs } from "./buffs";
 import {
   DAILY_PACK_ID,
-  DISCOVERY_ATTEMPTS_LIMIT,
-  DISCOVERY_REROLL_CAP,
-  DUPLICATE_ESSENCE,
   GLOBAL_SEED_SALT,
-  LEVEL_BASE,
   PACK_NOT_READY,
   PACK_UNITS_PER_PACK,
   PACK_UNIT_SECONDS,
   PITY_THRESHOLD,
-  RARITY_BASE_PROBS,
 } from "./constants";
+import { addColor, drawMasks, newUserMask } from "./draw";
 import { log } from "./logger";
 import { compareMaskIds } from "./maskOrder";
 import { packCap, settleTimer } from "./packTimer";
@@ -25,98 +21,15 @@ import type {
   BuffTotals,
   CollectionMask,
   DrawResultItem,
-  Mask,
   MePayload,
   OpenResult,
-  Rarity,
   User,
-  UserMask,
   Worn,
 } from "./types";
 
 const db = {
   masks: maskDefs,
   packs: packDefs,
-};
-
-function seededRandom(seed: string): () => number {
-  let h = 2166136261 >>> 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return () => {
-    h += h << 13;
-    h ^= h >>> 7;
-    h += h << 3;
-    h ^= h >>> 17;
-    h += h << 5;
-    return (h >>> 0) / 4294967296;
-  };
-}
-
-function weightedSample<T>(
-  items: T[],
-  weights: number[],
-  rand: () => number,
-): T {
-  const total = weights.reduce((a, b) => a + b, 0);
-  const r = rand() * total;
-  let acc = 0;
-  for (let i = 0; i < items.length; i += 1) {
-    acc += weights[i];
-    if (r <= acc) return items[i];
-  }
-  return items[items.length - 1];
-}
-
-function sampleRarityWithPackLuck(bonus: number, rand: () => number): Rarity {
-  const scale = 1 + bonus;
-  const rare = RARITY_BASE_PROBS.RARE * scale;
-  const mythic = RARITY_BASE_PROBS.MYTHIC * scale;
-  const common = Math.max(1 - (rare + mythic), 1e-6);
-  const weights = [mythic, rare, common];
-  return weightedSample(["MYTHIC", "RARE", "COMMON"], weights, rand);
-}
-
-function sampleRarityForceRarePlus(bonus: number, rand: () => number): Rarity {
-  const rare = RARITY_BASE_PROBS.RARE * (1 + bonus);
-  const mythic = RARITY_BASE_PROBS.MYTHIC * (1 + bonus);
-  const weights = [mythic, rare];
-  return weightedSample(["MYTHIC", "RARE"], weights, rand);
-}
-
-const COLOR_PALETTES_BY_SET_AND_RARITY: Record<
-  string,
-  Record<Rarity, string[]>
-> = {
-  "1": {
-    COMMON: [
-      "standard",
-      "orange",
-      "perriwinkle",
-      "lime",
-      "tan",
-      "light gray",
-      "dark gray",
-    ],
-    RARE: ["standard", "red", "blue", "green", "brown", "white", "black"],
-    MYTHIC: [],
-  },
-};
-
-const DEFAULT_COLORS_BY_RARITY: Record<Rarity, string[]> = {
-  COMMON: [
-    "standard",
-    "orange",
-    "perriwinkle",
-    "lime",
-    "tan",
-    "light gray",
-    "dark gray",
-  ],
-  RARE: ["standard", "red", "blue", "green", "brown", "white", "black"],
-  MYTHIC: [],
 };
 
 export async function openTutorialCommonsOnlyPack(
@@ -133,110 +46,17 @@ export async function openTutorialCommonsOnlyPack(
   const progress = await store.lockUserPackProgress(user.id, DAILY_PACK_ID);
   const pityCounter = progress?.pity_counter ?? 0;
 
-  const userMasks = await store.getUserMasks(user.id);
-  const userMaskByMaskId = new Map(
-    userMasks.map((m) => [m.mask_id, m] as const),
-  );
-  const ownedMaskIds = new Set(
-    userMasks.filter((m) => m.owned_count > 0).map((m) => m.mask_id),
-  );
-
-  const buffs = noBuffs();
   const seed =
     opts?.seed ??
     `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}-tutorial-commons-only`;
-  const rand = seededRandom(seed);
-
-  const results: DrawResultItem[] = [];
-  for (let i = 0; i < pulls; i += 1) {
-    const rarity: Rarity = "COMMON";
-
-    const exclude = new Set<string>();
-    let mask = sampleMaskByRarity(rarity, rand, exclude, ownedMaskIds);
-    mask = discoveryReroll(rarity, rand, buffs.discovery, mask, ownedMaskIds);
-
-    let userMask = ensureUserMaskLocal(user.id, mask.mask_id, userMaskByMaskId);
-    const color = sampleColor(mask, userMask.unlocked_colors, rand);
-    const isNew = userMask.owned_count === 0;
-    const rarityKey = mask.base_rarity;
-
-    let essenceAwarded = 0;
-    if (!isNew) {
-      const baseEssence = DUPLICATE_ESSENCE;
-      essenceAwarded = Math.round(baseEssence * (1 + buffs.protodermis));
-      userMask.essence += essenceAwarded;
-    }
-
-    const levelBefore = userMask.level;
-    userMask.owned_count += 1;
-
-    const wasColorNew =
-      color !== "standard" && !userMask.unlocked_colors.includes(color);
-    if (wasColorNew) {
-      userMask.unlocked_colors = addColor(userMask.unlocked_colors, color);
-    }
-
-    userMask.last_acquired_at = new Date();
-    userMask = applyLeveling(userMask, mask);
-
-    userMaskByMaskId.set(userMask.mask_id, userMask);
-    if (userMask.owned_count > 0) ownedMaskIds.add(userMask.mask_id);
-    await store.upsertUserMask(userMask);
-
-    await store.appendEvent({
-      event_id: randomUUID(),
-      user_id: user.id,
-      type: "mask_pull",
-      payload: {
-        mask_id: mask.mask_id,
-        rarity,
-        color,
-        is_new: isNew,
-        was_color_new: wasColorNew,
-        source: "tutorial_starter_pack",
-      },
-      timestamp: new Date(),
-    });
-
-    results.push({
-      mask_id: mask.mask_id,
-      name: mask.name,
-      rarity,
-      color,
-      is_new: isNew,
-      was_color_new: wasColorNew,
-      essence_awarded: essenceAwarded,
-      essence_remaining: userMask.essence,
-      final_essence_remaining: userMask.essence,
-      level_before: levelBefore,
-      level_after: userMask.level,
-      final_level_after: userMask.level,
-      unlocked_colors: userMask.unlocked_colors,
-      transparent: mask.transparent,
-      offsetY: mask.maskOffsetY,
-    });
-  }
-
-  const maskStates = new Map<
-    string,
-    { essence_remaining: number; level_after: number }
-  >();
-  for (const result of results) {
-    const currentUserMask = userMaskByMaskId.get(result.mask_id);
-    if (currentUserMask) {
-      maskStates.set(result.mask_id, {
-        essence_remaining: currentUserMask.essence,
-        level_after: currentUserMask.level,
-      });
-    }
-  }
-  for (const result of results) {
-    const finalState = maskStates.get(result.mask_id);
-    if (finalState) {
-      result.final_essence_remaining = finalState.essence_remaining;
-      result.final_level_after = finalState.level_after;
-    }
-  }
+  const results = await drawMasks(store, {
+    userId: user.id,
+    masks: await store.getUserMasks(user.id),
+    powers: noBuffs(),
+    odds: Array.from({ length: pulls }, () => "common"),
+    seed,
+    source: "tutorial_starter_pack",
+  });
 
   await store.appendEvent({
     event_id: randomUUID(),
@@ -263,11 +83,7 @@ export async function grantStarterMask(
 ): Promise<void> {
   await syncStory(userId, store);
   await store.lockUserPackProgress(userId, DAILY_PACK_ID);
-  const mask = ensureUserMaskLocal(
-    userId,
-    mask_id,
-    new Map((await store.getUserMasks(userId)).map((m) => [m.mask_id, m] as const)),
-  );
+  const mask = (await store.getUserMask(userId, mask_id)) ?? newUserMask(userId, mask_id);
   await store.upsertUserMask({
     ...mask,
     owned_count: mask.owned_count + 1,
@@ -280,178 +96,6 @@ export async function grantStarterMask(
 
 function asWorn({ mask_id, color }: DrawResultItem): Worn {
   return { mask_id, color };
-}
-
-// available colors depend on rarity and set id
-export function getAvailableColors(
-  rarity: Rarity,
-  setId: number,
-  originalColor?: string,
-): string[] {
-  // MYTHIC masks are single-color only: their original color.
-  if (rarity === "MYTHIC") {
-    return originalColor ? [originalColor] : [];
-  }
-
-  const setPalette = COLOR_PALETTES_BY_SET_AND_RARITY[setId]?.[rarity];
-
-  const palette = setPalette?.length ? setPalette : DEFAULT_COLORS_BY_RARITY[rarity];
-  // A mask can always unlock the color it was originally worn in.
-  if (originalColor && !palette.includes(originalColor)) {
-    return [...palette, originalColor];
-  }
-  return palette;
-}
-
-function sampleColor(
-  def: Mask,
-  unlockedColors: string[],
-  rand: () => number,
-  colorVariantBonus = 0,
-): string {
-  if (def.base_rarity === "MYTHIC") {
-    if (!def.original_color) {
-      throw new Error(
-        `Invariant: MYTHIC mask missing original_color (mask_id=${def.mask_id})`,
-      );
-    }
-    return def.original_color;
-  }
-
-  // Get available colors based on rarity
-  const allNonStandardColors = getAvailableColors(
-    def.base_rarity,
-    def.generation,
-    def.original_color,
-  ).filter((c) => c !== "standard");
-  const remainingColors = allNonStandardColors.filter(
-    (c) => !unlockedColors.includes(c),
-  );
-
-  if (remainingColors.length === 0) {
-    return "standard";
-  }
-
-  // Build weights for the unlock mechanic:
-  // - Original color gets 20%
-  // - Remaining colors split the other 20%
-  // - Standard gets 60%
-  // Color variant bonus increases chance to get non-standard colors
-  // Max bonus is 100% increase (i.e., double the chance)
-  const colorWeights: Record<string, number> = {};
-  const numRemaining = remainingColors.length;
-  const colorBuffMultiplier = 1 + colorVariantBonus;
-  const otherColorProb = 0.2 * colorBuffMultiplier / numRemaining;
-
-  colorWeights["standard"] = 0.6 - (0.4 * colorVariantBonus);
-  for (const color of remainingColors) {
-    colorWeights[color] = color === def.original_color ? 0.2 * colorBuffMultiplier : otherColorProb;
-  }
-
-  const colors = Object.keys(colorWeights);
-  const weights = colors.map((c) => colorWeights[c]);
-  return weightedSample(colors, weights, rand);
-}
-
-function sampleMaskByRarity(
-  rarity: Rarity,
-  rand: () => number,
-  exclude: Set<string>,
-  ownedMaskIds: ReadonlySet<string>,
-): Mask {
-  const candidates = db.masks.filter(
-    (m) => m.base_rarity === rarity && !exclude.has(m.mask_id),
-  );
-  if (candidates.length === 0) {
-    throw new Error("No masks available for rarity");
-  }
-  const weights = candidates.map((m) =>
-    ownedMaskIds.has(m.mask_id) ? 0.2 : 1,
-  );
-  return weightedSample(candidates, weights, rand);
-}
-
-function trySampleMaskByRarity(
-  rarity: Rarity,
-  rand: () => number,
-  exclude: Set<string>,
-  ownedMaskIds: ReadonlySet<string>,
-): Mask | null {
-  const candidates = db.masks.filter(
-    (m) => m.base_rarity === rarity && !exclude.has(m.mask_id),
-  );
-  if (candidates.length === 0) return null;
-  const weights = candidates.map((m) =>
-    ownedMaskIds.has(m.mask_id) ? 0.2 : 1,
-  );
-  return weightedSample(candidates, weights, rand);
-}
-
-function ensureUserMaskLocal(
-  userId: string,
-  maskId: string,
-  userMaskByMaskId: Map<string, UserMask>,
-): UserMask {
-  const existing = userMaskByMaskId.get(maskId);
-  if (existing) return existing;
-  const created: UserMask = {
-    id: randomUUID(),
-    user_id: userId,
-    mask_id: maskId,
-    owned_count: 0,
-    essence: 0,
-    level: 1,
-    equipped_slot: "NONE",
-    unlocked_colors: [],
-    equipped_color: "standard",
-    last_acquired_at: new Date(),
-  };
-  userMaskByMaskId.set(maskId, created);
-  return created;
-}
-function addColor(unlocked: string[], color: string): string[] {
-  return unlocked.includes(color) ? unlocked : [...unlocked, color];
-}
-
-function applyLeveling(mask: UserMask, def: Mask): UserMask {
-  const base = LEVEL_BASE;
-  const maxLevel = def.max_level;
-  while (mask.level < maxLevel) {
-    const cost = base * mask.level;
-    if (mask.essence < cost) break;
-    mask.essence -= cost;
-    mask.level += 1;
-  }
-  return mask;
-}
-
-function discoveryReroll(
-  rarity: Rarity,
-  rand: () => number,
-  discoveryBonus: number,
-  currentMask: Mask,
-  ownedMaskIds: ReadonlySet<string>,
-): Mask {
-  if (!discoveryBonus) return currentMask;
-  let selected = currentMask;
-  for (let i = 0; i < DISCOVERY_ATTEMPTS_LIMIT; i += 1) {
-    const chance = Math.min(discoveryBonus, DISCOVERY_REROLL_CAP);
-    if (rand() >= chance) break;
-    const exclude = new Set<string>([selected.mask_id]);
-    const candidate = trySampleMaskByRarity(
-      rarity,
-      rand,
-      exclude,
-      ownedMaskIds,
-    );
-    if (!candidate) break;
-    if (!ownedMaskIds.has(candidate.mask_id)) {
-      selected = candidate;
-      break;
-    }
-    selected = candidate;
-  }
-  return selected;
 }
 
 export async function openPack(
@@ -500,13 +144,6 @@ export async function openPackForUser(
   }
 
   const userMasks = await store.getUserMasks(user.id);
-  const userMaskByMaskId = new Map(
-    userMasks.map((m) => [m.mask_id, m] as const),
-  );
-  const ownedMaskIds = new Set(
-    userMasks.filter((m) => m.owned_count > 0).map((m) => m.mask_id),
-  );
-
   const buffs = companyPowers(await store.getCompany(user.id), userMasks);
   const refreshed = settleTimer(progress, buffs);
   if (refreshed.fractional_units < PACK_UNITS_PER_PACK) {
@@ -516,127 +153,18 @@ export async function openPackForUser(
     });
   }
 
-  const seed = opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}`;
-  const rand = seededRandom(seed);
+  const rareIsDue = refreshed.pity_counter >= PITY_THRESHOLD;
+  const results = await drawMasks(store, {
+    userId: user.id,
+    masks: userMasks,
+    powers: buffs,
+    odds: Array.from({ length: pack.masks_per_pack }, (_, i) =>
+      rareIsDue && i === 0 ? "rare-or-better" : "normal",
+    ),
+    seed: opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}`,
+  });
 
-  let pityFlag = refreshed.pity_counter >= PITY_THRESHOLD;
-  const results: DrawResultItem[] = [];
-  let sawRarePlus = false;
-
-  for (let i = 0; i < pack.masks_per_pack; i += 1) {
-    const rarity =
-      pityFlag && i === 0
-        ? sampleRarityForceRarePlus(buffs.rarity_odds, rand)
-        : sampleRarityWithPackLuck(buffs.rarity_odds, rand);
-    if (rarity !== "COMMON") sawRarePlus = true;
-
-    const exclude = new Set<string>();
-    let mask = sampleMaskByRarity(rarity, rand, exclude, ownedMaskIds);
-    mask = discoveryReroll(rarity, rand, buffs.discovery, mask, ownedMaskIds);
-
-    let userMask = ensureUserMaskLocal(user.id, mask.mask_id, userMaskByMaskId);
-    const color =
-      mask.base_rarity === "MYTHIC"
-        ? mask.original_color
-        : sampleColor(
-            mask,
-            userMask.unlocked_colors,
-            rand,
-            buffs.color_variants,
-          );
-    const isNew = userMask.owned_count === 0;
-    const rarityKey = mask.base_rarity;
-
-    let essenceAwarded = 0;
-    if (!isNew) {
-      const baseEssence = DUPLICATE_ESSENCE;
-      essenceAwarded = Math.round(baseEssence * (1 + buffs.protodermis));
-      userMask.essence += essenceAwarded;
-    }
-
-    const levelBefore = userMask.level;
-    userMask.owned_count += 1;
-
-    const wasColorNew =
-      color !== "standard" && !userMask.unlocked_colors.includes(color);
-    if (wasColorNew) {
-      userMask.unlocked_colors = addColor(userMask.unlocked_colors, color);
-    }
-
-    // Enforce single-color-only invariant for MYTHIC masks.
-    if (mask.base_rarity === "MYTHIC") {
-      if (!mask.original_color) {
-        throw new Error(
-          `Invariant: MYTHIC mask missing original_color (mask_id=${mask.mask_id})`,
-        );
-      }
-      userMask.unlocked_colors = [mask.original_color];
-      userMask.equipped_color = mask.original_color;
-    }
-
-    userMask.last_acquired_at = new Date();
-    userMask = applyLeveling(userMask, mask);
-
-    userMaskByMaskId.set(userMask.mask_id, userMask);
-    if (userMask.owned_count > 0) ownedMaskIds.add(userMask.mask_id);
-    await store.upsertUserMask(userMask);
-
-    await store.appendEvent({
-      event_id: randomUUID(),
-      user_id: user.id,
-      type: "mask_pull",
-      payload: {
-        mask_id: mask.mask_id,
-        rarity,
-        color,
-        is_new: isNew,
-        was_color_new: wasColorNew,
-      },
-      timestamp: new Date(),
-    });
-
-    results.push({
-      mask_id: mask.mask_id,
-      name: mask.name,
-      rarity,
-      color,
-      is_new: isNew,
-      was_color_new: wasColorNew,
-      essence_awarded: essenceAwarded,
-      essence_remaining: userMask.essence,
-      final_essence_remaining: userMask.essence,
-      level_before: levelBefore,
-      level_after: userMask.level,
-      final_level_after: userMask.level,
-      unlocked_colors: userMask.unlocked_colors,
-      transparent: mask.transparent,
-      offsetY: mask.maskOffsetY,
-    });
-
-    if (pityFlag) pityFlag = false;
-  }
-
-  const maskStates = new Map<
-    string,
-    { essence_remaining: number; level_after: number }
-  >();
-  for (const result of results) {
-    const currentUserMask = userMaskByMaskId.get(result.mask_id);
-    if (currentUserMask) {
-      maskStates.set(result.mask_id, {
-        essence_remaining: currentUserMask.essence,
-        level_after: currentUserMask.level,
-      });
-    }
-  }
-  for (const result of results) {
-    const finalState = maskStates.get(result.mask_id);
-    if (finalState) {
-      result.final_essence_remaining = finalState.essence_remaining;
-      result.final_level_after = finalState.level_after;
-    }
-  }
-
+  const sawRarePlus = results.some((m) => m.rarity !== "COMMON");
   const nextPity = sawRarePlus ? 0 : refreshed.pity_counter + 1;
   const updatedProgress = {
     ...refreshed,

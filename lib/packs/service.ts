@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { openPackForUser } from "@/lib/engine";
 import { log } from "@/lib/logger";
-import { replayPackOpen, reservePackOpen } from "@/lib/packs/reserve";
+import { replayPackOpen, reservePackOpen, savePulls } from "@/lib/packs/reserve";
 import { createPrismaStore } from "@/lib/store/prismaStore";
 import type { OpenResult } from "@/lib/types";
 
@@ -54,28 +54,7 @@ export async function openPackPayload(
   const openResult = await openPackForUser(user, args.packId, { seed }, store);
 
   // 4) Persist pulls for deterministic replay.
-  await tx.packOpenPull.createMany({
-    data: openResult.masks.map((m, idx) => ({
-      packOpenId,
-      idx,
-      maskId: m.mask_id,
-      rarity: m.rarity,
-      color: m.color,
-      isNew: m.is_new,
-      wasColorNew: m.was_color_new,
-      essenceAwarded: m.essence_awarded,
-      essenceRemaining: m.essence_remaining,
-      finalEssenceRemaining: m.final_essence_remaining,
-      levelBefore: m.level_before,
-      levelAfter: m.level_after,
-      finalLevelAfter: m.final_level_after,
-      unlockedColors: m.unlocked_colors,
-    })),
-  });
-  await tx.packOpen.update({
-    where: { id: packOpenId },
-    data: { pityCounterAfter: openResult.pity_counter },
-  });
+  await savePulls(tx, packOpenId, openResult);
 
   return openResult;
 }
