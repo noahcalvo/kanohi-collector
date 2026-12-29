@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { chroniclerLine } from "../../lib/story/chronicleText";
 import { ARRIVALS, GATHERING, joinedLine } from "../../lib/story/text";
 import type { CompanyMember, Scene } from "../../lib/types";
 import { useFocusTrap } from "../hooks/useFocusTrap";
@@ -69,7 +70,7 @@ function SceneDialog({
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
-  const [joinedId, textId] = [useId(), useId()];
+  const [joinedId, textId, newTitleId] = [useId(), useId(), useId()];
   // Moving until it ends by itself, or a press ends it.
   const [moving, setMoving] = useState(true);
   useFocusTrap(dialogRef, true);
@@ -92,6 +93,7 @@ function SceneDialog({
   const play = (motion: string) => (moving ? `${motion} ${CALM}` : "");
   const [first] = scene.characters;
   const alone = people.length === 1;
+  const newTitle = chroniclerLine(scene);
 
   return (
     <div
@@ -99,7 +101,7 @@ function SceneDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby={joinedId}
-      aria-describedby={textId}
+      aria-describedby={newTitle ? `${textId} ${newTitleId}` : textId}
       // Anywhere will do, and so will Enter on the button: both end up here.
       onClick={advance}
       className="fixed inset-0 z-dialog h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-b from-[#e7f2fa] via-[#d8e7f1] to-[#eef5f9] text-slate-900"
@@ -147,6 +149,16 @@ function SceneDialog({
         >
           {joinedLine(scene.characters)}
         </h2>
+        {newTitle && (
+          <p
+            id={newTitleId}
+            className={`relative mt-2 text-slate-700 ${play(
+              "animate-reveal-fade [animation-delay:4900ms]",
+            )}`}
+          >
+            {newTitle}
+          </p>
+        )}
         <div
           className={`relative mt-5 flex flex-col items-center gap-1 ${play(
             "animate-reveal-fade [animation-delay:5200ms]",

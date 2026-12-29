@@ -144,6 +144,15 @@ describe("one character up close", () => {
     expect(words(html)).toContain("Put your old mask back on");
   });
 
+  it("calls you the Chronicler once Nokama's arrival has been shown", () => {
+    const company = [you(), wears("nokama", "8", "perriwinkle")];
+    const masks = [own("8", ["perriwinkle"])];
+    expect(words(card("you", { company, masks }))).toContain("You Chronicler");
+    expect(words(card("you", { company, masks, unmet: ["nokama"] }))).not.toContain("Chronicler");
+    expect(words(card("you", {}))).not.toContain("Chronicler");
+    expect(words(card("nokama", { company, masks }))).not.toContain("Chronicler");
+  });
+
   it("says what your old mask is worth", () => {
     const text = words(card("you", {}));
     expect(text).toContain("Your old mask");

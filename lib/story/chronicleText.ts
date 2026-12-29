@@ -1,6 +1,6 @@
 import { character } from "../company/cast";
 import { favorLine, maskName } from "../labels";
-import type { CharacterId } from "../types";
+import type { CharacterId, Scene } from "../types";
 import type { Goal } from "./chronicle";
 import { ARRIVALS, FULL_POWER } from "./text";
 
@@ -148,6 +148,16 @@ export const PAGE = {
   before: "In the time before time",
   beforeNote: "You remember most of it.",
 };
+
+/** Your title, on your own card. */
+export const CHRONICLER = "Chronicler";
+
+/** What Nokama's arrival makes of you. */
+export function chroniclerLine({ kind, characters }: Scene): string | null {
+  return kind !== "full-power" && characters.includes("nokama")
+    ? "You're the Chronicler now."
+    : null;
+}
 
 /** The name of an entry, for one that's written and one that isn't yet. */
 export function entryTitle(key: string): string {

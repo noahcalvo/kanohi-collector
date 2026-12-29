@@ -141,6 +141,14 @@ describe("a scene", () => {
     expect(html.match(/data-part="head"/g)).toHaveLength(2);
   });
 
+  it("makes you the Chronicler with Nokama, alone or among others", () => {
+    const nokama: Scene = { kind: "arrival", keys: ["joined:nokama"], characters: ["nokama"] };
+    const everyone: Scene = { kind: "gathering", keys: [], characters: ["tahu", "nokama"] };
+    expect(words(queue(nokama))).toContain("Nokama has joined you. You're the Chronicler now.");
+    expect(words(queue(everyone))).toContain("2 friends have joined you. You're the Chronicler now.");
+    expect(words(queue(arrival))).not.toContain("Chronicler");
+  });
+
   it("is nothing when nobody waits", () => {
     expect(queue(null)).toBe("");
   });

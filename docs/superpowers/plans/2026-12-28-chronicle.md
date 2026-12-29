@@ -231,13 +231,13 @@ chroniclerLine(scene: Scene): string | null   // "You're the Chronicler now." if
 useTimeZone(): string // "UTC" on the server and in the first render, then the player's
 ```
 
-- [ ] Write the tests: the page shows the intro, up to three goals under "Not written yet", then the days newest first, then "In the time before time"; the intro changes once Nokama has joined; no entries shows the empty line; goals with a gift say so; with nothing left to reach, "Not written yet" is gone; Nokama's scene and the combined one with her say you're the Chronicler, Tahu's doesn't; your card says "Chronicler" only after her scene. Dates are in `<time>` elements.
-- [ ] Run `npx vitest run tests/chroniclePage.test.ts tests/storyText.test.ts tests/companyView.test.ts`; expect failures. Implement:
+- [x] Write the tests: the page shows the intro, up to three goals under "Not written yet", then the days newest first, then "In the time before time"; the intro changes once Nokama has joined; no entries shows the empty line; goals with a gift say so; with nothing left to reach, "Not written yet" is gone; Nokama's scene and the combined one with her say you're the Chronicler, Tahu's doesn't; your card says "Chronicler" only after her scene. Dates are in `<time>` elements.
+- [x] Run `npx vitest run tests/chroniclePage.test.ts tests/storyText.test.ts tests/companyView.test.ts`; expect failures. Implement:
   - The page follows "Adding a page that shows player data" in `docs/CACHE_STRATEGY.md`: its own `loading.tsx`, `requestedAfter`, `useMe`, and placeholders while `outdated`. Nobody signed in goes to `/splash`, as in the Collection.
   - `useTimeZone` uses `useSyncExternalStore`, so the first render matches the server's.
   - Art: a friend in what they wear now; a mask in the color the player picked for it; for discoveries the six masks, small.
   - The bar at the bottom gets "Chronicle" between Collection and Settings, with the `BookOpen` icon on phones.
-- [ ] Check in the browser at 320, 375 and 1280 px: day one, month two and an existing player with a long history; the tip over "Collection" still points at it; back and forward; a time zone behind UTC, with an entry after midnight UTC and no hydration error; keyboard and headings in order.
+- [x] Check in the browser at 320, 375 and 1280 px: day one, month two and an existing player with a long history; the tip over "Collection" still points at it; back and forward; a time zone behind UTC, with an entry after midnight UTC and no hydration error; keyboard and headings in order.
 
 ### Task 8: Pictures behind the words
 
