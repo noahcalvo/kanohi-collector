@@ -8,6 +8,7 @@ import {
 } from "../../../../lib/api/routeUtils";
 import { getUserId } from "../../../../lib/auth";
 import { prismaStore } from "../../../../lib/store/prismaStore";
+import { finishScenes } from "../../../../lib/story/seen";
 
 const schema = z.object({ keys: z.array(z.string()).max(100) });
 
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
       return jsonError("Unauthorized", 401, requestId);
     }
     const user = await prismaStore.getOrCreateUser(isGuest, userId);
-    await prismaStore.markStorySeen(user.id, keys, new Date());
+    await finishScenes(user.id, keys, prismaStore);
     span.ok({ status: 200, isGuest });
     return jsonOk({ ok: true }, requestId);
   } catch (err) {

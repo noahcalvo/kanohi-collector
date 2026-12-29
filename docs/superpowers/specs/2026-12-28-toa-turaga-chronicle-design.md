@@ -144,7 +144,7 @@ Having Vahi gives you full power from this step on. Its scene comes in step 3. U
 
 ## Step 2: the Chronicle
 
-A page of dated entries, newest first, reached from the main navigation, with progress toward the next ones. Nokama's arrival gives you the title of Chronicler.
+A page of dated entries, newest first, reached from the main navigation, with progress toward the next ones. Nokama's arrival gives you the title of Chronicler. *(Changed on 2026-12-29: she asks you for a drawing, and the title comes with it. See [the ferry](2026-12-28-toa-turaga-chronicle/story-chronicle.md#the-ferry).)*
 
 | Chapter | Entries | Count | Gift |
 |---|---|---|---|

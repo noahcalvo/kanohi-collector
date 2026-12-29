@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
-import { chroniclerLine } from "../../lib/story/chronicleText";
-import { ARRIVALS, GATHERING, joinedLine } from "../../lib/story/text";
+import { ARRIVALS, GATHERING, PATH, joinedLine } from "../../lib/story/text";
 import type { CompanyMember, Scene } from "../../lib/types";
 import { useArrivalSounds } from "../hooks/useArrivalSounds";
 import { useFocusTrap } from "../hooks/useFocusTrap";
@@ -17,6 +16,7 @@ export function SceneQueue({
   scene,
   more,
   company,
+  fromTheBeach = false,
   onDone,
   onSkip,
   focusAfterRef,
@@ -25,6 +25,8 @@ export function SceneQueue({
   /** Another one follows. */
   more: boolean;
   company: CompanyMember[];
+  /** The player has just left the beach, to meet their very first friend. */
+  fromTheBeach?: boolean;
   onDone: () => void;
   /** Ends every scene that waits. */
   onSkip: () => void;
@@ -49,6 +51,7 @@ export function SceneQueue({
       more={more}
       company={company}
       calm={calm}
+      fromTheBeach={fromTheBeach}
       onDone={onDone}
       onSkip={onSkip}
     />
@@ -65,6 +68,7 @@ function SceneDialog({
   more,
   company,
   calm,
+  fromTheBeach,
   onDone,
   onSkip,
 }: {
@@ -73,12 +77,13 @@ function SceneDialog({
   company: CompanyMember[];
   /** The player prefers reduced motion. */
   calm: boolean;
+  fromTheBeach: boolean;
   onDone: () => void;
   onSkip: () => void;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
-  const [joinedId, textId, newTitleId] = [useId(), useId(), useId()];
+  const [pathId, textId] = [useId(), useId()];
   // Moving until it ends by itself, or a press ends it.
   const [moving, setMoving] = useState(true);
   useArrivalSounds(moving, calm);
@@ -102,15 +107,15 @@ function SceneDialog({
   const play = (motion: string) => (moving ? `${motion} ${CALM}` : "");
   const [first] = scene.characters;
   const alone = people.length === 1;
-  const newTitle = chroniclerLine(scene);
 
   return (
     <div
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-labelledby={joinedId}
-      aria-describedby={newTitle ? `${textId} ${newTitleId}` : textId}
+      // They say who they are themselves, further down.
+      aria-label="Someone in the mist"
+      aria-describedby={fromTheBeach ? `${pathId} ${textId}` : textId}
       // Anywhere will do, and so will Enter on the button: both end up here.
       onClick={advance}
       className="fixed inset-0 z-dialog h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-b from-[#e7f2fa] via-[#d8e7f1] to-[#eef5f9] text-slate-900"
@@ -125,6 +130,17 @@ function SceneDialog({
             <div aria-hidden="true" className={`${MIST} -left-[60%] animate-mist-left`} />
             <div aria-hidden="true" className={`${MIST} -right-[60%] animate-mist-right`} />
           </>
+        )}
+
+        {fromTheBeach && (
+          <p
+            id={pathId}
+            className={`relative z-20 mb-6 max-w-[32ch] text-[17px] leading-relaxed text-slate-800 text-balance ${play(
+              "animate-reveal-fade",
+            )}`}
+          >
+            {PATH}
+          </p>
         )}
 
         <div
@@ -151,23 +167,17 @@ function SceneDialog({
           {alone && first !== "you" ? ARRIVALS[first] : GATHERING}
         </p>
         <h2
-          id={joinedId}
+          aria-hidden="true"
           className={`relative mt-5 font-voya-nui text-2xl leading-tight text-balance ${play(
             "animate-reveal-fade [animation-delay:4400ms]",
           )}`}
         >
           {joinedLine(scene.characters)}
         </h2>
-        {newTitle && (
-          <p
-            id={newTitleId}
-            className={`relative mt-2 text-slate-700 ${play(
-              "animate-reveal-fade [animation-delay:4900ms]",
-            )}`}
-          >
-            {newTitle}
-          </p>
-        )}
+        {/* The same words for a screen reader, once they show and not before. */}
+        <p role="status" className="sr-only">
+          {!moving && joinedLine(scene.characters)}
+        </p>
         <div
           className={`relative mt-5 flex flex-col items-center gap-1 ${play(
             "animate-reveal-fade [animation-delay:5200ms]",

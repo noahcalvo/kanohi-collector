@@ -24,7 +24,7 @@ export function OpenStarterPackSection(props: {
           ? "Tutorial pack already collected."
           : opened
             ? "Already opened."
-            : "Your first pack holds two common masks."}
+            : "There are two masks inside."}
       </p>
       {reviewMode || opened ? (
         <Button size="lg" className="w-full" onClick={props.onAdvance} busy={busy}>

@@ -1,0 +1,166 @@
+import { createElement, createRef, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { GenerationSection } from "../app/collection/components/GenerationSection";
+import { CharacterCard } from "../app/components/CharacterView";
+import { FullPowerCard } from "../app/components/FullPowerCard";
+import { LessonsContext } from "../app/components/Lesson";
+import { PackArea } from "../app/components/PackArea";
+import { PackRevealCard } from "../app/components/PackRevealCard";
+import { masks as defs } from "../lib/staticData";
+import { lessonText } from "../lib/story/lessons";
+import { FULL_POWER } from "../lib/story/text";
+import type {
+  CharacterId,
+  CollectionMask,
+  DrawResultItem,
+  LessonId,
+  Rarity,
+} from "../lib/types";
+
+const words = (html: string) =>
+  html.replace(/<[^>]+>/g, " ").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
+/** The words of a part of the page while this lesson is the one that shows. */
+const during = (showing: LessonId | null, element: ReactElement) =>
+  words(
+    renderToStaticMarkup(
+      createElement(
+        LessonsContext.Provider,
+        { value: { waiting: showing ? [showing] : [], showing, dispatch: () => {} } },
+        element,
+      ),
+    ),
+  );
+const nothing = () => {};
+
+const own = (mask_id: string, colors: string[]): CollectionMask => {
+  const def = defs.find((m) => m.mask_id === mask_id)!;
+  return {
+    ...def,
+    rarity: def.base_rarity,
+    level: 1,
+    essence: 0,
+    owned_count: 1,
+    unlocked_colors: colors,
+    equipped_color: colors[0] ?? "standard",
+  } as unknown as CollectionMask;
+};
+const company = [
+  { character: "you" as const, worn: null },
+  { character: "tahu" as const, worn: { mask_id: "1", color: "red" } },
+];
+const saving = {
+  chronicler: false,
+  onWear: async () => true,
+  wearing: null,
+  error: null,
+  onDismissError: nothing,
+};
+const card = (character: CharacterId, masks: CollectionMask[], showing: LessonId | null) =>
+  during(
+    showing,
+    createElement(CharacterCard, {
+      character,
+      view: { company, masks, unmet: [] },
+      onClose: nothing,
+      ...saving,
+    }),
+  );
+
+describe("where the lessons are", () => {
+  it("explains packs under the timer, with the room there is", () => {
+    const area = (teach: boolean) =>
+      during(
+        "packs",
+        createElement(PackArea, {
+          areaRef: createRef<HTMLElement>(),
+          stored: 1,
+          capacity: 4,
+          teach,
+          earningPaused: false,
+          secondsToNext: 100,
+          syncKey: null,
+          onCountdownReady: nothing,
+          canOpen: true,
+          onOpen: nothing,
+        }),
+      );
+    expect(area(true)).toMatch(new RegExp(`${lessonText.packs(4)} Dismiss$`));
+  });
+
+  it("explains powers right above the first mask you own", () => {
+    const text = during(
+      "powers",
+      createElement(GenerationSection, {
+        gen: 1,
+        first: true,
+        isExpanded: true,
+        onToggle: nothing,
+        genMasks: new Map<Rarity, CollectionMask[]>([["COMMON", [own("7", ["orange"])]]]),
+        totalMasksByGenRarity: new Map([[1, new Map<Rarity, number>([["RARE", 6], ["COMMON", 6]])]]),
+        rarityOrder: ["MYTHIC", "RARE", "COMMON"],
+        maskNameById: new Map(),
+        view: { company, masks: [own("7", ["orange"])], unmet: [] },
+        onWear: async () => true,
+        wearing: null,
+        onChangeColor: nothing,
+        changing: null,
+        pendingColor: null,
+      }),
+    );
+    expect(text).toContain(`Common 1 of 6 ${lessonText.powers} Dismiss Huna`);
+  });
+
+  it("explains choosing on someone's card, if there is something to choose", () => {
+    const two = [own("1", ["red"]), own("2", ["red"])];
+    expect(card("tahu", two, "wearer")).toContain(`${lessonText.wearerOnCard} Dismiss Tahu can wear`);
+    expect(card("tahu", two.slice(0, 1), "wearer")).not.toContain(lessonText.wearerOnCard);
+    expect(card("you", two, "wearer")).toContain(`${lessonText.wearerOnYours} Dismiss You can wear`);
+  });
+
+  it("explains what a pack brought on the card that has it", () => {
+    const item = {
+      ...own("7", ["orange"]),
+      rarity: "COMMON",
+      color: "orange",
+      is_new: true,
+      was_color_new: true,
+      essence_awarded: 0,
+      level_before: 1,
+      final_level_after: 1,
+      final_essence_remaining: 0,
+    } as unknown as DrawResultItem;
+    const reveal = (lesson: "colors" | "leveling" | undefined, showing: LessonId | null) =>
+      during(showing, createElement(PackRevealCard, { item, lesson }));
+    expect(reveal("colors", "colors")).toContain(lessonText.colors);
+    expect(reveal("leveling", "leveling")).toContain(lessonText.leveling);
+    expect(reveal(undefined, "colors")).not.toContain(lessonText.colors);
+  });
+
+  it("explains trust after what a friend has to say", () => {
+    const scene = { kind: "full-power" as const, keys: ["full:tahu"], characters: ["tahu" as const] };
+    const text = during("trust", createElement(FullPowerCard, { scene, company, onDismiss: nothing }));
+    expect(text).toContain(
+      `${FULL_POWER.tahu} Tahu now gives full power ${lessonText.trust("tahu")} Dismiss Continue`,
+    );
+  });
+});
+
+describe("what stays once the lessons are over", () => {
+  const found = "Find more masks in someone's color, and they'll trust you with their full power.";
+
+  it("is who wears what, next to how much someone trusts you", () => {
+    expect(card("tahu", [own("1", ["red"])], null)).toContain(
+      `Red Rares 1 of 3 Toa wear Rares in their color. ${found}`,
+    );
+    expect(card("vakama", [own("7", ["orange"])], null)).toContain(
+      "Turaga wear Commons in their color.",
+    );
+  });
+
+  it("goes when they give full power, and was never about you", () => {
+    const three = ["1", "2", "3"].map((id) => own(id, ["red"]));
+    expect(card("tahu", three, null)).not.toContain(found);
+    expect(card("you", three, null)).not.toContain(found);
+  });
+});

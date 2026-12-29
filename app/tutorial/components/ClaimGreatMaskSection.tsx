@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/app/components/Button";
 import { ColoredMask } from "@/app/components/ColoredMask";
 import { InlineNotice } from "@/app/components/InlineNotice";
 import { useFocusTrap } from "@/app/hooks/useFocusTrap";
 import { useMaskReady } from "@/app/hooks/useMaskReady";
 import { useReturnFocus } from "@/app/hooks/useReturnFocus";
-import { RARITY_STYLES } from "@/app/lib/rarityStyles";
-import { RARITY_LABELS } from "@/lib/labels";
 import {
   getStarterMaskRenderInfo,
   isStarterMaskId,
@@ -27,6 +25,32 @@ function StarterMaskArt({ info }: { info: StarterMaskRenderInfo }) {
         alt=""
         className="h-full w-full"
       />
+    </div>
+  );
+}
+
+/** What a mask can do, before anything is decided. */
+export function StarterMaskPreview({
+  info,
+  titleId,
+  textId,
+}: {
+  info: StarterMaskRenderInfo;
+  titleId: string;
+  textId: string;
+}) {
+  return (
+    <div className="flex items-center gap-4 pr-16 text-left">
+      <StarterMaskArt info={info} />
+      <div className="min-w-0">
+        <h3 id={titleId} className="text-xl font-semibold tracking-tight text-slate-900">
+          {info.name}
+        </h3>
+        <div id={textId} className="mt-1 text-sm leading-relaxed text-pretty">
+          <p className="text-slate-600">{info.power}</p>
+          <p className="mt-1 text-slate-900">{info.benefit}</p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -50,6 +74,7 @@ export function ClaimGreatMaskSection(props: {
   const [claimError, setClaimError] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const [titleId, textId] = [useId(), useId()];
 
   const selectedInfo = useMemo(() => {
     if (!selectedMaskId) return null;
@@ -102,15 +127,16 @@ export function ClaimGreatMaskSection(props: {
       tabIndex={-1}
       className="select-none rounded-3xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
     >
-      <header className="space-y-1">
-        <div className="text-xs text-slate-500">
-          Choose your starter mask
-        </div>
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-          Claim a Great Mask
+      <header>
+        <p className="mx-auto max-w-md text-base leading-relaxed text-slate-700 text-pretty sm:text-lg sm:leading-relaxed">
+          You try to pick up all six. For a moment, you have a very good hold on five.
+        </p>
+        <h2 className="mt-8 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+          Choose your first Kanohi.
         </h2>
+        <p className="mt-1 italic text-slate-600">Its Toa will join you.</p>
         {props.reviewMode ? (
-          <div className="text-xs text-slate-500">
+          <div className="mt-1 text-xs text-slate-500">
             Review mode — rewards are not granted.
           </div>
         ) : null}
@@ -162,7 +188,8 @@ export function ClaimGreatMaskSection(props: {
               ref={dialogRef}
               role="dialog"
               aria-modal="true"
-              aria-labelledby="starter-mask-dialog-title"
+              aria-labelledby={titleId}
+              aria-describedby={textId}
               className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-float"
             >
               <Button
@@ -175,29 +202,7 @@ export function ClaimGreatMaskSection(props: {
                 Close
               </Button>
 
-              <div className="flex items-center gap-4 pr-16 text-left">
-                <StarterMaskArt info={selectedInfo} />
-                <div className="min-w-0">
-                  <h3
-                    id="starter-mask-dialog-title"
-                    className="text-xl font-semibold tracking-tight text-slate-900"
-                  >
-                    {selectedInfo.name}
-                  </h3>
-                  <span
-                    className={`mt-1 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${RARITY_STYLES[selectedInfo.baseRarity].badge}`}
-                  >
-                    {RARITY_LABELS[selectedInfo.baseRarity]}
-                  </span>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Original bearer: {selectedInfo.origin}
-                  </p>
-                </div>
-              </div>
-
-              <p className="mt-4 text-sm leading-relaxed text-slate-600">
-                {selectedInfo.description}
-              </p>
+              <StarterMaskPreview info={selectedInfo} titleId={titleId} textId={textId} />
 
               {/* Always present, so a message put into it is announced. */}
               <div aria-live="assertive">

@@ -12,7 +12,6 @@ function progress(overrides?: Partial<any>) {
     completedAt: null,
     rareMaskGrantedAt: null,
     starterPackOpenedAt: null,
-    accountPromptShownAt: null,
     ...overrides,
   };
 }
@@ -21,7 +20,6 @@ describe("tutorial step engine", () => {
   it("respects currentStep when completed (review mode)", () => {
     const state = computeEffectiveTutorialState(
       progress({ completedAt: new Date(), currentStep: "INTRO_BIONICLE" }),
-      true,
     );
     expect(state.reviewMode).toBe(true);
     expect(state.effectiveStep).toBe("INTRO_BIONICLE");
@@ -34,38 +32,45 @@ describe("tutorial step engine", () => {
         currentStep: "CHOOSE_RARE_MASK",
         rareMaskGrantedAt: new Date(),
       }),
-      true,
     );
     expect(state.effectiveStep).toBe("OPEN_STARTER_PACK");
   });
 
-  it("auto-skips OPEN_STARTER_PACK if already opened", () => {
-    const state = computeEffectiveTutorialState(
-      progress({
-        currentStep: "OPEN_STARTER_PACK",
-        rareMaskGrantedAt: new Date(),
-        starterPackOpenedAt: new Date(),
-      }),
-      true,
-    );
-    expect(state.effectiveStep).toBe("ACCOUNT_PROMPT");
-  });
+  const collected = { rareMaskGrantedAt: new Date(), starterPackOpenedAt: new Date() };
 
-  it("skips ACCOUNT_PROMPT for registered users", () => {
+  it("goes Home once the starter pack is opened, without asking for an account", () => {
     const state = computeEffectiveTutorialState(
-      progress({
-        currentStep: "ACCOUNT_PROMPT",
-        rareMaskGrantedAt: new Date(),
-        starterPackOpenedAt: new Date(),
-      }),
-      false,
+      progress({ ...collected, currentStep: "OPEN_STARTER_PACK" }),
     );
     expect(state.effectiveStep).toBe("COMPLETE_REDIRECT");
+    const next = { rareGranted: true, packOpened: true };
+    expect(computeNextStep("OPEN_STARTER_PACK", { ...next, reviewMode: false })).toBe(
+      "COMPLETE_REDIRECT",
+    );
+    expect(computeNextStep("OPEN_STARTER_PACK", { ...next, reviewMode: true })).toBe(
+      "COMPLETE_REDIRECT",
+    );
+  });
+
+  it("lets someone finish who stopped at the old account prompt, with nothing left to grant", () => {
+    const state = computeEffectiveTutorialState(
+      progress({ ...collected, currentStep: "ACCOUNT_PROMPT" }),
+    );
+    expect(state.effectiveStep).toBe("COMPLETE_REDIRECT");
+    expect(state.canGrantRareMask).toBe(false);
+    expect(state.starterPackOpened).toBe(true);
+  });
+
+  it("doesn't let anyone skip what they haven't collected from there", () => {
+    const at = (over: object) =>
+      computeEffectiveTutorialState(progress({ currentStep: "ACCOUNT_PROMPT", ...over }))
+        .effectiveStep;
+    expect(at({})).toBe("CHOOSE_RARE_MASK");
+    expect(at({ rareMaskGrantedAt: new Date() })).toBe("OPEN_STARTER_PACK");
   });
 
   it("does not advance past gating step when not satisfied", () => {
     const next = computeNextStep("CHOOSE_RARE_MASK", {
-      isGuest: true,
       reviewMode: false,
       rareGranted: false,
       packOpened: false,

@@ -1,86 +1,19 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createEffects, type SoundName } from "../app/lib/sound/effects";
 import { tearMix } from "../app/lib/sound/tear";
+import { FakeNode, FakeParam, fakeAudio } from "./fakeAudio";
 
 // Every effect on a stand-in for the browser's audio, which writes down what it's asked to do.
 
-class FakeParam {
-  value = 0;
-  set: { value: number; time: number }[] = [];
-  private at(value: number, time: number) {
-    // The browser throws at these.
-    if (!Number.isFinite(value) || !Number.isFinite(time) || time < 0) throw new RangeError();
-    this.set.push({ value, time });
-    return this;
-  }
-  setValueAtTime = (value: number, time: number) => this.at(value, time);
-  linearRampToValueAtTime = (value: number, time: number) => this.at(value, time);
-  exponentialRampToValueAtTime = (value: number, time: number) => {
-    if (value === 0) throw new RangeError("an exponential ramp can't reach zero");
-    return this.at(value, time);
-  };
-  setTargetAtTime = (value: number, time: number) => this.at(value, time);
-  cancelScheduledValues = () => this;
-}
-
-class FakeNode {
-  to: unknown[] = [];
-  gain = new FakeParam();
-  frequency = new FakeParam();
-  playbackRate = new FakeParam();
-  detune = new FakeParam();
-  pan = new FakeParam();
-  Q = new FakeParam();
-  threshold = new FakeParam();
-  knee = new FakeParam();
-  ratio = new FakeParam();
-  attack = new FakeParam();
-  release = new FakeParam();
-  type = "";
-  buffer: unknown = null;
-  loop = false;
-  startsAt: number | null = null;
-  stopsAt: number | null = null;
-  connect = (node: unknown) => void this.to.push(node);
-  disconnect = () => void (this.to = []);
-  start = (time = 0) => void (this.startsAt = time);
-  stop = (time = 0) => void (this.stopsAt = time);
-}
-
 function setup() {
-  const oscillators: FakeNode[] = [];
-  const noises: FakeNode[] = [];
-  const keep = (list?: FakeNode[]) => () => {
-    const node = new FakeNode();
-    list?.push(node);
-    return node;
-  };
-  const destination = new FakeNode();
-  const context = {
-    currentTime: 10,
-    sampleRate: 100,
-    destination,
-    createBuffer: (channels: number, length: number, rate: number) => {
-      const data = Array.from({ length: channels }, () => new Float32Array(length));
-      return { duration: length / rate, sampleRate: rate, getChannelData: (i: number) => data[i] };
-    },
-    createGain: keep(),
-    createBiquadFilter: keep(),
-    createStereoPanner: keep(),
-    createDynamicsCompressor: keep(),
-    createConvolver: keep(),
-    createOscillator: keep(oscillators),
-    createBufferSource: keep(noises),
-  };
-  const effects = createEffects(context as unknown as BaseAudioContext, () => 0.5);
-  const reaches = (node: FakeNode): boolean =>
-    node === destination || node.to.some((next) => next instanceof FakeNode && reaches(next));
-  return { context, effects, oscillators, noises, reaches };
+  const audio = fakeAudio();
+  return { ...audio, effects: createEffects(audio.context as unknown as BaseAudioContext, () => 0.5) };
 }
 
 const SOUNDS: SoundName[] = [
   "snap", "tearOff", "rise", "flood", "newCommon", "newRare", "mythic", "duplicate", "newColor",
   "protodermis", "levelUp", "packReady", "found", "packLeaves", "packArrives", "mist", "eyes",
+  "wave",
 ];
 
 /** The ones that play notes. The others are noises, or slide. */
@@ -127,9 +60,9 @@ describe("every effect", () => {
     effects.play("mythic");
     const before = [...oscillators];
     effects.stopAll();
-    expect(before.some(reaches)).toBe(false);
+    expect(before.some((node) => reaches(node))).toBe(false);
     effects.play("newCommon");
-    expect(oscillators.slice(before.length).every(reaches)).toBe(true);
+    expect(oscillators.slice(before.length).every((node) => reaches(node))).toBe(true);
   });
 });
 

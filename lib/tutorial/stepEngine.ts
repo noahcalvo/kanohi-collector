@@ -5,7 +5,6 @@ export type TutorialProgressLike = {
   completedAt: Date | null;
   rareMaskGrantedAt: Date | null;
   starterPackOpenedAt: Date | null;
-  accountPromptShownAt: Date | null;
 };
 
 export type EffectiveTutorialState = {
@@ -39,55 +38,29 @@ function clampToValidStep(
   step: TutorialStep,
   opts: {
     reviewMode: boolean;
-    isGuest: boolean;
     rareGranted: boolean;
     packOpened: boolean;
   },
 ): TutorialStep {
+  // Nobody is asked for an account here anymore. Saved progress can still be at this step.
+  const cur = step === "ACCOUNT_PROMPT" ? "COMPLETE_REDIRECT" : step;
+
   // In review mode, we still allow visiting every step, but grant steps become non-granting.
-  // We only auto-skip when a granting step is no longer valid for a non-review tutorial.
-  if (opts.reviewMode) {
-    // Registered users never see ACCOUNT_PROMPT; skip it.
-    if (!opts.isGuest && step === "ACCOUNT_PROMPT") return "COMPLETE_REDIRECT";
-    return step;
-  }
+  if (opts.reviewMode) return cur;
 
   // Non-review mode: do not allow progressing past required actions.
   // If the user somehow ends up after the gating step (e.g. they exited mid-tutorial),
-  // we "rewind" their effective step back to the earliest incomplete gate.
-  const chooseRareIdx = indexOfStep("CHOOSE_RARE_MASK");
-  const openPackIdx = indexOfStep("OPEN_STARTER_PACK");
-  let cur: TutorialStep = step;
-
+  // we "rewind" their effective step back to the earliest incomplete gate. Granting
+  // steps that are done are skipped.
   const curIdx = indexOfStep(cur);
-  if (!opts.rareGranted && curIdx > chooseRareIdx) {
-    cur = "CHOOSE_RARE_MASK";
-  } else if (opts.rareGranted && !opts.packOpened && curIdx > openPackIdx) {
-    cur = "OPEN_STARTER_PACK";
-  }
-
-  // Registered users never see ACCOUNT_PROMPT; skip it.
-  if (!opts.isGuest && cur === "ACCOUNT_PROMPT") return "COMPLETE_REDIRECT";
-
-  // Auto-advance through granting steps that are no longer applicable.
-  while (true) {
-    if (cur === "CHOOSE_RARE_MASK" && opts.rareGranted) {
-      cur = nextInOrder(cur);
-      continue;
-    }
-
-    if (cur === "OPEN_STARTER_PACK" && opts.packOpened) {
-      cur = nextInOrder(cur);
-      continue;
-    }
-
-    return cur;
-  }
+  if (curIdx < indexOfStep("CHOOSE_RARE_MASK")) return cur;
+  if (!opts.rareGranted) return "CHOOSE_RARE_MASK";
+  if (!opts.packOpened) return "OPEN_STARTER_PACK";
+  return "COMPLETE_REDIRECT";
 }
 
 export function computeEffectiveTutorialState(
   progress: TutorialProgressLike,
-  isGuest: boolean,
 ): EffectiveTutorialState {
   const reviewMode = Boolean(progress.completedAt);
   const rareGranted = Boolean(progress.rareMaskGrantedAt);
@@ -97,7 +70,6 @@ export function computeEffectiveTutorialState(
 
   const effectiveStep = clampToValidStep(baseStep, {
     reviewMode,
-    isGuest,
     rareGranted,
     packOpened,
   });
@@ -113,7 +85,6 @@ export function computeEffectiveTutorialState(
 export function computeNextStep(
   current: TutorialStep,
   opts: {
-    isGuest: boolean;
     reviewMode: boolean;
     rareGranted: boolean;
     packOpened: boolean;
@@ -128,15 +99,14 @@ export function computeNextStep(
   const next = nextInOrder(current);
   return clampToValidStep(next, {
     reviewMode: opts.reviewMode,
-    isGuest: opts.isGuest,
     rareGranted: opts.rareGranted,
     packOpened: opts.packOpened,
   });
 }
 
 /**
- * Whether to finish the tutorial and go Home. A signed-in player's step is already
- * COMPLETE_REDIRECT when their starter pack arrives, so an open pack dialog holds it
+ * Whether to finish the tutorial and go Home. The step is already COMPLETE_REDIRECT
+ * when the starter pack arrives, so an open pack dialog holds it
  * back, and so do the friends who arrive after it.
  */
 export function shouldCompleteTutorial(state: {

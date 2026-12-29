@@ -15,12 +15,11 @@ import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
 import { saveChange } from "@/app/lib/savedChanges";
 import { sound } from "@/app/lib/sound/sound";
 import { ClaimGreatMaskSection } from "@/app/tutorial/components/ClaimGreatMaskSection";
-import { CreateAccountSection } from "@/app/tutorial/components/CreateAccountSection";
 import { OpenStarterPackSection } from "@/app/tutorial/components/OpenStarterPackSection";
 import { TutorialSlideshow } from "@/app/tutorial/components/TutorialSlideshow";
-import { TUTORIAL_STEP_LABELS } from "@/lib/labels";
+import { useTutorialAudio } from "@/app/tutorial/useTutorialAudio";
 import type { TutorialStep } from "@/lib/tutorial/constants";
-import { TUTORIAL_COPY } from "@/lib/tutorial/copy";
+import type { DeckName } from "@/lib/tutorial/copy";
 import { STARTER_MASK_IDS } from "@/lib/tutorial/starterMasks";
 import { shouldCompleteTutorial } from "@/lib/tutorial/stepEngine";
 import type { CompanyMember, OpenResult, Scene } from "@/lib/types";
@@ -38,7 +37,6 @@ type ProgressResponse = {
   rare_mask_mask_id: string | null;
   starter_pack_opened_at: string | null;
   starter_pack_client_request_id: string | null;
-  account_prompt_shown_at: string | null;
 
   company: CompanyMember[];
   scenes: Scene[];
@@ -47,6 +45,12 @@ type ProgressResponse = {
 };
 
 const NO_SCENES: Scene[] = [];
+
+/** The steps kept their names when what they tell changed. */
+const DECK_OF: Partial<Record<TutorialStep, DeckName>> = {
+  INTRO_BIONICLE: "prologue",
+  INTRO_MASKS_PURPOSE: "beach",
+};
 
 const SURFACE_CLASSES = "bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100";
 const SAVED_NOT_LOADED = "Your progress is saved, but the next step didn’t load.";
@@ -80,8 +84,14 @@ export default function TutorialPage() {
   const contentRef = useRef<HTMLDivElement>(null);
 
   const effectiveStep = progress?.effective_step ?? "INTRO_BIONICLE";
-  const isGuest = Boolean(progress?.is_guest);
   const reviewMode = Boolean(progress?.review_mode);
+
+  // Reading the end of the legend again, from the beach. The server doesn't need to know.
+  const [lookingBack, setLookingBack] = useState(false);
+  const deck = lookingBack ? "prologue" : DECK_OF[effectiveStep];
+  useTutorialAudio(
+    loading || deck === "prologue" ? "silence" : deck === "beach" ? "shore" : "everywhere",
+  );
 
   // Whoever the claimed mask or the starter pack brought, before the next step.
   const scenes = useScenes(progress?.scenes ?? NO_SCENES);
@@ -132,17 +142,12 @@ export default function TutorialPage() {
     didCompleteRef.current = true;
 
     (async () => {
-      let target = "/";
       try {
-        const data = await fetchJson<{ first_time_completed?: boolean }>(
-          "/api/tutorial/complete",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({}),
-          },
-        );
-        if (data?.first_time_completed) target = "/?npe=collection-tip";
+        await fetchJson("/api/tutorial/complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        });
       } catch {
         // If completion fails, still redirect to home.
       } finally {
@@ -150,7 +155,7 @@ export default function TutorialPage() {
         if (!prefersReducedMotion) {
           await new Promise((r) => setTimeout(r, 320));
         }
-        router.replace(target);
+        router.replace("/");
       }
     })();
   }, [effectiveStep, packOverlayOpen, prefersReducedMotion, router, sceneShowing]);
@@ -180,7 +185,11 @@ export default function TutorialPage() {
 
   const [advancingIntro, setAdvancingIntro] = useState(false);
 
-  const advanceIntroRecord = useCallback(async () => {
+  const finishDeck = useCallback(async () => {
+    if (lookingBack) {
+      setLookingBack(false);
+      return;
+    }
     if (advancingIntro) return;
     setAdvancingIntro(true);
     try {
@@ -188,7 +197,7 @@ export default function TutorialPage() {
     } finally {
       setAdvancingIntro(false);
     }
-  }, [advance, advancingIntro]);
+  }, [advance, advancingIntro, lookingBack]);
 
   // Returns why the claim failed, for the dialog to show, or null once it is saved.
   const claimMask = useCallback(
@@ -272,16 +281,28 @@ export default function TutorialPage() {
 
   // A second deck takes over the focus the first one's Continue had.
   const deckShownRef = useRef(false);
-  const showingDeck =
-    !loading &&
-    (effectiveStep === "INTRO_BIONICLE" || effectiveStep === "INTRO_MASKS_PURPOSE");
+  const showingDeck = !loading && deck !== undefined;
   useEffect(() => {
     if (showingDeck) deckShownRef.current = true;
   }, [showingDeck]);
 
+  // Lies under every screen, so that the pale beach comes up out of the black.
+  const night = (
+    <div
+      key="night"
+      aria-hidden
+      className={`pointer-events-none fixed inset-0 bg-black ${
+        showingDeck && deck === "prologue"
+          ? "opacity-100"
+          : "opacity-0 transition-opacity duration-1000 ease-out motion-reduce:transition-none"
+      }`}
+    />
+  );
+
   if (loading) {
     return (
       <main className={`${SCREEN_CLASSES} flex items-center justify-center p-8`}>
+        {night}
         <div className="animate-pulse text-slate-600 motion-reduce:animate-none">
           Loading tutorial…
         </div>
@@ -289,22 +310,21 @@ export default function TutorialPage() {
     );
   }
 
-  if (
-    effectiveStep === "INTRO_BIONICLE" ||
-    effectiveStep === "INTRO_MASKS_PURPOSE"
-  ) {
+  if (deck) {
     return (
       <main className={SCREEN_CLASSES}>
+        {night}
         <TutorialSlideshow
-          // A fresh deck per step, and again once a failed first load comes through.
-          key={progress ? effectiveStep : "unloaded"}
+          // A fresh deck each time, and again once a failed first load comes through.
+          key={progress ? deck : "unloaded"}
+          deck={deck}
+          startAt={lookingBack ? "last" : "first"}
           focusOnMount={deckShownRef.current}
-          stepLabel={TUTORIAL_STEP_LABELS[effectiveStep]}
-          copy={TUTORIAL_COPY[effectiveStep]}
           reviewMode={reviewMode}
           error={error}
           busy={advancingIntro}
-          onCompleteRecord={advanceIntroRecord}
+          onFinish={finishDeck}
+          onBack={() => setLookingBack(true)}
           onRetry={!progress || needsReload ? refresh : undefined}
         />
       </main>
@@ -313,6 +333,7 @@ export default function TutorialPage() {
 
   return (
     <main className={`${SCREEN_CLASSES} overflow-y-auto`}>
+      {night}
       <div
         aria-hidden
         className={
@@ -335,6 +356,8 @@ export default function TutorialPage() {
         scene={packOverlayOpen ? null : scenes.current}
         more={scenes.more}
         company={progress?.company ?? []}
+        // Only the first mask brings someone before the pack is open.
+        fromTheBeach={!progress?.starter_pack_opened_at}
         onDone={scenes.done}
         onSkip={scenes.skipAll}
         focusAfterRef={contentRef}
@@ -387,14 +410,6 @@ export default function TutorialPage() {
               opening={openingStarterPack}
               onAdvance={advance}
               onOpenPack={openStarterPack}
-            />
-          )}
-
-          {effectiveStep === "ACCOUNT_PROMPT" && (
-            <CreateAccountSection
-              isGuest={isGuest}
-              advancing={screenBusy}
-              onAdvance={advance}
             />
           )}
         </div>

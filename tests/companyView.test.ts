@@ -35,12 +35,18 @@ const you = (worn: Worn | null = null): CompanyMember => ({ character: "you", wo
 type View = CompanyView<CollectionMask>;
 const view = (over: Partial<View> = {}): View => ({ company: [you()], masks: [], unmet: [], ...over });
 
-const saving = { onWear: async () => true, wearing: null, error: null, onDismissError: () => {} };
+const saving = { chronicler: false, onWear: async () => true, wearing: null, error: null, onDismissError: () => {} };
 const home = (over: Partial<View>) =>
   renderToStaticMarkup(createElement(Company, { view: view(over), ...saving }));
-const card = (character: CharacterId, over: Partial<View>) =>
+const card = (character: CharacterId, over: Partial<View>, props: { chronicler?: boolean } = {}) =>
   renderToStaticMarkup(
-    createElement(CharacterCard, { character, view: view(over), onClose: () => {}, ...saving }),
+    createElement(CharacterCard, {
+      character,
+      view: view(over),
+      onClose: () => {},
+      ...saving,
+      ...props,
+    }),
   );
 /** The names of the buttons that have one of their own. */
 const names = (html: string) =>
@@ -153,13 +159,14 @@ describe("one character up close", () => {
     expect(words(html)).toContain("Put your old mask back on");
   });
 
-  it("calls you the Chronicler once Nokama's arrival has been shown", () => {
+  it("calls only you the Chronicler, and only once you are", () => {
     const company = [you(), wears("nokama", "8", "perriwinkle")];
     const masks = [own("8", ["perriwinkle"])];
-    expect(words(card("you", { company, masks }))).toContain("You Chronicler");
-    expect(words(card("you", { company, masks, unmet: ["nokama"] }))).not.toContain("Chronicler");
-    expect(words(card("you", {}))).not.toContain("Chronicler");
-    expect(words(card("nokama", { company, masks }))).not.toContain("Chronicler");
+    expect(words(card("you", { company, masks }))).not.toContain("Chronicler");
+    expect(words(card("you", { company, masks }, { chronicler: true }))).toContain("You Chronicler");
+    expect(words(card("nokama", { company, masks }, { chronicler: true }))).not.toContain(
+      "Chronicler",
+    );
   });
 
   it("says what your old mask is worth", () => {

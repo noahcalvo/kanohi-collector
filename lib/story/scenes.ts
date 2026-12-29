@@ -1,12 +1,13 @@
 import { CAST } from "../company/cast";
 import type { CharacterId, Scene, StoryEntry } from "../types";
+import { FERRY } from "./ferry";
 
 const has = (entries: StoryEntry[], key: string) => entries.some((entry) => entry.key === key);
 
 /**
  * What still has to be shown, in order. Moments without a date were reached
  * before the story was saved: their friends share one scene, and the rest is
- * only for the Chronicle.
+ * only for the Chronicle. The ferry lets everyone else go first.
  */
 export function pendingScenes(entries: StoryEntry[]): Scene[] {
   const unseen = entries.filter((entry) => entry.seen_at === null);
@@ -23,7 +24,7 @@ export function pendingScenes(entries: StoryEntry[]): Scene[] {
       return time === undefined || list.includes(time) ? list : [...list, time];
     }, [])
     .sort((a, b) => a - b);
-  return times.reduce<Scene[]>((scenes, time) => {
+  const people = times.reduce<Scene[]>((scenes, time) => {
     const reached = unseen.filter((entry) => entry.reached_at?.getTime() === time);
     const friends = (kind: string) =>
       CAST.map((c) => c.id).filter((id) => has(reached, `${kind}:${id}`));
@@ -37,6 +38,10 @@ export function pendingScenes(entries: StoryEntry[]): Scene[] {
       })),
     ];
   }, first);
+  const ferry = FERRY.filter((key) => has(unseen, key)).map(
+    (key): Scene => ({ kind: "ferry", keys: [key], characters: [] }),
+  );
+  return [...people, ...ferry];
 }
 
 function arrival(id: CharacterId): Scene {

@@ -1,85 +1,71 @@
-import type { TutorialStep } from "./constants";
+// Word for word from docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/story.md.
 
-export type TutorialCopyBlock = {
-  heading: string;
-  subheading?: string;
-  finalCta?: string;
-  slides?: Array<{
-    /** Without a quote, the text tells the story itself. */
-    quote?: string;
-    source?: string;
-    body?: string;
-    imagesrc?: string;
-    imageDescription?: string;
-    imageFill?: boolean;
-  }>;
-};
+export interface TutorialSlide {
+  paragraphs: string[];
+  /** The first paragraph shows on its own before the rest do. */
+  firstAlone?: boolean;
+}
 
-export const TUTORIAL_COPY: Record<
-  Extract<TutorialStep, "INTRO_BIONICLE" | "INTRO_MASKS_PURPOSE">,
-  TutorialCopyBlock
-> = {
-  INTRO_BIONICLE: {
-    heading: "Welcome to Mata Nui",
-    subheading: "BIONICLE: origins, in brief",
-    finalCta: "Learn about mask powers",
-    slides: [
-      {
-        body: "<p>Salt. Sand. A sky you don't recognize. You sit up, and a mask slips down your nose: scuffed, pale blue, and yours. You're fairly sure.</p><p>Mist hides the rest of the island. Somewhere inside it, someone is calling.</p>",
-      },
-      {
-        quote:
-          "In the time before time, the Great Spirit descended from the heavens.",
-        source: "Bionicle: Mask of Light",
-        body: "BIONICLE launched in 2001, saving the LEGO Group from financial ruin.",
-      },
-      {
-        quote:
-          "May the heart of Metru Nui live forever, for this is the island of Mata Nui, named in honor of the Great Spirit.",
-        source: "Turaga Vakama, BIONICLE 2: Legends of Metru Nui",
-        body: "The story told of an island paradise.",
-      },
-      {
-        quote: "I am Whenua, Turaga of this village. Welcome, Toa Onua.",
-        source: "Turaga Whenua, BIONICLE Chronicles #1: Tale of the Toa",
-        body: "Elemental warriors called Toa washed onto the shore, sent to protect the island from evil.<br>Turaga, the elders of the island clans, knew their arrival was destined.",
-      },
-    ],
-  },
+export type DeckName = "prologue" | "beach";
 
-  INTRO_MASKS_PURPOSE: {
-    heading: "More than armor",
-    subheading: "Kanohi: the keys to power",
-    finalCta: "Choose your mask",
-    slides: [
-      {
-        quote:
-          "Each of us will tell a tale of the Toa's search for the Kanohi Nuva.",
-        source: "Turaga Vakama, BIONICLE Chronicles #4: Tales of the Masks",
-        body: "Masks known as Kanohi provide buffs in this game.",
-        imagesrc: "/tutorial/colorless-mask.png",
-        imageDescription:
-          "<h2>Kanohi Hau</h2><p>The Great Mask of Shielding, when equipped allows for larger storage of unopened mask packs.</p>",
-      },
-      {
-        quote: "A Turaga carries wisdom, not strength.",
-        source: "BIONICLE 4: Tales of the Masks",
-        body: "<p>You won't be alone for long. Everyone who joins you wears a mask of their own.</p><ul><li><b>You</b> wear any mask.</li><li><b>Toa</b> wear Rares in their color.</li><li><b>Turaga</b> wear Commons in their color.</li></ul><p>Find more masks in someone's color, and they'll trust you with their full power.</p>",
-      },
-      {
-        quote: "The new Kanohi looked gray and lifeless, lying in the snow.",
-        source: "BIONICLE Chronicles #1: Tale of the Toa",
-        body: "Masks are discovered in a neutral, gray color. Bionicles change the color of the mask they wear.",
-        imagesrc: "/tutorial/colored-hau.png",
-        imageFill: true,
-        imageDescription:
-          "There are six colors to collect for most common and rare masks.",
-      },
-      {
-        quote:
-          "Now it's time for you to make new legends. For that is the way of the Bionicle.",
-        source: "Turaga Vakama, BIONICLE 3: Web of Shadows",
-      },
-    ],
-  },
+export const DECKS: Record<DeckName, readonly TutorialSlide[]> = {
+  // The legend, white on black.
+  prologue: [
+    {
+      paragraphs: [
+        `In 2001, LEGO introduced BIONICLE. Its story would span comics, games, books and films.`,
+        `For some, it began with the rattle of a plastic canister.`,
+      ],
+    },
+    {
+      firstAlone: true,
+      paragraphs: [
+        `In the time before time...`,
+        `The Great Spirit Mata Nui watched over a people known as the Matoran. In his honor, they gave their island his name.`,
+        `But his brother, Makuta, grew jealous and cast him into a deep sleep.`,
+      ],
+    },
+    {
+      paragraphs: [
+        `For a thousand years, the Matoran waited.`,
+        `The Turaga, elders of the six villages, spoke of a prophecy. Six heroes would come from across the sea to awaken the Great Spirit.`,
+        `They called them Toa.`,
+      ],
+    },
+    {
+      paragraphs: [
+        `One by one, six canisters washed ashore.`,
+        `The Toa set out across the island in search of the Kanohi, the Masks of Power.`,
+        `The tide came in again.`,
+      ],
+    },
+  ],
+  // And then you.
+  beach: [
+    {
+      paragraphs: [
+        `Salt. Sand. A sky you don't recognize. You sit up, and a mask slips down your nose: scuffed, pale blue, and yours. You're fairly sure.`,
+        `Mist hides the rest of the island. Beyond the reef, a small fishing boat drifts in and out of view.`,
+      ],
+    },
+    {
+      paragraphs: [
+        `The first stone sinks. The second skips twice.`,
+        `The third skips eleven times, all the way out to the reef.`,
+        `You turn to see who saw.`,
+      ],
+    },
+    {
+      paragraphs: [
+        `The water is warm around your ankles. Far up the beach, a line of white shells winds out of the sea and into the trees.`,
+        `Each shell has a little hole drilled through it.`,
+      ],
+    },
+    {
+      paragraphs: [
+        `Just inside the trees, six masks rest in the crook of an enormous root. Someone has been very careful to keep them out of the rain.`,
+        `Kanohi. You know the word for them.`,
+      ],
+    },
+  ],
 };

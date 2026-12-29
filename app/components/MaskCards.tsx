@@ -6,7 +6,7 @@ import {
   computeMaskBuffValue,
   formatBuffValue,
 } from "../../lib/clientConstants";
-import { wearersOf, type CompanyView, type WearChoice } from "../../lib/company/choices";
+import { bearerUnmet, wearersOf, type CompanyView, type WearChoice } from "../../lib/company/choices";
 import { BUFF_LABELS, wornByLine } from "../../lib/labels";
 import { selectableColors } from "../../lib/maskColors";
 import type { CollectionMask } from "../../lib/types";
@@ -82,12 +82,14 @@ export function CollectionMaskCard({
             <div className="text-xs text-slate-600 mt-1 italic">
               &quot;{mask.description}&quot;
             </div>
-            <div className="text-xs text-slate-600 mt-1">
-              Originally worn by{" "}
-              <span className="text-xs text-slate-600 italic">
-                {mask.origin}
-              </span>
-            </div>
+            {!bearerUnmet(mask.mask_id, view) && (
+              <div className="text-xs text-slate-600 mt-1">
+                Originally worn by{" "}
+                <span className="text-xs text-slate-600 italic">
+                  {mask.origin}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       }

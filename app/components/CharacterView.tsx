@@ -2,11 +2,12 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { character as castMember } from "../../lib/company/cast";
-import { freeColors, isChronicler, wearChoices } from "../../lib/company/choices";
+import { freeColors, wearChoices } from "../../lib/company/choices";
 import { favor, fullPowerAt, wearable } from "../../lib/company/rules";
-import { OLD_MASK_BACK_ON, colorLabel, favorLine, maskName, titleOf } from "../../lib/labels";
+import { OLD_MASK_BACK_ON, colorLabel, favorLine, favorRule, maskName, titleOf } from "../../lib/labels";
 import { compareMaskIds } from "../../lib/maskOrder";
 import { CHRONICLER } from "../../lib/story/chronicleText";
+import { lessonText } from "../../lib/story/lessons";
 import type { CharacterId, CollectionMask, Worn } from "../../lib/types";
 import { useEquipMotion } from "../hooks/useEquipMotion";
 import { powerOf } from "../lib/companyPower";
@@ -16,6 +17,7 @@ import { ColoredMask } from "./ColoredMask";
 import { ColorPicker } from "./ColorPicker";
 import type { CompanyProps } from "./Company";
 import { InlineNotice } from "./InlineNotice";
+import { Lesson } from "./Lesson";
 import { RegionSign } from "./RegionSign";
 import { Sheet } from "./Sheet";
 import { WearPower, wearNotes } from "./WhoWearsIt";
@@ -35,6 +37,7 @@ export function CharacterView(props: CardProps) {
 export function CharacterCard({
   character,
   view,
+  chronicler,
   onWear,
   wearing,
   error,
@@ -44,7 +47,7 @@ export function CharacterCard({
   const rowId = useId();
   const { name, region } = castMember(character);
   const isYou = character === "you";
-  const title = isYou ? isChronicler(view) && CHRONICLER : titleOf(character);
+  const title = isYou ? chronicler && CHRONICLER : titleOf(character);
   const worn = view.company.find((member) => member.character === character)?.worn ?? null;
   const wornKey = worn ? `${worn.mask_id} ${worn.color}` : "";
 
@@ -59,6 +62,7 @@ export function CharacterCard({
 
   const [pick, setPick] = useState({ maskId: worn?.mask_id ?? null, look: worn?.color ?? null });
   const masks = masksFor(character, view.masks);
+  const canChoose = masks.length > (isYou ? 0 : 1);
   const picked = masks.find((mask) => mask.mask_id === pick.maskId);
   const look = pick.look ?? picked?.equipped_color ?? "standard";
   const choice =
@@ -128,6 +132,11 @@ export function CharacterCard({
             ))}
           </div>
           <p className="mt-1 text-sm text-slate-600">{favorLine(character, found)}</p>
+          {found < goal && (
+            <p className="mx-auto mt-1 max-w-[34ch] text-xs text-slate-500 text-pretty">
+              {favorRule(character)}
+            </p>
+          )}
         </div>
       )}
 
@@ -136,6 +145,13 @@ export function CharacterCard({
           <InlineNotice tone="error" message={error} actionLabel="Dismiss" onAction={onDismissError} />
         </div>
       )}
+
+      <Lesson
+        id="wearer"
+        when={canChoose}
+        text={isYou ? lessonText.wearerOnYours : lessonText.wearerOnCard}
+        className="mt-4 w-full"
+      />
 
       {masks.length > 0 && (
         <div className="mt-4 w-full">
@@ -167,7 +183,7 @@ export function CharacterCard({
         </div>
       )}
 
-      {(isYou ? masks.length > 0 : masks.length > 1) && (
+      {canChoose && (
         // Holds its place, so the masks don't move away from the finger that picks one.
         <div
           className={`mt-2 flex w-full flex-col items-center justify-center ${isYou ? "min-h-32" : "min-h-24"}`}

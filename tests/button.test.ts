@@ -13,6 +13,7 @@ describe("buttonClasses", () => {
   it("applies the variant", () => {
     expect(classes(buttonClasses({ variant: "secondary" }))).toContain("button-secondary");
     expect(classes(buttonClasses({ variant: "quiet" }))).toContain("button-quiet");
+    expect(classes(buttonClasses({ variant: "night" }))).toContain("button-night");
   });
 
   it("applies the size", () => {

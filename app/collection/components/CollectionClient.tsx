@@ -6,7 +6,9 @@ import { compareMaskIds } from "../../../lib/maskOrder";
 import type { CollectionMask, Rarity, Mask, MePayload } from "../../../lib/types";
 
 import { InlineNotice } from "../../components/InlineNotice";
+import { LessonsContext } from "../../components/Lesson";
 import { useColorPicker } from "../../hooks/useColorPicker";
+import { useLessons } from "../../hooks/useLessons";
 import { useMe } from "../../hooks/useMe";
 import { useWear } from "../../hooks/useWear";
 import CollectionLoading from "../loading";
@@ -40,6 +42,8 @@ export function CollectionClient({
     requestedAfter,
   });
   const currentMe = me ?? initialMe;
+
+  const lessons = useLessons(currentMe.lessons);
 
   const { wear, wearing, wearError, clearWearError } = useWear({ refreshMe });
 
@@ -131,83 +135,90 @@ export function CollectionClient({
   if (outdated) return <CollectionLoading />;
 
   return (
-    <div className="space-y-6">
-      <section className="card">
-        {currentMe ? (
-          currentMe.collection.length === 0 ? (
-            <p className="text-slate-500 text-sm mt-3">
-              No masks owned yet. Open a pack to start collecting.
-            </p>
+    <LessonsContext.Provider value={lessons}>
+      <div className="space-y-6">
+        <section
+          // Takes focus when a lesson in it is dismissed.
+          tabIndex={-1}
+          className="card focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+        >
+          {currentMe ? (
+            currentMe.collection.length === 0 ? (
+              <p className="text-slate-500 text-sm mt-3">
+                No masks owned yet. Open a pack to start collecting.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-4">
+                {sortedGenerations.map((gen, index) => (
+                  <GenerationSection
+                    key={gen}
+                    gen={gen}
+                    first={index === 0}
+                    isExpanded={expandedGenerations.has(gen)}
+                    onToggle={() => toggleGeneration(gen)}
+                    genMasks={masksByGeneration.get(gen)!}
+                    totalMasksByGenRarity={totalMasksByGenRarity}
+                    rarityOrder={rarityOrder}
+                    maskNameById={maskNameById}
+                    view={view}
+                    onWear={wear}
+                    wearing={wearing}
+                    onChangeColor={changeColor}
+                    changing={changing}
+                    pendingColor={pending}
+                  />
+                ))}
+              </div>
+            )
           ) : (
-            <div className="mt-3 space-y-4">
-              {sortedGenerations.map((gen) => (
-                <GenerationSection
-                  key={gen}
-                  gen={gen}
-                  isExpanded={expandedGenerations.has(gen)}
-                  onToggle={() => toggleGeneration(gen)}
-                  genMasks={masksByGeneration.get(gen)!}
-                  totalMasksByGenRarity={totalMasksByGenRarity}
-                  rarityOrder={rarityOrder}
-                  maskNameById={maskNameById}
-                  view={view}
-                  onWear={wear}
-                  wearing={wearing}
-                  onChangeColor={changeColor}
-                  changing={changing}
-                  pendingColor={pending}
+            <p className="text-slate-500 text-sm mt-3">Loading...</p>
+          )}
+        </section>
+
+        <Album allMasks={allMasks} collection={currentMe.collection} />
+
+        <FullCollectionSection masks={currentMe?.collection ?? []} />
+
+        {/* Floats above the nav, so errors are seen from anywhere in the list. */}
+        {(meError || wearError || changeError) && (
+          <div className="fixed inset-x-4 bottom-28 z-nav mx-auto max-w-md space-y-2">
+            {meError && (
+              <div className="rounded-2xl shadow-float">
+                <InlineNotice
+                  tone="error"
+                  message={meError}
+                  actionLabel={meLoading ? "Retrying…" : "Retry"}
+                  actionDisabled={meLoading}
+                  onAction={() => {
+                    clearMeError();
+                    refreshMe();
+                  }}
                 />
-              ))}
-            </div>
-          )
-        ) : (
-          <p className="text-slate-500 text-sm mt-3">Loading...</p>
+              </div>
+            )}
+            {wearError && (
+              <div className="rounded-2xl shadow-float">
+                <InlineNotice
+                  tone="error"
+                  message={wearError}
+                  actionLabel="Dismiss"
+                  onAction={clearWearError}
+                />
+              </div>
+            )}
+            {changeError && (
+              <div className="rounded-2xl shadow-float">
+                <InlineNotice
+                  tone="error"
+                  message={changeError}
+                  actionLabel="Dismiss"
+                  onAction={clearChangeError}
+                />
+              </div>
+            )}
+          </div>
         )}
-      </section>
-
-      <Album allMasks={allMasks} collection={currentMe.collection} />
-
-      <FullCollectionSection masks={currentMe?.collection ?? []} />
-
-      {/* Floats above the nav, so errors are seen from anywhere in the list. */}
-      {(meError || wearError || changeError) && (
-        <div className="fixed inset-x-4 bottom-28 z-nav mx-auto max-w-md space-y-2">
-          {meError && (
-            <div className="rounded-2xl shadow-float">
-              <InlineNotice
-                tone="error"
-                message={meError}
-                actionLabel={meLoading ? "Retrying…" : "Retry"}
-                actionDisabled={meLoading}
-                onAction={() => {
-                  clearMeError();
-                  refreshMe();
-                }}
-              />
-            </div>
-          )}
-          {wearError && (
-            <div className="rounded-2xl shadow-float">
-              <InlineNotice
-                tone="error"
-                message={wearError}
-                actionLabel="Dismiss"
-                onAction={clearWearError}
-              />
-            </div>
-          )}
-          {changeError && (
-            <div className="rounded-2xl shadow-float">
-              <InlineNotice
-                tone="error"
-                message={changeError}
-                actionLabel="Dismiss"
-                onAction={clearChangeError}
-              />
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+      </div>
+    </LessonsContext.Provider>
   );
 }

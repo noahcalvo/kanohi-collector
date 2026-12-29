@@ -3,13 +3,16 @@
 import { useId } from "react";
 import type { CompanyView } from "../../../lib/company/choices";
 import { RARITY_LABELS } from "../../../lib/labels";
+import { lessonText } from "../../../lib/story/lessons";
 import type { CollectionMask, Rarity } from "../../../lib/types";
+import { Lesson } from "../../components/Lesson";
 import { CollectionMaskCard } from "../../components/MaskCards";
 import type { WearHandler, Wearing } from "../../hooks/useWear";
 import { Chevron } from "./Chevron";
 
 export function GenerationSection({
   gen,
+  first,
   isExpanded,
   onToggle,
   genMasks,
@@ -24,6 +27,8 @@ export function GenerationSection({
   pendingColor,
 }: {
   gen: number;
+  /** The first one on the page, with the first mask they own. */
+  first: boolean;
   isExpanded: boolean;
   onToggle: () => void;
   genMasks: Map<Rarity, CollectionMask[]>;
@@ -46,6 +51,7 @@ export function GenerationSection({
   const totalAvailableGen = totalsByRarity
     ? Array.from(totalsByRarity.values()).reduce((a, b) => a + b, 0)
     : totalCount;
+  const firstOwned = rarityOrder.find((rarity) => genMasks.get(rarity)?.length);
   return (
     <div className="overflow-visible">
       <button
@@ -83,6 +89,9 @@ export function GenerationSection({
                     {owned} of {totalAvailable}
                   </span>
                 </h3>
+                {first && rarity === firstOwned && (
+                  <Lesson id="powers" text={lessonText.powers} className="mb-3 max-w-md" />
+                )}
                 {owned === 0 ? (
                   <p className="text-slate-500 text-sm italic">
                     No {RARITY_LABELS[rarity].toLowerCase()} masks yet
