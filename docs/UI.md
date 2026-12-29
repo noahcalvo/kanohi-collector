@@ -92,7 +92,7 @@ The button opens your sheet, where you try masks on the same face:
 The first slides of the tutorial are the one place that's dark: white text on pure black, with nothing around it. No card, dots, heading, music or picture but Makuta's eyes, only the typewriter that types it (see [Sound](#sound)) and two small arrows next to each other (the `night` button). It's the legend, from before there was a you.
 
 - Before "In the time before time..." there's nothing but the dark for a second and a half. Then it stands alone, and the rest of that slide waits for a press.
-- Makuta's eyes blink open in the dark above the text as "But his brother, Makuta, grew jealous" is typed (`<MakutaEyes>`): a slit, shut again, then wide open. After that they hold still, and they go with the slide. They're red with a pale middle, in pixels like the masks. They're silent, as the typewriter goes on under them. For whoever comes back to the slide, and with reduced motion, they're simply there.
+- Makuta's eyes blink open in the dark above the text as "But his brother, Makuta, grew jealous" is typed (`<MakutaEyes>`): a slit, shut again, then wide open. After that they blink slowly every five seconds, until the slide goes. They keep their own pace: a press that fast forwards the words doesn't hurry them. They're red with a pale middle, in pixels like the masks. They're silent, as the typewriter goes on under them. For whoever comes back to the slide they're already open, and blinking. With reduced motion they're open and still.
 - The black ends at the beach. The pale page comes up out of it, and the surf comes in with "Salt."
 
 Nothing else may be dark because of this.

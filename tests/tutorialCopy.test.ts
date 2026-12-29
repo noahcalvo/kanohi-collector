@@ -102,9 +102,9 @@ describe("Makuta's eyes", () => {
     expect(slide(true)).not.toContain("makuta-eyes");
   });
 
-  it("are simply open for whoever comes back to the slide", () => {
+  it("are already open for whoever comes back to the slide, and go on blinking", () => {
     expect(slide(false)).toContain("makuta-eyes");
-    expect(slide(false)).not.toContain("animate-blink-open");
+    expect(slide(false)).toMatch(/animate-blink[ "]/);
   });
 });
 

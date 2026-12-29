@@ -90,7 +90,7 @@ export function TypedSlide({
   return (
     <div className="absolute inset-0 px-6 sm:px-8">
       {eyesAfter && wordsShow(paragraphs, counts, eyesAfter) && (
-        <MakutaEyes opening={typing} fast={fast} />
+        <MakutaEyes opening={typing} />
       )}
       <div
         ref={blockRef}
