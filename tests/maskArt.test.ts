@@ -81,6 +81,21 @@ describe("the masks' art", () => {
     expect(files.has(`${mask.mask_id}/relief.json`)).toBe(true);
   });
 
+  it("sinks the Miru's dark mouth behind the brow, lip and jaw around it", () => {
+    const { tones, depth } = JSON.parse(files.get("3/relief.json")!.toString());
+    const at = (x: number, y: number) => parseInt(depth[y][x], 36) / 2;
+    const isDark = (x: number, y: number) => Number(tones[y][x]) <= 3;
+    const [brow, lip] = [19, 26];
+    for (let x = 12; x <= 19; x += 1) {
+      for (const y of [20, 21, 22]) expect(at(x, brow) - at(x, y)).toBeGreaterThanOrEqual(3);
+      for (const y of [25, 27]) expect(at(x, lip) - at(x, y)).toBeGreaterThanOrEqual(2);
+    }
+    for (const y of [28, 29]) {
+      const inside = [9, 10, 11].find((x) => isDark(x, y))!;
+      expect(at(inside - 1, y)).toBeGreaterThan(at(inside, y));
+    }
+  });
+
   it("matches what is in public/masks (if not, run: yarn masks:bake)", () => {
     for (const [path, data] of Array.from(files)) {
       const saved = `public/masks/${path}`;
