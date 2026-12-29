@@ -20,6 +20,7 @@ export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
   PROTODERMIS: 1,
   PACK_STACKING: 10,
   INSPECTION: 0.5,
+  TIME: 3,
 };
 export const PITY_THRESHOLD = 20;
 export const GLOBAL_SEED_SALT = "kanohi-server-salt";
@@ -45,6 +46,11 @@ export const GIFT_PACK_IDS: Record<GiftKind, string> = {
   better: "gift_better_pack_v1",
   region: "gift_region_pack_v1",
 };
+// The pack Vahi calls forward, and how long each use takes to return.
+export const TIME_PACK_ID = "time_pack_v1";
+export const TIME_RETURNS_HOURS = 20;
+// Error code of /api/packs/time when time can't be called forward now.
+export const NO_TIME = "NO_TIME";
 // Error code of /api/packs/open when no pack is ready and this request opened none.
 export const PACK_NOT_READY = "PACK_NOT_READY";
 // Its error code and words when the pack someone chose about isn't waiting anymore.
@@ -55,5 +61,3 @@ export const NO_GIFT = "NO_GIFT";
 // Pack stacking: maximum number of full packs a player can store without opening.
 // Additional storage comes from PACK_STACKING buffs.
 export const BASE_PACK_STORAGE_CAP = 3;
-export const MAX_FRIEND_BUFF_SOURCES = 5;
-export const FRIEND_BUFF_PER_FRIEND = 0.0025; // 0.25%

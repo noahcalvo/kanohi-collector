@@ -8,10 +8,12 @@ import {
   LOOK_GONE,
   LOOK_GONE_LINE,
   NO_GIFT,
+  NO_TIME,
   PACK_NOT_READY,
   PACK_UNITS_PER_PACK,
   PACK_UNIT_SECONDS,
   PITY_THRESHOLD,
+  TIME_PACK_ID,
 } from "./constants";
 import { addColor, newUserMask, openMasks, pickMasks, seededRandom, type Odds } from "./draw";
 import { log } from "./logger";
@@ -28,6 +30,7 @@ import { waitingLessons } from "./story/lessons";
 import { allyFor } from "./story/milestones";
 import { pendingScenes } from "./story/scenes";
 import { syncStory } from "./story/sync";
+import { heldSince, timeCalls } from "./timeCalls";
 import type {
   BuffTotals,
   CollectionMask,
@@ -36,9 +39,14 @@ import type {
   MePayload,
   OpenResult,
   PackAnswer,
+  TimeCalls,
   User,
+  UserPackProgress,
   Worn,
 } from "./types";
+
+/** The event that spends a use of Vahi. */
+const TIME_CALL = "time_call";
 
 const db = {
   masks: maskDefs,
@@ -147,24 +155,7 @@ export async function openPackForUser(
   // Pack opens must serialize per user to prevent concurrent double-spends.
   // If the store supports row locking, take it here. Everything the draw needs
   // is read after it, so a change of masks can't leave us with old powers.
-  let progress = await store.lockUserPackProgress(user.id, packId);
-  if (!progress) {
-    log.warn(
-      `[openPack] missing progress row; initializing userId=${user.id} packId=${packId}`,
-    );
-    progress = {
-      user_id: user.id,
-      pack_id: packId,
-      fractional_units: PACK_UNITS_PER_PACK,
-      last_unit_ts: new Date(),
-      pity_counter: 0,
-      last_pack_claim_ts: null,
-    };
-    await store.upsertUserPackProgress(progress);
-
-    // Now that it exists, lock it if possible.
-    progress = (await store.lockUserPackProgress(user.id, packId)) ?? progress;
-  }
+  const progress = await lockProgress(user.id, packId, store);
 
   const userMasks = await store.getUserMasks(user.id);
   const waiting = await store.getWaitingLook(user.id, packId);
@@ -192,10 +183,7 @@ export async function openPackForUser(
   }
 
   const rand = seededRandom(opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}`);
-  const rareIsDue = refreshed.pity_counter >= PITY_THRESHOLD;
-  const odds = Array.from({ length: pack.masks_per_pack }, (_, i): Odds =>
-    rareIsDue && i === 0 ? "rare-or-better" : "normal",
-  );
+  const odds = oddsOf(pack.masks_per_pack, refreshed.pity_counter);
   const pick = () => pickMasks(odds, buffs, userMasks, rand);
 
   if (waiting.length === 0 && opts?.canLook && rand() < buffs.inspection) {
@@ -227,8 +215,7 @@ export async function openPackForUser(
     rand,
   });
 
-  const sawRarePlus = results.some((m) => m.rarity !== "COMMON");
-  const nextPity = sawRarePlus ? 0 : refreshed.pity_counter + 1;
+  const nextPity = pityAfter(results, refreshed.pity_counter);
   const updatedProgress = {
     ...refreshed,
     fractional_units: refreshed.fractional_units - PACK_UNITS_PER_PACK,
@@ -248,6 +235,109 @@ export async function openPackForUser(
   });
 
   return { masks: results, pity_counter: nextPity };
+}
+
+/** The lock every open of this player waits for, and the timer behind it. */
+async function lockProgress(
+  userId: string,
+  packId: string,
+  store: GameStore,
+): Promise<UserPackProgress> {
+  const locked = await store.lockUserPackProgress(userId, packId);
+  if (locked) return locked;
+  log.warn(`[openPack] missing progress row; initializing userId=${userId} packId=${packId}`);
+  const progress = {
+    user_id: userId,
+    pack_id: packId,
+    fractional_units: PACK_UNITS_PER_PACK,
+    last_unit_ts: new Date(),
+    pity_counter: 0,
+    last_pack_claim_ts: null,
+  };
+  await store.upsertUserPackProgress(progress);
+  // Now that it exists, lock it if possible.
+  return (await store.lockUserPackProgress(userId, packId)) ?? progress;
+}
+
+/** An ordinary pack, whose first mask is a certain Rare or better once that's due. */
+function oddsOf(count: number, pity: number): Odds[] {
+  const rareIsDue = pity >= PITY_THRESHOLD;
+  return Array.from({ length: count }, (_, i): Odds =>
+    rareIsDue && i === 0 ? "rare-or-better" : "normal",
+  );
+}
+
+function pityAfter(results: DrawResultItem[], pity: number): number {
+  return results.some((m) => m.rarity !== "COMMON") ? 0 : pity + 1;
+}
+
+/**
+ * Calls time forward, which opens a pack at once while you wear Vahi. It never goes into
+ * storage, so it can't be kept for another mask, or wait for a choice after a look.
+ * Otherwise it's an ordinary pack.
+ */
+export async function openTimePackForUser(
+  user: User,
+  opts?: { seed?: string },
+  store: GameStore = prismaStore,
+): Promise<OpenResult> {
+  await syncStory(user.id, store);
+  const progress = await lockProgress(user.id, DAILY_PACK_ID, store);
+
+  const masks = await store.getUserMasks(user.id);
+  const powers = companyPowers(await store.getCompany(user.id), masks);
+  const calls = await timeCallsOf(user.id, powers, store);
+  if (!calls) throw noTime("Only Vahi can call time forward.");
+  if (calls.left < 1) throw noTime("You can't call time forward again yet.");
+
+  const pack = db.packs.find((p) => p.pack_id === DAILY_PACK_ID)!;
+  const rand = seededRandom(opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}-time`);
+  const odds = oddsOf(pack.masks_per_pack, progress.pity_counter);
+  const results = await openMasks(store, {
+    userId: user.id,
+    masks,
+    powers,
+    inside: pickMasks(odds, powers, masks, rand),
+    rand,
+    source: "time",
+  });
+
+  const nextPity = pityAfter(results, progress.pity_counter);
+  await store.upsertUserPackProgress({ ...progress, pity_counter: nextPity });
+  await syncStory(user.id, store, results.map(asWorn));
+  await advanceFerry(user.id, store);
+
+  // This one spends the use.
+  await store.appendEvent({
+    event_id: randomUUID(),
+    user_id: user.id,
+    type: TIME_CALL,
+    payload: {},
+    timestamp: new Date(),
+  });
+  await store.appendEvent({
+    event_id: randomUUID(),
+    user_id: user.id,
+    type: "pack_open",
+    payload: { pack_id: TIME_PACK_ID, results },
+    timestamp: new Date(),
+  });
+
+  return { masks: results, pity_counter: nextPity };
+}
+
+async function timeCallsOf(
+  userId: string,
+  powers: BuffTotals,
+  store: GameStore,
+): Promise<TimeCalls | null> {
+  // Most players don't have Vahi, so don't look for their calls.
+  if (powers.time_calls < 1) return null;
+  return timeCalls(powers, await store.getEventTimes(userId, TIME_CALL, heldSince()));
+}
+
+function noTime(message: string): Error {
+  return Object.assign(new Error(message), { statusCode: 400, extra: { code: NO_TIME } });
 }
 
 /**
@@ -362,6 +452,7 @@ export async function packStatus(
     stored_packs: storedPacks,
     pack_cap: cap,
     earning_paused: earningPaused,
+    time_calls: await timeCallsOf(user.id, buffs, store),
   };
 }
 

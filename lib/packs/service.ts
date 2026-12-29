@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
-import { GIFT_PACK_IDS } from "@/lib/constants";
-import { openGiftForUser, openPackForUser } from "@/lib/engine";
+import { GIFT_PACK_IDS, TIME_PACK_ID } from "@/lib/constants";
+import { openGiftForUser, openPackForUser, openTimePackForUser } from "@/lib/engine";
 import { log } from "@/lib/logger";
 import { isLook } from "@/lib/packs/look";
 import {
@@ -106,6 +106,28 @@ export async function openGiftPayload(
   }
 
   const openResult = await openGiftForUser(user, args.key, { seed }, store);
+  await savePulls(tx, packOpenId, openResult);
+  return openResult;
+}
+
+/** Calls time forward. How often is limited by Vahi's level, so nothing else has to. */
+export async function openTimePayload(
+  tx: Prisma.TransactionClient,
+  actor: PackActor,
+  args: { clientRequestId: string; requestId?: string },
+): Promise<OpenResult> {
+  const store = createPrismaStore(tx);
+  const user = await store.getOrCreateUser(actor.isGuest, actor.userId);
+
+  const key = { userId: user.id, clientRequestId: args.clientRequestId };
+  const seed = `${user.id}-${Date.now()}-${process.env.GLOBAL_SEED_SALT ?? "kanohi-server-salt"}-time`;
+  const packOpenId = await reservePackOpen(tx, { ...key, packId: TIME_PACK_ID, seed });
+  if (!packOpenId) {
+    log.info("[packOpen] replaying a pack called forward", { requestId: args.requestId });
+    return replayPackOpen(tx, key);
+  }
+
+  const openResult = await openTimePackForUser(user, { seed }, store);
   await savePulls(tx, packOpenId, openResult);
   return openResult;
 }

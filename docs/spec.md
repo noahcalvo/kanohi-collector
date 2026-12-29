@@ -20,6 +20,7 @@
 
 - Top: timers / pack progress (1 free pack every 6 hours baseline).
 - Large center: the pack. Pressing it opens it, and it's faded while none are ready. It has no button beside it, only its name, "Open pack", for screen readers. With more than one ready it's a stack, with the number on the front pack. At most four show behind the first; after that only the number goes up.
+- Under the timer, only while you wear Vahi: **Call time forward**, or when you can next use it. See [Vahi](#vahi-calls-time-forward).
 - Below it: the crab, when it has a gift pack for you.
 - Middle: your company. You above your reflection, with **Change mask**, then six villages with their Toa and Turaga. Anyone you haven't met is a shape in the mist.
 - Under **Change mask**, **Your powers** opens a sheet with everything the company's masks give, added up to their limits: each total, who gives it, and how much of it is theirs (`lib/powers.ts`). It's only for reading. The button is there once someone you've met gives a power.
@@ -31,6 +32,13 @@
 - After reveal: if a mask is duplicate, show "+X Protodermis" toast and immediate leveling update if threshold reached.
 - If new mask: adds to collection, shows a big reveal card with rotate/zoom on the 2D hero (possible fake rotation with multiple pre-renders later).
 - Provide "Equip" and "Close" on reveal card.
+
+#### Vahi calls time forward
+
+- While you wear Vahi, you can call time forward: a pack opens on the spot. It never goes into storage, so you can't keep it for when you wear another mask. That's the price: your own place gives no other power to that pack. Your friends' powers count.
+- One use at level 1, two at level 2, three at level 3. Each returns 20 hours after it was spent, whether or not you still wear Vahi.
+- It doesn't touch the pack timer or the stored packs, and works with full storage. Otherwise it's an ordinary pack, and counts toward the guaranteed Rare. An Akaku can't look into it.
+- Uses are counted from the saved `time_call` events (`lib/timeCalls.ts`), so those have to be kept for at least 20 hours.
 
 ### 4. Collection page
 
@@ -83,7 +91,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 - A gift pack holds 2 masks and doesn't touch the pack timer, the stored packs or the pity counter. A better one has at least one Rare or Mythic.
 - Two more packs come without an entry in the Chronicle: one for the first mask that reaches level 2, whichever it is, and one for having an account. A guest gets the second when they link one.
 - Players who got this far before these packs existed get them too, on their next visit.
-- It can't be looked into: that's for packs from the timer.
+- It can't be looked into: that's for stored packs.
 - Each opens once, and none expires. The crab shows them one at a time on Home, the one that has waited longest first.
 - A region's pack is a gift from its Toa, and opens straight after the scene that calls you its ally. With several in a row, each scene is followed by its own pack, and closing that goes on to the next. One that was skipped or couldn't be opened waits with the crab, like any other. It doesn't count as a visit from the crab (`app/lib/crabPacks.ts`).
 - A moment whose scene hasn't been shown yet isn't in the Chronicle, and nothing there names anyone the player hasn't met.
@@ -323,7 +331,7 @@ Each mask defines `buff_type` and `buff_base_value` (per-level multiplier).
 
 So a RARE mask at level 4 gives 0.0025 * 4 = 0.01 = +1% pack luck.
 
-**Limits, for all masks together:** rare odds +20%, pack timer speed +60%, duplicate rerolls 50%, new color odds +150%, protodermis +100%, storage +10 packs, X-ray 50% of packs.
+**Limits, for all masks together:** rare odds +20%, pack timer speed +60%, duplicate rerolls 50%, new color odds +150%, protodermis +100%, storage +10 packs, X-ray 50% of packs, 3 uses of time.
 
 *(Engineer: store `buff_base_value` in masks for direct calculation.)*
 

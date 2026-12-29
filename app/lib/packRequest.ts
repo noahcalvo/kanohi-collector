@@ -1,4 +1,4 @@
-import { LOOK_GONE, NO_GIFT, PACK_NOT_READY } from "../../lib/clientConstants";
+import { LOOK_GONE, NO_GIFT, NO_TIME, PACK_NOT_READY } from "../../lib/clientConstants";
 import type { LookChoice } from "../../lib/types";
 import { ApiError, wasRejected } from "./fetchJson";
 
@@ -44,7 +44,7 @@ export function isLookGone(err: unknown): boolean {
 }
 
 function hasNoPack(err: ApiError): boolean {
-  return codeOf(err) === PACK_NOT_READY || codeOf(err) === NO_GIFT;
+  return [PACK_NOT_READY, NO_GIFT, NO_TIME].some((code) => code === codeOf(err));
 }
 
 function codeOf(err: ApiError): unknown {

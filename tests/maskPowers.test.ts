@@ -22,26 +22,28 @@ const maskById = (id: string) => {
   return mask;
 };
 
-describe("masks with unbuilt powers", () => {
-  it("says it has no power yet", () => {
-    expect(formatBuffValue("FRIEND_BONUS", 0.5)).toBe("No power yet");
-    expect(formatBuffValue("FRIEND_BONUS", 0)).toBe("No power yet");
+describe("Vahi's power", () => {
+  it("says how many packs it brings", () => {
+    expect(hasPower("TIME")).toBe(true);
+    expect(formatBuffValue("TIME", 1)).toBe("1 extra pack every 20 hours");
+    expect(formatBuffValue("TIME", 3)).toBe("3 extra packs every 20 hours");
   });
 
-  it("explains what is missing", () => {
-    expect(getBuffDescription("FRIEND_BONUS")).toBe(
-      "Friend bonuses aren't available yet, so equipping this mask does nothing for now.",
+  it("is named and explained", () => {
+    expect(BUFF_LABELS.TIME).toBe("Time");
+    expect(getBuffDescription("TIME")).toBe(
+      "Lets you call time forward on Home, which opens a pack right away",
     );
+    expect(maskById("13").description).toBe("The Legendary Mask of Time, calling a pack forward.");
+  });
+});
+
+describe("every mask", () => {
+  it("has a power", () => {
+    expect(masks.filter((mask) => !hasPower(mask.buff_type))).toEqual([]);
   });
 
-  it("does not promise the powers in mask descriptions", () => {
-    // Vahi (13) is the Mythic friend-bonus mask.
-    expect(maskById("13").description).toBe(
-      "The Legendary Mask of Time. Its power isn't available yet.",
-    );
-  });
-
-  it("still formats working powers", () => {
+  it("says what it gives", () => {
     expect(formatBuffValue("PROTODERMIS", 0.1)).toBe("+10.0% protodermis");
   });
 });

@@ -57,4 +57,6 @@ export type GameStore = {
   atomically: <T>(work: (store: GameStore) => Promise<T>) => Promise<T>;
 
   appendEvent: (evt: EventRow) => Promise<void>;
+  /** When events of this type were saved, after `since`. Calling time forward counts on them. */
+  getEventTimes: (userId: string, type: string, since: Date) => Promise<Date[]>;
 };

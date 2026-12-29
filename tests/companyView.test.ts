@@ -98,12 +98,12 @@ describe("Home", () => {
     expect(words(html)).toContain("You Chronicler Your old mask");
   });
 
-  it("says no power yet for Vahi", () => {
+  it("says what Vahi gives", () => {
     const html = home({
       company: [you({ mask_id: "13", color: "gold" })],
       masks: [own("13", ["gold"])],
     });
-    expect(names(html)).toContain("Change mask, You, wearing Vahi, no power yet");
+    expect(names(html)).toContain("Change mask, You, wearing Vahi, full power");
   });
 
   it("gives away nothing about someone you haven't met, joined or not", () => {
@@ -126,9 +126,9 @@ describe("your powers", () => {
   it("has a button on Home once someone you've met gives a power", () => {
     expect(words(home(tahu))).toContain("Change mask Your powers Ta-Wahi");
     expect(words(home({}))).not.toContain("Your powers");
-    // Your old mask and Vahi give none, and someone you haven't met stays a secret.
+    // Your old mask gives none, and someone you haven't met stays a secret.
     const vahi = { company: [wears("you", "13", "gold")], masks: [own("13", ["gold"])] };
-    expect(words(home(vahi))).not.toContain("Your powers");
+    expect(words(home(vahi))).toContain("Your powers");
     expect(words(home({ ...tahu, unmet: ["tahu"] }))).not.toContain("Your powers");
   });
 
@@ -193,12 +193,11 @@ describe("one character up close", () => {
     expect(text).toContain("Orange Commons 4 of 6");
   });
 
-  it("says no power yet for Vahi", () => {
+  it("says what Vahi gives, always at full power", () => {
     const text = words(
       card("you", { company: [you({ mask_id: "13", color: "gold" })], masks: [own("13", ["gold"])] }),
     );
-    expect(text).toContain("No power yet");
-    expect(text).not.toMatch(/(Half|Full) power/);
+    expect(text).toContain("1 extra pack every 20 hours · Full power");
   });
 
   it("offers a friend only what they can wear", () => {
