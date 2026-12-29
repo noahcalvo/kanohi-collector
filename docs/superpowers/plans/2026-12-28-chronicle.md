@@ -130,7 +130,7 @@ chronicleDays(written: WrittenEntry[], timeZone: string): { day: string | null; 
 
 A level's `have` is the level plus the protodermis saved toward the next one, as a fraction capped at 0.99, so it never counts as reached before the level is.
 
-- [ ] Write the tests for entries:
+- [x] Write the tests for entries:
 
 ```ts
 const count = (test: (e: Entry) => boolean) => ENTRIES.filter(test).length;
@@ -143,11 +143,11 @@ expect(level7.progress([owned("7", { level: 6, essence: 99_999 })]).have).toBeLe
 ```
 
   Also: arrivals and favor have no gift; `all-rares`, `colors:1` and `level:1:2` give `"better"`. The existing rule tests stay as they are.
-- [ ] Write the tests for `writtenEntries`: all 93 reached and seen gives 86, with no `golden:` key and no `light`; an unknown key such as `hidden:old-mask` is left out; an unseen, dated `joined:tahu` or `full:tahu` is left out until seen; with `joined:tahu` and `joined:gali` undated and unseen, `full:tahu` is left out too, while `level:7:5` shows; newest first, entries of one moment in list order, undated last.
-- [ ] Write the tests for `waitingGifts`: undated ones first in list order, then the oldest; opened ones, entries without a gift and unknown keys are left out.
-- [ ] Write the tests for `nextGoals`: at most one goal per chapter and three in all, closest first, ties in list order. With Tahu and four Turaga met, two red Rares at level 1, five of the six Commons, and Huna at level 6 in four colors, the keys are `["level:7:7", "all-commons", "full:tahu"]`. Never `joined:`, `light` or `golden:`; nobody in `unmet` or missing from the company; no color or level goal for a mask the player doesn't own; only the next level of each mask; `[]` when all is reached.
-- [ ] Write the test for `chronicleDays`: `2026-12-28T04:30:00Z` is `"December 27, 2026"` in `America/New_York` and `"December 28, 2026"` in `UTC`; two entries of one day share a group; undated ones are one last group with `day: null`.
-- [ ] Run `npx vitest run tests/story.test.ts tests/chronicle.test.ts tests/store.test.ts`; expect failures on the missing names. Implement, using `pendingScenes` and `unmet` to decide what's still secret; expect a pass.
+- [x] Write the tests for `writtenEntries`: all 93 reached and seen gives 86, with no `golden:` key and no `light`; an unknown key such as `hidden:old-mask` is left out; an unseen, dated `joined:tahu` or `full:tahu` is left out until seen; with `joined:tahu` and `joined:gali` undated and unseen, `full:tahu` is left out too, while `level:7:5` shows; newest first, entries of one moment in list order, undated last.
+- [x] Write the tests for `waitingGifts`: undated ones first in list order, then the oldest; opened ones, entries without a gift and unknown keys are left out.
+- [x] Write the tests for `nextGoals`: at most one goal per chapter and three in all, closest first, ties in list order. With Tahu and four Turaga met, two red Rares at level 1, five of the six Commons, and Huna at level 6 in four colors, the keys are `["level:7:7", "all-commons", "full:tahu"]`. Never `joined:`, `light` or `golden:`; nobody in `unmet` or missing from the company; no color or level goal for a mask the player doesn't own; only the next level of each mask; `[]` when all is reached.
+- [x] Write the test for `chronicleDays`: `2026-12-28T04:30:00Z` is `"December 27, 2026"` in `America/New_York` and `"December 28, 2026"` in `UTC`; two entries of one day share a group; undated ones are one last group with `day: null`.
+- [x] Run `npx vitest run tests/story.test.ts tests/chronicle.test.ts tests/store.test.ts`; expect failures on the missing names. Implement, using `pendingScenes` and `unmet` to decide what's still secret; expect a pass.
 
 ### Task 4: The words
 

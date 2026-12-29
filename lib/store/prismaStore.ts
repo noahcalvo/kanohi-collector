@@ -243,6 +243,7 @@ export function createPrismaStore(
       key: row.key,
       reached_at: row.reachedAt,
       seen_at: row.seenAt,
+      gift_opened_at: row.giftOpenedAt,
     }));
   },
 

@@ -151,7 +151,12 @@ export function createMemoryStore(opts?: {
       const missing = keys.filter((key) => !saved.some((entry) => entry.key === key));
       stories.set(uid, [
         ...saved,
-        ...missing.map((key) => ({ key, reached_at: reachedAt, seen_at: null })),
+        ...missing.map((key) => ({
+          key,
+          reached_at: reachedAt,
+          seen_at: null,
+          gift_opened_at: null,
+        })),
       ]);
     },
 

@@ -54,12 +54,12 @@ describe("company and story storage", () => {
     await store.addStoryEntries(ANN, ["joined:tahu", "joined:gali"], later);
     await store.addStoryEntries(BEN, ["joined:tahu"], null);
     expect(await store.getStoryEntries(ANN)).toEqual([
-      { key: "joined:tahu", reached_at: first, seen_at: null },
-      { key: "joined:gali", reached_at: later, seen_at: null },
+      { key: "joined:tahu", reached_at: first, seen_at: null, gift_opened_at: null },
+      { key: "joined:gali", reached_at: later, seen_at: null, gift_opened_at: null },
     ]);
     await store.addStoryEntries(BEN, ["joined:tahu"], later);
     expect(await store.getStoryEntries(BEN)).toEqual([
-      { key: "joined:tahu", reached_at: null, seen_at: null },
+      { key: "joined:tahu", reached_at: null, seen_at: null, gift_opened_at: null },
     ]);
   });
 

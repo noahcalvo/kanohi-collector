@@ -97,6 +97,23 @@ export interface StoryEntry {
   // Null: reached before moments were saved.
   reached_at: Date | null;
   seen_at: Date | null;
+  gift_opened_at: Date | null;
+}
+
+/** What the crab brings: in a better pack, one mask is Rare or Mythic for certain. */
+export type GiftKind = "pack" | "better";
+
+export interface Gift {
+  // The moment it's for.
+  key: string;
+  kind: GiftKind;
+}
+
+/** A moment as the Chronicle shows it. */
+export interface WrittenEntry {
+  key: string;
+  // An ISO date, or null: reached before moments were saved.
+  reached_at: string | null;
 }
 
 /** Something to show a player: who arrived, or who now gives full power. */
