@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  LINGER_MS,
   REST,
   WORN,
   equipFrame,
@@ -160,7 +159,7 @@ describe("a mask that was already on the head", () => {
 });
 
 describe("the head leaving", () => {
-  const at = RAISED_AT + 300 + LINGER_MS;
+  const at = RAISED_AT + 1500;
   const r = saved(START + 100, { leaveAt: at });
 
   it("keeps drawing until it has gone, so nothing has to wake it", () => {

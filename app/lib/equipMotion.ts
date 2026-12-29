@@ -55,8 +55,6 @@ const LOWER_MS = 450;
 const LEAVE_MS = 600;
 /** Each fade, with reduced motion. */
 const FADE_MS = 300;
-/** From the snap until the head leaves, where masks are shown on their own. */
-export const LINGER_MS = 1200;
 
 const mix = (a: number, b: number, k: number) => (k === 1 ? b : a + (b - a) * k);
 

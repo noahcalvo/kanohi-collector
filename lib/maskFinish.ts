@@ -11,6 +11,12 @@ export function maskFinish(color: string, rarity: Rarity): MaskFinish {
   return maskColorKey(color) === "standard" ? "brushed" : "glossy";
 }
 
+/** Whether a color would melt into the pale page. Only these get a shadow in 3D: it slows every frame. */
+export function isPale(color: string): boolean {
+  const key = maskColorKey(color);
+  return key === "white" || key === "light gray";
+}
+
 /** The longest a sparkle may keep the player waiting for the next, or null for none. */
 export function sparkleGapMs(rarity: Rarity): number | null {
   if (rarity === "MYTHIC") return 1200;

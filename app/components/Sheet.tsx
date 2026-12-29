@@ -38,7 +38,6 @@ export function Sheet({
   // In the body, as a card that moves or scrolls would hold a fixed box inside itself.
   const portal = createPortal(
     <div
-      data-popover-suppress="true"
       className="fixed inset-0 z-dialog animate-reveal-fade overflow-y-auto overscroll-contain bg-slate-200/70 backdrop-blur-sm [animation-duration:200ms]"
     >
       <div

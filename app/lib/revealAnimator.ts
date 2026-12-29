@@ -1,5 +1,5 @@
-import { MASK_SHADES, maskColorKey, type MaskColor } from "../../lib/colors";
-import { maskFinish, sparkleGapMs } from "../../lib/maskFinish";
+import { MASK_SHADES, maskColorKey } from "../../lib/colors";
+import { isPale, maskFinish, sparkleGapMs } from "../../lib/maskFinish";
 import type { DrawResultItem } from "../../lib/types";
 import { CLOSED, stageMs, type PackReveal } from "./packReveal";
 import { CLOSED_TEAR, finishesTear, swipeFor, tearAt, type Tear } from "./packTear";
@@ -47,8 +47,6 @@ interface Sparkle {
 const SPARKLE_MS = 900;
 /** Half the size of a sparkle on the page. */
 const SPARKLE_HALF = 7.5;
-/** Colors that would melt into the pale page. Only these get a shadow: it slows every frame. */
-const PALE: MaskColor[] = ["white", "light gray"];
 
 export interface RevealAnimator {
   /** Follows the reveal to a new stage. */
@@ -184,7 +182,7 @@ export function createRevealAnimator(
     mask.style.transform = `translateY(${pose.y * 100}%) scale(${pose.scale}) rotate(${pose.roll}deg)`;
     // It comes with the color, so the dark shape doesn't give the color away.
     mask.style.filter =
-      pose.flood > 0 && PALE.includes(maskColorKey(masks[shown]?.color))
+      pose.flood > 0 && isPale(masks[shown]?.color ?? "standard")
         ? `drop-shadow(0 5px 9px rgb(15 23 42 / ${0.28 * pose.flood}))`
         : "none";
     if (canvas) canvas.style.visibility = inRelief ? "visible" : "hidden";
