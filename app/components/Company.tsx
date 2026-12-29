@@ -75,12 +75,9 @@ export function Company(props: CompanyProps) {
             .filter(Boolean)
             .join(", ")}
           onClick={show("you")}
-          className={`group flex max-w-full flex-col items-center rounded-3xl ${FOCUS}`}
+          className={`flex max-w-full flex-col items-center rounded-3xl ${FOCUS}`}
         >
-          {/* Only the portrait grows. The words and the pill stay put. */}
-          <div className="max-w-full transition duration-300 ease-out motion-safe:group-hover:scale-[1.03] motion-safe:group-active:scale-[0.99]">
-            <Reflection worn={you.worn} />
-          </div>
+          <Reflection worn={you.worn} lights />
           <span className="text-xl font-semibold leading-6">
             You
             {props.chronicler && (

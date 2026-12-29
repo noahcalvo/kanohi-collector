@@ -77,6 +77,11 @@ describe("Home", () => {
     );
   });
 
+  it("lights up under a pointer on Home, where a press opens your sheet, and not on the sheet", () => {
+    expect(home({})).toContain('data-lights="true"');
+    expect(card("you", {})).not.toContain("data-lights");
+  });
+
   it("places one reflection and one change action on Home", () => {
     const html = home({});
     expect(names(html)[0]).toBe("Change mask, You, in your old mask");
