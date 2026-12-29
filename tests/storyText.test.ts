@@ -200,7 +200,8 @@ describe("a scene", () => {
       createElement(FirstFriend, {
         character: "tahu",
         worn: { mask_id: "1", color: "red" },
-        mask: "off",
+        masked: false,
+        fast: false,
       }),
     );
     expect(html).toMatch(/data-part="mask"[^>]*style="opacity:0"/);

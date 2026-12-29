@@ -37,14 +37,26 @@ describe("going through a deck", () => {
     expect(start).toMatchObject({ beat: 0, phase: "typing" });
     const typed = go(start, { type: "typed", beat: 0 });
     expect(typed).toMatchObject({ beat: 0, phase: "resting" });
-    expect(go(typed, next)).toEqual(typed);
     expect(go(typed, { type: "rested", beat: 0 }, next)).toMatchObject({ beat: 1, phase: "typing" });
   });
 
-  it("shows the words at once for a player who presses, and never skips them", () => {
+  it("fast forwards for a player who presses, and never skips the words", () => {
+    expect(start.fast).toBe(false);
     const pressed = go(start, next);
-    expect(pressed).toMatchObject({ beat: 0, phase: "resting" });
-    expect(go(pressed, next, next, next)).toMatchObject({ beat: 0 });
+    expect(pressed).toMatchObject({ beat: 0, phase: "typing", fast: true });
+    expect(go(pressed, next, next, next)).toEqual(pressed);
+  });
+
+  it("stays fast until the arrows are there, then starts the next words at the usual pace", () => {
+    const typed = go(start, next, { type: "typed", beat: 0 });
+    expect(typed).toMatchObject({ phase: "resting", fast: true });
+    const ready = go(typed, { type: "rested", beat: 0 });
+    expect(go(ready, next)).toMatchObject({ beat: 1, phase: "typing", fast: false });
+  });
+
+  it("shortens the rest after the words, too", () => {
+    const typed = go(start, { type: "typed", beat: 0 });
+    expect(go(typed, next)).toEqual({ ...typed, fast: true });
   });
 
   it("types nothing twice", () => {

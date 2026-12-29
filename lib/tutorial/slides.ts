@@ -29,6 +29,8 @@ export interface Reading {
   phase: "typing" | "resting" | "ready";
   /** The last beat whose words have all been shown, so nothing is typed twice. */
   read: number;
+  /** The player pressed while these words came, so what's left of them comes faster. */
+  fast: boolean;
 }
 
 /** The two that a clock sends say what they're about, as the player may have left it. */
@@ -41,8 +43,8 @@ export type ReadingEvent =
 export function startReading(beats: Beat[], startAt: "first" | "last"): Reading {
   const last = beats.length - 1;
   return startAt === "last"
-    ? { beat: last, phase: "ready", read: last }
-    : { beat: 0, phase: "typing", read: -1 };
+    ? { beat: last, phase: "ready", read: last, fast: false }
+    : { beat: 0, phase: "typing", read: -1, fast: false };
 }
 
 /** Where an event leads, or out of the deck at either end. */
@@ -52,23 +54,23 @@ export function nextReading(
   event: ReadingEvent,
 ): Reading | "before" | "after" {
   const { beat, phase, read } = now;
-  const shown: Reading = { beat, phase: "resting", read: Math.max(read, beat) };
 
   if (event.type === "typed") {
-    return event.beat === beat && phase === "typing" ? shown : now;
+    return event.beat === beat && phase === "typing"
+      ? { ...now, phase: "resting", read: Math.max(read, beat) }
+      : now;
   }
   if (event.type === "rested") {
-    return event.beat === beat && phase === "resting" ? { ...now, phase: "ready" } : now;
+    return event.beat === beat && phase === "resting" ? { ...now, phase: "ready", fast: false } : now;
   }
   if (event.type === "back") {
     // To the slide before, with all of it showing.
     let before = beat - 1;
     while (before >= 0 && beats[before].slide === beats[beat].slide) before -= 1;
-    return before < 0 ? "before" : { beat: before, phase: "ready", read };
+    return before < 0 ? "before" : { beat: before, phase: "ready", read, fast: false };
   }
   // Going on is never a way past words that haven't shown yet.
-  if (phase === "typing") return shown;
-  if (phase === "resting") return now;
+  if (phase !== "ready") return now.fast ? now : { ...now, fast: true };
   if (beat === beats.length - 1) return "after";
-  return { beat: beat + 1, phase: beat + 1 <= read ? "ready" : "typing", read };
+  return { beat: beat + 1, phase: beat + 1 <= read ? "ready" : "typing", read, fast: false };
 }

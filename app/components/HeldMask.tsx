@@ -38,6 +38,7 @@ export function HeldMask({
   color,
   pickable = NO_MASKS,
   act,
+  fast = false,
   onReady,
 }: {
   mask: Pick<CollectionMask, "mask_id" | "name" | "rarity" | "transparent">;
@@ -45,6 +46,8 @@ export function HeldMask({
   /** Every mask that could be shown next. */
   pickable?: CollectionMask[];
   act?: HeldAct;
+  /** Speeds that up. */
+  fast?: boolean;
   onReady?: () => void;
 }) {
   const calm = usePrefersReducedMotion();
@@ -60,9 +63,9 @@ export function HeldMask({
     transparent: mask.transparent,
   };
   const pickableIds = pickable.map(({ mask_id }) => mask_id).join(" ");
-  const latest = useRef({ look, calm, pickableIds, onReady });
+  const latest = useRef({ look, calm, pickableIds, act, fast, onReady });
   useLayoutEffect(() => {
-    latest.current = { look, calm, pickableIds, onReady };
+    latest.current = { look, calm, pickableIds, act, fast, onReady };
   });
 
   useEffect(() => {
@@ -72,13 +75,15 @@ export function HeldMask({
     };
     import("../lib/heldMask").then(
       ({ createHeldMask }) => {
-        if (gone || !rootRef.current) return;
+        // Too late for the 3D once the still picture is fading.
+        if (gone || !rootRef.current || latest.current.act === "fizzling") return;
         const lost = () => {
           animatorRef.current = null;
           setTilts(false);
         };
         const animator = createHeldMask(rootRef.current, lost, ready);
         animatorRef.current = animator;
+        if (latest.current.fast) animator?.hurry();
         setTilts(animator !== null);
         animator?.show(latest.current.look, latest.current.calm);
         animator?.prepare(idsIn(latest.current.pickableIds));
@@ -107,8 +112,11 @@ export function HeldMask({
     if (act === "held") animatorRef.current?.shimmer(SHIMMER_AFTER_MS);
     if (act === "fizzling") animatorRef.current?.fizzle();
   }, [act]);
+  useEffect(() => {
+    if (fast) animatorRef.current?.hurry();
+  }, [fast]);
   // The shadow, and the still picture if that's what shows, can only fade.
-  const fading = act === "fizzling" ? "opacity-0 transition-opacity duration-1000" : "";
+  const fading = act === "fizzling" ? `opacity-0 transition-opacity ${fast ? "duration-[400ms]" : "duration-1000"}` : "";
 
   const { held, handlers } = useDrag({
     enabled: tilts,

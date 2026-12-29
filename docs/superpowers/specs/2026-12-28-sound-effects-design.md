@@ -51,7 +51,7 @@ Music stays off until it's turned on.
 | A pack becomes ready | Two soft bowl notes | When the server confirms a pack was earned, while Home is open |
 | The scope finds a mask | A clear ping, higher for the second | As it's found |
 | A pack is swapped | A rush of air out to the left, another in from the right | With the two movements |
-| Someone joins | Mist, then a low note as their eyes come on | With the picture. A press that ends the motion ends the mist and lights the eyes |
+| Someone joins | Mist, then a low note as their eyes come on, then the sound of a new Rare as their name shows | With the picture, also when a press fast forwards it |
 | A starter mask is claimed in the tutorial *(my call)* | The new Rare landing | Once it's saved |
 
 A Mythic always gets its own landing, even a duplicate, as it does with light (`lib/revealEffects.ts`).

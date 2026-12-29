@@ -7,9 +7,12 @@ import type { CompanyMember, Scene } from "../../lib/types";
 import { useArrivalSounds } from "../hooks/useArrivalSounds";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useFullScreen } from "../hooks/useFullScreen";
+import { useMoments } from "../hooks/useMoments";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { useTyping } from "../hooks/useTyping";
+import { FAST_FORWARD } from "../lib/pace";
 import { restoreFocus } from "../lib/returnFocus";
+import { sound } from "../lib/sound/sound";
 import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
 import { FirstFriend } from "./FirstFriend";
@@ -74,8 +77,8 @@ const EYES_ON =
   "[&_[data-part=eye-light]]:animate-eyes-on [&_[data-part=eyes]]:animate-eyes-on motion-reduce:[&_[data-part=eye-light]]:animate-none motion-reduce:[&_[data-part=eyes]]:animate-none";
 
 /** With the last words, before the first friend's mask comes. With reduced motion the words are just there. */
-const MASK_AFTER_MS = 900;
-const MASK_AFTER_CALM_MS = 2400;
+const MASK_AFTER = [900];
+const MASK_AFTER_CALM = [2400];
 
 /** Everything fades in with reduced motion, all at once. */
 const CALM = "motion-reduce:animate-reveal-fade motion-reduce:[animation-delay:0ms]";
@@ -108,9 +111,10 @@ function SceneDialog({
   const [walking, setWalking] = useState(fromTheBeach);
   // Read once: it's about how this one began.
   const [walked] = useState(fromTheBeach);
-  // Moving until it ends by itself, or a press ends it.
+  // Moving until Continue is there. A press before that speeds up the rest.
   const [moving, setMoving] = useState(true);
-  useArrivalSounds(moving && !walking, calm);
+  const [fast, setFast] = useState(false);
+  useArrivalSounds(moving && !walking, calm, fast);
   useFocusTrap(dialogRef, true);
 
   // The button is out of sight at first, but Enter on it already works.
@@ -126,13 +130,13 @@ function SceneDialog({
       onDone();
       return;
     }
-    setMoving(false);
+    setFast(true);
     // A press beside the button took the focus from it.
     continueRef.current?.focus({ preventScroll: true });
   };
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") advance();
+      if (!event.repeat && ["Escape", "ArrowRight"].includes(event.key)) advance();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -145,7 +149,8 @@ function SceneDialog({
 
   const [told, setTold] = useState(false);
   const count = useTyping(text, {
-    typing: typed && moving && !walking && !told,
+    typing: typed && !walking && !told,
+    fast,
     startMs: calm ? 0 : TEXT_AT_MS,
     onDone: () => setTold(true),
   });
@@ -155,17 +160,22 @@ function SceneDialog({
   const friend = walked && typed && alone && first !== "you" ? people[0] : undefined;
   const maskless = Boolean(friend?.worn);
   const [masked, setMasked] = useState(false);
-  useEffect(() => {
-    if (!maskless || !told || !moving) return;
-    const timer = setTimeout(() => setMasked(true), calm ? MASK_AFTER_CALM_MS : MASK_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, [calm, maskless, moving, told]);
+  useMoments(maskless && told ? (calm ? MASK_AFTER_CALM : MASK_AFTER) : null, fast, () =>
+    setMasked(true),
+  );
 
+  // The animations that run now, and the ones that only start once the words or the mask are there.
+  useEffect(() => {
+    if (!fast) return;
+    dialogRef.current
+      ?.getAnimations({ subtree: true })
+      .forEach((animation) => animation.updatePlaybackRate(FAST_FORWARD));
+  }, [fast, masked, told]);
   /** What comes after the words: at a set time, once they've been typed and read, or with the mask. */
   const after = (atSetTime: string, onceTold: string, withMask: string) => {
     if (!typed) return play(atSetTime);
-    if (maskless) return moving && !masked ? "opacity-0" : play(withMask);
-    return moving && !told ? "opacity-0" : play(onceTold);
+    if (maskless) return !masked ? "opacity-0" : play(withMask);
+    return !told ? "opacity-0" : play(onceTold);
   };
 
   return (
@@ -216,7 +226,8 @@ function SceneDialog({
                         <FirstFriend
                           character={member.character}
                           worn={member.worn}
-                          mask={!moving ? "at once" : masked ? "coming" : "off"}
+                          masked={masked}
+                          fast={fast}
                         />
                       ) : (
                         <CharacterHead character={member.character} worn={member.worn} size="fill" />
@@ -234,6 +245,8 @@ function SceneDialog({
             </p>
             <h2
               aria-hidden="true"
+              // As the name starts to show, whatever the pace.
+              onAnimationStart={() => sound.play("newRare")}
               className={`relative mt-5 font-voya-nui text-2xl leading-tight text-balance ${after(
                 "animate-reveal-fade [animation-delay:4400ms]",
                 "animate-reveal-fade [animation-delay:900ms]",

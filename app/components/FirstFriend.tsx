@@ -3,35 +3,35 @@
 import { useEffect, useState } from "react";
 import type { CharacterId, Worn } from "../../lib/types";
 import { useEquipMotion } from "../hooks/useEquipMotion";
+import { useMoments } from "../hooks/useMoments";
 import { CharacterHead } from "./CharacterHead";
 
 /** The eyes have gone out by now, and don't come back before the mask is on. */
-const COVERED_MS = 500;
+const COVERED = [500];
 
 /**
- * Whoever the first Kanohi brings. They come without a mask, and it's put on them: `coming` plays
- * that, and `at once` goes straight to the snap.
+ * Whoever the first Kanohi brings. They come without a mask, and once they're `masked` it comes
+ * to them and snaps on. `fast` speeds that up.
  */
 export function FirstFriend({
   character,
   worn,
-  mask,
+  masked,
+  fast,
 }: {
   character: CharacterId;
   worn: Worn;
-  mask: "off" | "coming" | "at once";
+  masked: boolean;
+  fast: boolean;
 }) {
-  const { motion, putOn } = useEquipMotion();
+  const { motion, putOn } = useEquipMotion({ fast });
   // The light of their eyes keeps to the holes of a mask, once there is one.
   const [covered, setCovered] = useState(false);
+  useMoments(masked ? COVERED : null, fast, () => setCovered(true));
 
   useEffect(() => {
-    if (mask === "off") return;
-    const atOnce = mask === "at once";
-    putOn({ atOnce });
-    const timer = setTimeout(() => setCovered(true), atOnce ? 0 : COVERED_MS);
-    return () => clearTimeout(timer);
-  }, [mask, putOn]);
+    if (masked) putOn();
+  }, [masked, putOn]);
 
   return (
     <CharacterHead character={character} worn={worn} size="fill" motion={motion} bare={!covered} />

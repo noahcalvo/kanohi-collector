@@ -6,7 +6,6 @@ import {
   equipFrame,
   isOnHead,
   snapAt,
-  untilSnap,
   type EquipRun,
 } from "../app/lib/equipMotion";
 
@@ -216,13 +215,6 @@ describe("a head that waits for its mask", () => {
       moving: false,
       snapped: true,
       over: false,
-    });
-  });
-
-  it("can be started late enough to snap right away", () => {
-    [false, true].forEach((calm) => {
-      const startedAt = START - untilSnap(calm);
-      expect(snapAt(saved(startedAt, { startedAt, bare: true, calm }))).toBe(START);
     });
   });
 

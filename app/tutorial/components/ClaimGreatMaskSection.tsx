@@ -7,6 +7,7 @@ import { InlineNotice } from "@/app/components/InlineNotice";
 import { TypedText } from "@/app/components/TypedText";
 import { useFocusTrap } from "@/app/hooks/useFocusTrap";
 import { useMaskReady } from "@/app/hooks/useMaskReady";
+import { useMoments } from "@/app/hooks/useMoments";
 import { useReturnFocus } from "@/app/hooks/useReturnFocus";
 import { useTyping } from "@/app/hooks/useTyping";
 import { isInteractiveTarget } from "@/app/lib/interactiveTarget";
@@ -21,7 +22,7 @@ const SIX_MASKS =
   "You try to pick up all six. For a moment, you have a very good hold on five.";
 const START_MS = 500;
 /** With that line alone, before the masks show. */
-const REST_MS = 1200;
+const REST = [1200];
 
 function StarterMaskArt({
   info,
@@ -33,7 +34,8 @@ function StarterMaskArt({
 }) {
   const maskReady = useMaskReady(info.maskId, info.originalColor);
   return (
-    <div className={`h-24 w-24 shrink-0 ${maskReady ? "drop-shadow-art" : ""}`}>
+    // On a layer of its own: Safari squares off the shadow while a mask beside it scales.
+    <div className={`h-24 w-24 shrink-0 transform-gpu ${maskReady ? "drop-shadow-art" : ""}`}>
       <ColoredMask
         maskId={info.maskId}
         color={info.originalColor}
@@ -96,23 +98,22 @@ export function ClaimGreatMaskSection(props: {
 
   // The masks wait until their line has been read.
   const [phase, setPhase] = useState<"typing" | "resting" | "choosing">("typing");
+  const [fast, setFast] = useState(false);
   const choosing = phase === "choosing";
   const count = useTyping(SIX_MASKS, {
     typing: phase === "typing",
+    fast,
     startMs: START_MS,
     onDone: () => setPhase("resting"),
   });
+  useMoments(phase === "resting" ? REST : null, fast, () => setPhase("choosing"));
   useEffect(() => {
-    if (phase === "choosing") return;
-    if (phase === "resting") {
-      const timer = setTimeout(() => setPhase("choosing"), REST_MS);
-      return () => clearTimeout(timer);
-    }
-    // A press anywhere brings the whole line, as on the slides before.
+    if (choosing) return;
+    // A press anywhere speeds it up, as on the slides before.
     const onPress = (event: Event) => {
       if (isInteractiveTarget(event.target)) return;
       if (event instanceof KeyboardEvent && ![" ", "Enter", "ArrowRight"].includes(event.key)) return;
-      setPhase("resting");
+      setFast(true);
     };
     window.addEventListener("click", onPress);
     window.addEventListener("keydown", onPress);
@@ -120,7 +121,7 @@ export function ClaimGreatMaskSection(props: {
       window.removeEventListener("click", onPress);
       window.removeEventListener("keydown", onPress);
     };
-  }, [phase]);
+  }, [choosing]);
 
   const selectedInfo = useMemo(() => {
     if (!selectedMaskId) return null;

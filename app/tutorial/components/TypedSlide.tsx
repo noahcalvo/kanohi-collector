@@ -14,6 +14,7 @@ export function TypedSlide({
   paragraphs,
   beat,
   typing,
+  fast,
   startMs,
   onTyped,
   className,
@@ -22,12 +23,14 @@ export function TypedSlide({
   /** The paragraphs that come now. The ones before them stay, the ones after aren't there yet. */
   beat: Beat;
   typing: boolean;
+  /** Faster, as the player pressed. */
+  fast: boolean;
   startMs: number;
   onTyped: () => void;
   className: string;
 }) {
   const coming = paragraphs.slice(beat.from, beat.to);
-  const count = useTyping(coming.join("\n"), { typing, startMs, onDone: onTyped });
+  const count = useTyping(coming.join("\n"), { typing, fast, startMs, onDone: onTyped });
 
   // How many letters of each paragraph show, and which one is being typed.
   let left = count;

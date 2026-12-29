@@ -85,9 +85,6 @@ function before(run: EquipRun): EquipPose {
 
 const raisedAt = (run: EquipRun) => run.startedAt + (run.calm ? FADE_MS : RAISE_MS);
 
-/** From the start to the snap, for a mask that's already saved. */
-export const untilSnap = (calm: boolean) => (calm ? FADE_MS : RAISE_MS + PRESS_MS + CATCH_MS);
-
 function raise(run: EquipRun, now: number): EquipPose {
   const k = clamp((now - run.startedAt) / (run.calm ? FADE_MS : RAISE_MS));
   const from = before(run);

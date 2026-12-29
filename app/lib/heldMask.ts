@@ -2,6 +2,7 @@ import { MASK_SHADES, maskColorKey } from "../../lib/colors";
 import { isPale, maskFinish } from "../../lib/maskFinish";
 import type { Rarity } from "../../lib/types";
 import { fizzleAt, heldPose } from "./heldPose";
+import { playedBy, startPace } from "./pace";
 import { loadMesh, type ReliefMesh } from "./relief/mesh";
 import { createReliefRenderer, type ReliefRenderer } from "./relief/renderer";
 import { LEVEL, dragTilt, isLevel, nudgeTilt, settleTilt, type Tilt } from "./revealMotion";
@@ -30,6 +31,8 @@ export interface HeldMaskAnimator {
   shimmer(delayMs: number): void;
   /** It comes apart and is gone. */
   fizzle(): void;
+  /** The light and the fizzling go faster from here on. */
+  hurry(): void;
   dispose(): void;
 }
 
@@ -68,6 +71,8 @@ export function createHeldMask(
   let swayFrom = 0;
   let shimmerFrom = 0;
   let fizzleFrom: number | null = null;
+  // The time the light and the fizzling go by.
+  let pace = startPace(0, false);
   let tilt: Tilt = LEVEL;
   let grabbed: Tilt | null = null;
   let width = root.clientWidth;
@@ -100,11 +105,11 @@ export function createHeldMask(
     const pose = heldPose({
       // A frame's time can be a little before the moment it was asked for.
       swayMs: Math.max(now - swayFrom, 0),
-      shimmerMs: Math.max(now - shimmerFrom, 0),
+      shimmerMs: Math.max(playedBy(pace, now) - shimmerFrom, 0),
       tilt,
       calm,
     });
-    const { gone, opacity } = fizzleAt(fizzleFrom === null ? null : Math.max(now - fizzleFrom, 0), calm);
+    const { gone, opacity } = fizzleAt(fizzleFrom === null ? null : Math.max(playedBy(pace, now) - fizzleFrom, 0), calm);
     renderer.draw(pose, calm ? 0 : now / 1000, gone);
     if (fizzleFrom !== null) canvas.style.opacity = String(opacity * (look.transparent ? 0.8 : 1));
     shade.style.transform = `translateX(${-pose.yaw * 14}px) scaleX(${0.72 + 0.28 * Math.cos(pose.yaw)})`;
@@ -122,7 +127,7 @@ export function createHeldMask(
       tilt = LEVEL;
       grabbed = null;
     }
-    shimmerFrom = now;
+    shimmerFrom = playedBy(pace, now);
     drawn = maskId;
     renderer.setMask(mesh, MASK_SHADES[maskColorKey(color)], maskFinish(color, rarity));
     canvas.style.opacity = transparent ? "0.8" : "1";
@@ -216,13 +221,18 @@ export function createHeldMask(
     },
 
     shimmer(delayMs) {
-      shimmerFrom = performance.now() + delayMs;
+      shimmerFrom = playedBy(pace, performance.now()) + delayMs;
       wake();
     },
 
     fizzle() {
-      fizzleFrom = performance.now();
+      fizzleFrom = playedBy(pace, performance.now());
       wake();
+    },
+
+    hurry() {
+      const now = performance.now();
+      pace = startPace(now, true, playedBy(pace, now));
     },
 
     dispose,
