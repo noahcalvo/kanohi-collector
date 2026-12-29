@@ -30,3 +30,9 @@ export function openingMask(
   const worn = company.find((member) => member.character === "you")?.worn;
   return found.find((mask) => mask.mask_id === worn?.mask_id) ?? found[0] ?? null;
 }
+
+/** How many go in a row that has room for `fits`, so every row is about as long. */
+export function evenRowLength(count: number, fits: number): number {
+  const rows = Math.ceil(count / fits);
+  return Math.ceil(count / rows);
+}

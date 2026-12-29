@@ -1,11 +1,18 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { evenRowLength } from "../../../lib/album";
+import { foundInLine } from "../../../lib/labels";
+import { selectableColors } from "../../../lib/maskColors";
 import { lessonText } from "../../../lib/story/lessons";
 import type { CollectionMask } from "../../../lib/types";
 import { Lesson } from "../../components/Lesson";
 import { MaskThumb } from "../../components/MaskThumb";
 import { UndiscoveredMasks } from "../../components/UndiscoveredMasks";
+
+// How many masks fit in a row, on a tablet and on a wider screen.
+const FIT_MD = 8;
+const FIT_LG = 12;
 
 /** Every mask found, to pick one from. One shape at its end stands for the rest. */
 export function MaskStrip({
@@ -32,6 +39,12 @@ export function MaskStrip({
     strip.scrollLeft += left + width / 2 - (strip.getBoundingClientRect().left + strip.clientWidth / 2);
   }, []);
 
+  const count = masks.length + (toDiscover > 0 ? 1 : 0);
+  const rows = {
+    "--row-md": evenRowLength(count, FIT_MD),
+    "--row-lg": evenRowLength(count, FIT_LG),
+  } as CSSProperties;
+
   return (
     <div
       // Takes focus when the lesson is dismissed.
@@ -46,19 +59,27 @@ export function MaskStrip({
         // Out to the edges of the screen. The padding keeps rings from being cut off.
         className="-mx-6 overflow-x-auto overscroll-x-contain px-6 py-1"
       >
-        {/* A mouse can't easily scroll sideways, so on a wide screen the row wraps instead. */}
-        <div className="mx-auto flex w-max items-start gap-1 md:w-auto md:flex-wrap md:justify-center">
-          {masks.map((mask) => (
-            <MaskThumb
-              key={mask.mask_id}
-              mask={mask}
-              color={colorOf(mask)}
-              label={`${mask.name}, level ${mask.level}`}
-              caption={`Level ${mask.level}`}
-              picked={mask.mask_id === pickedId}
-              onPick={() => onPick(mask.mask_id)}
-            />
-          ))}
+        {/* A mouse can't easily scroll sideways, so on a wide screen the row wraps instead,
+            into even rows. A mask is 4.75rem wide, with 0.25rem between them. */}
+        <div
+          style={rows}
+          className="mx-auto flex w-max items-start gap-1 md:w-auto md:max-w-[calc(var(--row-md)*5rem-0.25rem)] md:flex-wrap md:justify-center md:gap-y-4 lg:max-w-[calc(var(--row-lg)*5rem-0.25rem)]"
+        >
+          {masks.map((mask) => {
+            const colors = selectableColors(mask);
+            return (
+              <MaskThumb
+                key={mask.mask_id}
+                mask={mask}
+                color={colorOf(mask)}
+                label={`${mask.name}, level ${mask.level}, ${foundInLine(colors)}`}
+                caption={`Level ${mask.level}`}
+                colors={colors}
+                picked={mask.mask_id === pickedId}
+                onPick={() => onPick(mask.mask_id)}
+              />
+            );
+          })}
           {toDiscover > 0 && <UndiscoveredMasks count={toDiscover} />}
         </div>
       </div>

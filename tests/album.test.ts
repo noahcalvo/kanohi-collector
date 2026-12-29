@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildAlbum, openingMask } from "../lib/album";
+import { buildAlbum, evenRowLength, openingMask } from "../lib/album";
 import type { CollectionMask, CompanyMember, Mask, Rarity } from "../lib/types";
 
 const def = (mask_id: string, base_rarity: Rarity) => ({ mask_id, base_rarity }) as Mask;
@@ -74,5 +74,19 @@ describe("openingMask", () => {
 
   it("is nothing without any masks", () => {
     expect(openingMask([], [wearing("you", null)])).toBeNull();
+  });
+});
+
+describe("evenRowLength", () => {
+  it("keeps one row for as long as they fit", () => {
+    expect(evenRowLength(1, 12)).toBe(1);
+    expect(evenRowLength(12, 12)).toBe(12);
+  });
+
+  it("shares what doesn't fit evenly, so no mask is left alone", () => {
+    expect(evenRowLength(13, 12)).toBe(7);
+    expect(evenRowLength(14, 12)).toBe(7);
+    expect(evenRowLength(9, 8)).toBe(5);
+    expect(evenRowLength(25, 12)).toBe(9);
   });
 });

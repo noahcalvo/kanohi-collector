@@ -1,12 +1,13 @@
 import { ShimmerBox } from "../components/ShimmerBox";
 
-function Thumbs({ count }: { count: number }) {
+function Thumbs({ count, dots = false }: { count: number; dots?: boolean }) {
   return (
     <>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex w-[4.75rem] shrink-0 flex-col items-center gap-1.5">
           <ShimmerBox className="aspect-square w-full rounded-2xl" />
           <ShimmerBox className="h-3 w-12 rounded" />
+          {dots && <ShimmerBox className="h-1.5 w-8 rounded-full" />}
         </div>
       ))}
     </>
@@ -22,9 +23,9 @@ export default function CollectionLoading() {
         <ShimmerBox className="h-6 w-28 rounded" />
       </div>
       {/* Room for the three lines under the masks not found yet. */}
-      <div className="-mx-6 overflow-hidden px-6 pb-9 pt-1">
+      <div className="-mx-6 overflow-hidden px-6 pb-6 pt-1">
         <div className="mx-auto flex w-max gap-1">
-          <Thumbs count={4} />
+          <Thumbs count={4} dots />
         </div>
       </div>
       <div className="mx-auto flex max-w-md flex-col items-center">
