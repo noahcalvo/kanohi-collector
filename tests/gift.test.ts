@@ -143,6 +143,18 @@ describe("what /me says about the story", () => {
     expect(JSON.stringify(await me(store))).not.toMatch(/golden:|"light"/);
   });
 
+  it("doesn't count a region's pack as one the crab gave, as a Toa does", async () => {
+    const store = await playerWith([
+      owned("1", { unlocked_colors: ["red"] }),
+      owned("7", { unlocked_colors: ["orange"] }),
+    ]);
+    expect(await waiting(store)).toContain("ally:tahu");
+    await open(store, "ally:tahu");
+    const { gifts } = await me(store);
+    expect(gifts.waiting.map(({ key }) => key)).not.toContain("ally:tahu");
+    expect(gifts.opened).toBe(0);
+  });
+
   it("starts empty", async () => {
     const { chronicle, gifts } = await me(await playerWith([]));
     expect(chronicle).toEqual([]);

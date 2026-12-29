@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { LOOK_GONE_LINE } from "../../lib/clientConstants";
 import { isLook } from "../../lib/packs/look";
 import type { Gift, LookAction, LookChoice, PackAnswer } from "../../lib/types";
-import { crabPacks as packsOfCrab } from "../lib/crabPacks";
+import { afterLostGift, crabPacks as packsOfCrab } from "../lib/crabPacks";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
 import {
@@ -40,18 +40,20 @@ export function usePackOpening(args: {
   const { stage } = reveal;
   const { look, calm } = dialog;
   const [source, setSource] = useState<PackSource>("daily");
+  // The crab's pack in the dialog.
+  const [gift, setGift] = useState<Gift | null>(null);
 
   const [packError, setPackError] = useState<string | null>(null);
   // These two outlive the dialog, so opening again after a lost answer shows that same
   // pack. They're apart, so one kind of pack can't hide the other.
   const [unfinished, setUnfinished] = useState<PackRequest | null>(null);
-  const [lostGift, setLostGift] = useState<Gift | null>(null);
+  const [lostGifts, setLostGifts] = useState<Gift[]>([]);
   const [shownGifts, setShownGifts] = useState<string[]>([]);
   // The pack they chose about was opened somewhere else, so there is nothing to try again.
   const [gone, setGone] = useState(false);
   const crabPacks = useMemo(
-    () => packsOfCrab(gifts, shownGifts, lostGift),
-    [gifts, lostGift, shownGifts],
+    () => packsOfCrab(gifts, shownGifts, lostGifts),
+    [gifts, lostGifts, shownGifts],
   );
 
   const closePackOverlay = useCallback(() => {
@@ -159,22 +161,21 @@ export function usePackOpening(args: {
     [look, openDaily, opening, stage],
   );
 
-  const openCrabPack = useCallback(async () => {
-    const gift = crabPacks[0];
-    if (!gift || opening) return;
+  /** Opens the crab's next pack, or the one with this key. */
+  const openCrabPack = useCallback(async (key?: string) => {
+    const next = crabPacks.find((pack) => pack.key === key) ?? crabPacks[0];
+    if (!next || opening) return;
+    setGift(next);
     await open("crab", {
       url: "/api/packs/gift",
-      body: { key: gift.key },
+      body: { key: next.key },
       onOpened: () => {
-        setLostGift(null);
-        setShownGifts((keys) => [...keys, gift.key]);
+        setLostGifts((lost) => lost.filter((pack) => pack.key !== next.key));
+        setShownGifts((keys) => [...keys, next.key]);
       },
-      onFailed: (err) => {
-        const kept = lostGift && { id: gift.key, lost: true };
-        setLostGift(afterFailedOpen(kept, gift.key, err)?.lost ? gift : null);
-      },
+      onFailed: (err) => setLostGifts((lost) => afterLostGift(lost, next, err)),
     });
-  }, [crabPacks, lostGift, open, opening]);
+  }, [crabPacks, open, opening]);
 
   return {
     opening,
@@ -184,6 +185,8 @@ export function usePackOpening(args: {
     /** For the dialog that shows the reveal. */
     packDialog: dialog,
     source,
+    /** The crab's pack in the dialog, if it's one of those. */
+    gift: source === "crab" ? gift : null,
 
     packError,
     clearPackError,

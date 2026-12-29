@@ -17,6 +17,7 @@ Asked for by Noah on 29 December 2026. Begun in Codex and finished in Claude Cod
 - **The title** is "Ally of the Ta-Matoran", and so on for each region. Matoran is the word for the people who live there.
 - **Existing players** get every pack they've already earned, on their next visit, and see the scenes once. They can skip them.
 - **The first level and the account have no entry in the Chronicle.** Nobody has written words for them.
+- **A region's pack opens right after its scene,** as Noah asked later that day: "Open a gift from Toa …", then the pack, bordered in the Toa's color. When several are earned at once, each scene is followed by its pack before the next one plays. The packs for Nokama and the ferry still wait with the crab.
 - **The ferry waits its turn.** It never stands behind another scene, so skipping a row of arrivals can't skip the moment that makes the player the Chronicler.
 - **The words of the ferry are unchanged.**
 - **Sound:** a new one for the title (`ally`), as someone will remember it. The ferry gets the wave that already exists. The crab's cards stay silent.

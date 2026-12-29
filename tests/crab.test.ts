@@ -2,33 +2,64 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CrabCard } from "../app/components/CrabCard";
-import { crabPacks } from "../app/lib/crabPacks";
+import { afterLostGift, allyGift, crabPacks, crabVisits } from "../app/lib/crabPacks";
+import { ApiError } from "../app/lib/fetchJson";
 import { crabLine } from "../lib/story/chronicleText";
-import type { Gift } from "../lib/types";
+import type { Gift, Scene } from "../lib/types";
 
 const huna: Gift = { key: "level:7:5", kind: "pack" };
 const hau: Gift = { key: "level:1:2", kind: "better" };
 const commons: Gift = { key: "all-commons", kind: "pack" };
+const tahus: Gift = { key: "ally:tahu", kind: "region" };
+const galis: Gift = { key: "ally:gali", kind: "region" };
 const waiting = [commons, huna, hau];
 
 describe("the crab's packs", () => {
   it("come in the order they were earned", () => {
-    expect(crabPacks(waiting, [], null)).toEqual(waiting);
-    expect(crabPacks([], [], null)).toEqual([]);
+    expect(crabPacks(waiting, [], [])).toEqual(waiting);
+    expect(crabPacks([], [], [])).toEqual([]);
   });
 
   it("count down by one per open, before the page has the new list", () => {
-    expect(crabPacks(waiting, ["all-commons"], null)).toEqual([huna, hau]);
-    expect(crabPacks(waiting, ["all-commons", "level:7:5"], null)).toEqual([hau]);
+    expect(crabPacks(waiting, ["all-commons"], [])).toEqual([huna, hau]);
+    expect(crabPacks(waiting, ["all-commons", "level:7:5"], [])).toEqual([hau]);
     // The new list no longer has them.
-    expect(crabPacks([hau], ["all-commons", "level:7:5"], null)).toEqual([hau]);
+    expect(crabPacks([hau], ["all-commons", "level:7:5"], [])).toEqual([hau]);
   });
 
   it("put one whose answer was lost first, once", () => {
-    expect(crabPacks(waiting, [], huna)).toEqual([huna, commons, hau]);
+    expect(crabPacks(waiting, [], [huna])).toEqual([huna, commons, hau]);
     // The server says it's open, but the player hasn't seen it.
-    expect(crabPacks([commons, hau], [], huna)).toEqual([huna, commons, hau]);
-    expect(crabPacks([], [], huna)).toEqual([huna]);
+    expect(crabPacks([commons, hau], [], [huna])).toEqual([huna, commons, hau]);
+    expect(crabPacks([], [], [huna])).toEqual([huna]);
+  });
+
+  it("remember every lost one, as another pack can be opened in between", () => {
+    const noAnswer = new TypeError("Failed to fetch");
+    const both = afterLostGift(afterLostGift([], huna, noAnswer), tahus, noAnswer);
+    expect(both).toEqual([huna, tahus]);
+    // Trying again reached a server that did nothing. The first try may still have opened it.
+    expect(afterLostGift(both, huna, new ApiError("Slow down", 429, null, null))).toEqual([tahus, huna]);
+    expect(afterLostGift([], huna, new ApiError("Slow down", 429, null, null))).toEqual([]);
+  });
+});
+
+describe("the pack a new ally gets", () => {
+  const scene = (kind: Scene["kind"], key: string): Scene => ({ kind, keys: [key], characters: [] });
+
+  it("is the one that goes with the scene, wherever it is in the row", () => {
+    expect(allyGift(scene("ally", "ally:tahu"), [huna, galis, tahus])).toEqual(tahus);
+  });
+
+  it("isn't there if it was opened already, or for another scene", () => {
+    expect(allyGift(scene("ally", "ally:tahu"), [huna, galis])).toBeNull();
+    expect(allyGift(scene("ferry", "ferry:request"), [{ key: "ferry:request", kind: "pack" }])).toBeNull();
+    expect(allyGift(null, waiting)).toBeNull();
+  });
+
+  it("isn't a visit from the crab, which still has to introduce itself", () => {
+    expect(crabVisits({ waiting: [tahus, huna], opened: 0 }, [huna])).toBe(0);
+    expect(crabVisits({ waiting: [tahus, huna], opened: 2 }, [tahus])).toBe(3);
   });
 });
 

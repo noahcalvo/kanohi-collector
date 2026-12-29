@@ -249,7 +249,8 @@ export interface MePayload {
   appointed: Appointment | null;
   // The ones they haven't seen.
   lessons: LessonId[];
-  // The packs the crab has for them, next one first, and how many it already gave.
+  // The packs the crab has for them, next one first, and how many it already gave. A region's
+  // pack waits here too, but counts as given by its Toa.
   gifts: { waiting: Gift[]; opened: number };
   // Always empty. Pages opened before the company arrived still read it.
   equipped: never[];

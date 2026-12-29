@@ -84,6 +84,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 - Players who got this far before these packs existed get them too, on their next visit.
 - It can't be looked into: that's for packs from the timer.
 - Each opens once, and none expires. The crab shows them one at a time on Home, the one that has waited longest first.
+- A region's pack is a gift from its Toa, and opens straight after the scene that calls you its ally. With several in a row, each scene is followed by its own pack, and closing that goes on to the next. One that was skipped or couldn't be opened waits with the crab, like any other. It doesn't count as a visit from the crab (`app/lib/crabPacks.ts`).
 - A moment whose scene hasn't been shown yet isn't in the Chronicle, and nothing there names anyone the player hasn't met.
 - After Nokama's arrival come two moments that no mask unlocks: she asks for a drawing (`ferry:request`), and you turn up to draw (`ferry:crossing`). When the second is over, the player is the Chronicler. Each comes as a scene over Home after the next pack, once the one before it is over, or with a visit to Home when that was three days ago.
 - Whoever met Nokama before the ferry existed was made the Chronicler then, and stays it. The rules are in `lib/story/ferry.ts`.

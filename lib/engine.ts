@@ -438,7 +438,9 @@ export async function mePayload(
     lessons: waitingLessons(entries),
     gifts: {
       waiting: waitingGifts(entries),
-      opened: entries.filter((entry) => entry.gift_opened_at !== null).length,
+      // A region's pack comes from its Toa.
+      opened: entries.filter((entry) => entry.gift_opened_at !== null && !allyFor(entry.key))
+        .length,
     },
     // A page opened before the company arrived still reads this.
     equipped: [],

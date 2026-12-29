@@ -2,13 +2,16 @@
 
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { colorToHex } from "../../lib/colors";
 import type { Known } from "../../lib/company/choices";
 import { beforeGain } from "../../lib/levelGain";
 import { FRESH_LINE, guessLine } from "../../lib/lookCopy";
 import { packLight } from "../../lib/maskFinish";
 import { OPENING_LINE, TEAR_BUTTON, TEAR_LINE, protodermisGain } from "../../lib/revealCopy";
 import { revealEffects } from "../../lib/revealEffects";
-import type { DrawResultItem, LookAction, PackLook } from "../../lib/types";
+import { giftFrom } from "../../lib/story/chronicleText";
+import { allyFor } from "../../lib/story/milestones";
+import type { DrawResultItem, Gift, LookAction, PackLook } from "../../lib/types";
 import { useDrag } from "../hooks/useDrag";
 import { useMoments } from "../hooks/useMoments";
 import { isInteractiveTarget } from "../lib/interactiveTarget";
@@ -77,10 +80,35 @@ const SPARKLE: CSSProperties = {
   filter: "drop-shadow(0 0 5px rgb(var(--spark)))",
 };
 
+/** One pixel of the drawing, which is 32 wide. The top has 5 rows, and the bottom the last 22. */
+const FRAME_X = "3.125%";
+const TOP_FRAME = "20%";
+const BOTTOM_FRAME = "4.5455%";
+
+/** Colors the pack's black edge, which tears along with the part it's on. */
+function PackFrame({ of, color }: { of: "top" | "bottom"; color: string }) {
+  const edge = `linear-gradient(${color}, ${color})`;
+  const across = of === "top" ? `top / 100% ${TOP_FRAME}` : `bottom / 100% ${BOTTOM_FRAME}`;
+  return (
+    <div
+      data-part="frame"
+      className="absolute inset-0"
+      style={{
+        background: [
+          `${edge} left / ${FRAME_X} 100% no-repeat`,
+          `${edge} right / ${FRAME_X} 100% no-repeat`,
+          `${edge} ${across} no-repeat`,
+        ].join(", "),
+      }}
+    />
+  );
+}
+
 /** Opening a pack, from its first rock to the last mask in the player's hand. */
 export function PackRevealScene({
   reveal,
   masks,
+  gift,
   look,
   lookBy,
   found,
@@ -93,6 +121,8 @@ export function PackRevealScene({
 }: {
   reveal: PackReveal;
   masks: DrawResultItem[];
+  /** The crab's pack this is, if it's one. */
+  gift?: Gift | null;
   /** What an Akaku sees in this pack, whose it is, and how many masks the player has found. */
   look: PackLook | null;
   lookBy: Known | null;
@@ -271,11 +301,16 @@ export function PackRevealScene({
     onEnd: () => animatorRef.current?.releaseMask(),
   });
 
+  const from = gift ? giftFrom(gift.key) : null;
+  const allies = gift ? allyFor(gift.key) : undefined;
+  const frame = allies && colorToHex(allies.toa.color);
+
   const guess = item && guessLine(choice, item.rarity);
   // The new pack keeps its animation until it's torn, or it would come in again.
   const entrance =
     choice !== "swap"
-      ? "animate-reveal-fade"
+      ? // Who it's from can be read first.
+        `animate-reveal-fade ${from ? "[animation-delay:600ms]" : ""}`
       : stage === "waiting"
         ? "animate-pack-leave motion-reduce:animate-pack-fade"
         : "animate-pack-arrive motion-reduce:animate-reveal-fade";
@@ -293,6 +328,14 @@ export function PackRevealScene({
         className="relative aspect-square w-[min(88vw,400px,56dvh)] shrink-0 select-none"
         style={colors}
       >
+        {from && (stage === "waiting" || stage === "sealed") && !tearing && (
+          // It grows upward from the pack, and may be wider than the box on a low screen.
+          <div className="absolute bottom-[79%] left-1/2 w-[88vw] max-w-lg -translate-x-1/2">
+            <h2 className="animate-reveal-fade text-center font-voya-nui text-[length:min(1.5rem,6.4vw)] leading-tight text-balance">
+              {from}
+            </h2>
+          </div>
+        )}
         {litItem && (
           <RevealEffects
             key={lit}
@@ -389,20 +432,26 @@ export function PackRevealScene({
                 draggable={false}
                 className="absolute inset-x-0 top-0 h-auto w-full"
               />
+              {frame && (
+                <div className="absolute inset-0 top-[8.3333%]">
+                  <PackFrame of="bottom" color={frame} />
+                </div>
+              )}
               <div data-part="slit" className="absolute inset-x-0 top-[15%] h-[12%]" style={SLIT} />
               {/* The top twice: the part still on the pack, and the part that has come away. */}
               {["top-kept", "top-torn"].map((name) => (
-                <Image
-                  key={name}
-                  data-part={name}
-                  src="/pack/pack-top.png"
-                  alt=""
-                  width={256}
-                  height={40}
-                  priority
-                  draggable={false}
-                  className="absolute inset-x-0 top-0 h-auto w-full"
-                />
+                <div key={name} data-part={name} className="absolute inset-x-0 top-0">
+                  <Image
+                    src="/pack/pack-top.png"
+                    alt=""
+                    width={256}
+                    height={40}
+                    priority
+                    draggable={false}
+                    className="h-auto w-full"
+                  />
+                  {frame && <PackFrame of="top" color={frame} />}
+                </div>
               ))}
               {/* A pack that's swapped away takes its X-rays along. On one that's kept, they fade. */}
               {look && (stage === "look" || stage === "waiting") && (
@@ -423,7 +472,7 @@ export function PackRevealScene({
 
       {/* One height for every stage, so the pack and mask never jump. */}
       <div className="mt-4 flex min-h-52 w-full max-w-md flex-col items-center text-center">
-        {stage === "waiting" && <p className="text-slate-600">{OPENING_LINE}</p>}
+        {stage === "waiting" && !from && <p className="text-slate-600">{OPENING_LINE}</p>}
         {stage === "look" && look && (
           <PackLookWords
             look={look}
@@ -439,7 +488,11 @@ export function PackRevealScene({
         {stage === "sealed" && (
           <div className={`animate-reveal-fade ${tearing ? "invisible" : ""}`}>
             {choice === "swap" && <p className="mb-2 text-slate-600">{FRESH_LINE}</p>}
-            <h2 className="text-xl font-semibold tracking-tight text-slate-900">{TEAR_LINE}</h2>
+            {from ? (
+              <p className="text-slate-600">{TEAR_LINE}</p>
+            ) : (
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900">{TEAR_LINE}</h2>
+            )}
           </div>
         )}
         {isSkippable(stage) && guess && (

@@ -5,12 +5,22 @@ import type { RefObject } from "react";
 import { useReturnFocus } from "../hooks/useReturnFocus";
 import type { PackOpeningModalProps } from "./PackOpeningModal";
 
+/** Fetches the dialog's code early, for a pack that follows a scene without a pause. */
+export const preloadPackDialog = () => void import("./PackOpeningModal").catch(() => {});
+
 // Lazy load the heavy PackOpeningModal component
 const PackOpeningModal = dynamic(
   () => import("./PackOpeningModal").then((mod) => ({ default: mod.PackOpeningModal })),
   {
     ssr: false,
-    loading: () => null,
+    // The dialog's own background, so the page doesn't show between a scene and its pack.
+    loading: ({ error }) =>
+      error ? null : (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-dialog bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100"
+        />
+      ),
   }
 );
 
