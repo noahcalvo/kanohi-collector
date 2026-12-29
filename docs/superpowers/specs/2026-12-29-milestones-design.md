@@ -1,0 +1,31 @@
+# More milestones, and what the crab brings for them
+
+Asked for by Noah on 29 December 2026. Begun in Codex and finished in Claude Code.
+
+## What Noah asked for
+
+| Moment | Reward | Shown as |
+|---|---|---|
+| Both friends of a region, its Toa and its Turaga | A pack that matches the pair, such as orange and red for Ta-Wahi | A quick scene: the element's sign, the name of the place, a sound, and particles around "Ally of the …" |
+| The first time any mask levels up | A pack | The crab's card |
+| Meeting Nokama, her request, and the first crossing | A pack each | Her arrival as before, then two scenes |
+| Creating an account | A pack | The crab's card |
+
+## Decisions
+
+- **A region's pack** holds one Common in the Turaga's color and one Rare in the Toa's. Noah chose this over orange or red for everyone. If the player has both colors already, it still gives them, as duplicates.
+- **The title** is "Ally of the Ta-Matoran", and so on for each region. Matoran is the word for the people who live there.
+- **Existing players** get every pack they've already earned, on their next visit, and see the scenes once. They can skip them.
+- **The first level and the account have no entry in the Chronicle.** Nobody has written words for them.
+- **The ferry waits its turn.** It never stands behind another scene, so skipping a row of arrivals can't skip the moment that makes the player the Chronicler.
+- **The words of the ferry are unchanged.**
+- **Sound:** a new one for the title (`ally`), as someone will remember it. The ferry gets the wave that already exists. The crab's cards stay silent.
+
+*(Claude's calls, and Noah's to change:)* the drawing of the bay, the ferry and the bird, which is made of blocks in `app/components/Bay.tsx`, and the lines that say what a pack is for:
+
+- For creating an account
+- For leveling up your first mask
+- For meeting Nokama
+- For Nokama's request
+- For the first crossing
+- One orange Common and one red Rare. (and so on for each region)

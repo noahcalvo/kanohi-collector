@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { character } from "../../lib/company/cast";
 import { ARRIVALS, GATHERING, joinedLine } from "../../lib/story/text";
+import { allyFor } from "../../lib/story/milestones";
 import type { CompanyMember, Scene } from "../../lib/types";
 import { useArrivalSounds } from "../hooks/useArrivalSounds";
 import { useFocusTrap } from "../hooks/useFocusTrap";
@@ -13,9 +14,12 @@ import { useTyping } from "../hooks/useTyping";
 import { FAST_FORWARD } from "../lib/pace";
 import { restoreFocus } from "../lib/returnFocus";
 import { sound } from "../lib/sound/sound";
+import { AllyScene } from "./AllyScene";
 import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
+import { FerryScene } from "./FerryScene";
 import { FirstFriend } from "./FirstFriend";
+import { CALM } from "./ScenePage";
 import { TypedText } from "./TypedText";
 import { WalkIn } from "./WalkIn";
 
@@ -26,6 +30,7 @@ export function SceneQueue({
   company,
   fromTheBeach = false,
   typed = false,
+  appoints = true,
   onDone,
   onSkip,
   focusAfterRef,
@@ -38,6 +43,8 @@ export function SceneQueue({
   fromTheBeach?: boolean;
   /** The words are typed, and what follows waits for them, as everywhere in the tutorial. */
   typed?: boolean;
+  /** The first crossing makes the player the Chronicler, unless they were already. */
+  appoints?: boolean;
   onDone: () => void;
   /** Ends every scene that waits. */
   onSkip: () => void;
@@ -55,6 +62,13 @@ export function SceneQueue({
   }, [open, focusAfterRef]);
 
   if (!scene) return null;
+  const [key] = scene.keys;
+  const page = { more, onDone, onSkip };
+  const allies = scene.kind === "ally" ? allyFor(key) : undefined;
+  if (allies) return <AllyScene key={key} allies={allies} calm={calm} {...page} />;
+  if (scene.kind === "ferry") {
+    return <FerryScene key={key} sceneKey={key} company={company} appoints={appoints} {...page} />;
+  }
   return (
     <SceneDialog
       key={scene.characters.join()}
@@ -80,8 +94,6 @@ const EYES_ON =
 const MASK_AFTER = [900];
 const MASK_AFTER_CALM = [2400];
 
-/** Everything fades in with reduced motion, all at once. */
-const CALM = "motion-reduce:animate-reveal-fade motion-reduce:[animation-delay:0ms]";
 const MIST =
   "pointer-events-none absolute -top-[6%] z-10 h-[78%] w-[150%] rounded-[50%] bg-[radial-gradient(closest-side,#fff_30%,rgb(255_255_255/0))] motion-reduce:hidden";
 

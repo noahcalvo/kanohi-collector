@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import { NO_GIFT } from "../lib/constants";
+import { mePayload, openGiftForUser } from "../lib/engine";
+import type { GameStore } from "../lib/store/gameStore";
+import { giftFor } from "../lib/story/chronicleText";
+import { finishScenes } from "../lib/story/seen";
+import { PACK, PLAYER, owned, playerWith } from "./fakePlayer";
+
+const me = (store: GameStore) => mePayload(true, PLAYER, store);
+const open = async (store: GameStore, key: string, seed = "s0") =>
+  openGiftForUser(await store.getOrCreateUser(true, PLAYER), key, { seed }, store);
+const noGift = { extra: { code: NO_GIFT } };
+
+const regions = [
+  ["Ta", "red", "orange", "tahu", "vakama"],
+  ["Ga", "blue", "perriwinkle", "gali", "nokama"],
+  ["Le", "green", "lime", "lewa", "matau"],
+  ["Po", "brown", "tan", "pohatu", "onewa"],
+  ["Ko", "white", "light gray", "kopaka", "nuju"],
+  ["Onu", "black", "dark gray", "onua", "whenua"],
+];
+
+describe("regional allies", () => {
+  it.each(regions)("celebrates %s-Wahi after both introductions, just once", async (prefix, rare, common, toa, turaga) => {
+    const key = "ally:" + toa;
+    const store = await playerWith([]);
+    await me(store);
+    await store.upsertUserMask(owned("7", { unlocked_colors: [common] }));
+    await expect(open(store, key)).rejects.toMatchObject(noGift);
+    await store.upsertUserMask(owned("1", { unlocked_colors: [rare] }));
+    const earned = await me(store);
+    expect(earned.scenes.at(-1)?.keys).toEqual([key]);
+    expect(earned.scenes.slice(0, 2).map((s) => s.keys[0]).sort()).toEqual(["joined:" + turaga, "joined:" + toa].sort());
+    expect(earned.gifts.waiting).toContainEqual({ key, kind: "region" });
+    expect(giftFor(key)).toContain(prefix + "-Matoran");
+    expect(earned.chronicle.map((e) => e.key)).not.toContain(key);
+    await finishScenes(PLAYER, earned.scenes.flatMap((s) => s.keys), store);
+    const after = await me(store);
+    expect(after.scenes).toEqual([]);
+    expect(after.chronicle.map((e) => e.key)).toContain(key);
+    const progress = await store.getUserPackProgress(PLAYER, PACK);
+    const { masks } = await open(store, key);
+    expect(masks.map((m) => [m.rarity, m.color])).toEqual([["COMMON", common], ["RARE", rare]]);
+    for (const m of masks) {
+      expect((await store.getUserMask(PLAYER, m.mask_id))?.unlocked_colors).toContain(m.color);
+    }
+    expect(await store.getUserPackProgress(PLAYER, PACK)).toEqual(progress);
+    await expect(open(store, key)).rejects.toMatchObject(noGift);
+    expect((await me(store)).gifts.waiting.map((g) => g.key)).not.toContain(key);
+  });
+
+  it("honors white Matatu and gives an existing player both regional gifts", async () => {
+    const store = await playerWith([
+      owned("2", { unlocked_colors: ["white", "red"] }),
+      owned("12", { unlocked_colors: ["white", "orange"] }),
+    ]);
+    const { scenes, gifts } = await me(store);
+    expect(scenes.map((s) => s.kind)).toEqual(["gathering", "ally", "ally"]);
+    expect(gifts.waiting.map((g) => g.key)).toEqual(["ally:tahu", "ally:kopaka"]);
+    await expect(open(store, "ally:gali")).rejects.toMatchObject(noGift);
+  });
+
+  it("keeps both colors even when every mask already has them", async () => {
+    const store = await playerWith(Array.from({ length: 12 }, (_, i) =>
+      owned(String(i + 1), { unlocked_colors: [i < 6 ? "red" : "orange"] }),
+    ));
+    const { masks } = await open(store, "ally:tahu");
+    expect(masks.map((m) => m.color)).toEqual(["orange", "red"]);
+    expect(masks.every((m) => !m.was_color_new && m.essence_awarded > 0)).toBe(true);
+  });
+});
+
+describe("one-time gifts", () => {
+  it.each(["1", "7", "13"])("counts a first level on mask %s separately from mastery", async (id) => {
+    const store = await playerWith([owned(id, { essence: 499 })]);
+    await expect(open(store, "first-level")).rejects.toMatchObject(noGift);
+    await store.upsertUserMask(owned(id, { level: 2 }));
+    const { gifts } = await me(store);
+    expect(gifts.waiting).toContainEqual({ key: "first-level", kind: "pack" });
+    if (id === "1") expect(gifts.waiting).toContainEqual({ key: "level:1:2", kind: "better" });
+    await open(store, "first-level");
+    await store.upsertUserMask(owned("8", { level: 2 }));
+    await expect(open(store, "first-level")).rejects.toMatchObject(noGift);
+  });
+
+  it("rewards linking an account once, never a guest or another login", async () => {
+    const store = await playerWith([]);
+    await expect(open(store, "account")).rejects.toMatchObject(noGift);
+    const user = await store.getOrCreateUser(true, PLAYER);
+    user.clerk_id = "clerk-player";
+    const linked = { ...store, getOrCreateUser: async () => user };
+    const signedIn = () => mePayload(false, "clerk-player", linked);
+    expect((await signedIn()).gifts.waiting).toEqual([{ key: "account", kind: "pack" }]);
+    await openGiftForUser(user, "account", {}, store);
+    expect((await signedIn()).gifts.waiting).toEqual([]);
+    await expect(openGiftForUser(user, "account", {}, store)).rejects.toMatchObject(noGift);
+  });
+});

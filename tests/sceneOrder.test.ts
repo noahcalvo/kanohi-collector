@@ -9,6 +9,7 @@ const scene = (kind: Scene["kind"], key: string, ...characters: CharacterId[]): 
 });
 const tahu = scene("arrival", "joined:tahu", "tahu");
 const gali = scene("arrival", "joined:gali", "gali");
+const ally = scene("ally", "ally:tahu");
 const trust = scene("full-power", "full:tahu", "tahu");
 const ferry = scene("ferry", "ferry:request");
 
@@ -20,9 +21,14 @@ describe("what waits to be shown", () => {
     });
   });
 
-  it("has one card at a time, with the ferry after any friend", () => {
+  it("gives a region's title the whole page, after the friends who earned it", () => {
+    expect(sceneOrder([tahu, ally]).arrivals).toEqual([tahu, ally]);
+  });
+
+  it("keeps the ferry back until nobody else waits, so that skipping them never skips it", () => {
+    expect(sceneOrder([ally, ferry])).toEqual({ arrivals: [ally], card: null });
     expect(sceneOrder([ferry, trust])).toEqual({ arrivals: [], card: trust });
-    expect(sceneOrder([ferry])).toEqual({ arrivals: [], card: ferry });
+    expect(sceneOrder([ferry])).toEqual({ arrivals: [ferry], card: null });
     expect(sceneOrder([])).toEqual({ arrivals: [], card: null });
   });
 });

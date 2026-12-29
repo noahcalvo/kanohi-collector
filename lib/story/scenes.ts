@@ -1,6 +1,7 @@
 import { CAST } from "../company/cast";
 import type { CharacterId, Scene, StoryEntry } from "../types";
 import { FERRY } from "./ferry";
+import { ALLIES } from "./milestones";
 
 const has = (entries: StoryEntry[], key: string) => entries.some((entry) => entry.key === key);
 
@@ -38,10 +39,14 @@ export function pendingScenes(entries: StoryEntry[]): Scene[] {
       })),
     ];
   }, first);
+  // Even an undated pair gets its title, after the gathering.
+  const allies = ALLIES.filter(({ key }) => has(unseen, key)).map(
+    ({ key }): Scene => ({ kind: "ally", keys: [key], characters: [] }),
+  );
   const ferry = FERRY.filter((key) => has(unseen, key)).map(
     (key): Scene => ({ kind: "ferry", keys: [key], characters: [] }),
   );
-  return [...people, ...ferry];
+  return [...people, ...allies, ...ferry];
 }
 
 function arrival(id: CharacterId): Scene {

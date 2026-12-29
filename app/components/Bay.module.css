@@ -1,0 +1,25 @@
+/* Each plays once and ends where the drawing stands. */
+.cross { animation: cross 7s ease-out both; }
+.bob { animation: bob 5s ease-in-out both; }
+.land { animation: land 1.6s ease-out 1.8s both; }
+.ripple { animation: ripple 3.4s ease-in-out both; }
+
+@keyframes cross {
+  from { transform: translateX(-180px); }
+}
+@keyframes bob {
+  20%, 60% { transform: translateY(3px); }
+  40%, 80% { transform: translateY(-1px); }
+}
+@keyframes land {
+  from { opacity: 0; transform: translate(90px, -46px); }
+  35% { opacity: 1; }
+  80% { transform: translate(6px, -8px); }
+}
+@keyframes ripple {
+  from { opacity: 0; transform: translateX(-14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cross, .bob, .land, .ripple { animation: none; }
+}

@@ -1,7 +1,7 @@
 import { unmet, type CompanyView } from "../company/choices";
 import type { Gift, GiftKind, StoryEntry, WrittenEntry } from "../types";
-import { ENTRIES, isReached, type Entry, type Progress, type StoryMask } from "./entries";
-import { FERRY } from "./ferry";
+import { ENTRIES, MOMENTS, isReached, type Entry, type Progress, type StoryMask } from "./entries";
+import { ACCOUNT, FIRST_LEVEL } from "./milestones";
 import { pendingScenes } from "./scenes";
 
 /** Something close enough to look forward to. */
@@ -14,10 +14,10 @@ export interface Goal {
 const MOST_GOALS = 3;
 
 type Moment = Pick<Entry, "key" | "gift">;
-const MOMENTS: readonly Moment[] = [...ENTRIES, ...FERRY.map((key) => ({ key, gift: null }))];
 
 // Gold and the light have no words yet. Their moments are saved, and shown once step 3 ships.
-const isTold = ({ key }: Moment) => key !== "light" && !key.startsWith("golden:");
+const isTold = ({ key }: Moment) =>
+  key !== ACCOUNT && key !== FIRST_LEVEL && key !== "light" && !key.startsWith("golden:");
 
 /** What the player may read, newest first. Nothing that a scene still has to show them. */
 export function writtenEntries(entries: StoryEntry[]): WrittenEntry[] {
