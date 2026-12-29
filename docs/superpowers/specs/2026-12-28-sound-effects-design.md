@@ -1,6 +1,6 @@
 # Sound effects: design
 
-**Status:** approved by Noah on 2026-12-28, after listening. Noah then asked for two changes: a smoother, sheer tear instead of small rips, and an equip click without a low beat under it and with a stronger snap into place. From two rounds of options, Noah picked the tear called "Paper into Ribbon", and asked for less climb in the smooth part of it. Items marked *(my call)* were decided by Claude and are Noah's to change.
+**Status:** approved by Noah on 2026-12-28, after listening. Noah then asked for two changes: a smoother, sheer tear instead of small rips, and an equip click without a low beat under it and with a stronger snap into place. From two rounds of options, Noah picked the tear called "Paper into Ribbon", and asked for less climb in the smooth part of it. On 2026-12-29 Noah asked for a final tear in place of the pop that ended it, which sounded like an 808 drum, and picked "Snap off" from three. Items marked *(my call)* were decided by Claude and are Noah's to change.
 
 ## Why
 
@@ -41,7 +41,7 @@ Music stays off until it's turned on.
 |---|---|---|
 | Equipping, everywhere a mask snaps on | A crisp plastic click in two parts, with nothing low in it | The first part when the mask lets go, the second and stronger one 34 ms later as it shuts. Never if it wasn't saved |
 | Tearing a pack | One long tear: it bites like heavy paper, then runs off smooth and climbs a little | For as long as it tears: louder the quicker the finger, silent while it rests or the pack closes again |
-| The pack opens | A soft pop and a rush of air | When the tear is complete |
+| The pack opens | A short, crisp snap of paper as the last fibers give, with nothing low in it | When the tear is complete |
 | A dark shape rises | Low air and hum | For as long as the rise. Stops if the player skips it. The same for every mask |
 | Color fills in | A swell that brightens | From the first color until the light comes on |
 | The mask is revealed | One of four landings: duplicate, new Common, new Rare, Mythic | As the light comes on, 62% into the turn |

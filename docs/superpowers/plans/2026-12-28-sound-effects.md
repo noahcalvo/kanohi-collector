@@ -83,10 +83,10 @@ createRevealAnimator(root, { onTorn, onTear }: { onTorn(): void; onTear(progress
 |---|---|
 | `waiting` after a swap | `packLeaves` |
 | `sealed` after a swap | `packArrives` |
-| `rise` | first mask: `pop`, and `rise` after 0.12 s for the rest of the stage. Second: `rise` from 28% of the stage. `rise` stops with the stage |
+| `rise` | first mask: `tearOff`, and `rise` after 0.12 s for the rest of the stage. Second: `rise` from 28% of the stage. `rise` stops with the stage |
 | `turn` | `flood` from 12% to 62% of the stage, the landing at 62%, `newColor` 0.55 s later (Mythic 1.1 s) |
 | `shown` | if protodermis was gained: `protodermis` at 0.6 s for 0.9 s, and `levelUp` at 1.5 s on a level up. Both stop with the stage |
-| `shown`, reduced motion | first mask: `pop`. Then the landing at 0.3 s, `newColor` after it, and `levelUp` at 1.2 s |
+| `shown`, reduced motion | first mask: `tearOff`. Then the landing at 0.3 s, `newColor` after it, and `levelUp` at 1.2 s |
 
 - [x] Test each row, that a duplicate Mythic lands as `mythic`, that gray never plays `newColor`, and that nothing before `turn` depends on the mask or its rarity except the length of the stage.
 - [x] Test `tearTo`: one sound from start to end, none when a finger only takes hold or the pack closes, and quiet after a rest.

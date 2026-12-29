@@ -64,7 +64,7 @@ export function revealCues(reveal: PackReveal, item: Pull | undefined, calm: boo
       // The second mask waits for the first to leave. See risePose.
       const delay = index > 0 ? 0.28 * seconds : 0.12;
       const rise: Cue = { name: "rise", options: { delay, seconds: seconds - delay }, stops: true };
-      return index > 0 ? [rise] : [{ name: "pop" }, rise];
+      return index > 0 ? [rise] : [{ name: "tearOff" }, rise];
     }
     case "turn": {
       if (!item) return [];
@@ -80,7 +80,7 @@ export function revealCues(reveal: PackReveal, item: Pull | undefined, calm: boo
       if (calm) {
         // The mask fades in all at once, so everything it says comes here.
         return [
-          ...(index > 0 ? [] : [{ name: "pop" as const }]),
+          ...(index > 0 ? [] : [{ name: "tearOff" as const }]),
           ...landing(item, 0.3),
           ...levelUp(item, 1.2),
         ];

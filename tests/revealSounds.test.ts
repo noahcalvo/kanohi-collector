@@ -44,7 +44,7 @@ describe("landingSound", () => {
 
 describe("revealCues", () => {
   it("opens the pack once, and lets every mask rise until its stage ends", () => {
-    expect(heard(at("rise"))).toEqual(["pop 0", "rise 0.12"]);
+    expect(heard(at("rise"))).toEqual(["tearOff 0", "rise 0.12"]);
     expect(heard(at("rise", { index: 1 }))).toEqual(["rise 0.39"]);
     [0, 1].forEach((index) => {
       const reveal = at("rise", { index });
@@ -110,7 +110,7 @@ describe("revealCues", () => {
   it("says it all as the mask fades in, with reduced motion", () => {
     const item = pull({ color: "orange", is_new: false, essence_awarded: 100, level_after: 2 });
     expect(heard(at("shown"), item, true)).toEqual([
-      "pop 0",
+      "tearOff 0",
       "duplicate 0.3",
       "newColor 0.85",
       "levelUp 1.2",

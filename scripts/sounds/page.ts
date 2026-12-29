@@ -127,7 +127,7 @@ async function openFrom(progress: number) {
     if (!going) return;
   }
 
-  play("pop");
+  play("tearOff");
   const riseMs = stageMs(state)!;
   play("rise", { seconds: riseMs / 1000, delay: 0.12 });
   say.textContent = "Which mask is it?";
@@ -240,7 +240,7 @@ const LIST: [string, string, () => void][] = [
   ["Pack tears", "Bites like paper, then runs off smooth. Swipe the pack above to control it.", () => {
     void animate(780, (k) => tearTo(k * k * (3 - 2 * k)));
   }],
-  ["Pack pops open", "The top comes off.", () => play("pop")],
+  ["Pack comes apart", "The last fibers give at once, and the top is off.", () => play("tearOff")],
   ["Mask rises", "The dark shape comes up. The same for every mask.", () => play("rise", { seconds: 2.3 })],
   ["Color floods in", "Builds until the color reaches the top.", () => play("flood", { seconds: 0.85 })],
   ["New Common", "Lands as the light comes on.", () => play("newCommon")],

@@ -79,7 +79,7 @@ function setup() {
 }
 
 const SOUNDS: SoundName[] = [
-  "snap", "pop", "rise", "flood", "newCommon", "newRare", "mythic", "duplicate", "newColor",
+  "snap", "tearOff", "rise", "flood", "newCommon", "newRare", "mythic", "duplicate", "newColor",
   "protodermis", "levelUp", "packReady", "found", "packLeaves", "packArrives", "mist", "eyes",
 ];
 

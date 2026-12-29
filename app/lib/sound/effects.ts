@@ -1,6 +1,6 @@
 import { clamp } from "../revealMotion";
 import { createNodes, createNoise, createValley, frequencyOf } from "./nodes";
-import { createTear, createTearMaterials, type Tear } from "./tear";
+import { createTear, createTearMaterials, type Tear, type TearMaterials } from "./tear";
 
 /**
  * What each sound effect sounds like. Notes are from D Dorian, the scale of the island
@@ -62,8 +62,8 @@ export function createEffects(context: BaseAudioContext, random: () => number = 
   let output = createOutput();
 
   const noise = createNoise(context, 3, random);
-  const recipes = createRecipes(context, noise, random);
   const tearMaterials = createTearMaterials(context, random);
+  const recipes = createRecipes(context, noise, tearMaterials, random);
   let tear: Tear | null = null;
   let torn = { progress: 0, at: 0 };
 
@@ -100,7 +100,12 @@ export function createEffects(context: BaseAudioContext, random: () => number = 
   };
 }
 
-function createRecipes(context: BaseAudioContext, noise: AudioBuffer, random: () => number) {
+function createRecipes(
+  context: BaseAudioContext,
+  noise: AudioBuffer,
+  { paper }: TearMaterials,
+  random: () => number,
+) {
   const { gain, filter, panner, oscillator } = createNodes(context);
   const between = (min: number, max: number) => min + random() * (max - min);
 
@@ -120,13 +125,14 @@ function createRecipes(context: BaseAudioContext, noise: AudioBuffer, random: ()
     node.gain.linearRampToValueAtTime(0, time + seconds);
     return node;
   };
-  const hiss = (time: number, seconds: number, output: AudioNode) => {
+  const hiss = (time: number, seconds: number, output: AudioNode, of = noise) => {
     const node = context.createBufferSource();
-    node.buffer = noise;
+    node.buffer = of;
     node.loop = true;
     node.connect(output);
-    node.start(time, random() * noise.duration);
+    node.start(time, random() * of.duration);
     node.stop(time + seconds);
+    return node;
   };
 
   // --- Instruments, shared with the island music ---
@@ -188,15 +194,29 @@ function createRecipes(context: BaseAudioContext, noise: AudioBuffer, random: ()
       });
     },
 
-    /** The top comes off, and air rushes out. */
-    pop(moment: Moment) {
+    /**
+     * The end of a tear: the last fibers give at once, and the top is off. No low part, as a
+     * tone that drops is a drum.
+     */
+    tearOff(moment: Moment) {
       const { dry, wet, time } = moment;
-      const cork = strike(time, 0.4, 0.002, 0.13, dry, gain(0.25, wet));
-      const tone = oscillator("sine", 420, time, time + 0.14, cork);
-      tone.frequency.setValueAtTime(420, time);
-      tone.frequency.exponentialRampToValueAtTime(105, time + 0.09);
-      hiss(time, 0.05, filter("bandpass", 1500, 0.7, strike(time, 0.35, 0.001, 0.035, dry)));
-      whoosh(moment, time + 0.02, 0.7, { level: 0.2, tones: [600, 3000], pans: [0, 0], crest: 0.2 });
+      const off = time + 0.05;
+      const rip = gain(0, dry, gain(0.15, wet));
+      rip.gain.setValueAtTime(0, time);
+      rip.gain.linearRampToValueAtTime(0.63, time + 0.002);
+      rip.gain.linearRampToValueAtTime(0.9, off);
+      rip.gain.exponentialRampToValueAtTime(SILENCE, off + 0.13);
+      const body = filter("peaking", 2200, 0.9, filter("highpass", 500, 0.6, filter("lowpass", 8000, 0.4, rip)));
+      body.gain.value = 8;
+      body.frequency.setValueAtTime(2200, time);
+      body.frequency.exponentialRampToValueAtTime(3000, off);
+      const { playbackRate } = hiss(time, 0.2, body, paper);
+      playbackRate.setValueAtTime(0.8, time);
+      playbackRate.linearRampToValueAtTime(1.35, off);
+      // Grain alone is all peaks. This fills it out, and ties it to the smooth end of the tear.
+      hiss(time, 0.2, filter("bandpass", 2800, 0.6, gain(0.42, rip)));
+      hiss(off, 0.03, filter("bandpass", 3800, 0.7, strike(off, 0.8, 0.0005, 0.03, dry)));
+      whoosh(moment, off, 0.45, { level: 0.1, tones: [1200, 4200], pans: [0, 0], crest: 0.15 });
     },
 
     /** A dark shape comes up out of the pack. The same for every mask, so it gives nothing away. */
