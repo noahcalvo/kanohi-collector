@@ -87,6 +87,8 @@ As the mist gathers for the first arrival, and only for that one:
 
 > You follow a path you don't remember knowing.
 
+Then only mist, and after it the sign and name of the region that friend is from, such as *Ko-Wahi*. Noah approved this on 2026-12-29.
+
 ### The starter pack
 
 "Open your first pack", then:
