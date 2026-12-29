@@ -6,6 +6,7 @@ import { character } from "../../lib/company/cast";
 import { wearChoices, type CompanyView, type WearChoice } from "../../lib/company/choices";
 import {
   OLD_MASK_BACK_ON,
+  YOURS_GOES_BACK,
   YOURS_TURNS_GRAY,
   colorTakenLine,
   limitLine,
@@ -28,7 +29,8 @@ export function wearNotes(choice: WearChoice, look: string): string[] {
   const def = maskDefs.find((m) => m.mask_id === choice.next.mask_id);
   return [
     choice.colorTakenBy && colorTakenLine(choice.colorTakenBy, look),
-    choice.yoursTurnsGray && YOURS_TURNS_GRAY,
+    choice.yourFallback === "gray" && YOURS_TURNS_GRAY,
+    choice.yourFallback === "old" && YOURS_GOES_BACK,
     def && choice.limitThanksTo.length > 0 && limitLine(def.buff_type, choice.limitThanksTo),
   ].filter((note): note is string => Boolean(note));
 }

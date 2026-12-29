@@ -48,8 +48,8 @@ export function packLesson(
   masks: DrawResultItem[],
   waiting: readonly LessonId[],
 ): { index: number; id: "colors" | "leveling" } | null {
-  // A Mythic's color is nobody's.
-  const colored = masks.findIndex((m) => m.was_color_new && m.rarity !== "MYTHIC");
+  // Neither gray nor a Mythic's color brings a friend.
+  const colored = masks.findIndex((m) => m.was_color_new && m.color !== "standard" && m.rarity !== "MYTHIC");
   if (waiting.includes("colors") && colored >= 0) return { index: colored, id: "colors" };
   const again = masks.findIndex((m) => m.essence_awarded > 0);
   if (waiting.includes("leveling") && again >= 0) return { index: again, id: "leveling" };

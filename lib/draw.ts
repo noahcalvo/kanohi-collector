@@ -62,7 +62,7 @@ export async function openMasks(
     const before = byId.get(def.mask_id) ?? newUserMask(userId, def.mask_id);
     const color = sampleColor(def, before.unlocked_colors, rand, powers.color_variants);
     const isNew = before.owned_count === 0;
-    const wasColorNew = color !== "standard" && !before.unlocked_colors.includes(color);
+    const wasColorNew = !before.unlocked_colors.includes(color);
     const essenceAwarded = isNew ? 0 : Math.round(DUPLICATE_ESSENCE * (1 + powers.protodermis));
 
     const after = applyLeveling(
@@ -72,9 +72,8 @@ export async function openMasks(
         essence: before.essence + essenceAwarded,
         last_acquired_at: new Date(),
         // A Mythic only ever has its own color.
-        ...(def.base_rarity === "MYTHIC"
-          ? { unlocked_colors: [color], equipped_color: color }
-          : { unlocked_colors: wasColorNew ? addColor(before.unlocked_colors, color) : before.unlocked_colors }),
+        unlocked_colors: rarity === "MYTHIC" ? [color] : addColor(before.unlocked_colors, color),
+        equipped_color: isNew || rarity === "MYTHIC" ? color : before.equipped_color,
       },
       def,
     );

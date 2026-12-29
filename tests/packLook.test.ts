@@ -141,9 +141,11 @@ describe("what a look says", () => {
   it("gives the level and colors left of a mask you own, and calls the other new", () => {
     const huna = owned("7", { level: 4, unlocked_colors: ["orange", "lime", "tan"] });
     expect(describe2(["7", "3"], [huna]).masks).toEqual([
-      { mask_id: "7", name: "Huna", rarity: "COMMON", level: 4, colors_to_find: 3 },
-      { mask_id: "3", name: "Miru", rarity: "RARE", level: null, colors_to_find: 6 },
+      { mask_id: "7", name: "Huna", rarity: "COMMON", level: 4, colors_to_find: 4 },
+      { mask_id: "3", name: "Miru", rarity: "RARE", level: null, colors_to_find: 7 },
     ]);
+    huna.unlocked_colors.push("standard");
+    expect(describe2(["7"], [huna]).masks[0].colors_to_find).toBe(3);
   });
 
   it("finds no colors left in Vahi, which only comes in gold", () => {

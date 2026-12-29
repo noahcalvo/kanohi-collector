@@ -1,7 +1,9 @@
 import { randomUUID } from "crypto";
+import type { UserMask as UserMaskRow } from "@prisma/client";
 import { inCastOrder } from "../company/cast";
 import { PACK_UNITS_PER_PACK } from "../constants";
 import { prisma } from "../db/prisma";
+import { masks } from "../staticData";
 import type {
   CharacterId,
   CompanyMember,
@@ -38,7 +40,14 @@ function toUser(u: {
   };
 }
 
-function toUserMask(row: any): UserMask {
+function toUserMask(row: UserMaskRow): UserMask {
+  const colors = row.unlockedColors ?? [];
+  // Old rows omitted gray even when a player was wearing it. Make it explicit on the next save.
+  const keepGray =
+    row.legacyGray &&
+    row.ownedCount > 0 &&
+    !colors.includes("standard") &&
+    masks.find((mask) => mask.mask_id === row.maskId)?.base_rarity !== "MYTHIC";
   return {
     id: row.id,
     user_id: row.userId,
@@ -47,7 +56,7 @@ function toUserMask(row: any): UserMask {
     essence: row.essence,
     level: row.level,
     equipped_slot: row.equippedSlot,
-    unlocked_colors: row.unlockedColors ?? [],
+    unlocked_colors: keepGray ? ["standard", ...colors] : colors,
     equipped_color: row.equippedColor,
     last_acquired_at: row.lastAcquiredAt,
   };
@@ -136,6 +145,7 @@ export function createPrismaStore(
         essence: entry.essence,
         level: entry.level,
         equippedSlot: entry.equipped_slot,
+        legacyGray: false,
         unlockedColors: entry.unlocked_colors,
         equippedColor: entry.equipped_color,
         lastAcquiredAt: entry.last_acquired_at,
@@ -145,6 +155,7 @@ export function createPrismaStore(
         essence: entry.essence,
         level: entry.level,
         equippedSlot: entry.equipped_slot,
+        legacyGray: false,
         unlockedColors: entry.unlocked_colors,
         equippedColor: entry.equipped_color,
         lastAcquiredAt: entry.last_acquired_at,

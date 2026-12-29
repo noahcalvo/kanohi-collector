@@ -31,9 +31,10 @@ describe("newColorLabel", () => {
     );
   });
 
-  it("says nothing for a known color or plain gray", () => {
+  it("names gray when it completes a separate find on a mask you already own", () => {
     expect(newColorLabel(item({ color: "red" }))).toBeNull();
-    expect(newColorLabel(item({ was_color_new: true }))).toBeNull();
+    expect(newColorLabel(item({ was_color_new: true, is_new: true }))).toBeNull();
+    expect(newColorLabel(item({ was_color_new: true }))).toBe("New color: Gray");
   });
 });
 

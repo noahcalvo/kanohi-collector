@@ -57,6 +57,18 @@ describe.skipIf(!TEST_DATABASE_URL)("requests that overlap on the company", () =
     };
   }
 
+  it("keeps gray for older masks while a newly granted tutorial mask has just its own color", async () => {
+    const userId = await oldPlayer(true);
+    const { grantStarterMask } = await import("../lib/engine");
+    const { createPrismaStore } = await import("../lib/store/prismaStore");
+    await prisma.$transaction((tx) =>
+      grantStarterMask(userId, { mask_id: "2", color: "blue" }, createPrismaStore(tx)),
+    );
+    const { unlocked_colors } = await mePayload(true, userId);
+    expect(unlocked_colors["1"]).toContain("standard");
+    expect(unlocked_colors["2"]).toEqual(["blue"]);
+  });
+
   // Only a signed-in player's requests lock their account's row, so each case needs both.
   describe.each([
     ["a guest", true],

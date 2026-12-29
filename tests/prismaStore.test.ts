@@ -100,6 +100,65 @@ describe("getOrCreateUser", () => {
   });
 });
 
+// Before gray had to be found, every mask but a Mythic could be worn in it without a record.
+describe("gray on masks from before it had to be found", () => {
+  const row = (over: object = {}) => ({
+    id: "row",
+    userId: "ann",
+    maskId: "1",
+    ownedCount: 1,
+    essence: 0,
+    level: 1,
+    equippedSlot: "NONE",
+    legacyGray: true,
+    unlockedColors: ["red"],
+    equippedColor: "red",
+    lastAcquiredAt: new Date(),
+    ...over,
+  });
+  const storeWith = (saved: object) => {
+    const writes: { create: object; update: object }[] = [];
+    const client = {
+      userMask: {
+        findUnique: async () => saved,
+        findMany: async () => [saved],
+        upsert: async (args: { create: object; update: object }) => void writes.push(args),
+      },
+    } as unknown as Parameters<typeof createPrismaStore>[0];
+    return { store: createPrismaStore(client), writes };
+  };
+  const colorsOf = async (saved: object) => {
+    const { store } = storeWith(saved);
+    const one = (await store.getUserMask("ann", "1"))!.unlocked_colors;
+    expect((await store.getUserMasks("ann"))[0].unlocked_colors).toEqual(one);
+    return one;
+  };
+
+  it("is there for an older mask, once", async () => {
+    expect(await colorsOf(row())).toEqual(["standard", "red"]);
+    expect(await colorsOf(row({ unlockedColors: [] }))).toEqual(["standard"]);
+    expect(await colorsOf(row({ unlockedColors: ["red", "standard"] }))).toEqual(["red", "standard"]);
+  });
+
+  it("isn't for a new mask, for one you don't own, or for Vahi", async () => {
+    expect(await colorsOf(row({ legacyGray: false }))).toEqual(["red"]);
+    expect(await colorsOf(row({ ownedCount: 0 }))).toEqual(["red"]);
+    expect(await colorsOf(row({ maskId: "13", unlockedColors: ["gold"] }))).toEqual(["gold"]);
+  });
+
+  it("is written down with the next save, so it can't be lost", async () => {
+    const { store, writes } = storeWith(row());
+    await store.upsertUserMask((await store.getUserMask("ann", "1"))!);
+    const saved = { legacyGray: false, unlockedColors: ["standard", "red"] };
+    expect(writes).toEqual([
+      expect.objectContaining({
+        create: expect.objectContaining(saved),
+        update: expect.objectContaining(saved),
+      }),
+    ]);
+  });
+});
+
 describe("createPrismaStore atomically", () => {
   it("opens one transaction, however deep it's called", async () => {
     let opened = 0;

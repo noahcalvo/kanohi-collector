@@ -42,6 +42,12 @@ describe("revealEffects", () => {
     expect(revealEffects({ ...unlock, rarity: "RARE", color: "white" }).bloom).toBe("full");
   });
 
+  it("lends one to gray only when it's found later, on a mask you already had", () => {
+    const gray = { ...unlock, rarity: "RARE" as const, color: "standard" };
+    expect(revealEffects(gray).bloom).toBeNull();
+    expect(revealEffects({ ...gray, is_new: false }).bloom).toBe("faint");
+  });
+
   it("celebrates a Mythic even when it is a duplicate", () => {
     expect(revealEffects({ ...pull, rarity: "MYTHIC", color: "gold" })).toEqual(
       revealEffects({ ...unlock, rarity: "MYTHIC", color: "gold" }),
