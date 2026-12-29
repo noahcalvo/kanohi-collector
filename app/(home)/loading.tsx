@@ -15,9 +15,8 @@ export default function HomeLoading() {
     <div className="space-y-6">
       {/* Pack area: the same boxes as the loaded one, so nothing jumps. */}
       <section className="flex flex-col items-center py-2">
-        <ShimmerBox className="h-[9.75rem] w-52 rounded-2xl" />
+        <ShimmerBox className="aspect-[4/3] w-72 max-w-full rounded-2xl" />
         <ShimmerBox className="mt-4 h-7 w-36 rounded" />
-        <ShimmerBox className="mt-4 h-12 w-40 rounded-full" />
         <ShimmerBox className="mt-3 h-5 w-44 rounded" />
       </section>
 
