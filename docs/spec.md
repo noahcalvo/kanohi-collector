@@ -21,7 +21,7 @@
 - Top: timers / pack progress (1 free pack every 6 hours baseline).
 - Large center: the pack. Pressing it opens it, and it's faded while none are ready. It has no button beside it, only its name, "Open pack", for screen readers. With more than one ready it's a stack, with the number on the front pack. At most four show behind the first; after that only the number goes up.
 - Below it: the crab, when it has a gift pack for you.
-- Middle: your company. You, then six villages with their Toa and Turaga. Anyone you haven't met is a shape in the mist.
+- Middle: your company. You above your reflection, with **Change mask**, then six villages with their Toa and Turaga. Anyone you haven't met is a shape in the mist.
 - Bottom nav: Home, Collection, Chronicle, Settings.
 
 ### 3. Pack opening
@@ -53,6 +53,7 @@ Up to thirteen characters each wear one mask (`lib/company/`):
 | 6 Toa | With your first Rare in their color | Rares in their color | With 3 masks in their color, or always in their own Great Mask |
 | 6 Turaga | With your first Common in their color | Commons in their color | With all 6 masks in their color |
 
+- Your own sheet lets you try masks on first. What it shows is what you'd really get, in a color that's free and with your share of the power. Trying on is never sent to the server. Only **Wear mask** or **Put your old mask back on** saves it.
 - Without full power, a mask gives half of its power.
 - Each color counts as its own mask. Two characters can wear the same mask in different colors, never in the same one.
 - Toa and Turaga always wear something. Only you can take a mask off, which puts your old one back on: a pale blue Pakari without power.
@@ -81,6 +82,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 - A moment whose scene hasn't been shown yet isn't in the Chronicle, and nothing there names anyone the player hasn't met.
 - After Nokama's arrival come two moments that no mask unlocks: she asks for a drawing (`ferry:request`), and you turn up to draw (`ferry:crossing`). When the second is over, the player is the Chronicler. Each comes as a card on Home after the next pack, once the one before it is over, or with a visit to Home when that was three days ago. They bring no gift.
 - Whoever met Nokama before the ferry existed was made the Chronicler then, and stays it. The rules are in `lib/story/ferry.ts`.
+- Your own sheet on Home links to one memory to read again: the first ferry once its scene is over, and the beach before that. While the tutorial isn't finished there's no beach to go back to. Whoever was the Chronicler before the ferry existed isn't told a second time that they are. Reading changes nothing (`app/lib/reflection.ts`).
 - Which moments exist and what they need is in `lib/story/entries.ts`, what the page may show in `lib/story/chronicle.ts`.
 
 ### 7. Friends page
