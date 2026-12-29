@@ -93,7 +93,9 @@ export const masks: Mask[] = [
     description: "Noble Mask of Concealment increasing discovery of color variants.",
     original_color: "orange",
     origin: "Turaga Vakama",
-    maskOffsetY: -6,
+    maskOffsetY: -2,
+    // Just enough to hide the top of a Matoran's head from this low.
+    maskScale: 1.1875,
   },
   {
     mask_id: "8",

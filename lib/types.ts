@@ -25,6 +25,8 @@ export interface Mask {
   transparent?: boolean;
   origin: string;
   maskOffsetY?: number;
+  /** How much larger than its drawing it's worn, if the drawing is too small for a head. */
+  maskScale?: number;
 }
 
 export interface User {

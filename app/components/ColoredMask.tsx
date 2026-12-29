@@ -16,6 +16,12 @@ interface ColoredMaskProps {
 export const maskOffsetPercent = (offsetY: number) => `${(offsetY / 128) * 100}%`;
 export const maskOffset = (offsetY: number) => `translateY(${maskOffsetPercent(offsetY)})`;
 
+/** Where a mask goes on a head, and how large. `maskUnplaced` undoes it for what's inside. */
+export const maskPlaced = (offsetY: number, scale: number) =>
+  scale === 1 ? maskOffset(offsetY) : `${maskOffset(offsetY)} scale(${scale})`;
+export const maskUnplaced = (offsetY: number, scale: number) =>
+  scale === 1 ? maskOffset(-offsetY) : `scale(${1 / scale}) ${maskOffset(-offsetY)}`;
+
 /** Clips an element to the shape of a mask. Pass a color if that picture is already loaded. */
 export function maskShapeStyle(maskId: string, color?: string): React.CSSProperties {
   const url = `url(${maskImageUrl(maskId, color)})`;

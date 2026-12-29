@@ -3,7 +3,7 @@ import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 import { headRaise } from "../app/components/Head";
 import { masks } from "../lib/staticData";
-import type { CharacterId } from "../lib/types";
+import type { CharacterId, Mask } from "../lib/types";
 
 const SIZE = 256;
 const CELL = 8;
@@ -29,15 +29,34 @@ describe("the Matoran head", () => {
   });
 
   // Heights are in pixels of a 128 pixel picture, so each is two of these.
-  const shown = (picture: PNG, wearer: CharacterId, { mask_id, maskOffsetY }: (typeof masks)[0]) => {
+  const covers = (wearer: CharacterId, { mask_id, maskOffsetY = 0, maskScale = 1 }: Mask) => {
     const mask = load(`masks/${mask_id}/standard`);
-    const down = ((maskOffsetY ?? 0) + headRaise(wearer, mask_id)) * 2;
+    const down = (maskOffsetY + headRaise(wearer, mask_id)) * 2;
+    // A mask grows from its middle.
+    const at = (v: number) => Math.floor((v + 0.5 - SIZE / 2) / maskScale + SIZE / 2);
+    return (x: number, y: number) => solid(mask, at(x), at(y - down));
+  };
+  const shown = (picture: PNG, wearer: CharacterId, mask: Mask) => {
+    const covered = covers(wearer, mask);
     // Not the row of studs above the Toa's eyes.
-    return count((x, y) => y > SIZE / 5 && solid(picture, x, y) && !solid(mask, x, y - down));
+    return count((x, y) => y > SIZE / 5 && solid(picture, x, y) && !covered(x, y));
   };
 
   it.each(masks)("shows its eyes through $name about as well as a Toa's", (mask) => {
     const toa = shown(load("head/eyes"), "tahu", mask);
     expect(shown(eyes, "you", mask)).toBeGreaterThanOrEqual(toa - 1);
+  });
+
+  it.each(["you", "vakama"] as const)("doesn't stick out around the Huna on %s", (wearer) => {
+    const worn = load(wearer === "you" ? "matoran-head/base" : "head/base");
+    const huna = masks.find(({ name }) => name === "Huna")!;
+    const covered = covers(wearer, huna);
+    const row = Array.from({ length: SIZE }, (_, x) => x);
+    // Down to the cheeks. The jaw is wider than any mask.
+    const sticksOut = count((x, y) => {
+      if (y > SIZE * 0.55 || !solid(worn, x, y)) return false;
+      return !row.slice(0, x + 1).some((i) => covered(i, y)) || !row.slice(x).some((i) => covered(i, y));
+    });
+    expect(sticksOut).toBeLessThan(4);
   });
 });
