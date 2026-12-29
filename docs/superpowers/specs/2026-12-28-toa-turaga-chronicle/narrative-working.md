@@ -140,6 +140,20 @@ Reuse the existing wave generation and separate its start from the instrumental 
 >
 > You turn to see who saw.
 
+### Slide 7 · Following the shells
+
+**7 · Following the shells · EXISTING · approved.** Advance from the throw. The player is still at the water's edge. The original promises an island worth staying on. Give us one particular stretch of it, with the village still out of reach.
+
+**Original body**
+
+> The story told of an island paradise.
+
+**Approved · Keep verbatim**
+
+> The water is warm around your ankles. Far up the beach, a line of white shells winds out of the sea and into the trees.
+>
+> Each shell has a little hole drilled through it.
+
 [Arrivals and trust](story.md) and [mask entries and crab](story-chronicle.md) remain intact.
 
 ## What a player can experience on main
@@ -222,7 +236,7 @@ The switch to first person would be a deliberate exception for a line visibly wr
 
 ### Onboarding sequence · 29 December
 
-Noah's proposed order supersedes the earlier tutorial draft. Remove the entire four-slide “More than armor” lesson from onboarding. The first eight slides tell the story. The next five steps are actions and encounters. A player can reach Home without knowing the rarity system. Preserve the prologue, approved beach opening and Noah’s exact selection text. Beach slides 7–8, preview benefits, additional interface changes and the dashboard tip wording remain drafts.
+Noah's proposed order supersedes the earlier tutorial draft. Remove the entire four-slide “More than armor” lesson from onboarding. The first eight slides tell the story. The next five steps are actions and encounters. A player can reach Home without knowing the rarity system. Preserve the prologue, approved beach opening and Noah’s exact selection text. Beach slide 8, preview benefits, additional interface changes and the dashboard tip wording remain drafts.
 
 | Step | Trigger and experience | Support |
 |---|---|---|
@@ -245,17 +259,7 @@ Noah's proposed order supersedes the earlier tutorial draft. Remove the entire f
 
 **6 · Skipping stones · EXISTING · approved.** Use the [approved passage](#slide-6--skipping-stones) unchanged.
 
-**7 · The shore · EXISTING · Rework.** Advance from the throw. The player is still at the water's edge. The original promises an island worth staying on. Give us one particular stretch of it, with the village still out of reach.
-
-**Original body**
-
-> The story told of an island paradise.
-
-**Proposed**
-
-> The water is warm around your ankles. Far up the beach, a line of white shells winds out of the sea and into the trees.
->
-> Each shell has a little hole drilled through it.
+**7 · Following the shells · EXISTING · approved.** Use the [approved passage](#slide-7--following-the-shells) unchanged.
 
 **8 · The masks · EXISTING · Rework.** Advance from the shells. Introduce the collectible and the people it belongs to. Preserve the distinction between the island’s protectors and elders. The chosen Toa can come from any region. No name or preferred starter here.
 
@@ -396,4 +400,4 @@ The [BIONICLE Encyclopedia, Chronicler and Chronicler's Staff](https://files.mas
 
 ## Next session
 
-Continue on `narrative/working-notes`. Review the beach in order, starting with the shells on slide 7. The choice screen now carries the five-mask passage. Review the seven dashboard tips once the beach and choice are settled. The ferry and possible title change remain separate decisions. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
+Continue on `narrative/working-notes`. Review the discovery of the six masks on slide 8. The choice screen now carries the five-mask passage. Review the seven dashboard tips once the beach and choice are settled. The ferry and possible title change remain separate decisions. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
