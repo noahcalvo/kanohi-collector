@@ -124,6 +124,22 @@ Reuse the existing wave generation and separate its start from the instrumental 
 >
 > Mist hides the rest of the island. Beyond the reef, a small fishing boat drifts in and out of view.
 
+### Slide 6 · Skipping stones
+
+**6 · Skipping stones · EXISTING · approved.** Advance from the beach. The player has seen the reef. Nobody is close enough to admire the throw. The original gives returning fans a date to place their childhood in. The jump to corporate history cuts short the first moment of solitude. The black slides above now carry the history.
+
+**Original body**
+
+> BIONICLE launched in 2001, saving the LEGO Group from financial ruin.
+
+**Approved · Keep verbatim**
+
+> The first stone sinks. The second skips twice.
+>
+> The third skips eleven times, all the way out to the reef.
+>
+> You turn to see who saw.
+
 [Arrivals and trust](story.md) and [mask entries and crab](story-chronicle.md) remain intact.
 
 ## What a player can experience on main
@@ -206,7 +222,7 @@ The switch to first person would be a deliberate exception for a line visibly wr
 
 ### Onboarding sequence · 29 December
 
-Noah's proposed order supersedes the earlier tutorial draft. Remove the entire four-slide “More than armor” lesson from onboarding. The first eight slides tell the story. The next five steps are actions and encounters. A player can reach Home without knowing the rarity system. Preserve the prologue, approved beach opening and Noah’s exact selection text. Beach slides 6–8, preview benefits, additional interface changes and the dashboard tip wording remain drafts.
+Noah's proposed order supersedes the earlier tutorial draft. Remove the entire four-slide “More than armor” lesson from onboarding. The first eight slides tell the story. The next five steps are actions and encounters. A player can reach Home without knowing the rarity system. Preserve the prologue, approved beach opening and Noah’s exact selection text. Beach slides 7–8, preview benefits, additional interface changes and the dashboard tip wording remain drafts.
 
 | Step | Trigger and experience | Support |
 |---|---|---|
@@ -227,19 +243,7 @@ Noah's proposed order supersedes the earlier tutorial draft. Remove the entire f
 
 **5 · The beach · EXISTING · approved.** First personal moment after the prologue. No required knowledge. Use the two approved paragraphs above without a quotation or illustration.
 
-**6 · The throw · EXISTING · Replace.** Advance from the beach. The player has seen the reef. Nobody is close enough to admire the throw. The original gives returning fans a date to place their childhood in. The jump to corporate history cuts short the first moment of solitude. The black slides above now carry the history.
-
-**Original body**
-
-> BIONICLE launched in 2001, saving the LEGO Group from financial ruin.
-
-**Proposed**
-
-> The first stone sinks. The second skips twice.
->
-> The third skips eleven times, all the way out to the reef.
->
-> You turn to see who saw.
+**6 · Skipping stones · EXISTING · approved.** Use the [approved passage](#slide-6--skipping-stones) unchanged.
 
 **7 · The shore · EXISTING · Rework.** Advance from the throw. The player is still at the water's edge. The original promises an island worth staying on. Give us one particular stretch of it, with the village still out of reach.
 
@@ -392,4 +396,4 @@ The [BIONICLE Encyclopedia, Chronicler and Chronicler's Staff](https://files.mas
 
 ## Next session
 
-Continue on `narrative/working-notes`. Review the beach in order, starting with the throw. The choice screen now carries the five-mask passage. Review the seven dashboard tips once the beach and choice are settled. The ferry and possible title change remain separate decisions. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
+Continue on `narrative/working-notes`. Review the beach in order, starting with the shells on slide 7. The choice screen now carries the five-mask passage. Review the seven dashboard tips once the beach and choice are settled. The ferry and possible title change remain separate decisions. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
