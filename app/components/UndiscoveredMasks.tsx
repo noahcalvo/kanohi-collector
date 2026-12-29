@@ -36,9 +36,9 @@ const QUESTION_MARK = QUESTION.flatMap((row, y) =>
 /** One shape for every mask the player hasn't found, with a line that changes as they find more. */
 export function UndiscoveredMasks({ count }: { count: number }) {
   return (
-    <div className="w-32 shrink-0 text-center">
-      {/* The same box as a `<MaskThumb>`, but there's nothing to pick. */}
-      <div className="mx-auto w-[4.75rem] rounded-2xl border-2 border-transparent p-1.5">
+    <div className="w-[4.75rem] shrink-0 text-center">
+      {/* The same width as a `<MaskThumb>`, so the gaps match, but there's nothing to pick. */}
+      <div className="rounded-2xl border-2 border-transparent p-1.5">
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           shapeRendering="crispEdges"
