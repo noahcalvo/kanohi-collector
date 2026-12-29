@@ -75,7 +75,7 @@ Rules for touching up each drawing:
 
 Noah's notes on the first pass:
 
-- **Kakama:** the square mouth piece is flat, in one shade and at one depth.
+- **Kakama:** the square mouth piece is flat, in one shade and at one depth. On 2026-12-29 he added: the face slopes up to it like a pyramid with its top cut off, and the gills rise higher than the square on both sides.
 - **Rau:** the layers are easy to see. Each has a lit edge with a dark line under it, and stands in front of the layer below.
 - **Mahiki:** the microphone stands well out from the face. The mask is one straight cylinder: the cheeks and jaw come no further forward than the eye sockets and forehead, and the step up to the microphone is small. The stripe across the cheek is raised, and the dark line beside it comes up half as far.
 
