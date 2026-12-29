@@ -77,7 +77,7 @@ Nothing else may be dark because of this.
 
 In the tutorial the words come first, and anything that could draw the eye from them waits.
 
-- The text is typed (`useTyping`, `<TypedText>`), a little slower than people read, with a pause at a comma, a longer one at the end of a sentence, and the longest between paragraphs. On the slides it starts in the middle of the screen, and every new line lifts the ones before it, so the text is always centered as a whole (`<TypedSlide>`).
+- The text is typed (`useTyping`, `<TypedText>`), a little faster than people read, with a pause at a comma, a longer one at the end of a sentence, and the longest between paragraphs. On the slides it starts in the middle of the screen, and every new line lifts the ones before it, so the text is always centered as a whole (`<TypedSlide>`).
 - The arrows come a second after the last letter, the masks to choose from after the line above them, and a friend's name and Continue after their story.
 - A press while the words come fast forwards them, 2.5 times as fast (`FAST_FORWARD`), and never skips any. That goes for a tap, a click, the forward arrow and the keys alike, and for the pauses before and after the words too. The next words come at the usual pace again. What has been read once isn't typed again on the way back.
 - Between the beach and the first friend lies a walk (`<WalkIn>`): the line, nothing but mist for a while, then the name of the region you've come to. Only then does anyone step out.
