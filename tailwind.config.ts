@@ -52,17 +52,17 @@ const config: Config = {
           "45%": { opacity: "0.35" },
           "60%, 100%": { opacity: "1" },
         },
-        // Makuta's, in the legend: a slit, shut again, then wide open.
+        // Makuta's, in the legend. No lids: the light goes out and comes back. First a glimpse,
+        // dark again, then all of it.
         "blink-open": {
-          "0%": { opacity: "0", transform: "scaleY(0)" },
-          "28%": { opacity: "0.8", transform: "scaleY(0.4)" },
-          "42%, 52%": { opacity: "0.3", transform: "scaleY(0)" },
-          "80%, 100%": { opacity: "1", transform: "scaleY(1)" },
+          "0%, 42%, 56%": { opacity: "0" },
+          "24%": { opacity: "0.75" },
+          "100%": { opacity: "1" },
         },
-        // And from then on: open for a good while, then slowly shut and open again.
+        // And from then on: lit for a good while, then slowly out and back.
         blink: {
-          "0%, 70%, 100%": { opacity: "1", transform: "scaleY(1)" },
-          "83%, 87%": { opacity: "0.3", transform: "scaleY(0)" },
+          "0%, 72%, 92%, 100%": { opacity: "1" },
+          "79%, 83%": { opacity: "0" },
         },
         // These two end at the element's own opacity and size.
         bloom: {
@@ -127,7 +127,7 @@ const config: Config = {
         "step-out": "step-out 2400ms ease-out 1000ms both",
         "eyes-on": "eyes-on 900ms ease-out 2700ms both",
         blink: "blink 5s ease-in-out infinite",
-        "blink-open": "blink-open 1500ms ease-in-out both, blink 5s ease-in-out 1500ms infinite",
+        "blink-open": "blink-open 1700ms ease-in-out both, blink 5s ease-in-out 1700ms infinite",
         "first-light": "first-light 1800ms ease-in-out 300ms both",
         "roll-in": "roll-in 1600ms ease-out both",
         "rise-in": "rise-in 1400ms ease-out both",
