@@ -15,9 +15,19 @@ const SHADE: CSSProperties = {
 
 /**
  * A mask in 3D, held by the player: it sways, tilts under a finger, and light crosses it when
- * it or its color changes. Only one to a page, as phones limit how many 3D canvases it has.
+ * it or its color changes. A new mask carries on from the angle of the last. Only one to a page,
+ * as phones limit how many 3D canvases it has.
  */
-export function HeldMask({ mask, color }: { mask: CollectionMask; color: string }) {
+export function HeldMask({
+  mask,
+  color,
+  pickable,
+}: {
+  mask: CollectionMask;
+  color: string;
+  /** Every mask that could be shown next. */
+  pickable: CollectionMask[];
+}) {
   const calm = usePrefersReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const animatorRef = useRef<HeldMaskAnimator | null>(null);
@@ -30,9 +40,10 @@ export function HeldMask({ mask, color }: { mask: CollectionMask; color: string 
     rarity: mask.rarity,
     transparent: mask.transparent,
   };
-  const latest = useRef({ look, calm });
+  const pickableIds = pickable.map(({ mask_id }) => mask_id).join(" ");
+  const latest = useRef({ look, calm, pickableIds });
   useLayoutEffect(() => {
-    latest.current = { look, calm };
+    latest.current = { look, calm, pickableIds };
   });
 
   useEffect(() => {
@@ -47,6 +58,7 @@ export function HeldMask({ mask, color }: { mask: CollectionMask; color: string 
         animatorRef.current = animator;
         setTilts(animator !== null);
         animator?.show(latest.current.look, latest.current.calm);
+        animator?.prepare(latest.current.pickableIds.split(" "));
       },
       // The still picture stands in.
       () => {},
@@ -62,6 +74,10 @@ export function HeldMask({ mask, color }: { mask: CollectionMask; color: string 
   useLayoutEffect(() => {
     animatorRef.current?.show(latest.current.look, calm);
   }, [mask.mask_id, color, calm]);
+
+  useEffect(() => {
+    animatorRef.current?.prepare(pickableIds.split(" "));
+  }, [pickableIds]);
 
   const { held, handlers } = useDrag({
     enabled: tilts,

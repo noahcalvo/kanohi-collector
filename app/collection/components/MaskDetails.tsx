@@ -17,12 +17,15 @@ import { ProtodermisProgressBar } from "../../components/ProtodermisProgressBar"
 export function MaskDetails({
   mask,
   color,
+  pickable,
   wornBy,
   onChangeColor,
   busy,
 }: {
   mask: CollectionMask;
   color: string;
+  /** Every mask that could be shown next. */
+  pickable: CollectionMask[];
   /** "Worn by Tahu", or empty. */
   wornBy: string;
   onChangeColor: (maskId: string, color: string) => void;
@@ -34,7 +37,7 @@ export function MaskDetails({
 
   return (
     <section aria-label={mask.name} className="mx-auto max-w-md text-center">
-      <HeldMask mask={mask} color={color} />
+      <HeldMask mask={mask} color={color} pickable={pickable} />
 
       <h2 className="mt-1 text-2xl font-semibold tracking-tight">{mask.name}</h2>
       <div className="mt-2">

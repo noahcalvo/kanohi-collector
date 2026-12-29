@@ -33,6 +33,7 @@ The page opens on the mask you're wearing, or else the first in the strip. With 
 ## How the mask moves
 
 - It sways slowly and tilts under a finger, a mouse or the arrow keys, exactly as in the pack, with the same limit so it never looks hollow.
+- A newly picked mask carries on from the angle the last one had turned to, rather than starting over (asked for by Noah on 2026-12-29, after the first build).
 - **The shimmer:** a band of light crosses once when a mask or color is picked. After that the shine travels as the mask turns: a soft glint on gray, a clear band on colors, flowing gold on Vahi.
 - A sideways drag tilts. An up or down swipe that starts on the mask still scrolls the page.
 - It stops drawing when it's off screen or the page is hidden.

@@ -21,7 +21,7 @@ describe("heldPose", () => {
     expect(at(60_000).flash).toBe(1);
   });
 
-  it("shimmers again for a new color without moving the mask", () => {
+  it("shimmers again for a new mask or color without starting the sway over", () => {
     const before = at(5000);
     const after = at(5000, { shimmerMs: 0 });
     expect(after).toEqual({ ...before, flash: 0 });

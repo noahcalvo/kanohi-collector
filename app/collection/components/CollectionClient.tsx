@@ -70,6 +70,7 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
           <MaskDetails
             mask={mask}
             color={colorOf(mask)}
+            pickable={found}
             wornBy={wornByLine(
               wearersOf(mask.mask_id, { company, masks: collection, unmet: unmet(scenes) }),
             )}

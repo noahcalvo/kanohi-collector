@@ -17,7 +17,10 @@ export interface HeldLook {
 }
 
 export interface HeldMaskAnimator {
+  /** The mask turns on from wherever the last one had got to. */
   show(look: HeldLook, calm: boolean): void;
+  /** Loads masks that may be shown next, so the still picture needn't stand in for them. */
+  prepare(maskIds: string[]): void;
   grab(): void;
   drag(dx: number, dy: number): void;
   release(): void;
@@ -46,6 +49,7 @@ export function createHeldMask(root: HTMLElement, onLost: () => void): HeldMaskA
   mask.prepend(canvas);
 
   const meshes = new Map<string, ReliefMesh>();
+  const loading = new Map<string, Promise<ReliefMesh>>();
   let look: HeldLook | null = null;
   let calm = false;
   /** The mask on the canvas. Null while the still picture stands in. */
@@ -59,6 +63,19 @@ export function createHeldMask(root: HTMLElement, onLost: () => void): HeldMaskA
   let request = 0;
   let lastFrameAt: number | null = null;
   let disposed = false;
+
+  function load(maskId: string): Promise<ReliefMesh> {
+    const started = loading.get(maskId);
+    if (started) return started;
+    const promise = loadMesh(maskId).then((mesh) => {
+      meshes.set(maskId, mesh);
+      return mesh;
+    });
+    loading.set(maskId, promise);
+    // So that picking it tries again.
+    promise.catch(() => loading.delete(maskId));
+    return promise;
+  }
 
   const wake = () => {
     if (!request && !disposed && inView && drawn) request = requestAnimationFrame(frame);
@@ -84,7 +101,8 @@ export function createHeldMask(root: HTMLElement, onLost: () => void): HeldMaskA
 
   function place(mesh: ReliefMesh, { maskId, color, rarity, transparent }: HeldLook) {
     const now = performance.now();
-    if (drawn !== maskId) {
+    // The still picture faces the player, so what takes over from it does too.
+    if (drawn === null) {
       swayFrom = now;
       tilt = LEVEL;
       grabbed = null;
@@ -144,15 +162,18 @@ export function createHeldMask(root: HTMLElement, onLost: () => void): HeldMaskA
       drawn = null;
       canvas.style.visibility = "hidden";
       still.style.visibility = "visible";
-      loadMesh(next.maskId).then(
+      load(next.maskId).then(
         (loaded) => {
-          meshes.set(next.maskId, loaded);
           // Another one may have been picked while this was loading, or another color of it.
           if (!disposed && look?.maskId === next.maskId) place(loaded, look);
         },
         // The still picture stands in.
         () => {},
       );
+    },
+
+    prepare(maskIds) {
+      maskIds.forEach((maskId) => void load(maskId).catch(() => {}));
     },
 
     grab() {

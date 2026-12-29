@@ -13,7 +13,7 @@ export function heldPose({
   tilt,
   calm,
 }: {
-  /** Since the mask came up. */
+  /** Since the first mask came up. The next ones carry on from it. */
   swayMs: number;
   /** Since it, or its color, was picked. */
   shimmerMs: number;
