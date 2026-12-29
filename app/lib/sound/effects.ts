@@ -390,13 +390,13 @@ function createRecipes(
       oscillator("triangle", between(560, 640), hit, hit + 0.055, roller);
     },
 
-    /** Two halves of the island's typing. A blip is a high drop that falls a little... */
+    /** Two halves of the island's typing. A blip is a drop that falls a little... */
     blip(moment: Moment) {
-      droplet(moment, [81, 83, 86], 1.12);
+      droplet(moment, [72, 74, 76], 1.12);
     },
-    /** ...and a bloop a lower one that comes up through the water. */
+    /** ...and a bloop a lower one that comes up through the water. Any lower and a phone loses it. */
     bloop(moment: Moment) {
-      droplet(moment, [69, 72, 74], 0.72);
+      droplet(moment, [64, 67, 69], 0.72);
     },
 
     /** Their eyes come on: a flicker, then they stay lit. */
