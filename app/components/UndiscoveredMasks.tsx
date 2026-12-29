@@ -38,7 +38,7 @@ export function UndiscoveredMasks({ count }: { count: number }) {
   return (
     <div className="w-[4.75rem] shrink-0 text-center">
       {/* The same box as a `<MaskThumb>`, but there's nothing to pick. */}
-      <div className="rounded-2xl border-2 border-transparent bg-slate-50 p-1.5">
+      <div className="rounded-2xl border-2 border-transparent p-1.5">
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           shapeRendering="crispEdges"

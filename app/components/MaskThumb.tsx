@@ -33,7 +33,7 @@ export function MaskThumb({
     >
       <span
         className={`block rounded-2xl border-2 p-1.5 transition-colors ease-out ${
-          picked ? "border-sky-300 bg-sky-50" : "border-transparent bg-slate-50 hover:bg-sky-50"
+          picked ? "border-sky-300" : "border-transparent hover:border-slate-200"
         }`}
       >
         <ColoredMask
