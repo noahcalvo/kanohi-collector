@@ -1,4 +1,5 @@
 import { createNodes, createNoise, createValley, frequencyOf } from "../sound/nodes";
+import { createWaves } from "../sound/wave";
 import { createScore, type IslandEvent } from "./score";
 
 /**
@@ -12,6 +13,9 @@ const VOLUME = 0.8;
 // Time constants: a fade is all but done after three of them.
 const FADE_IN = 1;
 const FADE_OUT = 0.3;
+/** On the beach the ocean goes first. The instruments wait this long, then take this long to join. */
+const OCEAN_ALONE = 6;
+const JOIN_IN = 12;
 const LOOK_AHEAD_SECONDS = 4;
 const TICK_MS = 1000;
 /** A note this late is dropped, so a stalled page doesn't play a pile of them. */
@@ -38,6 +42,11 @@ export function createIsland(context: BaseAudioContext, random: () => number = M
   echo.connect(echoTone);
   echo.connect(gain(0.5, master, valley));
 
+  // The instruments, apart from the ocean and the wind.
+  const band = gain(1, master);
+  const bandValley = gain(1, valley);
+  const bandEcho = gain(1, echo);
+
   const noise = createNoise(context, 9, random);
   const noiseSource = (start: number, stop: number | null, output: AudioNode) => {
     const node = context.createBufferSource();
@@ -50,31 +59,11 @@ export function createIsland(context: BaseAudioContext, random: () => number = M
 
   // --- What plays the score ---
 
-  function playWave({ duration, strength }: EventOf<"wave">, time: number) {
-    const crest = time + duration * 0.42;
-    const end = time + duration;
-
-    const body = gain(0, master);
-    body.gain.setValueAtTime(0, time);
-    body.gain.linearRampToValueAtTime(0.32 * strength, crest);
-    body.gain.linearRampToValueAtTime(0, end);
-    const tone = filter("lowpass", 260, 0.3, body);
-    tone.frequency.setValueAtTime(260, time);
-    tone.frequency.linearRampToValueAtTime(380 + 420 * strength, crest);
-    tone.frequency.linearRampToValueAtTime(240, end);
-    noiseSource(time, end, tone);
-
-    // Foam running back down the beach.
-    const foam = gain(0, panner(random() - 0.5, master));
-    foam.gain.setValueAtTime(0, crest - duration * 0.12);
-    foam.gain.linearRampToValueAtTime(0.034 * strength, crest + 0.6);
-    foam.gain.linearRampToValueAtTime(0, end);
-    noiseSource(crest - duration * 0.12, end, filter("bandpass", 2600, 0.5, foam));
-  }
+  const playWave = createWaves(context, noise, random);
 
   function playDrone({ duration, pitches }: EventOf<"drone">, time: number) {
     const end = time + duration;
-    const chord = gain(0, gain(0.55, master), gain(0.5, valley));
+    const chord = gain(0, gain(0.55, band), gain(0.5, bandValley));
     chord.gain.setValueAtTime(0, time);
     chord.gain.linearRampToValueAtTime(1, time + 8);
     chord.gain.setValueAtTime(1, end - 9);
@@ -99,9 +88,9 @@ export function createIsland(context: BaseAudioContext, random: () => number = M
   }
 
   function playPluck({ pitch, timbre, velocity, pan }: EventOf<"pluck">, time: number) {
-    const place = panner(pan, gain(0.5, master));
-    place.connect(gain(0.55, valley));
-    place.connect(gain(0.5, echo));
+    const place = panner(pan, gain(0.5, band));
+    place.connect(gain(0.55, bandValley));
+    place.connect(gain(0.5, bandEcho));
 
     // Partial, loudness and ring of a wooden bar or a small metal bowl.
     const partials =
@@ -120,9 +109,9 @@ export function createIsland(context: BaseAudioContext, random: () => number = M
 
   function playCall({ pitch, duration, pan }: EventOf<"call">, time: number) {
     const end = time + duration;
-    const place = panner(pan, gain(0.1, master));
-    place.connect(gain(0.6, valley));
-    place.connect(gain(0.2, echo));
+    const place = panner(pan, gain(0.1, band));
+    place.connect(gain(0.6, bandValley));
+    place.connect(gain(0.2, bandEcho));
 
     const breath = gain(0, place);
     breath.gain.setValueAtTime(0, time);
@@ -145,7 +134,7 @@ export function createIsland(context: BaseAudioContext, random: () => number = M
   }
 
   function playDrum({ velocity }: EventOf<"drum">, time: number) {
-    const skin = gain(0, gain(0.8, master), gain(0.35, valley));
+    const skin = gain(0, gain(0.8, band), gain(0.35, bandValley));
     skin.gain.setValueAtTime(0, time);
     skin.gain.linearRampToValueAtTime(0.3 * velocity, time + 0.012);
     skin.gain.exponentialRampToValueAtTime(0.0001, time + 1.1);
@@ -166,7 +155,7 @@ export function createIsland(context: BaseAudioContext, random: () => number = M
     const time = Math.max(scheduled, now);
     switch (event.kind) {
       case "wave":
-        return playWave(event, time);
+        return playWave(master, time, event);
       case "drone":
         return playDrone(event, time);
       case "pluck":
@@ -200,9 +189,19 @@ export function createIsland(context: BaseAudioContext, random: () => number = M
 
   return {
     scheduleUntil,
-    play() {
+    /** `gently`: the ocean first, then the instruments, bit by bit. */
+    play({ gently = false }: { gently?: boolean } = {}) {
+      const now = context.currentTime;
+      if (gently) {
+        [band, bandValley, bandEcho].forEach(({ gain: level }) => {
+          level.cancelScheduledValues(now);
+          level.setValueAtTime(0, now);
+          level.setValueAtTime(0, now + OCEAN_ALONE);
+          level.linearRampToValueAtTime(1, now + OCEAN_ALONE + JOIN_IN);
+        });
+      }
       // These start from wherever the last fade had got to.
-      master.gain.setTargetAtTime(VOLUME, context.currentTime, FADE_IN);
+      master.gain.setTargetAtTime(VOLUME, now, FADE_IN);
       clearInterval(ticker);
       ticker = setInterval(tick, TICK_MS);
       tick();

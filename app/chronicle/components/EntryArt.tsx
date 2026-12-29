@@ -1,4 +1,5 @@
 import { masks as maskDefs } from "../../../lib/staticData";
+import { CROSSING } from "../../../lib/story/ferry";
 import type { CharacterId, MePayload, Rarity } from "../../../lib/types";
 import { CharacterHead } from "../../components/CharacterHead";
 import { ColoredMask, maskShapeStyle } from "../../components/ColoredMask";
@@ -20,10 +21,11 @@ export function EntryArt({
   const [kind, id] = entryKey.split(":");
   switch (kind) {
     case "joined":
-    case "full": {
-      const worn = owned.company.find(({ character }) => character === id)?.worn ?? null;
-      return <CharacterHead character={id as CharacterId} worn={worn} size="fill" />;
-    }
+    case "full":
+      return <HeadNow id={id as CharacterId} owned={owned} />;
+    case "ferry":
+      // She's away in the morning.
+      return <HeadNow id={entryKey === CROSSING ? "you" : "nokama"} owned={owned} />;
     case "level":
     case "colors": {
       const mask = owned.collection.find(({ mask_id }) => mask_id === id);
@@ -36,6 +38,11 @@ export function EntryArt({
     default:
       return <Six rarity={entryKey === "all-commons" ? "COMMON" : "RARE"} owned={owned} />;
   }
+}
+
+function HeadNow({ id, owned }: { id: CharacterId; owned: Owned }) {
+  const worn = owned.company.find(({ character }) => character === id)?.worn ?? null;
+  return <CharacterHead character={id} worn={worn} size="fill" />;
 }
 
 /** A mask in the color the player picked for it, or only its shape if it's still missing. */

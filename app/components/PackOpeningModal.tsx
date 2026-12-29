@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { FRESH_LINE, foundAnnouncement, lookAnnouncement, lookGiver } from "../../lib/lookCopy";
 import {
   OPENING_LINE,
@@ -11,9 +11,11 @@ import {
 import type { DrawResultItem, LookAction, OpenResult, PackLook } from "../../lib/types";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useFullScreen } from "../hooks/useFullScreen";
+import { packLesson } from "../lib/lessons";
 import { canClose as canCloseAt, looksForMe, type PackReveal } from "../lib/packReveal";
 import { Button } from "./Button";
 import { InlineNotice } from "./InlineNotice";
+import { LessonsContext } from "./Lesson";
 import { PackRevealCard, isWearNews, type PackWear } from "./PackRevealCard";
 import { PackRevealScene } from "./PackRevealScene";
 
@@ -70,6 +72,13 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
   const [found, setFound] = useState(0);
   if (stage !== "look" && found > 0) setFound(0);
   const lookBy = look && lookGiver(look, wear?.view.unmet ?? []);
+
+  // What this pack has to teach. Asked once, or its next lesson would follow the first.
+  const waitingLessons = useContext(LessonsContext)?.waiting;
+  const [taught, setTaught] = useState<{ by: OpenResult; lesson: ReturnType<typeof packLesson> }>();
+  if (results && taught?.by !== results) {
+    setTaught({ by: results, lesson: packLesson(results.masks, waitingLessons ?? []) });
+  }
 
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -241,6 +250,9 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
                     delayMs={idx * 150}
                     alignWithEquip={Boolean(wear) && masks.some(isWearNews)}
                     wear={wear}
+                    lesson={
+                      stage === "done" && taught?.lesson?.index === idx ? taught.lesson.id : undefined
+                    }
                   />
                 ))}
               </div>

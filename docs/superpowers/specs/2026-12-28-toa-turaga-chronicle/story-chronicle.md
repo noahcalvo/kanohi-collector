@@ -218,7 +218,8 @@ One line on Home while a pack waits. The first is for the very first pack. The r
 |---|---|
 | Name, also in the navigation | Chronicle |
 | Under it, before Nokama | Nobody asked you to write this down. |
-| Under it, once Nokama has joined | Kept by the Chronicler. That's you now. |
+| Under it, once Nokama has asked you | You were going to write it down anyway. |
+| Under it, once you're the Chronicler | Kept by the Chronicler. That's you now. |
 | No entries yet | Nothing yet. The pages are still a little damp. |
 | What comes next | Not written yet |
 | An entry with a gift | The crab is saving a pack for this one. |
@@ -233,8 +234,31 @@ One line on Home while a pack waits. The first is for the very first pack. The r
 | A level | Huna, level 7 | Level 6 now |
 | Every color | Huna in every color | 4 of 6 colors |
 | Discoveries | All six Rares | 3 of 6 found |
+| The ferry | The ferry; The first ferry | |
+
+## The ferry
+
+Two cards on Home after Nokama has joined, then two entries in the Chronicle. Noah approved them on 2026-12-29. They bring no gift.
+
+**The ferry**
+> You've drawn the little ferry six times, once for each trip across the bay. Nokama turns the page sideways to get a better look at the passengers.
+>
+> "I'll be away tomorrow," she says. "Will you draw the first crossing for me?"
+>
+> "I might be somewhere else tomorrow."
+
+**The first ferry**
+> In the morning, the little ferry is still tied up at the landing.
+>
+> By the time the first passenger arrives, you've drawn the ferryman asleep, his breakfast going cold, and the bird that's been helping itself.
+
+Under the second one, below a thin blue rule, on Home and for good in the Chronicle:
+
+> *You're the Chronicler now.*
+
+Whoever had the title before the ferry existed keeps it. They get both stories, without that last line.
 
 ## Chronicler
 
-- In Nokama's arrival, under "Nokama has joined you.", and in the combined scene if she's in it: **You're the Chronicler now.**
+- Nokama's arrival doesn't give the title anymore. The first ferry does.
 - On your own card on Home, where others have "Toa of Fire, Ta-Wahi": **Chronicler**

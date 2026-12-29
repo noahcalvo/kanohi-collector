@@ -1,6 +1,7 @@
 import { clamp } from "../revealMotion";
 import { createNodes, createNoise, createValley, frequencyOf } from "./nodes";
 import { TEAR_VOLUME, createTear, createTearMaterials, type Tear, type TearMaterials } from "./tear";
+import { createWaves } from "./wave";
 
 /**
  * What each sound effect sounds like. Notes are from D Dorian, the scale of the island
@@ -134,6 +135,8 @@ function createRecipes(
     node.stop(time + seconds);
     return node;
   };
+
+  const surf = createWaves(context, noise, random);
 
   // --- Instruments, shared with the island music ---
 
@@ -357,6 +360,11 @@ function createRecipes(
       const { time, seconds = 3.4 } = moment;
       whoosh(moment, time, seconds, { level: 0.16, tones: [380, 800], pans: [-0.5, -0.1], crest: 0.4 });
       whoosh(moment, time, seconds, { level: 0.16, tones: [420, 700], pans: [0.5, 0.1], crest: 0.45 });
+    },
+
+    /** One wave on the beach where you wake up, for whoever has no music on. */
+    wave({ dry, time, seconds = 6.5 }: Moment) {
+      surf(dry, time, { duration: seconds, strength: 0.9 });
     },
 
     /** Their eyes come on: a flicker, then they stay lit. */

@@ -1,22 +1,27 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
-import { chroniclerLine } from "../../lib/story/chronicleText";
+import { character } from "../../lib/company/cast";
 import { ARRIVALS, GATHERING, joinedLine } from "../../lib/story/text";
 import type { CompanyMember, Scene } from "../../lib/types";
 import { useArrivalSounds } from "../hooks/useArrivalSounds";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useFullScreen } from "../hooks/useFullScreen";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+import { useTyping } from "../hooks/useTyping";
 import { restoreFocus } from "../lib/returnFocus";
 import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
+import { TypedText } from "./TypedText";
+import { WalkIn } from "./WalkIn";
 
 /** Plays the scenes that wait, one after another, over the whole page. */
 export function SceneQueue({
   scene,
   more,
   company,
+  fromTheBeach = false,
+  typed = false,
   onDone,
   onSkip,
   focusAfterRef,
@@ -25,6 +30,10 @@ export function SceneQueue({
   /** Another one follows. */
   more: boolean;
   company: CompanyMember[];
+  /** The player has just left the beach, to meet their very first friend. */
+  fromTheBeach?: boolean;
+  /** The words are typed, and what follows waits for them, as everywhere in the tutorial. */
+  typed?: boolean;
   onDone: () => void;
   /** Ends every scene that waits. */
   onSkip: () => void;
@@ -49,11 +58,16 @@ export function SceneQueue({
       more={more}
       company={company}
       calm={calm}
+      fromTheBeach={fromTheBeach}
+      typed={typed}
       onDone={onDone}
       onSkip={onSkip}
     />
   );
 }
+
+/** Once their eyes are on. */
+const TEXT_AT_MS = 3200;
 
 /** Everything fades in with reduced motion, all at once. */
 const CALM = "motion-reduce:animate-reveal-fade motion-reduce:[animation-delay:0ms]";
@@ -65,6 +79,8 @@ function SceneDialog({
   more,
   company,
   calm,
+  fromTheBeach,
+  typed,
   onDone,
   onSkip,
 }: {
@@ -73,24 +89,39 @@ function SceneDialog({
   company: CompanyMember[];
   /** The player prefers reduced motion. */
   calm: boolean;
+  fromTheBeach: boolean;
+  typed: boolean;
   onDone: () => void;
   onSkip: () => void;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
-  const [joinedId, textId, newTitleId] = [useId(), useId(), useId()];
+  const textId = useId();
+  const [walking, setWalking] = useState(fromTheBeach);
+  // Read once: it's about how this one began.
+  const [walked] = useState(fromTheBeach);
   // Moving until it ends by itself, or a press ends it.
   const [moving, setMoving] = useState(true);
-  useArrivalSounds(moving, calm);
+  useArrivalSounds(moving && !walking, calm);
   useFocusTrap(dialogRef, true);
 
   // The button is out of sight at first, but Enter on it already works.
   useEffect(() => {
-    continueRef.current?.focus({ preventScroll: true });
-  }, []);
+    (walking ? dialogRef : continueRef).current?.focus({ preventScroll: true });
+  }, [walking]);
 
   const people = scene.characters.map((id) => company.find((m) => m.character === id));
-  const advance = () => (moving ? setMoving(false) : onDone());
+  const advance = () => {
+    // On the way there, a press is the walk's.
+    if (walking) return;
+    if (!moving) {
+      onDone();
+      return;
+    }
+    setMoving(false);
+    // A press beside the button took the focus from it.
+    continueRef.current?.focus({ preventScroll: true });
+  };
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") advance();
@@ -102,18 +133,34 @@ function SceneDialog({
   const play = (motion: string) => (moving ? `${motion} ${CALM}` : "");
   const [first] = scene.characters;
   const alone = people.length === 1;
-  const newTitle = chroniclerLine(scene);
+  const text = alone && first !== "you" ? ARRIVALS[first] : GATHERING;
+
+  const [told, setTold] = useState(false);
+  const count = useTyping(text, {
+    typing: typed && moving && !walking && !told,
+    startMs: TEXT_AT_MS,
+    onDone: () => setTold(true),
+  });
+  /** What comes after the words: at a set time, or once they've been typed and read. */
+  const after = (atSetTime: string, onceTold: string) => {
+    if (!typed) return play(atSetTime);
+    return moving && !told ? "opacity-0" : play(onceTold);
+  };
 
   return (
     <div
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-labelledby={joinedId}
-      aria-describedby={newTitle ? `${textId} ${newTitleId}` : textId}
+      // They say who they are themselves, further down.
+      aria-label="Someone in the mist"
+      aria-describedby={walking ? undefined : textId}
+      tabIndex={-1}
       // Anywhere will do, and so will Enter on the button: both end up here.
       onClick={advance}
-      className="fixed inset-0 z-dialog h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-b from-[#e7f2fa] via-[#d8e7f1] to-[#eef5f9] text-slate-900"
+      className={`fixed inset-0 z-dialog h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-b from-[#e7f2fa] via-[#d8e7f1] to-[#eef5f9] text-slate-900 focus:outline-none ${
+        walked ? "animate-reveal-fade [animation-duration:1400ms]" : ""
+      }`}
     >
       <div className="relative flex min-h-full flex-col items-center justify-center overflow-clip px-7 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-center">
         <div
@@ -122,74 +169,77 @@ function SceneDialog({
         />
         {moving && (
           <>
-            <div aria-hidden="true" className={`${MIST} -left-[60%] animate-mist-left`} />
-            <div aria-hidden="true" className={`${MIST} -right-[60%] animate-mist-right`} />
+            <div aria-hidden="true" className={`${MIST} -left-[60%] ${walking ? "" : "animate-mist-left"}`} />
+            <div aria-hidden="true" className={`${MIST} -right-[60%] ${walking ? "" : "animate-mist-right"}`} />
           </>
         )}
 
-        <div
-          className={`relative ${alone ? "w-48" : "flex w-full max-w-md flex-wrap justify-center gap-2"} ${play(
-            "animate-step-out [&_[data-part=eye-light]]:animate-eyes-on [&_[data-part=eyes]]:animate-eyes-on motion-reduce:[&_[data-part=eye-light]]:animate-none motion-reduce:[&_[data-part=eyes]]:animate-none",
-          )}`}
-        >
-          {people.map(
-            (member) =>
-              member && (
-                <div key={member.character} className={alone ? "" : "w-[22%]"}>
-                  <CharacterHead character={member.character} worn={member.worn} size="fill" />
-                </div>
-              ),
-          )}
-        </div>
+        {walking ? (
+          <WalkIn
+            region={alone ? character(first).region : null}
+            onArrive={() => setWalking(false)}
+          />
+        ) : (
+          <>
+            <div
+              className={`relative ${alone ? "w-48" : "flex w-full max-w-md flex-wrap justify-center gap-2"} ${play(
+                "animate-step-out [&_[data-part=eye-light]]:animate-eyes-on [&_[data-part=eyes]]:animate-eyes-on motion-reduce:[&_[data-part=eye-light]]:animate-none motion-reduce:[&_[data-part=eyes]]:animate-none",
+              )}`}
+            >
+              {people.map(
+                (member) =>
+                  member && (
+                    <div key={member.character} className={alone ? "" : "w-[22%]"}>
+                      <CharacterHead character={member.character} worn={member.worn} size="fill" />
+                    </div>
+                  ),
+              )}
+            </div>
 
-        <p
-          id={textId}
-          className={`relative mt-6 max-w-[32ch] text-[17px] leading-relaxed text-slate-800 text-pretty ${play(
-            "animate-reveal-fade [animation-delay:3200ms]",
-          )}`}
-        >
-          {alone && first !== "you" ? ARRIVALS[first] : GATHERING}
-        </p>
-        <h2
-          id={joinedId}
-          className={`relative mt-5 font-voya-nui text-2xl leading-tight text-balance ${play(
-            "animate-reveal-fade [animation-delay:4400ms]",
-          )}`}
-        >
-          {joinedLine(scene.characters)}
-        </h2>
-        {newTitle && (
-          <p
-            id={newTitleId}
-            className={`relative mt-2 text-slate-700 ${play(
-              "animate-reveal-fade [animation-delay:4900ms]",
-            )}`}
-          >
-            {newTitle}
-          </p>
-        )}
-        <div
-          className={`relative mt-5 flex flex-col items-center gap-1 ${play(
-            "animate-reveal-fade [animation-delay:5200ms]",
-          )}`}
-          onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget) setMoving(false);
-          }}
-        >
-          <Button ref={continueRef}>Continue</Button>
-          {more && (
-            <Button
-              variant="quiet"
-              size="sm"
-              onClick={(event) => {
-                event.stopPropagation();
-                onSkip();
+            <p
+              id={textId}
+              className={`relative mt-6 max-w-[32ch] text-[17px] leading-relaxed text-slate-800 text-pretty ${typed ? "" : play("animate-reveal-fade [animation-delay:3200ms]")}`}
+            >
+              <TypedText text={text} count={count} />
+            </p>
+            <h2
+              aria-hidden="true"
+              className={`relative mt-5 font-voya-nui text-2xl leading-tight text-balance ${after(
+                "animate-reveal-fade [animation-delay:4400ms]",
+                "animate-reveal-fade [animation-delay:900ms]",
+              )}`}
+            >
+              {joinedLine(scene.characters)}
+            </h2>
+            {/* The same words for a screen reader, once they show and not before. */}
+            <p role="status" className="sr-only">
+              {!moving && joinedLine(scene.characters)}
+            </p>
+            <div
+              className={`relative mt-5 flex flex-col items-center gap-1 ${after(
+                "animate-reveal-fade [animation-delay:5200ms]",
+                "animate-reveal-fade [animation-delay:2100ms]",
+              )}`}
+              onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget) setMoving(false);
               }}
             >
-              Skip
-            </Button>
-          )}
-        </div>
+              <Button ref={continueRef}>Continue</Button>
+              {more && (
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onSkip();
+                  }}
+                >
+                  Skip
+                </Button>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -28,6 +28,8 @@ const PRESS =
 
 export interface CompanyProps {
   view: CompanyView<CollectionMask>;
+  /** You have the title, see lib/story/ferry.ts. */
+  chronicler: boolean;
   onWear: WearHandler;
   wearing: Wearing;
   /** Why the last change of masks wasn't saved. */

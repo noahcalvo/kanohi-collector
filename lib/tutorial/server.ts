@@ -16,8 +16,6 @@ type TutorialProgressRow = {
 
   starterPackClientRequestId: string | null;
   starterPackOpenedAt: Date | null;
-
-  accountPromptShownAt: Date | null;
 };
 
 export const tutorialKeySchema = z.string().min(1);
@@ -32,7 +30,6 @@ export function toProgressLike(row: TutorialProgressRow) {
     completedAt: row.completedAt,
     rareMaskGrantedAt: row.rareMaskGrantedAt,
     starterPackOpenedAt: row.starterPackOpenedAt,
-    accountPromptShownAt: row.accountPromptShownAt,
   };
 }
 
@@ -69,12 +66,9 @@ export async function lockTutorialProgress(
   `;
 }
 
-export function computeTutorialStateForResponse(
-  row: TutorialProgressRow,
-  isGuest: boolean,
-) {
+export function computeTutorialStateForResponse(row: TutorialProgressRow) {
   const progressLike = toProgressLike(row);
-  const effective = computeEffectiveTutorialState(progressLike, isGuest);
+  const effective = computeEffectiveTutorialState(progressLike);
   return {
     tutorial_key: row.tutorialKey,
     current_step: progressLike.currentStep,
@@ -86,6 +80,5 @@ export function computeTutorialStateForResponse(
     rare_mask_mask_id: row.rareMaskMaskId,
     starter_pack_opened_at: row.starterPackOpenedAt,
     starter_pack_client_request_id: row.starterPackClientRequestId,
-    account_prompt_shown_at: row.accountPromptShownAt,
   };
 }

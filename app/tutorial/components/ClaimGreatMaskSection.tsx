@@ -1,20 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/app/components/Button";
 import { ColoredMask } from "@/app/components/ColoredMask";
 import { InlineNotice } from "@/app/components/InlineNotice";
+import { TypedText } from "@/app/components/TypedText";
 import { useFocusTrap } from "@/app/hooks/useFocusTrap";
 import { useMaskReady } from "@/app/hooks/useMaskReady";
 import { useReturnFocus } from "@/app/hooks/useReturnFocus";
-import { RARITY_STYLES } from "@/app/lib/rarityStyles";
-import { RARITY_LABELS } from "@/lib/labels";
+import { useTyping } from "@/app/hooks/useTyping";
+import { isInteractiveTarget } from "@/app/lib/interactiveTarget";
 import {
   getStarterMaskRenderInfo,
   isStarterMaskId,
   type StarterMaskId,
   type StarterMaskRenderInfo,
 } from "@/lib/tutorial/starterMasks";
+
+const SIX_MASKS =
+  "You try to pick up all six. For a moment, you have a very good hold on five.";
+const START_MS = 500;
+/** With that line alone, before the masks show. */
+const REST_MS = 1200;
 
 function StarterMaskArt({ info }: { info: StarterMaskRenderInfo }) {
   const maskReady = useMaskReady(info.maskId, info.originalColor);
@@ -27,6 +34,32 @@ function StarterMaskArt({ info }: { info: StarterMaskRenderInfo }) {
         alt=""
         className="h-full w-full"
       />
+    </div>
+  );
+}
+
+/** What a mask can do, before anything is decided. */
+export function StarterMaskPreview({
+  info,
+  titleId,
+  textId,
+}: {
+  info: StarterMaskRenderInfo;
+  titleId: string;
+  textId: string;
+}) {
+  return (
+    <div className="flex items-center gap-4 pr-16 text-left">
+      <StarterMaskArt info={info} />
+      <div className="min-w-0">
+        <h3 id={titleId} className="text-xl font-semibold tracking-tight text-slate-900">
+          {info.name}
+        </h3>
+        <div id={textId} className="mt-1 text-sm leading-relaxed text-pretty">
+          <p className="text-slate-600">{info.power}</p>
+          <p className="mt-1 text-slate-900">{info.benefit}</p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -50,6 +83,35 @@ export function ClaimGreatMaskSection(props: {
   const [claimError, setClaimError] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const [titleId, textId] = [useId(), useId()];
+
+  // The masks wait until their line has been read.
+  const [phase, setPhase] = useState<"typing" | "resting" | "choosing">("typing");
+  const choosing = phase === "choosing";
+  const count = useTyping(SIX_MASKS, {
+    typing: phase === "typing",
+    startMs: START_MS,
+    onDone: () => setPhase("resting"),
+  });
+  useEffect(() => {
+    if (phase === "choosing") return;
+    if (phase === "resting") {
+      const timer = setTimeout(() => setPhase("choosing"), REST_MS);
+      return () => clearTimeout(timer);
+    }
+    // A press anywhere brings the whole line, as on the slides before.
+    const onPress = (event: Event) => {
+      if (isInteractiveTarget(event.target)) return;
+      if (event instanceof KeyboardEvent && ![" ", "Enter", "ArrowRight"].includes(event.key)) return;
+      setPhase("resting");
+    };
+    window.addEventListener("click", onPress);
+    window.addEventListener("keydown", onPress);
+    return () => {
+      window.removeEventListener("click", onPress);
+      window.removeEventListener("keydown", onPress);
+    };
+  }, [phase]);
 
   const selectedInfo = useMemo(() => {
     if (!selectedMaskId) return null;
@@ -102,53 +164,66 @@ export function ClaimGreatMaskSection(props: {
       tabIndex={-1}
       className="select-none rounded-3xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
     >
-      <header className="space-y-1">
-        <div className="text-xs text-slate-500">
-          Choose your starter mask
+      <p className="mx-auto max-w-md text-lg leading-loose text-slate-800 text-balance sm:text-xl sm:leading-loose">
+        <TypedText text={SIX_MASKS} count={count} />
+      </p>
+
+      {/* Opens up under the line, which rises from the middle of the page to make room. */}
+      <div
+        className={`grid transition-[grid-template-rows] duration-1000 ease-in-out motion-reduce:transition-none ${
+          choosing ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        }`}
+      >
+        <div
+          className={`min-h-0 transition-opacity delay-500 duration-1000 motion-reduce:transition-none ${
+            choosing ? "opacity-100" : "invisible overflow-hidden opacity-0"
+          }`}
+        >
+          <h2 className="pt-8 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+            Choose your first Kanohi.
+          </h2>
+          <p className="mt-1 italic text-slate-600">Its Toa will join you.</p>
+          {props.reviewMode ? (
+            <div className="mt-1 text-xs text-slate-500">
+              Review mode — rewards are not granted.
+            </div>
+          ) : null}
+
+          <ul className="mt-6 grid grid-cols-2 justify-items-center gap-6 sm:grid-cols-3">
+            {props.starterMaskIds.map((maskId) => {
+              if (!isStarterMaskId(maskId)) return null;
+              const info = getStarterMaskRenderInfo(maskId);
+              return (
+                <li key={maskId}>
+                  <button
+                    type="button"
+                    aria-label={`Choose ${info.name}`}
+                    disabled={busy || locked}
+                    onClick={(e) => {
+                      // Safari doesn't focus a clicked button; the dialog returns focus here.
+                      e.currentTarget.focus({ preventScroll: true });
+                      setClaimError(null);
+                      setSelectedMaskId(maskId);
+                    }}
+                    className={`flex flex-col items-center gap-2 rounded-3xl p-3 transition duration-500 ease-out enabled:hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 motion-reduce:transform-none motion-reduce:transition-none ${
+                      busy ? "opacity-60" : ""
+                    }`}
+                  >
+                    <StarterMaskArt info={info} />
+                    <span className="text-sm font-medium text-slate-900">{info.name}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          {props.reviewMode && (
+            <Button size="lg" className="mt-8" onClick={props.onAdvance} busy={props.advancing}>
+              {props.advancing ? "Continuing…" : "Continue"}
+            </Button>
+          )}
         </div>
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-          Claim a Great Mask
-        </h2>
-        {props.reviewMode ? (
-          <div className="text-xs text-slate-500">
-            Review mode — rewards are not granted.
-          </div>
-        ) : null}
-      </header>
-
-      <ul className="mt-6 grid grid-cols-2 justify-items-center gap-6 sm:grid-cols-3">
-        {props.starterMaskIds.map((maskId) => {
-          if (!isStarterMaskId(maskId)) return null;
-          const info = getStarterMaskRenderInfo(maskId);
-          return (
-            <li key={maskId}>
-              <button
-                type="button"
-                aria-label={`Choose ${info.name}`}
-                disabled={busy || locked}
-                onClick={(e) => {
-                  // Safari doesn't focus a clicked button; the dialog returns focus here.
-                  e.currentTarget.focus({ preventScroll: true });
-                  setClaimError(null);
-                  setSelectedMaskId(maskId);
-                }}
-                className={`flex flex-col items-center gap-2 rounded-3xl p-3 transition duration-500 ease-out enabled:hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 motion-reduce:transform-none motion-reduce:transition-none ${
-                  busy ? "opacity-60" : ""
-                }`}
-              >
-                <StarterMaskArt info={info} />
-                <span className="text-sm font-medium text-slate-900">{info.name}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-
-      {props.reviewMode && (
-        <Button size="lg" className="mt-8" onClick={props.onAdvance} busy={props.advancing}>
-          {props.advancing ? "Continuing…" : "Continue"}
-        </Button>
-      )}
+      </div>
 
       {dialogOpen && (
         <div className="fixed inset-0 z-dialog overflow-y-auto overscroll-contain bg-slate-200/70 backdrop-blur-sm">
@@ -162,7 +237,8 @@ export function ClaimGreatMaskSection(props: {
               ref={dialogRef}
               role="dialog"
               aria-modal="true"
-              aria-labelledby="starter-mask-dialog-title"
+              aria-labelledby={titleId}
+              aria-describedby={textId}
               className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-float"
             >
               <Button
@@ -175,29 +251,7 @@ export function ClaimGreatMaskSection(props: {
                 Close
               </Button>
 
-              <div className="flex items-center gap-4 pr-16 text-left">
-                <StarterMaskArt info={selectedInfo} />
-                <div className="min-w-0">
-                  <h3
-                    id="starter-mask-dialog-title"
-                    className="text-xl font-semibold tracking-tight text-slate-900"
-                  >
-                    {selectedInfo.name}
-                  </h3>
-                  <span
-                    className={`mt-1 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${RARITY_STYLES[selectedInfo.baseRarity].badge}`}
-                  >
-                    {RARITY_LABELS[selectedInfo.baseRarity]}
-                  </span>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Original bearer: {selectedInfo.origin}
-                  </p>
-                </div>
-              </div>
-
-              <p className="mt-4 text-sm leading-relaxed text-slate-600">
-                {selectedInfo.description}
-              </p>
+              <StarterMaskPreview info={selectedInfo} titleId={titleId} textId={textId} />
 
               {/* Always present, so a message put into it is announced. */}
               <div aria-live="assertive">

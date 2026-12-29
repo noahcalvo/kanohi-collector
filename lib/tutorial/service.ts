@@ -4,6 +4,7 @@ import { grantStarterMask, openTutorialCommonsOnlyPack } from "@/lib/engine";
 import { replayPackOpen, reservePackOpen, savePulls } from "@/lib/packs/reserve";
 import type { GameStore } from "@/lib/store/gameStore";
 import { createPrismaStore } from "@/lib/store/prismaStore";
+import { LESSONS_BEGIN } from "@/lib/story/lessons";
 import { pendingScenes } from "@/lib/story/scenes";
 import {
   computeTutorialStateForResponse,
@@ -57,7 +58,7 @@ export async function getTutorialProgressPayload(
     userId: user.id,
     tutorialKey,
   });
-  const state = computeTutorialStateForResponse(progress, actor.isGuest);
+  const state = computeTutorialStateForResponse(progress);
 
   return {
     is_guest: actor.isGuest,
@@ -87,9 +88,8 @@ export async function advanceTutorialPayload(
   const rareGranted = Boolean(locked.rareMaskGrantedAt);
   const packOpened = Boolean(locked.starterPackOpenedAt);
 
-  const effective = computeTutorialStateForResponse(locked, actor.isGuest);
+  const effective = computeTutorialStateForResponse(locked);
   const computedNextStep = computeNextStep(effective.effective_step, {
-    isGuest: actor.isGuest,
     reviewMode,
     rareGranted,
     packOpened,
@@ -100,23 +100,14 @@ export async function advanceTutorialPayload(
       ? "OPEN_STARTER_PACK"
       : computedNextStep;
 
-  const now = new Date();
-  const updates: any = {
-    currentStep: nextStep,
-  };
-
-  if (nextStep === "ACCOUNT_PROMPT" && actor.isGuest) {
-    if (!locked.accountPromptShownAt) updates.accountPromptShownAt = now;
-  }
-
   const updated = await (tx as any).tutorialProgress.update({
     where: { id: locked.id },
-    data: updates,
+    data: { currentStep: nextStep },
   });
 
   return {
     is_guest: actor.isGuest,
-    ...computeTutorialStateForResponse(updated, actor.isGuest),
+    ...computeTutorialStateForResponse(updated),
     next_step: nextStep,
   };
 }
@@ -140,7 +131,7 @@ export async function claimRareMaskPayload(
   });
 
   if (locked.completedAt || locked.rareMaskGrantedAt) {
-    const effective = computeTutorialStateForResponse(locked, actor.isGuest);
+    const effective = computeTutorialStateForResponse(locked);
     return {
       is_guest: actor.isGuest,
       ...effective,
@@ -176,7 +167,7 @@ export async function claimRareMaskPayload(
       name: choice.name,
       color: grantColor,
     },
-    ...computeTutorialStateForResponse(updated, actor.isGuest),
+    ...computeTutorialStateForResponse(updated),
     next_step: "OPEN_STARTER_PACK",
   };
 }
@@ -186,7 +177,7 @@ export async function completeTutorialPayload(
   actor: TutorialActor,
   tutorialKey: string,
 ) {
-  const { user } = await getOrCreateTutorialUser(tx, actor);
+  const { store, user } = await getOrCreateTutorialUser(tx, actor);
 
   const base = await upsertTutorialProgress(tx, {
     userId: user.id,
@@ -208,11 +199,13 @@ export async function completeTutorialPayload(
       currentStep: "INTRO_BIONICLE",
     },
   });
+  // Whoever finished it before there were lessons doesn't get any.
+  if (firstTimeCompleted) await store.addStoryEntries(user.id, [LESSONS_BEGIN], now);
 
   return {
     is_guest: actor.isGuest,
     first_time_completed: firstTimeCompleted,
-    ...computeTutorialStateForResponse(updated, actor.isGuest),
+    ...computeTutorialStateForResponse(updated),
   };
 }
 
@@ -237,7 +230,7 @@ export async function openTutorialStarterPackPayload(
     // Review mode: do not open a real pack.
     return {
       is_guest: actor.isGuest,
-      ...computeTutorialStateForResponse(progress, actor.isGuest),
+      ...computeTutorialStateForResponse(progress),
       opened: false,
       results: null,
     };
@@ -269,17 +262,13 @@ export async function openTutorialStarterPackPayload(
           data: {
             starterPackClientRequestId: clientRequestId,
             starterPackOpenedAt: now,
-            currentStep: actor.isGuest ? "ACCOUNT_PROMPT" : "COMPLETE_REDIRECT",
-            accountPromptShownAt:
-              actor.isGuest && !progressWithRequestId.accountPromptShownAt
-                ? now
-                : progressWithRequestId.accountPromptShownAt,
+            currentStep: "COMPLETE_REDIRECT",
           },
         });
 
     return {
       is_guest: actor.isGuest,
-      ...computeTutorialStateForResponse(updatedProgress, actor.isGuest),
+      ...computeTutorialStateForResponse(updatedProgress),
       opened: true,
       results: await replayPackOpen(tx, key),
     };
@@ -300,17 +289,13 @@ export async function openTutorialStarterPackPayload(
     data: {
       starterPackClientRequestId: clientRequestId,
       starterPackOpenedAt: now,
-      currentStep: actor.isGuest ? "ACCOUNT_PROMPT" : "COMPLETE_REDIRECT",
-      accountPromptShownAt:
-        actor.isGuest && !progress.accountPromptShownAt
-          ? now
-          : progress.accountPromptShownAt,
+      currentStep: "COMPLETE_REDIRECT",
     },
   });
 
   return {
     is_guest: actor.isGuest,
-    ...computeTutorialStateForResponse(updatedProgress, actor.isGuest),
+    ...computeTutorialStateForResponse(updatedProgress),
     opened: true,
     results: openResult,
   };

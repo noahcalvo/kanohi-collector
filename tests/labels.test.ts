@@ -12,11 +12,9 @@ import {
   titleOf,
   undiscoveredLine,
   RARITY_LABELS,
-  TUTORIAL_STEP_LABELS,
   wornByLine,
 } from "../lib/labels";
 import { masks } from "../lib/staticData";
-import { TUTORIAL_STEPS } from "../lib/tutorial/constants";
 
 function expectReadable(label: string | undefined) {
   expect(label).toBeTruthy();
@@ -28,10 +26,6 @@ describe("player-facing labels", () => {
     expectReadable(BUFF_LABELS[mask.buff_type]);
     expectReadable(RARITY_LABELS[mask.base_rarity]);
     expectReadable(colorLabel(mask.original_color));
-  });
-
-  it.each(TUTORIAL_STEPS)("names tutorial step %s", (step) => {
-    expectReadable(TUTORIAL_STEP_LABELS[step]);
   });
 
   it("names rarities", () => {

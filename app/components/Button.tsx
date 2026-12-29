@@ -1,6 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "quiet";
+/** `night` is `quiet` on black, for the prologue of the tutorial. */
+type Variant = "primary" | "secondary" | "quiet" | "night";
 type Size = "sm" | "md" | "lg";
 
 interface ButtonStyle {
@@ -14,6 +15,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
   primary: "button-primary",
   secondary: "button-secondary",
   quiet: "button-quiet",
+  night: "button-night",
 };
 
 // sm for cards and dialogs, md by default, lg for a screen's main action.

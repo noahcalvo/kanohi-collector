@@ -19,9 +19,10 @@ function setup({ stored = null as string | null, blockedStorage = false } = {}) 
   };
   const island = { play: vi.fn(), pause: vi.fn() };
   const createContext = vi.fn(() => context);
-  const loadIsland = vi.fn(() => Promise.resolve(() => island));
+  const create = vi.fn(() => island);
+  const loadIsland = vi.fn(() => Promise.resolve(create));
   const player = createMusicPlayer({ storage: () => storage, createContext, loadIsland });
-  return { player, values, context, island, createContext, loadIsland };
+  return { player, values, context, island, create, createContext, loadIsland };
 }
 
 /** Lets the pending promises finish. */
@@ -42,6 +43,28 @@ describe("music player", () => {
     expect(player.isOn()).toBe(false);
     expect(createContext).not.toHaveBeenCalled();
     expect(loadIsland).not.toHaveBeenCalled();
+  });
+
+  it("can be on for whoever never chose, and waits for a tap even then", async () => {
+    const { player, values, createContext } = setup();
+    player.onUnlessChosen();
+    expect(player.isOn()).toBe(true);
+    expect(values.get(MUSIC_KEY)).toBe("on");
+    expect(createContext).not.toHaveBeenCalled();
+    player.wake();
+    expect(createContext).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays off for whoever turned it off, before or during this visit", () => {
+    const before = setup({ stored: "off" }).player;
+    before.onUnlessChosen();
+    expect(before.isOn()).toBe(false);
+
+    const { player } = setup({ blockedStorage: true });
+    player.onUnlessChosen();
+    player.setOn(false);
+    player.onUnlessChosen();
+    expect(player.isOn()).toBe(false);
   });
 
   it("creates the audio within the tap that turns it on", async () => {
@@ -162,5 +185,90 @@ describe("music player", () => {
     expect(player.isOn()).toBe(false);
     expect(island.pause).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  describe("in the tutorial", () => {
+    it("holds the island through the prologue, and brings it in gently at the beach", async () => {
+      const { player, context, island, createContext } = setup({ stored: "on" });
+      player.setStage("silence");
+      player.wake();
+      player.wake();
+      await settle();
+      // Taps still unlock the audio, as the beach itself comes without one.
+      expect(createContext).toHaveBeenCalledTimes(1);
+      expect(context.resume).toHaveBeenCalled();
+      expect(island.play).not.toHaveBeenCalled();
+
+      player.setStage("shore");
+      await settle();
+      expect(island.play.mock.calls).toEqual([[{ gently: true }]]);
+    });
+
+    it("builds the island only once it may be heard, so that its waves can't pile up", async () => {
+      const { player, create } = setup({ stored: "on" });
+      player.setStage("silence");
+      player.wake();
+      await settle();
+      expect(create).not.toHaveBeenCalled();
+      player.setStage("shore");
+      await settle();
+      player.wake();
+      await settle();
+      expect(create).toHaveBeenCalledTimes(1);
+    });
+
+    it("falls silent again on the way back, and may come in gently again", async () => {
+      const { player, island, context } = setup({ stored: "on" });
+      player.setStage("silence");
+      player.wake();
+      player.setStage("shore");
+      await settle();
+      player.setStage("silence");
+      expect(island.pause).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(SUSPEND_AFTER_MS);
+      expect(context.suspend).toHaveBeenCalledTimes(1);
+      // The island's clock stands still while it's held.
+      context.resume.mockClear();
+      player.wake();
+      expect(context.resume).not.toHaveBeenCalled();
+
+      player.setStage("shore");
+      expect(island.play.mock.calls).toEqual([[{ gently: true }], [{ gently: true }]]);
+    });
+
+    it("doesn't begin again when the player comes back to the app", async () => {
+      const { player, island } = setup({ stored: "on" });
+      player.setStage("silence");
+      player.wake();
+      player.setStage("shore");
+      await settle();
+      player.setHidden(true);
+      player.setHidden(false);
+      expect(island.play.mock.calls).toEqual([[{ gently: true }], [{ gently: false }]]);
+    });
+
+    it("goes on as it was after the beach, and as usual after leaving the prologue", async () => {
+      const { player, island } = setup({ stored: "on" });
+      player.setStage("shore");
+      player.wake();
+      await settle();
+      player.setStage("everywhere");
+      expect(island.play).toHaveBeenCalledTimes(1);
+      expect(island.pause).not.toHaveBeenCalled();
+
+      player.setStage("silence");
+      player.setStage("everywhere");
+      expect(island.play.mock.calls[1]).toEqual([{ gently: false }]);
+    });
+
+    it("stays off for whoever has music off", async () => {
+      const { player, createContext } = setup();
+      player.setStage("silence");
+      player.wake();
+      player.setStage("shore");
+      player.wake();
+      await settle();
+      expect(createContext).not.toHaveBeenCalled();
+    });
   });
 });

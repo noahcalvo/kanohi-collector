@@ -2,8 +2,8 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { Scene } from "../../lib/types";
-import { fetchJson } from "../lib/fetchJson";
-import { saveChange } from "../lib/savedChanges";
+import { sceneOrder } from "../lib/sceneOrder";
+import { saveSeen } from "../lib/storySeen";
 
 /**
  * The moments still to be shown. Each is gone from here as soon as it's over. If that
@@ -16,36 +16,26 @@ export function useScenes(scenes: Scene[]) {
     () => scenes.filter(({ keys }) => !keys.every((key) => over.includes(key))),
     [over, scenes],
   );
-  const [queue, lines] = useMemo(
-    () => [
-      waiting.filter(({ kind }) => kind !== "full-power"),
-      waiting.filter(({ kind }) => kind === "full-power"),
-    ],
-    [waiting],
-  );
+  const { arrivals, card } = useMemo(() => sceneOrder(waiting), [waiting]);
 
   const end = useCallback((ended: Scene[]) => {
     const keys = ended.reduce<string[]>((list, scene) => [...list, ...scene.keys], []);
     if (keys.length === 0) return;
     setOver((list) => [...list, ...keys]);
-    saveChange(() =>
-      fetchJson("/api/story/seen", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ keys }),
-      }),
-    ).catch(() => {});
+    saveSeen(keys);
   }, []);
 
   return {
     waiting,
+    /** The moments that ended on this page, which what was fetched may not know yet. */
+    over,
     /** The scene to play now, and whether another one follows. */
-    current: queue[0] ?? null,
-    more: queue.length > 1,
-    done: useCallback(() => end(queue.slice(0, 1)), [end, queue]),
-    skipAll: useCallback(() => end(queue), [end, queue]),
-    /** Someone who has just reached full power. */
-    line: lines[0] ?? null,
-    dismissLine: useCallback(() => end(lines.slice(0, 1)), [end, lines]),
+    current: arrivals[0] ?? null,
+    more: arrivals.length > 1,
+    done: useCallback(() => end(arrivals.slice(0, 1)), [arrivals, end]),
+    skipAll: useCallback(() => end(arrivals), [arrivals, end]),
+    /** What Home has to say once nobody arrives: a friend's full power, or the ferry. */
+    card,
+    dismissCard: useCallback(() => end(card ? [card] : []), [card, end]),
   };
 }

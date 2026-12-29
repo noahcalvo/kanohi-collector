@@ -36,7 +36,7 @@ async function MainContent() {
   const [internalUser, initialStatus, initialMe] = await Promise.all([
     prismaStore.getOrCreateUser(isGuest, userId),
     packStatus(isGuest, userId, "free_daily_v1"),
-    mePayload(isGuest, userId),
+    mePayload(isGuest, userId, prismaStore, { visitsHome: true }),
   ]);
 
   // Show a "Resume tutorial" CTA only if a tutorial progress row exists and is unfinished.

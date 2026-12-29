@@ -122,7 +122,8 @@ model CompanyMember {
   @@unique([userId, maskId, color])
 }
 
-// The story moments a player has reached. The keys are listed in lib/story/entries.ts.
+// The story moments a player has reached. The keys are listed in lib/story/entries.ts,
+// ferry.ts and lessons.ts.
 model StoryEntry {
   id           String    @id @default(cuid())
   userId       String

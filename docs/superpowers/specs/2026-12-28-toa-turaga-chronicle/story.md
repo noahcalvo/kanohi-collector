@@ -1,34 +1,120 @@
 # Story text for step 1
 
-**Status:** draft by Claude. Noah edits and approves it before step 1 ships. The app uses these words exactly.
+**Status:** in the game, which uses these words exactly. The tutorial and the lessons were rewritten and approved on 2026-12-29.
 
 ## Tutorial
 
-**First slide**, new, with no quote above it. The three slides after it stay as they are.
+Noah approved all of this on 2026-12-29. It replaces the slides about LEGO's history, the quotes above them, and "More than armor", the four slides that explained masks.
 
-> Salt. Sand. A sky you don't recognize. You sit up, and a mask slips down your nose: scuffed, pale blue, and yours. You're fairly sure.
+### The prologue
+
+White on pure black, in silence. See [the prologue in UI.md](../../../UI.md#the-prologue).
+
+**1**
+> In 2001, LEGO introduced BIONICLE. Its story would span comics, games, books and films.
 >
-> Mist hides the rest of the island. Somewhere inside it, someone is calling.
+> For some, it began with the rattle of a plastic canister.
 
-**Approved revision of that slide, for a later release.** Noah approved it on 2026-12-29. The game still shows the words above, and keeps them until this is built.
+A slide with nothing on it comes here. It waits for a press.
 
+**2.** The first line stands alone, and the rest joins it at a press.
+> In the time before time...
+>
+> The Great Spirit Mata Nui watched over a people known as the Matoran. In his honor, they gave their island his name.
+>
+> But his brother, Makuta, grew jealous and cast him into a deep sleep.
+
+**3**
+> For a thousand years, the Matoran waited.
+>
+> The Turaga, elders of the six villages, spoke of a prophecy. Six heroes would come from across the sea to awaken the Great Spirit.
+>
+> They called them Toa.
+
+**4**
+> One by one, six canisters washed ashore.
+>
+> The Toa set out across the island in search of the Kanohi, the Masks of Power.
+>
+> The tide came in again.
+
+### The beach
+
+**5**
 > Salt. Sand. A sky you don't recognize. You sit up, and a mask slips down your nose: scuffed, pale blue, and yours. You're fairly sure.
 >
 > Mist hides the rest of the island. Beyond the reef, a small fishing boat drifts in and out of view.
 
-- **What survives:** the whole first paragraph, and the mist.
-- **Why it changes:** the player begins alone, with distant signs of civilization. The feeling of being sought develops gradually afterward.
-- **To build it:** change `lib/tutorial/copy.ts` and `tests/tutorialCopy.test.ts` together, then remove the old words here.
+The player begins alone, with distant signs of civilization. The feeling of being sought develops gradually afterward.
 
-**The page about slots.** Keeps its quote, "A Turaga carries wisdom, not strength." The text below it becomes:
+**6**
+> The first stone sinks. The second skips twice.
+>
+> The third skips eleven times, all the way out to the reef.
+>
+> You turn to see who saw.
 
-> You won't be alone for long. Everyone who joins you wears a mask of their own.
+**7**
+> The water is warm around your ankles. Far up the beach, a line of white shells winds out of the sea and into the trees.
 >
-> **You** wear any mask.
-> **Toa** wear Rares in their color.
-> **Turaga** wear Commons in their color.
+> Each shell has a little hole drilled through it.
+
+**8**
+> Just inside the trees, six masks rest in the crook of an enormous root. Someone has been very careful to keep them out of the rain.
 >
-> Find more masks in someone's color, and they'll trust you with their full power.
+> Kanohi. You know the word for them.
+
+### The first mask
+
+> You try to pick up all six. For a moment, you have a very good hold on five.
+>
+> **Choose your first Kanohi.**
+>
+> *Its Toa will join you.*
+
+A preview has the mask's name, its power in the legend, and what it does in the game. It never says how rare the mask is or who will come for it.
+
+| Mask | Power | In the game |
+|---|---|---|
+| Hau | Great Mask of Shielding | You can store one extra pack. |
+| Kaukau | Great Mask of Water Breathing | A duplicate can turn into a new mask. |
+| Miru | Great Mask of Levitation | Duplicates give you more protodermis. |
+| Kakama | Great Mask of Speed | Packs arrive sooner. |
+| Akaku | Great Mask of X-Ray Vision | Sometimes you can peek inside a pack and swap it. |
+| Pakari | Great Mask of Strength | Harder-to-find masks turn up more often. |
+
+As the mist gathers for the first arrival, and only for that one:
+
+> You follow a path you don't remember knowing.
+
+Then only mist, and after it the sign and name of the region that friend is from, such as *Ko-Wahi*. Noah approved this on 2026-12-29.
+
+### The starter pack
+
+"Open your first pack", then:
+
+> There are two masks inside.
+
+## Lessons
+
+What the slides about masks used to explain. Each shows once, next to the thing it's about. Noah approved these on 2026-12-29.
+
+| When | Words |
+|---|---|
+| First time on Home after the tutorial, by the pack timer | Packs arrive even while you're away. You have room for 4 packs. |
+| First time in the Collection with a mask | A mask's power helps your whole company while someone wears it. |
+| First "Who wears it?" | Choose who wears this mask. You can change your mind later. |
+| The same, if they start from someone's card | Choose a mask for this character. You can change it later. |
+| The same, from your own card | You can wear any mask you've collected. |
+| First new color from a pack | A new color can bring someone to your company. Toa wear Rares in their color. Turaga wear Commons in theirs. |
+| First mask found again | Finding a mask again gives it protodermis. Fill the bar to raise its level. |
+| First friend at full power | You've earned Tahu's trust. Every mask they can wear now gives full power. |
+
+On a friend's card, until they give their full power, this stays. The words are from the old slide about who wears what.
+
+> Toa wear Rares in their color. Find more masks in someone's color, and they'll trust you with their full power.
+
+For a Turaga it starts "Turaga wear Commons in their color."
 
 ## Arrivals
 

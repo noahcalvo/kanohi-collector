@@ -259,6 +259,7 @@ const LIST: [string, string, () => void][] = [
     play("packLeaves");
     play("packArrives", { delay: 0.6 });
   }],
+  ["A wave", "You wake up on the beach, with music off.", () => play("wave")],
   ["Someone joins", "Mist parts, then their eyes come on.", () => {
     play("mist");
     play("eyes", { delay: 2.97 });

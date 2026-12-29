@@ -1,7 +1,8 @@
 import { character } from "../company/cast";
 import { favorLine, maskName } from "../labels";
-import type { CharacterId, Scene } from "../types";
+import type { CharacterId } from "../types";
 import type { Goal } from "./chronicle";
+import { CROSSING, REQUEST } from "./ferry";
 import { ARRIVALS, FULL_POWER } from "./text";
 
 // Word for word from docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/story-chronicle.md.
@@ -113,6 +114,24 @@ const DISCOVERIES: Record<string, string> = {
   "all-rares": `Six Great Masks on one blanket. The wind drops. Far below the island, something turns over in its sleep.`,
 };
 
+/** Nokama's request, and the morning after it. */
+const FERRY: Record<string, { title: string; text: string }> = {
+  [REQUEST]: {
+    title: "The ferry",
+    text: `You've drawn the little ferry six times, once for each trip across the bay. Nokama turns the page sideways to get a better look at the passengers.
+
+"I'll be away tomorrow," she says. "Will you draw the first crossing for me?"
+
+"I might be somewhere else tomorrow."`,
+  },
+  [CROSSING]: {
+    title: "The first ferry",
+    text: `In the morning, the little ferry is still tied up at the landing.
+
+By the time the first passenger arrives, you've drawn the ferryman asleep, his breakfast going cold, and the bird that's been helping itself.`,
+  },
+};
+
 const FIRST_CRAB_LINE =
   `A crab bursts out of the mist, skids to a stop and drops a pack on your foot. It's beside itself. You've never met. Have you?`;
 const CRAB_LINES = [
@@ -140,6 +159,7 @@ export const CRAB = {
 export const PAGE = {
   title: "Chronicle",
   intro: "Nobody asked you to write this down.",
+  asked: "You were going to write it down anyway.",
   chronicler: "Kept by the Chronicler. That's you now.",
   empty: "Nothing yet. The pages are still a little damp.",
   next: "Not written yet",
@@ -152,12 +172,8 @@ export const PAGE = {
 /** Your title, on your own card. */
 export const CHRONICLER = "Chronicler";
 
-/** What Nokama's arrival makes of you. */
-export function chroniclerLine({ kind, characters }: Scene): string | null {
-  return kind !== "full-power" && characters.includes("nokama")
-    ? "You're the Chronicler now."
-    : null;
-}
+/** Under the first ferry. */
+export const APPOINTED = "You're the Chronicler now.";
 
 /** The name of an entry, for one that's written and one that isn't yet. */
 export function entryTitle(key: string): string {
@@ -171,11 +187,14 @@ export function entryTitle(key: string): string {
       return `${maskName(id)}, level ${level}`;
     case "colors":
       return `${maskName(id)} in every color`;
+    case "ferry":
+      return FERRY[key].title;
     default:
       return key === "all-commons" ? "All six Commons" : "All six Rares";
   }
 }
 
+/** Paragraphs have an empty line between them. */
 export function entryText(key: string): string {
   const { kind, id, level } = parts(key);
   switch (kind) {
@@ -187,6 +206,8 @@ export function entryText(key: string): string {
       return MASKS[id][level];
     case "colors":
       return MASKS[id].colors;
+    case "ferry":
+      return FERRY[key].text;
     default:
       return DISCOVERIES[key];
   }

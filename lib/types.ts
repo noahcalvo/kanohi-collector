@@ -116,9 +116,15 @@ export interface WrittenEntry {
   reached_at: string | null;
 }
 
-/** Something to show a player: who arrived, or who now gives full power. */
+/** Whether the ferry made the player the Chronicler, or Nokama's arrival did, before there was one. */
+export type Appointment = "ferry" | "earlier";
+
+/** Something the game explains once, see lib/story/lessons.ts. */
+export type LessonId = "packs" | "powers" | "wearer" | "colors" | "leveling" | "trust";
+
+/** Something to show a player: who arrived, who now gives full power, or what came of the ferry. */
 export interface Scene {
-  kind: "gathering" | "arrival" | "full-power";
+  kind: "gathering" | "arrival" | "full-power" | "ferry";
   // The moments it covers, to be marked as seen.
   keys: string[];
   characters: CharacterId[];
@@ -237,6 +243,10 @@ export interface MePayload {
   scenes: Scene[];
   // Newest first.
   chronicle: WrittenEntry[];
+  // Null until they're the Chronicler.
+  appointed: Appointment | null;
+  // The ones they haven't seen.
+  lessons: LessonId[];
   // The packs the crab has for them, next one first, and how many it already gave.
   gifts: { waiting: Gift[]; opened: number };
   // Always empty. Pages opened before the company arrived still read it.

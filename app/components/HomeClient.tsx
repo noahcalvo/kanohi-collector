@@ -4,15 +4,19 @@ import Link from "next/link";
 import { useCallback, useMemo, useRef } from "react";
 import HomeLoading from "../(home)/loading";
 import { unmet } from "../../lib/company/choices";
+import { CROSSING } from "../../lib/story/ferry";
 import type { MePayload, StatusPayload } from "../../lib/types";
 import { buttonClasses } from "../components/Button";
 import { Company } from "../components/Company";
 import { CrabCard } from "../components/CrabCard";
+import { FerryCard } from "../components/FerryCard";
 import { FullPowerCard } from "../components/FullPowerCard";
 import { InlineNotice } from "../components/InlineNotice";
+import { LessonsContext } from "../components/Lesson";
 import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy } from "../components/PackOpeningModalLazy";
 import { SceneQueue } from "../components/SceneQueue";
+import { useLessons } from "../hooks/useLessons";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
 import { usePackReadySound } from "../hooks/usePackReadySound";
@@ -118,6 +122,7 @@ export function HomeClient({
   const earningPaused = Boolean(currentStatus?.earning_paused);
 
   const scenes = useScenes(currentMe.scenes);
+  const lessons = useLessons(currentMe.lessons);
   const view = useMemo(
     () => ({
       company: currentMe.company,
@@ -127,6 +132,18 @@ export function HomeClient({
     }),
     [currentMe, scenes.waiting],
   );
+
+  // Cards wait for whatever covers the page, so that they're seen from their start.
+  const card = packOverlayOpen || scenes.current ? null : scenes.card;
+  // Story first, then a lesson, then anything else.
+  const quiet = !packOverlayOpen && !scenes.current && !scenes.card;
+  // From the start, so that the invitation doesn't come and go.
+  const teaching = lessons.showing !== null || lessons.waiting.includes("packs");
+  const dismissCard = () => {
+    // The button leaves with the card.
+    packAreaRef.current?.focus({ preventScroll: true });
+    scenes.dismissCard();
+  };
 
   const countdownRanOut = usePackReadySound(
     packsAvailable,
@@ -140,145 +157,157 @@ export function HomeClient({
   if (meOutdated || statusOutdated) return <HomeLoading />;
 
   return (
-    <div className="">
-      <PackOpeningModalLazy
-        returnFocusFallbackRef={packAreaRef}
-        {...packDialog}
-        packsRemaining={packOverlayStage === "done" ? packsLikeThis : 0}
-        errorMessage={packError}
-        actionErrorMessage={modalActionError}
-        onDismissActionError={
-          modalActionError ? clearWearError : undefined
-        }
-        onChoose={choosePack}
-        onRetry={canRetry ? openAnother : undefined}
-        retrying={opening}
-        wear={{ view, onWear: wear, wearing }}
-        onClose={closePackOverlay}
-        onOpenNextPack={openAnother}
-      />
-
-      {/* They wait for the pack dialog, and show the moment it closes. */}
-      <SceneQueue
-        scene={packOverlayOpen ? null : scenes.current}
-        more={scenes.more}
-        company={currentMe.company}
-        onDone={scenes.done}
-        onSkip={scenes.skipAll}
-        focusAfterRef={packAreaRef}
-      />
-
-      <div className="space-y-6">
-        {combinedError && (
-          <InlineNotice
-            tone="error"
-            message={combinedError}
-            actionLabel="Dismiss"
-            onAction={() => {
-              clearPackError();
-              clearWearError();
-            }}
-          />
-        )}
-
-        {statusError && (
-          <InlineNotice
-            tone="error"
-            message={statusError}
-            actionLabel={statusLoading ? "Retrying…" : "Retry"}
-            actionDisabled={statusLoading}
-            onAction={() => {
-              clearStatusError();
-              refreshStatus();
-            }}
-          />
-        )}
-
-        {meError && (
-          <InlineNotice
-            tone="error"
-            message={meError}
-            actionLabel={meLoading ? "Retrying…" : "Retry"}
-            actionDisabled={meLoading}
-            onAction={() => {
-              clearMeError();
-              refreshMe();
-            }}
-          />
-        )}
-
-        {tutorialCta && (
-          <div className="card text-center">
-            <h2 className="text-lg font-semibold text-slate-900">Introduction</h2>
-            <p className="mt-1 text-sm text-slate-600 text-pretty">
-              {tutorialCta === "start"
-                ? "Learn how masks work and claim your starter rewards."
-                : "Continue the tutorial and claim your starter rewards."}
-            </p>
-            <Link href="/tutorial" className={buttonClasses({ className: "mt-4" })}>
-              {tutorialCta === "start" ? "Start tutorial" : "Resume tutorial"}
-            </Link>
-          </div>
-        )}
-
-        <PackArea
-          areaRef={packAreaRef}
-          stored={packsToOpen}
-          earningPaused={earningPaused}
-          secondsToNext={secondsFromServer}
-          syncKey={currentStatus}
-          onCountdownReady={onCountdownReady}
-          canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
-          onOpen={() => openFrom("daily")}
+    <LessonsContext.Provider value={lessons}>
+      {/* One child for the page, whose spacing would push a full-screen scene down. */}
+      <div>
+        <PackOpeningModalLazy
+          returnFocusFallbackRef={packAreaRef}
+          {...packDialog}
+          packsRemaining={packOverlayStage === "done" ? packsLikeThis : 0}
+          errorMessage={packError}
+          actionErrorMessage={modalActionError}
+          onDismissActionError={
+            modalActionError ? clearWearError : undefined
+          }
+          onChoose={choosePack}
+          onRetry={canRetry ? openAnother : undefined}
+          retrying={opening}
+          wear={{ view, onWear: wear, wearing }}
+          onClose={closePackOverlay}
+          onOpenNextPack={openAnother}
         />
 
-        {scenes.line && !scenes.current && (
-          <FullPowerCard
-            key={scenes.line.keys.join()}
-            scene={scenes.line}
-            company={currentMe.company}
-            onDismiss={() => {
-              // The button leaves with the card.
-              packAreaRef.current?.focus({ preventScroll: true });
-              scenes.dismissLine();
-            }}
-          />
-        )}
-
-        {/* One thing at a time: the crab lets a friend go first. */}
-        {gift && !scenes.line && (
-          <CrabCard
-            gift={gift}
-            more={crabPacks.length - 1}
-            opened={giftsOpened}
-            onOpen={() => openFrom("crab")}
-            busy={opening || packOverlayOpen}
-          />
-        )}
-
-        <Company
-          view={view}
-          onWear={wear}
-          wearing={wearing}
-          error={wearError}
-          onDismissError={clearWearError}
+        {/* They wait for the pack dialog, and show the moment it closes. */}
+        <SceneQueue
+          scene={packOverlayOpen ? null : scenes.current}
+          more={scenes.more}
+          company={currentMe.company}
+          onDone={scenes.done}
+          onSkip={scenes.skipAll}
+          focusAfterRef={packAreaRef}
         />
 
-        {isGuest && (
-          <div className="card text-center">
-            <p className="text-sm text-slate-600 text-pretty">
-              You&apos;re playing as a guest. Create an account to keep your
-              collection on every device.
-            </p>
-            <Link
-              href="/sign-up"
-              className={buttonClasses({ variant: "secondary", size: "sm", className: "mt-4" })}
-            >
-              Create account
-            </Link>
-          </div>
-        )}
+        <div className="space-y-6">
+          {combinedError && (
+            <InlineNotice
+              tone="error"
+              message={combinedError}
+              actionLabel="Dismiss"
+              onAction={() => {
+                clearPackError();
+                clearWearError();
+              }}
+            />
+          )}
+
+          {statusError && (
+            <InlineNotice
+              tone="error"
+              message={statusError}
+              actionLabel={statusLoading ? "Retrying…" : "Retry"}
+              actionDisabled={statusLoading}
+              onAction={() => {
+                clearStatusError();
+                refreshStatus();
+              }}
+            />
+          )}
+
+          {meError && (
+            <InlineNotice
+              tone="error"
+              message={meError}
+              actionLabel={meLoading ? "Retrying…" : "Retry"}
+              actionDisabled={meLoading}
+              onAction={() => {
+                clearMeError();
+                refreshMe();
+              }}
+            />
+          )}
+
+          {tutorialCta && (
+            <div className="card text-center">
+              <h2 className="text-lg font-semibold text-slate-900">Introduction</h2>
+              <p className="mt-1 text-sm text-slate-600 text-pretty">
+                {tutorialCta === "start"
+                  ? "Claim your starter rewards."
+                  : "Continue the tutorial and claim your starter rewards."}
+              </p>
+              <Link href="/tutorial" className={buttonClasses({ className: "mt-4" })}>
+                {tutorialCta === "start" ? "Start tutorial" : "Resume tutorial"}
+              </Link>
+            </div>
+          )}
+
+          <PackArea
+            areaRef={packAreaRef}
+            stored={packsToOpen}
+            capacity={currentStatus.pack_cap}
+            teach={quiet}
+            earningPaused={earningPaused}
+            secondsToNext={secondsFromServer}
+            syncKey={currentStatus}
+            onCountdownReady={onCountdownReady}
+            canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
+            onOpen={() => openFrom("daily")}
+          />
+
+          {card?.kind === "full-power" && (
+            <FullPowerCard
+              key={card.keys.join()}
+              scene={card}
+              company={currentMe.company}
+              onDismiss={dismissCard}
+            />
+          )}
+
+          {card?.kind === "ferry" && (
+            <FerryCard
+              key={card.keys.join()}
+              scene={card}
+              company={currentMe.company}
+              appoints={currentMe.appointed !== "earlier"}
+              onDismiss={dismissCard}
+            />
+          )}
+
+          {/* One thing at a time: the crab lets a friend go first. */}
+          {gift && !scenes.card && (
+            <CrabCard
+              gift={gift}
+              more={crabPacks.length - 1}
+              opened={giftsOpened}
+              onOpen={() => openFrom("crab")}
+              busy={opening || packOverlayOpen}
+            />
+          )}
+
+          <Company
+            view={view}
+            chronicler={currentMe.appointed !== null || scenes.over.includes(CROSSING)}
+            onWear={wear}
+            wearing={wearing}
+            error={wearError}
+            onDismissError={clearWearError}
+          />
+
+          {isGuest && quiet && !teaching && (
+            <div className="card text-center">
+              <p className="text-sm text-slate-600 text-pretty">
+                You&apos;re playing as a guest. Create an account to keep your
+                collection on every device.
+              </p>
+              <Link
+                href="/sign-up"
+                className={buttonClasses({ variant: "secondary", size: "sm", className: "mt-4" })}
+              >
+                Create account
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </LessonsContext.Provider>
   );
 }
