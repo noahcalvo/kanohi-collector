@@ -12,6 +12,9 @@ export function createStoredSwitch({
   const listeners = new Set<() => void>();
   let on: boolean | null = null;
 
+  // Also when it can't be stored.
+  let chosen = false;
+
   function readStored(): boolean {
     try {
       const stored = storage().getItem(key);
@@ -41,9 +44,18 @@ export function createStoredSwitch({
       };
     },
     isOn,
+    /** Whether anyone ever changed it on this device. */
+    isChosen(): boolean {
+      try {
+        return chosen || storage().getItem(key) !== null;
+      } catch {
+        return chosen;
+      }
+    },
     /** False if it was like that already. */
     set(next: boolean): boolean {
       if (!change(next)) return false;
+      chosen = true;
       try {
         storage().setItem(key, next ? "on" : "off");
       } catch {

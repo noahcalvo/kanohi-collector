@@ -39,6 +39,9 @@ export const FULL_POWER: Record<Friend, string> = {
 export const GATHERING =
   `The mist thins, and you see you were never alone. The ones your masks called back have been here all along, waiting for you to look up.`;
 
+/** The way from the beach to the first friend. */
+export const PATH = "You follow a path you don't remember knowing.";
+
 export function joinedLine(characters: CharacterId[]): string {
   return characters.length === 1
     ? `${character(characters[0]).name} has joined you.`

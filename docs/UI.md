@@ -60,8 +60,31 @@ UI components should appear soft and touch-friendly:
 - Someone joining is an exception too. Pale mist covers the page and parts, they step out of it, their eyes come on, then the story appears, then their name. It's the one motion that takes seconds, so a press anywhere ends it at once, and the next press goes on. It never gets dark, and it's never shown over an open pack.
 - Every head has lit eyes: a pale center in a glow of the character's own color (`lib/company/cast.ts`), with a little of that light on the mask, so they show behind a mask of the same color too. Only the parts of the eyes that a mask's holes leave open are lit; Kaukau is see-through, so both show in full. When a mask is equipped they come on at the snap, with one flicker.
 - In the Chronicle, a mask acts out its power next to its entries (`<MaskAct>`): Kaukau's square floods and an air bubble floats up, Huna fades until only its shadow is left. It plays once, when half of it is on screen, and again on a tap. It never loops, ends where it began, and moves only transforms and opacity.
+- Your title comes with one small light: under the words of the first ferry a thin blue rule catches the light once, and *You're the Chronicler now.* fades in below it (`<JustAppointed>`). In the Chronicle both are simply there (`<Appointed>`).
 - With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. The scope waits instead of drifting, "Look for me" finds both masks at once, and a swapped pack fades. Equipping only fades the head and eyes in. The big mask in the Collection stays still until it's tilted, and no light crosses it. A scene fades in whole, with no mist. A mask in the Chronicle is stopped at the moment that says it best, and small pictures are simply there.
 - The UI should feel like it’s inviting interaction, not demanding attention.
+
+### The prologue
+
+The first slides of the tutorial are the one place that's dark: white text on pure black, with nothing around it. No card, dots, heading, picture or sound, only two small arrows next to each other (the `night` button). It's the legend, from before there was a you.
+
+- After the first slide there's one with nothing on it, only the dark. It waits for a press.
+- "In the time before time..." stands alone, and the rest of that slide waits for a press too.
+- The black ends at the beach. The pale page comes up out of it, and the surf comes in with "Salt."
+
+Nothing else may be dark because of this.
+
+### Words first
+
+In the tutorial the words come first, and anything that could draw the eye from them waits.
+
+- The text is typed (`useTyping`, `<TypedText>`), a little slower than people read, with a pause at a comma, a longer one at the end of a sentence, and the longest between paragraphs. On the slides the line being typed stays in the middle of the screen and the ones before it rise, as on a typewriter (`<TypedSlide>`).
+- The arrows come a second after the last letter, the masks to choose from after the line above them, and a friend's name and Continue after their story.
+- A press while the words come shows all of them, and never skips any. What has been read once isn't typed again on the way back.
+- Between the beach and the first friend lies a walk (`<WalkIn>`): the line, nothing but mist for a while, then the name of the region you've come to. Only then does anyone step out.
+- A screen reader gets a slide's words at once. With reduced motion nothing is typed, and what waits for the words still leaves a moment for them.
+
+Outside the tutorial nothing is typed.
 
 ## Sound
 
@@ -81,7 +104,9 @@ Stay silent for navigation, ordinary buttons, opening and closing, errors, scrol
 - **With reduced motion, sounds stay**, at the moments the calmer pictures have. Leave out the ones whose picture is gone.
 - **Sound is never the only sign.** Everything it says is also on the screen, as many play with it off.
 
-Sound effects are on by default and music is off. Both switches are in Settings and behind the speaker button on Home.
+**The tutorial** is silent until the player wakes up on the beach. Then the ocean comes in, with the instruments joining bit by bit, and the island goes on from there. For whoever turned music off it's one wave (`wave`) that leaves it quiet again. `useTutorialAudio` does both. From the beach on, one button in the corner mutes everything (`<MuteButton>`). Typing makes no sound: it repeats, and the sea is enough. The ferry, your title and the lessons are silent.
+
+Sound effects are on by default. Music turns on with the tutorial, unless the player has ever chosen for themselves, and is off for anyone who played it before that. Both switches are in Settings and behind the speaker button on Home.
 
 To add one:
 
@@ -93,7 +118,7 @@ To add one:
 ## Anti Patterns
 
 Explicitly avoid:
-- Dark themes
+- Dark themes, apart from [the prologue](#the-prologue)
 - High-contrast black/white layouts
 - Dense grids or data-table layouts
 - Sharp corners or heavy borders
@@ -111,7 +136,7 @@ Explicitly avoid:
 
 Use these instead of writing a parallel version.
 
-- **Buttons:** `<Button>` (`app/components/Button.tsx`), or `buttonClasses()` for a link. Variants `primary`, `secondary`, `quiet`; sizes `sm` for cards and dialogs, `md` by default, `lg` for a screen's main action. While a press is being saved, set `busy` rather than `disabled`: a disabled button loses focus.
+- **Buttons:** `<Button>` (`app/components/Button.tsx`), or `buttonClasses()` for a link. Variants `primary`, `secondary`, `quiet` (and `night`, for [the prologue](#the-prologue) only); sizes `sm` for cards and dialogs, `md` by default, `lg` for a screen's main action. While a press is being saved, set `busy` rather than `disabled`: a disabled button loses focus.
 - **Page titles:** `<PageHeader>` (`app/components/PageHeader.tsx`).
 - **Rarity colors:** `RARITY_STYLES` (`app/lib/rarityStyles.ts`).
 - **X-ray:** the ice blues of `XRAY_TONES` (`app/lib/xray.ts`), for a mask seen through a pack and nothing else. They're the same for every mask, so they never give its color away.
@@ -122,6 +147,8 @@ Use these instead of writing a parallel version.
 - **Characters:** `<CharacterHead>` draws anyone in the mask they wear, with their own head and eyes. A mask whose drawing is too small for a head is worn larger with `maskScale` in `lib/staticData.ts`, as the Huna is. Anyone whose arrival hasn't been shown yet stays unnamed: "Someone", or a shape in the mist.
 - **The crab:** `<Crab>` (`app/components/Crab.tsx`), `lg` on its card and `xs` in a line of text. It has no name. Its drawing is `public/crab/crab.png`, 256×256 with pixels of 8×8.
 - **Regions:** `<RegionSign>` (`app/components/RegionSign.tsx`), always next to the region's name or someone from there. On Home the element stands under it (`elementOf` in `lib/labels.ts`).
+- **Lessons:** `<Lesson>` (`app/components/Lesson.tsx`), for something the game explains once, next to the thing it's about. The words are in `lib/story/lessons.ts`. A page shows one at a time and it can be dismissed. It never covers anything, and `when` keeps it back while a pack, an arrival or a friend has the word. What a player may need again also has to be somewhere for good.
+- **Passages:** `<Passage>` for a text of the story with more than one paragraph.
 - **Dialogs:** `<Sheet>` (`app/components/Sheet.tsx`) for a list or card over a page, with `usePopup` to open it. A dialog that fills the screen uses `useFullScreen`.
 - **Stacking:** six `z-*` levels from `tailwind.config.ts`, lowest first: `raised` (within page content), `popover`, `nav` (bottom bar), `screen` (full screens), `dialog`, `veil`. Plain `z-0` and `z-10` are fine for local layering inside one component.
 - **Shadows:** `shadow-soft` for cards and pills, `shadow-float` for what sits above them, and `drop-shadow-art` for mask and pack art (hold it back with `useMaskReady` on mask art).

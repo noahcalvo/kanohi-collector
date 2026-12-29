@@ -141,7 +141,7 @@ Focus for now: pack logic, rarity distribution, equip constraints. More tests (s
 | `/api/packs/gift`               | POST   | Open a gift pack            |
 | `/api/me`                       | GET    | User summary                |
 | `/api/company/{character}/wear` | POST   | Put a mask on someone       |
-| `/api/story/seen`               | POST   | Mark scenes as shown        |
+| `/api/story/seen`               | POST   | Mark scenes, lessons shown  |
 
 These give you programmatic access to core interactions for UI or automation.
 

@@ -1,6 +1,7 @@
 import { unmet, type CompanyView } from "../company/choices";
 import type { Gift, GiftKind, StoryEntry, WrittenEntry } from "../types";
 import { ENTRIES, isReached, type Entry, type Progress, type StoryMask } from "./entries";
+import { FERRY } from "./ferry";
 import { pendingScenes } from "./scenes";
 
 /** Something close enough to look forward to. */
@@ -12,8 +13,11 @@ export interface Goal {
 
 const MOST_GOALS = 3;
 
+type Moment = Pick<Entry, "key" | "gift">;
+const MOMENTS: readonly Moment[] = [...ENTRIES, ...FERRY.map((key) => ({ key, gift: null }))];
+
 // Gold and the light have no words yet. Their moments are saved, and shown once step 3 ships.
-const isTold = ({ key }: Entry) => key !== "light" && !key.startsWith("golden:");
+const isTold = ({ key }: Moment) => key !== "light" && !key.startsWith("golden:");
 
 /** What the player may read, newest first. Nothing that a scene still has to show them. */
 export function writtenEntries(entries: StoryEntry[]): WrittenEntry[] {
@@ -90,8 +94,8 @@ export function chronicleDays(
  * The saved moments that this version knows, in the story's order. The same
  * database can hold others, written by a newer version.
  */
-function saved(entries: StoryEntry[]): { entry: Entry; moment: StoryEntry }[] {
-  return ENTRIES.reduce<{ entry: Entry; moment: StoryEntry }[]>((list, entry) => {
+function saved(entries: StoryEntry[]): { entry: Moment; moment: StoryEntry }[] {
+  return MOMENTS.reduce<{ entry: Moment; moment: StoryEntry }[]>((list, entry) => {
     const moment = entries.find(({ key }) => key === entry.key);
     return moment ? [...list, { entry, moment }] : list;
   }, []);

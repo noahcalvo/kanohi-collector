@@ -3,7 +3,6 @@ import { character } from "./company/cast";
 import type { Known } from "./company/choices";
 import { fullPowerAt } from "./company/rules";
 import { masks } from "./staticData";
-import type { TutorialStep } from "./tutorial/constants";
 import type { BuffType, CharacterId, Rarity, Worn } from "./types";
 
 // Player-facing names for stored values. The stored values never change.
@@ -24,15 +23,6 @@ export const BUFF_LABELS: Record<BuffType, string> = {
   FRIEND_BONUS: "Friend bonus",
   PACK_STACKING: "Pack storage",
   VISUAL: "Cosmetic",
-};
-
-export const TUTORIAL_STEP_LABELS: Record<TutorialStep, string> = {
-  INTRO_BIONICLE: "Welcome",
-  INTRO_MASKS_PURPOSE: "About masks",
-  CHOOSE_RARE_MASK: "Choose a Great Mask",
-  OPEN_STARTER_PACK: "Open your starter pack",
-  ACCOUNT_PROMPT: "Save your progress",
-  COMPLETE_REDIRECT: "All done",
 };
 
 // Colour keys whose display name isn't just the key capitalised.
@@ -108,6 +98,12 @@ export function favorLine(id: CharacterId, favor: number): string | null {
   if (goal === null || color === null) return null;
   if (favor >= goal) return "Full power";
   return `${colorLabel(color)} ${kind === "toa" ? "Rares" : "Commons"} ${favor} of ${goal}`;
+}
+
+/** How someone comes to trust you, for as long as they still can. */
+export function favorRule(id: CharacterId): string {
+  const [who, masks] = character(id).kind === "toa" ? ["Toa", "Rares"] : ["Turaga", "Commons"];
+  return `${who} wear ${masks} in their color. Find more masks in someone's color, and they'll trust you with their full power.`;
 }
 
 /** How much of its power someone gets out of a mask. Null for a mask that has none. */

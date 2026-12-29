@@ -2,13 +2,16 @@
 
 import { useId, useMemo } from "react";
 import { character } from "../../../lib/company/cast";
-import { isChronicler, unmet } from "../../../lib/company/choices";
+import { unmet, type CompanyView } from "../../../lib/company/choices";
 import { chronicleDays, nextGoals, type Goal } from "../../../lib/story/chronicle";
 import { PAGE, entryText, entryTitle, goalLine } from "../../../lib/story/chronicleText";
+import { CROSSING } from "../../../lib/story/ferry";
 import { pictureFor } from "../../../lib/story/pictures";
 import type { CharacterId, MePayload } from "../../../lib/types";
+import { Appointed } from "../../components/Appointed";
 import { Crab } from "../../components/Crab";
 import { InlineNotice } from "../../components/InlineNotice";
+import { Passage } from "../../components/Passage";
 import { RegionSign } from "../../components/RegionSign";
 import { useMe } from "../../hooks/useMe";
 import { useTimeZone } from "../../hooks/useTimeZone";
@@ -48,7 +51,7 @@ export function ChronicleClient({ initialMe, requestedAfter }: ChronicleClientPr
 
   return (
     <>
-      <p className="mt-2 text-slate-600">{isChronicler(view) ? PAGE.chronicler : PAGE.intro}</p>
+      <p className="mt-2 text-slate-600">{byline(currentMe, view)}</p>
 
       {error && (
         <div className="mt-6">
@@ -84,6 +87,14 @@ export function ChronicleClient({ initialMe, requestedAfter }: ChronicleClientPr
       )}
     </>
   );
+}
+
+/** Nobody asks, then Nokama does, and then you turn up. */
+function byline({ appointed }: MePayload, { company, unmet: strangers }: CompanyView): string {
+  if (appointed) return PAGE.chronicler;
+  const knowsNokama =
+    company.some(({ character }) => character === "nokama") && !strangers.includes("nokama");
+  return knowsNokama ? PAGE.asked : PAGE.intro;
 }
 
 function NotWrittenYet({ goals, owned }: { goals: Goal[]; owned: MePayload }) {
@@ -176,7 +187,8 @@ function Written({ entryKey, owned }: { entryKey: string; owned: MePayload }) {
         <EntryArt entryKey={entryKey} owned={owned} acts />
       </div>
       <div className={picture ? "row-span-2 md:row-span-1" : ""}>
-        <p className="leading-relaxed text-slate-800 text-pretty">{entryText(entryKey)}</p>
+        <Passage text={entryText(entryKey)} />
+        {entryKey === CROSSING && owned.appointed === "ferry" && <Appointed />}
         <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
           {region && <RegionSign region={region} className="h-4 w-4" />}
           {entryTitle(entryKey)}

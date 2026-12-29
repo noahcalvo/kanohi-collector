@@ -19,6 +19,7 @@ export function MaskDetails({
   color,
   pickable,
   wornBy,
+  bearerMet,
   onChangeColor,
   busy,
 }: {
@@ -28,6 +29,8 @@ export function MaskDetails({
   pickable: CollectionMask[];
   /** "Worn by Tahu", or empty. */
   wornBy: string;
+  /** Until then the page doesn't say who wore it first, which would introduce them early. */
+  bearerMet: boolean;
   onChangeColor: (maskId: string, color: string) => void;
   busy: boolean;
 }) {
@@ -82,9 +85,11 @@ export function MaskDetails({
 
       <div className="mt-5 text-sm text-slate-600">
         <p className="italic">&quot;{mask.description}&quot;</p>
-        <p className="mt-1">
-          Originally worn by <span className="italic">{mask.origin}</span>
-        </p>
+        {bearerMet && (
+          <p className="mt-1">
+            Originally worn by <span className="italic">{mask.origin}</span>
+          </p>
+        )}
       </div>
     </section>
   );

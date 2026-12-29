@@ -1,10 +1,12 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { FerryCard } from "../app/components/FerryCard";
 import { FullPowerCard } from "../app/components/FullPowerCard";
 import { SceneQueue } from "../app/components/SceneQueue";
 import { CAST } from "../lib/company/cast";
 import {
+  APPOINTED,
   CRAB,
   PAGE,
   crabLine,
@@ -14,7 +16,9 @@ import {
   goalLine,
 } from "../lib/story/chronicleText";
 import { ENTRIES } from "../lib/story/entries";
-import { ARRIVALS, FULL_POWER, GATHERING, joinedLine } from "../lib/story/text";
+import { CROSSING, FERRY, REQUEST } from "../lib/story/ferry";
+import { lessonText } from "../lib/story/lessons";
+import { ARRIVALS, FULL_POWER, GATHERING, PATH, joinedLine } from "../lib/story/text";
 import type { CharacterId, CompanyMember, Scene } from "../lib/types";
 
 type Friend = Exclude<CharacterId, "you">;
@@ -42,6 +46,11 @@ describe("the story's words", () => {
       ...crabLines,
       ...Object.values(CRAB).filter((line): line is string => typeof line === "string"),
       ...Object.values(PAGE),
+      ...FERRY.map(entryText),
+      ...FERRY.map(entryTitle),
+      APPOINTED,
+      PATH,
+      ...Object.values(lessonText).map((line) => (typeof line === "string" ? line : "")),
     ].forEach((text) =>
       expect(text).not.toMatch(/Takua|Takanuva|Jaller|Pewku|Pakari|Golden|Toa of Light/i),
     );
@@ -74,6 +83,19 @@ describe("the Chronicle's words", () => {
     expect(entryTitle("colors:7")).toBe("Huna in every color");
     expect(entryTitle("all-commons")).toBe("All six Commons");
     expect(entryTitle("all-rares")).toBe("All six Rares");
+  });
+
+  it("tells both mornings at the ferry", () => {
+    expect(FERRY.map(entryTitle)).toEqual(["The ferry", "The first ferry"]);
+    expect(entryText(REQUEST).split("\n\n")).toEqual([
+      "You've drawn the little ferry six times, once for each trip across the bay. Nokama turns the page sideways to get a better look at the passengers.",
+      `"I'll be away tomorrow," she says. "Will you draw the first crossing for me?"`,
+      `"I might be somewhere else tomorrow."`,
+    ]);
+    expect(entryText(CROSSING).split("\n\n")).toEqual([
+      "In the morning, the little ferry is still tied up at the landing.",
+      "By the time the first passenger arrives, you've drawn the ferryman asleep, his breakfast going cold, and the bird that's been helping itself.",
+    ]);
   });
 
   it("tells arrivals and full power again, as they were", () => {
@@ -141,12 +163,35 @@ describe("a scene", () => {
     expect(html.match(/data-part="head"/g)).toHaveLength(2);
   });
 
-  it("makes you the Chronicler with Nokama, alone or among others", () => {
+  it("leaves the title to the ferry, whoever arrives", () => {
     const nokama: Scene = { kind: "arrival", keys: ["joined:nokama"], characters: ["nokama"] };
     const everyone: Scene = { kind: "gathering", keys: [], characters: ["tahu", "nokama"] };
-    expect(words(queue(nokama))).toContain("Nokama has joined you. You're the Chronicler now.");
-    expect(words(queue(everyone))).toContain("2 friends have joined you. You're the Chronicler now.");
-    expect(words(queue(arrival))).not.toContain("Chronicler");
+    expect(words(queue(nokama))).toContain("Nokama has joined you. Continue");
+    [nokama, everyone].forEach((scene) => expect(queue(scene)).not.toContain("Chronicler"));
+  });
+
+  it("doesn't name anyone to a screen reader before they've introduced themselves", () => {
+    const html = queue(arrival);
+    expect(html).toContain('aria-label="Someone in the mist"');
+    expect(html).toMatch(/<h2 aria-hidden="true"[^>]*>Tahu has joined you\.<\/h2>/);
+    expect(html).toMatch(/role="status"[^>]*><\/p>/);
+  });
+
+  it("starts the first one on the path from the beach", () => {
+    const html = renderToStaticMarkup(
+      createElement(SceneQueue, {
+        scene: arrival,
+        more: false,
+        company,
+        fromTheBeach: true,
+        onDone: () => {},
+        onSkip: () => {},
+      }),
+    );
+    // Nobody is there yet, and nothing says who it will be.
+    expect(words(html)).toBe(PATH);
+    expect(html).not.toContain("/masks/");
+    expect(queue(arrival)).not.toContain(PATH);
   });
 
   it("is nothing when nobody waits", () => {
@@ -159,5 +204,29 @@ describe("a scene", () => {
       createElement(FullPowerCard, { scene, company, onDismiss: () => {} }),
     );
     expect(words(html)).toContain(`${FULL_POWER.gali} Gali now gives full power`);
+  });
+
+  describe("at the ferry", () => {
+    const card = (key: string, appoints: boolean) =>
+      renderToStaticMarkup(
+        createElement(FerryCard, {
+          scene: { kind: "ferry", keys: [key], characters: [] },
+          company,
+          appoints,
+          onDismiss: () => {},
+        }),
+      );
+    const told = (key: string) => entryText(key).replace(/\s+/g, " ");
+
+    it("asks you to draw the first crossing, in three paragraphs", () => {
+      const html = card(REQUEST, true);
+      expect(words(html)).toBe(`${told(REQUEST)} Continue`);
+      expect(html.match(/<p[ >]/g)).toHaveLength(3);
+    });
+
+    it("makes you the Chronicler once you've turned up, unless you were already", () => {
+      expect(words(card(CROSSING, true))).toBe(`${told(CROSSING)} ${APPOINTED} Continue`);
+      expect(words(card(CROSSING, false))).toBe(`${told(CROSSING)} Continue`);
+    });
   });
 });

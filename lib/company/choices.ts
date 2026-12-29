@@ -3,7 +3,7 @@ import { computeMaskBuffValue } from "../clientConstants";
 import { POWER_LIMITS } from "../constants";
 import { masks as maskDefs } from "../staticData";
 import type { CharacterId, CompanyMember, OwnedMask, Scene, Worn } from "../types";
-import { CAST } from "./cast";
+import { CAST, character } from "./cast";
 import { powerShare, wearable, yourColors } from "./rules";
 
 /** Someone in the company. It's "someone" while the player hasn't met them on screen. */
@@ -89,9 +89,9 @@ export function unmet(scenes: Scene[]): CharacterId[] {
   );
 }
 
-/** Nokama has asked you to write things down, and the player has seen it. */
-export function isChronicler({ company, unmet }: Pick<CompanyView, "company" | "unmet">): boolean {
-  return company.some(({ character }) => character === "nokama") && !unmet.includes("nokama");
+/** Whoever a mask belonged to has joined, but still has to introduce themselves. */
+export function bearerUnmet(maskId: string, { unmet: strangers }: Pick<CompanyView, "unmet">): boolean {
+  return strangers.some((id) => character(id).ownMaskId === maskId);
 }
 
 /** Who wears a mask in any color, with you last. */

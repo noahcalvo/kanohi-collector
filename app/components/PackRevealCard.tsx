@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import { character } from "../../lib/company/cast";
 import type { CompanyView, WearChoice } from "../../lib/company/choices";
 import { newColorLabel, protodermisGain } from "../../lib/revealCopy";
+import { lessonText } from "../../lib/story/lessons";
 import type { DrawResultItem } from "../../lib/types";
 import { useEquipMotion } from "../hooks/useEquipMotion";
 import type { WearHandler, Wearing } from "../hooks/useWear";
+import { Lesson } from "./Lesson";
 import { NewBadges, RarityPill, RevealArt } from "./PackRevealParts";
 import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
 import { WearMaskButton } from "./WhoWearsIt";
@@ -31,8 +33,10 @@ export function PackRevealCard(props: {
   /** Another card has an equip button: keep its space so the levels line up. */
   alignWithEquip?: boolean;
   wear?: PackWear;
+  /** What this mask is the first to show the player. */
+  lesson?: "colors" | "leveling";
 }) {
-  const { item, delayMs = 0, wear } = props;
+  const { item, delayMs = 0, wear, lesson } = props;
   const { motion, play, leave, waiting } = useEquipMotion();
   const [choice, setChoice] = useState<WearChoice | null>(null);
 
@@ -68,6 +72,7 @@ export function PackRevealCard(props: {
       <h3 className="text-lg font-semibold tracking-tight text-slate-900">{item.name}</h3>
       <RarityPill rarity={item.rarity} />
       <NewBadges item={item} />
+      {lesson && <Lesson id={lesson} text={lessonText[lesson]} />}
       {/* Pinned to the bottom, so cards of different content line up. */}
       <div className="mt-auto flex w-full flex-col items-center gap-3">
         <ProtodermisProgressBar
