@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { CAST, character } from "../../lib/company/cast";
 import type { CompanyView } from "../../lib/company/choices";
 import { colorLabel, elementOf, listNames, maskName, someoneIn } from "../../lib/labels";
+import { CHRONICLER } from "../../lib/story/chronicleText";
 import type { CharacterId, CollectionMask, CompanyMember } from "../../lib/types";
 import type { WearHandler, Wearing } from "../hooks/useWear";
 import {
@@ -16,10 +18,12 @@ import {
   YOU_BOX,
 } from "../lib/companyLayout";
 import { powerOf } from "../lib/companyPower";
+import type { ReflectionStory } from "../lib/reflection";
 import { restoreFocus } from "../lib/returnFocus";
 import { CharacterHead } from "./CharacterHead";
 import { CharacterView } from "./CharacterView";
 import { headShapeStyle } from "./Head";
+import { Reflection } from "./Reflection";
 import { RegionSign } from "./RegionSign";
 
 const REGIONS = CAST.filter((c) => c.kind === "toa").map((c) => c.region!);
@@ -30,10 +34,14 @@ export interface CompanyProps {
   view: CompanyView<CollectionMask>;
   /** You have the title, see lib/story/ferry.ts. */
   chronicler: boolean;
+  /** The memory your own card can take you back to, see reflection.ts. */
+  reflectionStory?: ReflectionStory | null;
   onWear: WearHandler;
   wearing: Wearing;
   /** Why the last change of masks wasn't saved. */
   error: string | null;
+  /** Why the page couldn't be refreshed, so it may be behind what was saved. */
+  refreshError?: string | null;
   onDismissError: () => void;
 }
 
@@ -49,6 +57,8 @@ export function Company(props: CompanyProps) {
     return () => restoreFocus(openerRef.current, null, document);
   }, [open]);
 
+  const close = useCallback(() => setOpen(null), []);
+
   const met = view.company.filter((member) => !view.unmet.includes(member.character));
   const you = met.find((member) => member.character === "you")!;
   const show = (id: CharacterId) => (event: MouseEvent<HTMLElement>) => {
@@ -61,14 +71,24 @@ export function Company(props: CompanyProps) {
       <div className={YOU_BOX}>
         <button
           type="button"
-          aria-label={memberLabel(you, view)}
+          aria-label={["Change mask", memberLabel(you, view), props.chronicler && CHRONICLER]
+            .filter(Boolean)
+            .join(", ")}
           onClick={show("you")}
-          className={`rounded-3xl ${PRESS}`}
+          className={`flex max-w-full flex-col items-center rounded-3xl ${PRESS}`}
         >
-          <CharacterHead character="you" worn={you.worn} size="xl" />
+          <Reflection worn={you.worn} />
+          <span className="text-xl font-semibold leading-6">
+            You
+            {props.chronicler && (
+              <span className="ml-2 text-xs text-slate-600">{CHRONICLER}</span>
+            )}
+          </span>
+          <span className="mt-1 text-sm text-slate-600">{yourLine(you, view)}</span>
+          <span className="mt-3 rounded-full bg-white px-5 py-2 text-sm font-semibold shadow-soft">
+            Change mask <ChevronRight aria-hidden="true" className="inline size-4" />
+          </span>
         </button>
-        <div className="mt-2 font-semibold leading-6">You</div>
-        <div className="text-sm text-slate-600">{yourLine(you, view)}</div>
       </div>
 
       <ul className={VILLAGES}>
@@ -119,7 +139,7 @@ export function Company(props: CompanyProps) {
         })}
       </ul>
 
-      {open && <CharacterView {...props} character={open} onClose={() => setOpen(null)} />}
+      {open && <CharacterView {...props} character={open} onClose={close} />}
     </section>
   );
 }
@@ -145,7 +165,7 @@ function memberLabel({ character: id, worn }: CompanyMember, view: CompanyView):
 }
 
 function yourLine({ worn }: CompanyMember, view: CompanyView): string {
-  if (!worn) return "Your old mask · No power";
+  if (!worn) return "Your old mask";
   const { value } = powerOf("you", worn, view.masks);
   return `${colorLabel(worn.color)} ${maskName(worn.mask_id)} · ${value}`;
 }

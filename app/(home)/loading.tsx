@@ -25,9 +25,10 @@ export default function HomeLoading() {
       {/* The company, which takes the same room whoever has joined. */}
       <section>
         <div className={YOU_BOX}>
-          <ShimmerBox className={`${YOU_HEAD} rounded-3xl`} />
-          <ShimmerBox className="mt-2 h-6 w-12 rounded" />
-          <ShimmerBox className="h-5 w-40 rounded" />
+          <ShimmerBox className={`${YOU_HEAD} rounded-full`} />
+          <ShimmerBox className="h-6 w-12 rounded" />
+          <ShimmerBox className="mt-1 h-5 w-40 rounded" />
+          <ShimmerBox className="mt-3 h-9 w-36 rounded-full" />
         </div>
         <div className={VILLAGES}>
           {Array.from({ length: 6 }, (_, index) => (

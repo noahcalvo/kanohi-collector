@@ -3,8 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CharacterCard } from "../app/components/CharacterView";
 import { Company } from "../app/components/Company";
-import type { CompanyView } from "../lib/company/choices";
+import { reflectionStory, tryOn, type ReflectionStory } from "../app/lib/reflection";
+import { wearChoices, type CompanyView } from "../lib/company/choices";
 import { masks as defs } from "../lib/staticData";
+import { CROSSING } from "../lib/story/ferry";
 import type { CharacterId, CollectionMask, CompanyMember, Worn } from "../lib/types";
 
 const own = (mask_id: string, colors: string[] = [], level = 1): CollectionMask => {
@@ -38,7 +40,11 @@ const view = (over: Partial<View> = {}): View => ({ company: [you()], masks: [],
 const saving = { chronicler: false, onWear: async () => true, wearing: null, error: null, onDismissError: () => {} };
 const home = (over: Partial<View>) =>
   renderToStaticMarkup(createElement(Company, { view: view(over), ...saving }));
-const card = (character: CharacterId, over: Partial<View>, props: { chronicler?: boolean } = {}) =>
+const card = (
+  character: CharacterId,
+  over: Partial<View>,
+  props: { chronicler?: boolean; reflectionStory?: ReflectionStory | null } = {},
+) =>
   renderToStaticMarkup(
     createElement(CharacterCard, {
       character,
@@ -61,7 +67,7 @@ describe("Home", () => {
     });
     expect(names(html)).toContain("Tahu, wearing Hau, full power");
     expect(names(html)).toContain("Vakama, wearing Huna, half power");
-    expect(names(html)).toContain("You, wearing Hau, half power");
+    expect(names(html)).toContain("Change mask, You, wearing Hau, half power");
     expect(words(html)).toContain("Tahu and Vakama");
   });
 
@@ -71,10 +77,19 @@ describe("Home", () => {
     );
   });
 
-  it("puts you in your old mask when you wear nothing else", () => {
+  it("places one reflection and one change action on Home", () => {
     const html = home({});
-    expect(names(html)[0]).toBe("You, in your old mask");
-    expect(words(html)).toContain("Your old mask · No power");
+    expect(names(html)[0]).toBe("Change mask, You, in your old mask");
+    expect(words(html)).toContain("You Your old mask Change mask");
+    expect(words(html)).not.toMatch(/No power|Chronicler/);
+    expect(html.match(/data-part="reflection"/g)).toHaveLength(1);
+    expect(html.match(/data-part="eyes"/g)).toHaveLength(1);
+  });
+
+  it("has your title next to your name, once you have it", () => {
+    const html = renderToStaticMarkup(createElement(Company, { view: view(), ...saving, chronicler: true }));
+    expect(names(html)[0]).toBe("Change mask, You, in your old mask, Chronicler");
+    expect(words(html)).toContain("You Chronicler Your old mask");
   });
 
   it("says no power yet for Vahi", () => {
@@ -82,7 +97,7 @@ describe("Home", () => {
       company: [you({ mask_id: "13", color: "gold" })],
       masks: [own("13", ["gold"])],
     });
-    expect(names(html)).toContain("You, wearing Vahi, no power yet");
+    expect(names(html)).toContain("Change mask, You, wearing Vahi, no power yet");
   });
 
   it("gives away nothing about someone you haven't met, joined or not", () => {
@@ -156,7 +171,9 @@ describe("one character up close", () => {
     const html = card("you", { company, masks });
     expect(names(html)).toEqual(expect.arrayContaining(["Hau", "Huna", "Gray", "Blue"]));
     expect(names(html)).not.toContain("Red");
-    expect(words(html)).toContain("Put your old mask back on");
+    expect(names(html)).toContain("Your old mask");
+    // Only asked for once you've picked it.
+    expect(words(html)).not.toContain("Put your old mask back on");
   });
 
   it("calls only you the Chronicler, and only once you are", () => {
@@ -174,5 +191,71 @@ describe("one character up close", () => {
     expect(text).toContain("Your old mask");
     expect(text).toContain("It has no power. It&#x27;s still yours.");
     expect(text).not.toContain("Put your old mask back on");
+  });
+
+  it("previews the resolved color without changing what is saved", () => {
+    const v = view({ company: [you(), wears("lewa", "3", "green")], masks: [own("3", ["green", "standard"])] });
+    const choice = wearChoices({ ...v, maskId: "3", look: "green" }).find((c) => c.character === "you");
+    const gray = { mask_id: "3", color: "standard" };
+    expect(tryOn(null, "3", choice)).toEqual({ shown: gray, changed: true });
+    expect(v.company[0].worn).toBeNull();
+    expect(tryOn(gray, null)).toEqual({ shown: null, changed: true });
+    expect(tryOn(gray, "missing")).toEqual({ shown: gray, changed: false });
+    expect(tryOn(null, null).changed).toBe(false);
+  });
+
+  it("shows the player's actual share on the same face", () => {
+    const company = [wears("you", "3", "green")];
+    const miru = own("3", ["green"]);
+    const html = card("you", { company, masks: [miru] });
+    expect(html).toContain('data-part="reflection"');
+    expect(words(html)).toContain("Great Mask of Levitation");
+    expect(words(html)).toContain("+5.0% protodermis");
+    expect(words(card("you", { company, masks: [miru, own("13")] }))).toContain("+10.0% protodermis");
+    expect(
+      card("tahu", { company: [you(), wears("tahu", "1", "red")], masks: [own("1", ["red"])] }),
+    ).not.toContain('data-part="reflection"');
+  });
+
+  it("marks the mask you wear, and always offers your old one", () => {
+    const current = (html: string) =>
+      (html.match(/<button[^>]*aria-current="true"[^>]*>/g) ?? []).map((tag) => names(tag)[0]);
+    expect(names(card("you", {})).filter((name) => name !== "Close")).toEqual(["Your old mask"]);
+    expect(current(card("you", {}))).toEqual(["Your old mask"]);
+    const wearing = { company: [wears("you", "3", "green")], masks: [own("1"), own("3", ["green"])] };
+    expect(current(card("you", wearing))).toEqual(["Miru"]);
+  });
+
+  it("asks nothing until you've picked something else", () => {
+    const text = words(card("you", { masks: [own("3", ["green"])] }));
+    expect(text).not.toMatch(/Cancel|Wear mask|Preview/);
+  });
+});
+
+describe("the memory behind your reflection", () => {
+  it("links only to a memory that has been told", () => {
+    const earlier = { appointed: "earlier" as const, chronicle: [] };
+    const fresh = { appointed: null, chronicle: [] };
+    const chronicle = [{ key: CROSSING, reached_at: null }];
+    expect(reflectionStory(fresh, [], true)).toBeNull();
+    expect(reflectionStory(fresh, [], false)).toBe("beach");
+    expect(reflectionStory(earlier, [], false)).toBe("beach");
+    expect(reflectionStory(fresh, [CROSSING], false)).toBe("crossing");
+    expect(reflectionStory({ appointed: "ferry", chronicle }, [], false)).toBe("crossing");
+    expect(reflectionStory({ ...earlier, chronicle }, [], false)).toBe("legacyCrossing");
+  });
+
+  it("preserves a previous title without giving away the crossing", () => {
+    const html = card("you", {}, { chronicler: true, reflectionStory: "beach" });
+    expect(words(html)).toContain("Chronicler");
+    expect(words(html)).toContain("The beach");
+    expect(words(html)).not.toMatch(/ferry|passenger/i);
+    expect(words(card("you", {}, { chronicler: true, reflectionStory: "crossing" }))).toContain(
+      "The first ferry",
+    );
+  });
+
+  it("isn't there while the tutorial still has it to tell", () => {
+    expect(words(card("you", {}, { reflectionStory: null }))).not.toMatch(/beach|ferry/i);
   });
 });

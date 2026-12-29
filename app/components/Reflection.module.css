@@ -1,0 +1,97 @@
+/* You above still water, see Reflection.tsx. --size is the width of the head in it,
+   as in HeroImage, so that both grow with the text. */
+.stage {
+  --size: 8rem;
+  position: relative;
+  isolation: isolate;
+  pointer-events: none;
+  width: calc(var(--size) * 1.85);
+  max-width: 100%;
+  height: calc(var(--size) * 1.46);
+  background: radial-gradient(ellipse closest-side, #fff9df 15%, #dcf6fd99 72%, transparent);
+}
+.stage[data-expanded="true"] {
+  --size: 9rem;
+}
+.stage > div {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.glass {
+  width: 73%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid white;
+  background: radial-gradient(
+    circle at 52% 44%,
+    #fffefa 15%,
+    #fff4d796 32%,
+    #faffff76 55%,
+    #bde3f055 69%,
+    #fff3 71%
+  );
+  box-shadow:
+    inset 0 5px 10px #ffffffea,
+    inset 0 -9px 16px #c6e6fa4a,
+    0 0 5px white;
+}
+.glass::before,
+.glass::after,
+.pool::before,
+.pool::after {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  border: 1px solid #ffffffc7;
+}
+.glass::after {
+  inset: 8%;
+  border-color: #c0d9e462 transparent transparent;
+  transform: rotate(-22deg);
+}
+
+.stage .pool {
+  top: 82%;
+  width: 98%;
+  height: 17%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse closest-side,
+    #4d839848,
+    #a7d8e15c 44%,
+    #ecfbffaa 81%,
+    transparent
+  );
+}
+.pool::after {
+  inset: 24% 15%;
+  border-top-color: #95b8ce40;
+}
+
+.stage .face {
+  top: 51.6%;
+  z-index: 1;
+}
+
+/* Only the water is blurred. The face stays sharp. */
+.stage .water {
+  top: 80%;
+  transform: translateX(-50%);
+  width: var(--size);
+  height: 17%;
+  overflow: hidden;
+  opacity: 0.34;
+  filter: blur(0.8px);
+  mask-image: linear-gradient(black, transparent);
+}
+.mirror {
+  width: 100%;
+  aspect-ratio: 1;
+  transform-origin: top;
+  transform: translateY(42%) scaleY(-0.42);
+  mask-image: repeating-linear-gradient(black 0 6px, #0004 6px 9px);
+}
