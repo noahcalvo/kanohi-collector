@@ -2,10 +2,11 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { character as castMember } from "../../lib/company/cast";
-import { freeColors, wearChoices } from "../../lib/company/choices";
+import { freeColors, isChronicler, wearChoices } from "../../lib/company/choices";
 import { favor, fullPowerAt, wearable } from "../../lib/company/rules";
 import { OLD_MASK_BACK_ON, colorLabel, favorLine, maskName, titleOf } from "../../lib/labels";
 import { compareMaskIds } from "../../lib/maskOrder";
+import { CHRONICLER } from "../../lib/story/chronicleText";
 import type { CharacterId, CollectionMask, Worn } from "../../lib/types";
 import { useEquipMotion } from "../hooks/useEquipMotion";
 import { powerOf } from "../lib/companyPower";
@@ -15,6 +16,7 @@ import { ColoredMask } from "./ColoredMask";
 import { ColorPicker } from "./ColorPicker";
 import type { CompanyProps } from "./Company";
 import { InlineNotice } from "./InlineNotice";
+import { RegionSign } from "./RegionSign";
 import { Sheet } from "./Sheet";
 import { WearPower, wearNotes } from "./WhoWearsIt";
 
@@ -40,8 +42,9 @@ export function CharacterCard({
   onClose,
 }: CardProps) {
   const rowId = useId();
-  const { name } = castMember(character);
+  const { name, region } = castMember(character);
   const isYou = character === "you";
+  const title = isYou ? isChronicler(view) && CHRONICLER : titleOf(character);
   const worn = view.company.find((member) => member.character === character)?.worn ?? null;
   const wornKey = worn ? `${worn.mask_id} ${worn.color}` : "";
 
@@ -85,7 +88,12 @@ export function CharacterCard({
         motion={motion}
       />
       <h2 className="mt-3 text-xl font-semibold tracking-tight">{name}</h2>
-      {!isYou && <p className="text-sm text-slate-600">{titleOf(character)}</p>}
+      {title && (
+        <p className="flex items-center gap-1.5 text-sm text-slate-600">
+          {region && <RegionSign region={region} />}
+          {title}
+        </p>
+      )}
 
       <div role="status" className="mt-2">
         {settled && power ? (

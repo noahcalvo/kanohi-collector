@@ -54,7 +54,8 @@ UI components should appear soft and touch-friendly:
 - Equipping a mask is the other exception. It should feel like clicking a plastic part into place: the mask lifts off, presses onto the head, sticks for a beat, then snaps shut and stops dead, with no bounce. It snaps only once the change is saved. If it can't be saved, the mask lowers again.
 - Someone joining is an exception too. Pale mist covers the page and parts, they step out of it, their eyes come on, then the story appears, then their name. It's the one motion that takes seconds, so a press anywhere ends it at once, and the next press goes on. It never gets dark, and it's never shown over an open pack.
 - Every head has lit eyes: a pale center in a glow of the character's own color (`lib/company/cast.ts`), with a little of that light on the mask, so they show behind a mask of the same color too. Only the parts of the eyes that a mask's holes leave open are lit; Kaukau is see-through, so both show in full. When a mask is equipped they come on at the snap, with one flicker.
-- With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. The scope waits instead of drifting, "Look for me" finds both masks at once, and a swapped pack fades. Equipping only fades the head and eyes in. A scene fades in whole, with no mist.
+- In the Chronicle, a mask acts out its power next to its entries (`<MaskAct>`): Kaukau's square floods and an air bubble floats up, Huna fades until only its shadow is left. It plays once, when half of it is on screen, and again on a tap. It never loops, ends where it began, and moves only transforms and opacity.
+- With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. The scope waits instead of drifting, "Look for me" finds both masks at once, and a swapped pack fades. Equipping only fades the head and eyes in. A scene fades in whole, with no mist. A mask in the Chronicle is stopped at the moment that says it best, and small pictures are simply there.
 - The UI should feel like it’s inviting interaction, not demanding attention.
 
 ## Sound
@@ -94,6 +95,12 @@ Explicitly avoid:
 - Loud gradients, neon accents, or saturated UI chrome
 - Admin-dashboard or productivity-app aesthetics
 
+## Words and pictures
+
+- The story is read by people who loved BIONICLE years ago. Aim for a grin or a small heartbreak, with few names.
+- A word they may only half remember comes with a picture, a color or a movement that explains it: a koli ball, a Rahi, a region's sign. The picture is never the only one to say something, and screen readers skip it.
+- Nothing in the story nags, counts down or expires. Goals say what's close, never how much is left of everything.
+
 ## Shared vocabulary
 
 Use these instead of writing a parallel version.
@@ -103,8 +110,10 @@ Use these instead of writing a parallel version.
 - **Rarity colors:** `RARITY_STYLES` (`app/lib/rarityStyles.ts`).
 - **X-ray:** the ice blues of `XRAY_TONES` (`app/lib/xray.ts`), for a mask seen through a pack and nothing else. They're the same for every mask, so they never give its color away.
 - **Sound:** `sound.play()` (`app/lib/sound/sound.ts`), with the sounds in `app/lib/sound/effects.ts`. Never a new `AudioContext` or an `<audio>` element. See [Sound](#sound).
-- **Player-facing names:** rarities, buffs, limits and colors come from `lib/labels.ts`, never the stored values. The thirteen characters' names, regions and colors come from `lib/company/cast.ts`, and what happens to them from `lib/story/text.ts`.
+- **Player-facing names:** rarities, buffs, limits and colors come from `lib/labels.ts`, never the stored values. The thirteen characters' names, regions and colors come from `lib/company/cast.ts`, and what happens to them from `lib/story/text.ts`. Every other word of the Chronicle and the crab is in `lib/story/chronicleText.ts`, and which entry gets a small picture in `lib/story/pictures.ts`.
 - **Characters:** `<CharacterHead>` draws anyone in the mask they wear, with their own head and eyes. Anyone whose arrival hasn't been shown yet stays unnamed: "Someone", or a shape in the mist.
+- **The crab:** `<Crab>` (`app/components/Crab.tsx`), `lg` on its card and `xs` in a line of text. It has no name. Its drawing is `public/crab/crab.png`, 256×256 with pixels of 8×8.
+- **Regions:** `<RegionSign>` (`app/components/RegionSign.tsx`), always next to the region's name or someone from there. On Home the element stands under it (`elementOf` in `lib/labels.ts`).
 - **Dialogs:** `<Sheet>` (`app/components/Sheet.tsx`) for a list or card over a page, with `usePopup` to open it. A dialog that fills the screen uses `useFullScreen`.
 - **Stacking:** six `z-*` levels from `tailwind.config.ts`, lowest first: `raised` (within page content), `popover`, `nav` (bottom bar), `screen` (full screens), `dialog`, `veil`. Plain `z-0` and `z-10` are fine for local layering inside one component.
 - **Shadows:** `shadow-soft` for cards and pills, `shadow-float` for what sits above them, and `drop-shadow-art` for mask and pack art (hold it back with `useMaskReady` on mask art).

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { companyPowers } from "../lib/buffs";
 import { packCap } from "../lib/packTimer";
-import { ALL_ENTRIES, reachedEntries } from "../lib/story/entries";
+import { ALL_ENTRIES, ENTRIES, reachedEntries, type Entry } from "../lib/story/entries";
 import { pendingScenes } from "../lib/story/scenes";
 import { fromOldSlots, syncStory } from "../lib/story/sync";
 import type { CharacterId, StoryEntry, UserMask, Worn } from "../lib/types";
@@ -77,6 +77,50 @@ describe("story moments", () => {
   });
 });
 
+describe("what an entry knows", () => {
+  const count = (test: (entry: Entry) => boolean) => ENTRIES.filter(test).length;
+  const entry = (key: string) => ENTRIES.find((e) => e.key === key)!;
+
+  it("puts each one in a chapter", () => {
+    expect(count((e) => e.chapter === "arrivals")).toBe(13);
+    expect(count((e) => e.chapter === "favor")).toBe(18);
+    expect(count((e) => e.chapter === "discoveries")).toBe(2);
+    expect(count((e) => e.chapter === "colors")).toBe(12);
+    expect(count((e) => e.chapter === "mastery")).toBe(48);
+  });
+
+  it("has 37 packs and 25 better ones to give", () => {
+    expect(count((e) => e.gift === "pack")).toBe(37);
+    expect(count((e) => e.gift === "better")).toBe(25);
+    ENTRIES.filter((e) => e.chapter === "arrivals" || e.chapter === "favor").forEach((e) =>
+      expect(e.gift).toBeNull(),
+    );
+    ["all-rares", "colors:1", "level:1:2"].forEach((key) => expect(entry(key).gift).toBe("better"));
+    ["all-commons", "colors:7", "level:7:10"].forEach((key) => expect(entry(key).gift).toBe("pack"));
+  });
+
+  it("counts protodermis toward the next level, but never as the level", () => {
+    const huna = (more: Partial<UserMask>) => entry("level:7:7").progress([owned("7", more)]);
+    expect(huna({ level: 6, essence: 1500 })).toEqual({ have: 6.5, need: 7 });
+    expect(huna({ level: 6, essence: 99_999 }).have).toBeLessThan(7);
+    expect(huna({ level: 10 })).toEqual({ have: 10, need: 7 });
+    expect(entry("level:7:7").progress([]).have).toBe(0);
+  });
+
+  it("knows how far along the rest is", () => {
+    const masks = [
+      owned("1", { unlocked_colors: ["red", "blue"] }),
+      owned("3", { unlocked_colors: ["red"] }),
+      owned("5", { owned_count: 0 }),
+    ];
+    const progress = (key: string) => entry(key).progress(masks);
+    expect(progress("full:tahu")).toEqual({ have: 2, need: 3 });
+    expect(progress("all-rares")).toEqual({ have: 2, need: 6 });
+    expect(progress("colors:1")).toEqual({ have: 2, need: 6 });
+    expect(progress("colors:5")).toEqual({ have: 0, need: 6 });
+  });
+});
+
 describe("a new player", () => {
   it("starts alone in the old mask, with no moments", async () => {
     const store = await playerWith([]);
@@ -92,7 +136,7 @@ describe("a new player", () => {
     await store.upsertUserMask(owned("3", { unlocked_colors: ["red"] }));
     const story = await syncStory(PLAYER, store, [{ mask_id: "3", color: "red" }]);
     expect(wornBy(story.company)).toEqual({ you: null, tahu: "3 red" });
-    expect(story.entries).toEqual([{ key: "joined:tahu", reached_at: NOW, seen_at: null }]);
+    expect(story.entries).toEqual([{ key: "joined:tahu", reached_at: NOW, seen_at: null, gift_opened_at: null }]);
   });
 
   it("dresses an arrival in the first of the pack's masks they can wear", async () => {
@@ -201,7 +245,7 @@ describe("an existing player's first visit", () => {
   it("saves what was already reached without a date", async () => {
     const store = await playerWith([old("TOA", "1", look("red"))]);
     const story = await syncStory(PLAYER, store);
-    expect(story.entries).toEqual([{ key: "joined:tahu", reached_at: null, seen_at: null }]);
+    expect(story.entries).toEqual([{ key: "joined:tahu", reached_at: null, seen_at: null, gift_opened_at: null }]);
     expect(wornBy(story.company)).toEqual({ you: null, tahu: "1 red" });
   });
 
@@ -233,6 +277,7 @@ describe("scenes", () => {
     key,
     reached_at: minute === null ? null : new Date(NOW.getTime() + minute * 60_000),
     seen_at: seen ? NOW : null,
+    gift_opened_at: null,
   });
   const shown = (entries: StoryEntry[]) =>
     pendingScenes(entries).map((scene) => [scene.kind, ...scene.characters]);

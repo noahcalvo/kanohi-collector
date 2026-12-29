@@ -7,6 +7,7 @@ import { unmet } from "../../lib/company/choices";
 import type { MePayload, StatusPayload } from "../../lib/types";
 import { buttonClasses } from "../components/Button";
 import { Company } from "../components/Company";
+import { CrabCard } from "../components/CrabCard";
 import { FullPowerCard } from "../components/FullPowerCard";
 import { InlineNotice } from "../components/InlineNotice";
 import { PackArea } from "../components/PackArea";
@@ -65,17 +66,21 @@ export function HomeClient({
     packOverlayOpen,
     packOverlayStage,
     packDialog,
+    source,
 
     packError,
     clearPackError,
     packLost,
     canRetry,
 
-    openPack: openPackInternal,
+    openPack: openDailyPack,
     choosePack,
+    crabPacks,
+    openCrabPack,
     closePackOverlay,
   } = usePackOpening({
     packReady: Boolean(currentStatus?.pack_ready),
+    gifts: currentMe.gifts.waiting,
     refreshStatus,
     refreshMe,
   });
@@ -91,16 +96,25 @@ export function HomeClient({
   const combinedError = packOverlayOpen ? null : error ?? wearError;
   const modalActionError = packOverlayOpen ? wearError : null;
 
-  const openPack = useCallback(async () => {
-    // Preserve prior behavior: opening a pack clears any existing error.
-    clearPackError();
-    clearWearError();
-    await openPackInternal();
-  }, [clearPackError, clearWearError, openPackInternal]);
+  const openFrom = useCallback(
+    async (from: typeof source) => {
+      // Preserve prior behavior: opening a pack clears any existing error.
+      clearPackError();
+      clearWearError();
+      await (from === "crab" ? openCrabPack() : openDailyPack());
+    },
+    [clearPackError, clearWearError, openCrabPack, openDailyPack],
+  );
+  // The dialog goes on with packs from wherever its first one came from.
+  const openAnother = useCallback(() => openFrom(source), [openFrom, source]);
 
   const packsAvailable = currentStatus?.stored_packs ?? (currentStatus?.pack_ready ? 1 : 0);
   // The last pack may be out of storage without the player having seen it.
   const packsToOpen = Math.max(packsAvailable, packLost ? 1 : 0);
+  const packsLikeThis = source === "crab" ? crabPacks.length : packsAvailable;
+  const [gift] = crabPacks;
+  // Opened and shown, though the last fetch may not know it yet.
+  const giftsOpened = currentMe.gifts.opened + currentMe.gifts.waiting.length - crabPacks.length;
   const earningPaused = Boolean(currentStatus?.earning_paused);
 
   const scenes = useScenes(currentMe.scenes);
@@ -130,20 +144,18 @@ export function HomeClient({
       <PackOpeningModalLazy
         returnFocusFallbackRef={packAreaRef}
         {...packDialog}
-        packsRemaining={packOverlayStage === "done" ? packsAvailable : 0}
+        packsRemaining={packOverlayStage === "done" ? packsLikeThis : 0}
         errorMessage={packError}
         actionErrorMessage={modalActionError}
         onDismissActionError={
           modalActionError ? clearWearError : undefined
         }
         onChoose={choosePack}
-        onRetry={canRetry ? openPack : undefined}
+        onRetry={canRetry ? openAnother : undefined}
         retrying={opening}
         wear={{ view, onWear: wear, wearing }}
         onClose={closePackOverlay}
-        onOpenNextPack={() => {
-          openPack();
-        }}
+        onOpenNextPack={openAnother}
       />
 
       {/* They wait for the pack dialog, and show the moment it closes. */}
@@ -217,7 +229,7 @@ export function HomeClient({
           syncKey={currentStatus}
           onCountdownReady={onCountdownReady}
           canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
-          onOpen={openPack}
+          onOpen={() => openFrom("daily")}
         />
 
         {scenes.line && !scenes.current && (
@@ -230,6 +242,17 @@ export function HomeClient({
               packAreaRef.current?.focus({ preventScroll: true });
               scenes.dismissLine();
             }}
+          />
+        )}
+
+        {/* One thing at a time: the crab lets a friend go first. */}
+        {gift && !scenes.line && (
+          <CrabCard
+            gift={gift}
+            more={crabPacks.length - 1}
+            opened={giftsOpened}
+            onOpen={() => openFrom("crab")}
+            busy={opening || packOverlayOpen}
           />
         )}
 

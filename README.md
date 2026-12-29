@@ -39,6 +39,7 @@ View my mask pixel art in [`art/masks`](art/masks), and every color of it in `pu
 * 📊 Discovery rerolls (todo)
 * 🏝️ Toa and Turaga who join you, each wearing a mask from your collection
 * ⚡ Mask powers that grow as they come to trust you
+* 📖 A Chronicle of your own story, and a crab that brings packs for its big moments
 * 🔭 X-ray looks into a pack with Kopaka's Akaku, to keep it or swap it
 * 🌊 Optional ambient island music, generated in the browser
 * 🔊 Sound effects for equipping, opening packs and unlocks, generated the same way (`yarn sounds:page` builds a page to hear them on)
@@ -107,6 +108,8 @@ View my mask pixel art in [`art/masks`](art/masks), and every color of it in `pu
 3. Before merging, run the file on the live database: in Vercel, open **Storage**, then the Neon database, then **Open in Neon**. Paste the file into the **SQL Editor** and run it on the production branch.
 4. Merge. Vercel deploys the code that needs it.
 
+If you merge before running the file, the production build stops and names what's missing, and the old version stays live. Run the file, then redeploy from Vercel. `scripts/check-database.ts` does this in every build, but it only warns in previews. It looks for missing tables, columns and enum values, not indexes or column types.
+
 Never run `prisma db push`, `prisma migrate dev` or `prisma migrate reset` on the live database, as they can drop data. Vercel gives previews the same `DATABASE_URL` as the live site, so what you do in a preview happens to real players.
 
 ---
@@ -119,7 +122,7 @@ Vitest is configured to cover the critical game mechanics.
 npm test
 ```
 
-`tests/packOverlap.db.test.ts`, `tests/packLook.db.test.ts` and `tests/firstVisit.db.test.ts` send requests that overlap and need a real Postgres, so they are skipped unless `TEST_DATABASE_URL` is set. The `Test` job runs them on every pull request. To run them yourself, use a throwaway database on this computer, as they leave test players behind:
+The `tests/*.db.test.ts` files need a real Postgres, so they are skipped unless `TEST_DATABASE_URL` is set. The `Test` job runs them on every pull request. To run them yourself, use a throwaway database on this computer, as they leave test players behind:
 
 ```bash
 export TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/kanohi_test
@@ -137,6 +140,7 @@ Focus for now: pack logic, rarity distribution, equip constraints. More tests (s
 | ------------------------------- | ------ | --------------------------- |
 | `/api/packs/status`             | GET    | Pack readiness & pity state |
 | `/api/packs/open`               | POST   | Open or look into a pack    |
+| `/api/packs/gift`               | POST   | Open a gift pack            |
 | `/api/me`                       | GET    | User summary                |
 | `/api/company/{character}/wear` | POST   | Put a mask on someone       |
 | `/api/story/seen`               | POST   | Mark scenes as shown        |

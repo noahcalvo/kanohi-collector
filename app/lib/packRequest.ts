@@ -1,4 +1,4 @@
-import { LOOK_GONE, PACK_NOT_READY } from "../../lib/clientConstants";
+import { LOOK_GONE, NO_GIFT, PACK_NOT_READY } from "../../lib/clientConstants";
 import type { LookChoice } from "../../lib/types";
 import { ApiError, wasRejected } from "./fetchJson";
 
@@ -28,7 +28,7 @@ export function afterFailedOpen(
   if (err instanceof ApiError && err.status === 400) {
     // The server looks for an opened pack before it says none is ready. Any other 400
     // says nothing about an earlier attempt.
-    return { id, lost: codeOf(err) !== PACK_NOT_READY && Boolean(kept?.lost), choice };
+    return { id, lost: !hasNoPack(err) && Boolean(kept?.lost), choice };
   }
   return { id, lost: true, choice };
 }
@@ -41,6 +41,10 @@ export function forgetChoice(kept: PackRequest | null): PackRequest | null {
 /** Whether the pack they chose about was opened somewhere else. */
 export function isLookGone(err: unknown): boolean {
   return err instanceof ApiError && codeOf(err) === LOOK_GONE;
+}
+
+function hasNoPack(err: ApiError): boolean {
+  return codeOf(err) === PACK_NOT_READY || codeOf(err) === NO_GIFT;
 }
 
 function codeOf(err: ApiError): unknown {

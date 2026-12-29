@@ -18,6 +18,9 @@ const SIZES = {
 };
 export type HeroSize = keyof typeof SIZES;
 
+/** Periwinkle is a bright blue, but your old mask has been through a lot. */
+export const OLD_MASK_LOOK = "saturate-[.45] brightness-[1.12] contrast-[.9]";
+
 export function HeroImage({
   maskId,
   alt,
@@ -48,7 +51,6 @@ export function HeroImage({
   // The motion fades these in, so they start out of sight.
   const hidden = !showBaseHead;
   const raise = wearer ? headRaise(wearer, maskId) : 0;
-  // Periwinkle is a bright blue, but this one has been through a lot.
   const old = maskId === OLD_MASK.mask_id && color === OLD_MASK.color;
 
   return (
@@ -67,7 +69,7 @@ export function HeroImage({
           <ColoredMask
             maskId={maskId}
             color={color}
-            className={`w-full h-full ${old ? "saturate-[.45] brightness-[1.12] contrast-[.9]" : ""}`}
+            className={`w-full h-full ${old ? OLD_MASK_LOOK : ""}`}
             alt={alt}
             transparent={transparent}
             priority={priority}

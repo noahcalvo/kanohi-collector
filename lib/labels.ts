@@ -77,6 +77,11 @@ const ELEMENTS: Record<string, string> = {
   "Onu-Wahi": "Earth",
 };
 
+/** What a region is made of, for anyone who mixes up their names. */
+export function elementOf(region: string): string {
+  return ELEMENTS[region];
+}
+
 /** "Toa of Fire, Ta-Wahi". You have no title. */
 export function titleOf(id: CharacterId): string | null {
   const { kind, region } = character(id);

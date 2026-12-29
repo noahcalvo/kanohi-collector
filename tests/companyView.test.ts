@@ -59,6 +59,12 @@ describe("Home", () => {
     expect(words(html)).toContain("Tahu and Vakama");
   });
 
+  it("says what each region is made of", () => {
+    ["Ta-Wahi Fire", "Ga-Wahi Water", "Le-Wahi Air", "Po-Wahi Stone", "Ko-Wahi Ice", "Onu-Wahi Earth"].forEach(
+      (line) => expect(words(home({}))).toContain(line),
+    );
+  });
+
   it("puts you in your old mask when you wear nothing else", () => {
     const html = home({});
     expect(names(html)[0]).toBe("You, in your old mask");
@@ -145,6 +151,15 @@ describe("one character up close", () => {
     expect(names(html)).toEqual(expect.arrayContaining(["Hau", "Huna", "Gray", "Blue"]));
     expect(names(html)).not.toContain("Red");
     expect(words(html)).toContain("Put your old mask back on");
+  });
+
+  it("calls you the Chronicler once Nokama's arrival has been shown", () => {
+    const company = [you(), wears("nokama", "8", "perriwinkle")];
+    const masks = [own("8", ["perriwinkle"])];
+    expect(words(card("you", { company, masks }))).toContain("You Chronicler");
+    expect(words(card("you", { company, masks, unmet: ["nokama"] }))).not.toContain("Chronicler");
+    expect(words(card("you", {}))).not.toContain("Chronicler");
+    expect(words(card("nokama", { company, masks }))).not.toContain("Chronicler");
   });
 
   it("says what your old mask is worth", () => {

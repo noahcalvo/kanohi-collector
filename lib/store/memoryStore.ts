@@ -160,7 +160,12 @@ export function createMemoryStore(opts?: {
       const missing = keys.filter((key) => !saved.some((entry) => entry.key === key));
       stories.set(uid, [
         ...saved,
-        ...missing.map((key) => ({ key, reached_at: reachedAt, seen_at: null })),
+        ...missing.map((key) => ({
+          key,
+          reached_at: reachedAt,
+          seen_at: null,
+          gift_opened_at: null,
+        })),
       ]);
     },
 
@@ -168,6 +173,13 @@ export function createMemoryStore(opts?: {
       (stories.get(uid) ?? []).forEach((entry) => {
         if (keys.includes(entry.key)) entry.seen_at = entry.seen_at ?? at;
       });
+    },
+
+    async markGiftOpened(uid, key, at) {
+      const entry = (stories.get(uid) ?? []).find((e) => e.key === key);
+      if (!entry || entry.gift_opened_at) return false;
+      entry.gift_opened_at = at;
+      return true;
     },
 
     async atomically(work) {

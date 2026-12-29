@@ -54,12 +54,12 @@ describe("company and story storage", () => {
     await store.addStoryEntries(ANN, ["joined:tahu", "joined:gali"], later);
     await store.addStoryEntries(BEN, ["joined:tahu"], null);
     expect(await store.getStoryEntries(ANN)).toEqual([
-      { key: "joined:tahu", reached_at: first, seen_at: null },
-      { key: "joined:gali", reached_at: later, seen_at: null },
+      { key: "joined:tahu", reached_at: first, seen_at: null, gift_opened_at: null },
+      { key: "joined:gali", reached_at: later, seen_at: null, gift_opened_at: null },
     ]);
     await store.addStoryEntries(BEN, ["joined:tahu"], later);
     expect(await store.getStoryEntries(BEN)).toEqual([
-      { key: "joined:tahu", reached_at: null, seen_at: null },
+      { key: "joined:tahu", reached_at: null, seen_at: null, gift_opened_at: null },
     ]);
   });
 
@@ -71,6 +71,15 @@ describe("company and story storage", () => {
       ["joined:tahu", first],
       ["joined:gali", later],
     ]);
+  });
+
+  it("opens a gift once", async () => {
+    await store.addStoryEntries(ANN, ["level:7:5"], first);
+    expect(await store.markGiftOpened(BEN, "level:7:5", first)).toBe(false);
+    expect(await store.markGiftOpened(ANN, "level:7:6", first)).toBe(false);
+    expect(await store.markGiftOpened(ANN, "level:7:5", first)).toBe(true);
+    expect(await store.markGiftOpened(ANN, "level:7:5", later)).toBe(false);
+    expect((await store.getStoryEntries(ANN))[0].gift_opened_at).toEqual(first);
   });
 
   it("hands out copies, so a change isn't saved by accident", async () => {

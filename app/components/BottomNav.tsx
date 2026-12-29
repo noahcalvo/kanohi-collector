@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, Package, Settings as SettingsIcon } from "lucide-react";
+import { BookOpen, Home, Package, Settings as SettingsIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,6 +9,7 @@ import { buttonClasses } from "./Button";
 const items = [
   { href: "/", label: "Home", Icon: Home },
   { href: "/collection", label: "Collection", Icon: Package },
+  { href: "/chronicle", label: "Chronicle", Icon: BookOpen },
 ] as const;
 
 const NPE_COLLECTION_TIP_SESSION_KEY = "kc_npe_collection_tip";

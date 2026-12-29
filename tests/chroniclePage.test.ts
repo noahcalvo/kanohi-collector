@@ -1,0 +1,154 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { ChronicleClient } from "../app/chronicle/components/ChronicleClient";
+import { masks as defs } from "../lib/staticData";
+import { nextGoals } from "../lib/story/chronicle";
+import { PAGE, entryText, entryTitle } from "../lib/story/chronicleText";
+import type { CharacterId, CollectionMask, MePayload, WrittenEntry } from "../lib/types";
+
+const own = (mask_id: string, colors: string[], level = 1): CollectionMask => {
+  const def = defs.find((m) => m.mask_id === mask_id)!;
+  return {
+    mask_id,
+    name: def.name,
+    generation: def.generation,
+    rarity: def.base_rarity,
+    level,
+    essence: 0,
+    owned_count: 1,
+    unlocked_colors: colors,
+    equipped_color: colors[colors.length - 1],
+    transparent: def.transparent,
+    buff_type: def.buff_type,
+    buff_base_value: def.buff_base_value,
+    description: "",
+    origin: "",
+  };
+};
+const wears = (character: CharacterId, mask_id: string, color: string) => ({
+  character,
+  worn: { mask_id, color },
+});
+const you = { character: "you" as const, worn: null };
+const page = (me: Partial<MePayload>) =>
+  renderToStaticMarkup(
+    createElement(ChronicleClient, {
+      initialMe: {
+        company: [you],
+        scenes: [],
+        chronicle: [],
+        gifts: { waiting: [], opened: 0 },
+        collection: [],
+        ...me,
+      } as unknown as MePayload,
+    }),
+  );
+const words = (html: string) =>
+  html.replace(/<[^>]+>/g, " ").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
+const on = (key: string, reached_at: string | null): WrittenEntry => ({ key, reached_at });
+/** Each of them is in there, one after the other. */
+const inOrder = (text: string, parts: string[]) => {
+  const places = parts.map((part) => text.indexOf(part));
+  expect(places).not.toContain(-1);
+  expect(places).toEqual([...places].sort((a, b) => a - b));
+};
+
+const tahu = {
+  company: [you, wears("tahu", "1", "red")],
+  collection: [own("1", ["red"]), own("7", ["orange", "tan"], 5)],
+};
+
+describe("the Chronicle's page", () => {
+  it("tells what comes next, then the days, newest first, then the time before", () => {
+    const text = words(
+      page({
+        ...tahu,
+        chronicle: [
+          on("level:7:5", "2027-02-02T12:00:00.000Z"),
+          on("joined:tahu", "2027-01-09T12:00:00.000Z"),
+          on("all-commons", null),
+        ],
+      }),
+    );
+    inOrder(text, [
+      PAGE.intro,
+      PAGE.next,
+      "February 2, 2027",
+      entryText("level:7:5"),
+      entryTitle("level:7:5"),
+      "January 9, 2027",
+      entryText("joined:tahu"),
+      entryTitle("joined:tahu"),
+      PAGE.before,
+      PAGE.beforeNote,
+      entryText("all-commons"),
+    ]);
+  });
+
+  it("puts every date in a time element, but not the time before", () => {
+    const at = "2027-02-02T12:00:00.000Z";
+    const html = page({ ...tahu, chronicle: [on("level:7:5", at), on("joined:tahu", null)] });
+    expect(html.match(/<time/g)).toHaveLength(1);
+    expect(html).toMatch(new RegExp(`<time dateTime="${at}"[^>]*>February 2, 2027</time>`));
+  });
+
+  it("shows the closest goals, and which of them the crab has a pack for", () => {
+    const html = page(tahu);
+    const goals = nextGoals({ company: tahu.company, masks: tahu.collection, unmet: [] });
+    expect(goals).toHaveLength(3);
+    inOrder(words(html), [PAGE.next, ...goals.map(({ key }) => entryTitle(key))]);
+    const count = (line: string) => words(html).split(line).length - 1;
+    expect(count(PAGE.pack)).toBe(goals.filter(({ gift }) => gift === "pack").length);
+    expect(count(PAGE.better)).toBe(goals.filter(({ gift }) => gift === "better").length);
+    expect(count(PAGE.pack) + count(PAGE.better)).toBeGreaterThan(0);
+  });
+
+  it("stops looking ahead once everything is reached", () => {
+    const commons = ["orange", "perriwinkle", "lime", "tan", "light gray", "dark gray"];
+    const rares = ["red", "blue", "green", "brown", "white", "black"];
+    const everything = defs
+      .filter((def) => def.base_rarity !== "MYTHIC")
+      .map((def) => own(def.mask_id, def.base_rarity === "COMMON" ? commons : rares, 10));
+    expect(words(page({ collection: everything }))).not.toContain(PAGE.next);
+  });
+
+  it("says so when there's nothing to read yet", () => {
+    const text = words(page({}));
+    expect(text).toContain(PAGE.empty);
+    expect(words(page({ chronicle: [on("joined:tahu", null)] }))).not.toContain(PAGE.empty);
+  });
+
+  it("is yours to keep once Nokama's arrival has been shown", () => {
+    const company = [you, wears("nokama", "8", "perriwinkle")];
+    const collection = [own("8", ["perriwinkle"])];
+    expect(words(page({ company, collection }))).toContain(PAGE.chronicler);
+    const waiting = words(
+      page({
+        company,
+        collection,
+        scenes: [{ kind: "arrival", keys: ["joined:nokama"], characters: ["nokama"] }],
+      }),
+    );
+    expect(waiting).toContain(PAGE.intro);
+    expect(waiting).not.toContain(PAGE.chronicler);
+    expect(waiting).not.toContain("Nokama");
+  });
+
+  it("draws friends in what they wear now, and masks in the color you picked", () => {
+    const html = page({
+      ...tahu,
+      company: [you, wears("tahu", "3", "red")],
+      chronicle: [on("joined:tahu", null), on("level:7:5", null)],
+    });
+    expect(html).toContain("/masks/3/red.png");
+    expect(html).toContain("/masks/7/tan.png");
+    expect(html).not.toContain("/masks/7/orange.png");
+  });
+
+  it("doesn't say which masks are still missing", () => {
+    const html = page({ company: [you], collection: [own("7", ["orange"]), own("8", ["lime"])] });
+    expect(words(html)).toContain("2 of 6 found");
+    expect(html).not.toMatch(/Mahiki|Komau|Ruru|Matatu/);
+  });
+});

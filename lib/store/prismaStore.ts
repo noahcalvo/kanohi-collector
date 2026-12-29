@@ -258,6 +258,7 @@ export function createPrismaStore(
       key: row.key,
       reached_at: row.reachedAt,
       seen_at: row.seenAt,
+      gift_opened_at: row.giftOpenedAt,
     }));
   },
 
@@ -274,6 +275,14 @@ export function createPrismaStore(
       where: { userId, key: { in: keys }, seenAt: null },
       data: { seenAt: at },
     });
+  },
+
+  async markGiftOpened(userId: string, key: string, at: Date): Promise<boolean> {
+    const { count } = await client.storyEntry.updateMany({
+      where: { userId, key, giftOpenedAt: null },
+      data: { giftOpenedAt: at },
+    });
+    return count === 1;
   },
 
   async atomically<T>(work: (store: GameStore) => Promise<T>): Promise<T> {

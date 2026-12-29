@@ -80,6 +80,14 @@ const config: Config = {
         "fade-out": {
           to: { opacity: "0" },
         },
+        // The small pictures in the Chronicle.
+        "roll-in": {
+          from: { opacity: "0", transform: "translateX(-60px) rotate(-360deg)" },
+        },
+        "rise-in": {
+          "0%": { opacity: "0", transform: "translateY(22%)" },
+          "60%": { opacity: "1", transform: "translateY(-4%)" },
+        },
         "slide-up-in": {
           from: { opacity: "0", transform: "translateY(100%)" },
         },
@@ -100,6 +108,8 @@ const config: Config = {
         "mist-right": "mist-right 3400ms ease-out both",
         "step-out": "step-out 2400ms ease-out 1000ms both",
         "eyes-on": "eyes-on 900ms ease-out 2700ms both",
+        "roll-in": "roll-in 1600ms ease-out both",
+        "rise-in": "rise-in 1400ms ease-out both",
         // Behind a mask, once its color is nearly in. RevealEffects sets --reveal-delay.
         bloom: "bloom 1600ms ease-out var(--reveal-delay) both",
         "bloom-fade": "bloom-fade 700ms ease-out both",

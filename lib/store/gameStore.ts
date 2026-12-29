@@ -50,6 +50,8 @@ export type GameStore = {
   addStoryEntries: (userId: string, keys: string[], reachedAt: Date | null) => Promise<void>;
   /** Skips moments that were already seen. */
   markStorySeen: (userId: string, keys: string[], at: Date) => Promise<void>;
+  /** False if the player never reached that moment, or its gift is already open. */
+  markGiftOpened: (userId: string, key: string, at: Date) => Promise<boolean>;
 
   /** Runs the work in one transaction, or in the one this store is already part of. */
   atomically: <T>(work: (store: GameStore) => Promise<T>) => Promise<T>;

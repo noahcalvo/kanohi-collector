@@ -1,10 +1,17 @@
 import type { Prisma } from "@prisma/client";
-import { openPackForUser } from "@/lib/engine";
+import { GIFT_PACK_IDS } from "@/lib/constants";
+import { openGiftForUser, openPackForUser } from "@/lib/engine";
 import { log } from "@/lib/logger";
 import { isLook } from "@/lib/packs/look";
-import { releasePackOpen, replayPackOpen, reservePackOpen } from "@/lib/packs/reserve";
+import {
+  releasePackOpen,
+  replayPackOpen,
+  reservePackOpen,
+  savePulls,
+} from "@/lib/packs/reserve";
 import { createPrismaStore } from "@/lib/store/prismaStore";
-import type { LookChoice, PackAnswer } from "@/lib/types";
+import { giftOf } from "@/lib/story/entries";
+import type { LookChoice, OpenResult, PackAnswer } from "@/lib/types";
 
 export type PackActor = {
   isGuest: boolean;
@@ -38,12 +45,14 @@ export async function openPackPayload(
     return replayPackOpen(tx, key);
   }
 
-  // 2) Simple per-user rate limit (best-effort): reject burst spam.
+  // 2) Simple per-user rate limit (best-effort): reject burst spam. Gifts don't
+  // count, as each opens only once anyway.
   // Throwing here or below rolls the claim back too.
   const windowStart = new Date(Date.now() - PER_USER_RATE_LIMIT_WINDOW_MS);
   const recent = await tx.packOpen.findFirst({
     where: {
       userId: user.id,
+      packId: args.packId,
       id: { not: packOpenId },
       createdAt: { gt: windowStart },
     },
@@ -67,28 +76,36 @@ export async function openPackPayload(
   }
 
   // 4) Persist pulls for deterministic replay.
-  await tx.packOpenPull.createMany({
-    data: openResult.masks.map((m, idx) => ({
-      packOpenId,
-      idx,
-      maskId: m.mask_id,
-      rarity: m.rarity,
-      color: m.color,
-      isNew: m.is_new,
-      wasColorNew: m.was_color_new,
-      essenceAwarded: m.essence_awarded,
-      essenceRemaining: m.essence_remaining,
-      finalEssenceRemaining: m.final_essence_remaining,
-      levelBefore: m.level_before,
-      levelAfter: m.level_after,
-      finalLevelAfter: m.final_level_after,
-      unlockedColors: m.unlocked_colors,
-    })),
-  });
-  await tx.packOpen.update({
-    where: { id: packOpenId },
-    data: { pityCounterAfter: openResult.pity_counter },
-  });
+  await savePulls(tx, packOpenId, openResult);
 
+  return openResult;
+}
+
+/**
+ * Opens a gift. Its key is also its request id, so asking again always gives the
+ * same pack. The other route only takes UUIDs, so the two can't mix.
+ */
+export async function openGiftPayload(
+  tx: Prisma.TransactionClient,
+  actor: PackActor,
+  args: { key: string; requestId?: string },
+): Promise<OpenResult> {
+  const store = createPrismaStore(tx);
+  const user = await store.getOrCreateUser(actor.isGuest, actor.userId);
+
+  const kind = giftOf(args.key);
+  const seed = `${user.id}-${Date.now()}-${process.env.GLOBAL_SEED_SALT ?? "kanohi-server-salt"}-${args.key}`;
+  // Nothing to claim without a gift. The draw below says so.
+  if (!kind) return openGiftForUser(user, args.key, { seed }, store);
+
+  const key = { userId: user.id, clientRequestId: `gift:${args.key}` };
+  const packOpenId = await reservePackOpen(tx, { ...key, packId: GIFT_PACK_IDS[kind], seed });
+  if (!packOpenId) {
+    log.info("[packOpen] replaying an opened gift", { requestId: args.requestId });
+    return replayPackOpen(tx, key);
+  }
+
+  const openResult = await openGiftForUser(user, args.key, { seed }, store);
+  await savePulls(tx, packOpenId, openResult);
   return openResult;
 }
