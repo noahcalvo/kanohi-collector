@@ -4,6 +4,8 @@ export interface TutorialSlide {
   paragraphs: string[];
   /** The first paragraph stays on its own until the player goes on. */
   firstAlone?: boolean;
+  /** Makuta's eyes open in the dark once these words are typed. */
+  eyesAfter?: string;
 }
 
 export type DeckName = "prologue" | "beach";
@@ -19,6 +21,7 @@ export const DECKS: Record<DeckName, readonly TutorialSlide[]> = {
     },
     {
       firstAlone: true,
+      eyesAfter: `But his brother, Makuta, grew jealous`,
       paragraphs: [
         `In the time before time...`,
         `The Great Spirit Mata Nui watched over a people known as the Matoran. In his honor, they gave their island his name.`,

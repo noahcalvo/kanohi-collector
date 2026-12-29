@@ -3,6 +3,7 @@ import {
   beatsOf,
   nextReading,
   startReading,
+  wordsShow,
   type Reading,
   type ReadingEvent,
 } from "../lib/tutorial/slides";
@@ -83,5 +84,19 @@ describe("going through a deck", () => {
     expect(end).toMatchObject({ beat: 3, phase: "ready" });
     expect(nextReading(beats, end, next)).toBe("after");
     expect(go(end, back)).toMatchObject({ beat: 2, phase: "ready" });
+  });
+});
+
+describe("words that set something off", () => {
+  const paragraphs = ["One two.", "Three four five."];
+
+  it("show once their last letter is typed, and stay", () => {
+    expect(wordsShow(paragraphs, [8, 9], "Three four")).toBe(false);
+    expect(wordsShow(paragraphs, [8, 10], "Three four")).toBe(true);
+    expect(wordsShow(paragraphs, [8, 16], "Three four")).toBe(true);
+  });
+
+  it("don't show while their paragraph is still to come", () => {
+    expect(wordsShow(paragraphs, [8], "Three four")).toBe(false);
   });
 });
