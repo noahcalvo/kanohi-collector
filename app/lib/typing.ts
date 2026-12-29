@@ -29,3 +29,22 @@ export function typedBy(times: number[], ms: number): number {
   const next = times.findIndex((time) => time > ms);
   return next === -1 ? times.length : next;
 }
+
+/**
+ * How far a text goes up from the middle of its room, so that what's typed of it stays in the
+ * middle as a whole. In a room that's too low, its last line shows while it's typed, and then
+ * its first.
+ */
+export function riseOf({
+  typed,
+  room,
+  typing,
+}: {
+  /** From the top of the text to the end of the line being typed. */
+  typed: number;
+  room: number;
+  typing: boolean;
+}): number {
+  const centered = typed / 2;
+  return typing ? Math.max(centered, typed - room / 2) : Math.min(centered, room / 2);
+}

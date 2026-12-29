@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { typedBy, typingTimes } from "../app/lib/typing";
+import { riseOf, typedBy, typingTimes } from "../app/lib/typing";
 
 const gaps = (text: string) => {
   const times = typingTimes(text);
@@ -37,5 +37,23 @@ describe("words that are typed out", () => {
   it("catch up after a pause in a hidden tab", () => {
     const times = typingTimes("abc", 100);
     expect([0, 100, 1e6].map((ms) => typedBy(times, ms))).toEqual([0, 1, 3]);
+  });
+});
+
+describe("where typed lines sit", () => {
+  const rises = [40, 80, 120].map((typed) => riseOf({ typed, room: 600, typing: true }));
+
+  it("start in the middle, and rise with every line", () => {
+    expect(rises).toEqual([20, 40, 60]);
+  });
+
+  it("end up in the middle as a whole, without another move", () => {
+    expect(riseOf({ typed: 120, room: 600, typing: false })).toBe(rises[2]);
+  });
+
+  it("keep the last line on a low screen, then show the first one", () => {
+    // Its end is at the bottom of the room, then its start is at the top.
+    expect(riseOf({ typed: 300, room: 200, typing: true })).toBe(200);
+    expect(riseOf({ typed: 300, room: 200, typing: false })).toBe(100);
   });
 });

@@ -11,7 +11,7 @@
 ### 1. Onboarding (first run)
 
 - Create account / anonymous local guest option (persist to server when signed in).
-- Short tutorial, with its text typed out and everything else waiting for it: four black slides and an empty one tell the legend, then you wake on the beach, find six masks, and claim one, which brings its Toa. A starter pack follows, and its Turaga arrive after it. Then you're on Home, as a guest or not.
+- Short tutorial, with its text typed out and everything else waiting for it: four black slides tell the legend, then you wake on the beach, find six masks, and claim one, which brings its Toa. A starter pack follows, and its Turaga arrive after it. Then you're on Home, as a guest or not.
 - The picker says what each mask does, but not how rare it is or whose it was.
 - The rules are explained later, by six lessons that each show once: packs on Home, powers in the Collection, choosing a wearer, a new color, a mask found again, and a friend's full power. One at a time, never over a pack or a scene. They start when a player first finishes the tutorial, so whoever finished it before there were lessons gets none.
 - A guest is offered an account on Home, once no story or lesson is there.

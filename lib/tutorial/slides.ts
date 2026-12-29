@@ -4,7 +4,7 @@ type Slide = {
   firstAlone?: boolean;
 };
 
-/** What comes at one press: some paragraphs of a slide, or none on an empty one. */
+/** What comes at one press: some paragraphs of a slide. */
 export interface Beat {
   slide: number;
   from: number;
@@ -61,11 +61,9 @@ export function nextReading(
     return event.beat === beat && phase === "resting" ? { ...now, phase: "ready" } : now;
   }
   if (event.type === "back") {
-    // Whole, and not to an empty slide: it's only there on the way in.
+    // To the slide before, with all of it showing.
     let before = beat - 1;
-    while (before >= 0 && (beats[before].slide === beats[beat].slide || beats[before].to === 0)) {
-      before -= 1;
-    }
+    while (before >= 0 && beats[before].slide === beats[beat].slide) before -= 1;
     return before < 0 ? "before" : { beat: before, phase: "ready", read };
   }
   // Going on is never a way past words that haven't shown yet.
