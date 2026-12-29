@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
-import { useRef, type RefObject } from "react";
+import type { RefObject } from "react";
 import { STORAGE_FULL_LINE, packHeadline } from "../../lib/packCopy";
 import { lessonText } from "../../lib/story/lessons";
-import { Button } from "./Button";
+import { PACK_BOX } from "../lib/packLayout";
 import { Lesson } from "./Lesson";
+import { PackStack } from "./PackStack";
 import { TimeToReadyCountdown } from "./TimeToReadyCountdown";
 
 /** Home's focus: the pack, how many are ready, and when the next one comes. */
@@ -21,7 +21,7 @@ export function PackArea({
   canOpen,
   onOpen,
 }: {
-  /** Focusable from code, for when the button can't take focus back. */
+  /** Focusable from code, for when the pack can't take focus back. */
   areaRef: RefObject<HTMLElement>;
   stored: number;
   /** How many packs there is room for. */
@@ -35,8 +35,6 @@ export function PackArea({
   canOpen: boolean;
   onOpen: () => void;
 }) {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
   return (
     <section
       ref={areaRef}
@@ -44,39 +42,22 @@ export function PackArea({
       aria-labelledby="pack-headline"
       className="flex flex-col items-center rounded-3xl py-2 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
     >
-      {/* A mouse and touch shortcut; the button below is the one keyboards and screen readers get. */}
+      {/* The pack is the button. Keyboards and screen readers get it by its name. */}
       <button
         type="button"
-        tabIndex={-1}
-        aria-hidden="true"
+        aria-label="Open pack"
         disabled={!canOpen}
-        // Keep focus out of the hidden element, and leave it on the real button
-        // so it returns there when the dialog closes.
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={() => {
-          buttonRef.current?.focus({ preventScroll: true });
-          onOpen();
-        }}
-        className="select-none transition duration-500 ease-out enabled:hover:scale-[1.03] enabled:active:scale-[0.99] disabled:opacity-60 motion-reduce:transform-none motion-reduce:transition-none"
+        onClick={onOpen}
+        className={`group ${PACK_BOX} select-none transition duration-500 ease-out focus:outline-none enabled:hover:scale-[1.03] enabled:active:scale-[0.99] disabled:opacity-60 motion-reduce:transform-none motion-reduce:transition-none`}
       >
-        <Image
-          src="/pack/pack.png"
-          alt=""
-          width={256}
-          height={192}
-          className="h-auto w-52 drop-shadow-art"
-          draggable={false}
-          priority
-        />
+        <PackStack stored={stored} />
       </button>
 
-      <h2 id="pack-headline" className="mt-4 text-xl font-semibold tracking-tight text-slate-900">
+      {/* The stack shows it to everyone else. */}
+      <h2 id="pack-headline" className="sr-only">
         {packHeadline(stored)}
       </h2>
-      <Button ref={buttonRef} size="lg" className="mt-4" disabled={!canOpen} onClick={onOpen}>
-        Open pack
-      </Button>
-      <div className="mt-3 min-h-5 text-pretty">
+      <div className="mt-6 min-h-5 text-pretty">
         {earningPaused ? (
           <p className="text-sm text-slate-600">{STORAGE_FULL_LINE}</p>
         ) : (

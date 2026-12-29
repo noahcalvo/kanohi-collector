@@ -9,16 +9,17 @@ import {
   YOU_BOX,
   YOU_HEAD,
 } from "../lib/companyLayout";
+import { PACK_BOX, PACK_HEADROOM } from "../lib/packLayout";
 
 export default function HomeLoading() {
   return (
     <div className="space-y-6">
       {/* Pack area: the same boxes as the loaded one, so nothing jumps. */}
       <section className="flex flex-col items-center py-2">
-        <ShimmerBox className="h-[9.75rem] w-52 rounded-2xl" />
-        <ShimmerBox className="mt-4 h-7 w-36 rounded" />
-        <ShimmerBox className="mt-4 h-12 w-40 rounded-full" />
-        <ShimmerBox className="mt-3 h-5 w-44 rounded" />
+        <div className={PACK_BOX}>
+          <ShimmerBox className={`${PACK_HEADROOM} aspect-[4/3] rounded-2xl`} />
+        </div>
+        <ShimmerBox className="mt-6 h-5 w-44 rounded" />
       </section>
 
       {/* The company, which takes the same room whoever has joined. */}

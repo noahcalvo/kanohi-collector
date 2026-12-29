@@ -19,14 +19,14 @@
 ### 2. Main screen
 
 - Top: timers / pack progress (1 free pack every 6 hours baseline).
-- Large center: "Open Pack" button (enabled only when pack ready).
+- Large center: the pack. Pressing it opens it, and it's faded while none are ready. It has no button beside it, only its name, "Open pack", for screen readers. With more than one ready it's a stack, with the number on the front pack. At most four show behind the first; after that only the number goes up.
 - Below it: the crab, when it has a gift pack for you.
 - Middle: your company. You, then six villages with their Toa and Turaga. Anyone you haven't met is a shape in the mist.
 - Bottom nav: Home, Collection, Chronicle, Settings.
 
 ### 3. Pack opening
 
-- Player taps Open Pack (when available). Pack UI animates, reveals 2 masks sequentially (or simultaneously), each has rarity glow + color variant visuals.
+- Player taps the pack (when one is ready). Pack UI animates, reveals 2 masks sequentially (or simultaneously), each has rarity glow + color variant visuals.
 - After reveal: if a mask is duplicate, show "+X Protodermis" toast and immediate leveling update if threshold reached.
 - If new mask: adds to collection, shows a big reveal card with rotate/zoom on the 2D hero (possible fake rotation with multiple pre-renders later).
 - Provide "Equip" and "Close" on reveal card.
