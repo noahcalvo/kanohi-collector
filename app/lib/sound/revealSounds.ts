@@ -1,5 +1,6 @@
 import { newColorLabel } from "../../../lib/revealCopy";
 import type { DrawResultItem } from "../../../lib/types";
+import { FAST_FORWARD } from "../pace";
 import { stageMs, type PackReveal } from "../packReveal";
 import { FLASH_FROM } from "../revealMotion";
 import type { SoundName, SoundOptions } from "./effects";
@@ -92,4 +93,21 @@ export function revealCues(reveal: PackReveal, item: Pull | undefined, calm: boo
     default:
       return [];
   }
+}
+
+/**
+ * What is left of a cue when a press speeds up its stage, `played` seconds in. Null to leave it
+ * alone: it's over, or it has struck and rings.
+ */
+export function hurryCue(cue: Cue, played: number): Cue | null {
+  const { delay = 0, seconds } = cue.options ?? {};
+  if (played >= delay + (seconds ?? 0)) return null;
+
+  const from = Math.max(played, delay);
+  const options: SoundOptions = { ...cue.options, delay: (from - played) / FAST_FORWARD };
+  if (seconds !== undefined) {
+    options.seconds = (delay + seconds - from) / FAST_FORWARD;
+    options.progress = (from - delay) / seconds;
+  }
+  return { ...cue, options };
 }

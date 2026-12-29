@@ -55,6 +55,15 @@ describe("every effect", () => {
     pitches.forEach((pitch) => expect(D_DORIAN).toContain(pitch));
   });
 
+  it("goes on with a filling bar as high as it had got", () => {
+    const lowest = (progress: number) => {
+      const { effects, oscillators } = setup();
+      effects.play("protodermis", { progress });
+      return Math.min(...oscillators.map(({ frequency }) => frequency.value));
+    };
+    expect(lowest(0.5)).toBeGreaterThan(lowest(0) * 1.2);
+  });
+
   it("is cut off by stopAll, and the next one is heard", () => {
     const { effects, oscillators, reaches } = setup();
     effects.play("mythic");
