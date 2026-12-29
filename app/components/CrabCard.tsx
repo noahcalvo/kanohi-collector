@@ -31,6 +31,7 @@ export function CrabCard({
           {crabLine(opened)}
         </p>
         <p className="mt-2 text-sm text-slate-600">{giftFor(gift.key)}</p>
+        {gift.kind === "region" && <p className="text-sm text-slate-600">{CRAB.region(gift.key)}</p>}
         {gift.kind === "better" && <p className="text-sm text-slate-600">{CRAB.better}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           <Button size="sm" onClick={onOpen} busy={busy}>

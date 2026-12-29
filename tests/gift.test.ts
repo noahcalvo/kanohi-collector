@@ -130,8 +130,8 @@ describe("what /me says about the story", () => {
       huna(),
     ]);
     const first = await me(store);
-    // Six masks with three levels and all colors, all six Rares, and Huna.
-    expect(first.gifts.waiting).toHaveLength(6 * 3 + 6 + 1 + 1);
+    // Six masks with three levels and all colors, all six Rares, Huna and the first level.
+    expect(first.gifts.waiting).toHaveLength(6 * 3 + 6 + 1 + 1 + 1);
     expect(first.gifts.opened).toBe(0);
     expect(first.gifts.waiting[0]).toEqual({ key: "all-rares", kind: "better" });
     await open(store, "all-rares");

@@ -174,7 +174,7 @@ function Day({
 function Written({ entryKey, owned }: { entryKey: string; owned: MePayload }) {
   const picture = pictureFor(entryKey);
   const [kind, id] = entryKey.split(":");
-  const region = kind === "joined" ? character(id as CharacterId).region : null;
+  const region = kind === "joined" || kind === "ally" ? character(id as CharacterId).region : null;
   return (
     <li
       className={`grid grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-4 ${

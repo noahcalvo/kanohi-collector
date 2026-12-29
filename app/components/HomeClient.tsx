@@ -9,7 +9,6 @@ import type { MePayload, StatusPayload } from "../../lib/types";
 import { buttonClasses } from "../components/Button";
 import { Company } from "../components/Company";
 import { CrabCard } from "../components/CrabCard";
-import { FerryCard } from "../components/FerryCard";
 import { FullPowerCard } from "../components/FullPowerCard";
 import { InlineNotice } from "../components/InlineNotice";
 import { LessonsContext } from "../components/Lesson";
@@ -183,6 +182,7 @@ export function HomeClient({
           scene={packOverlayOpen ? null : scenes.current}
           more={scenes.more}
           company={currentMe.company}
+          appoints={currentMe.appointed !== "earlier"}
           onDone={scenes.done}
           onSkip={scenes.skipAll}
           focusAfterRef={packAreaRef}
@@ -254,21 +254,11 @@ export function HomeClient({
             onOpen={() => openFrom("daily")}
           />
 
-          {card?.kind === "full-power" && (
+          {card && (
             <FullPowerCard
               key={card.keys.join()}
               scene={card}
               company={currentMe.company}
-              onDismiss={dismissCard}
-            />
-          )}
-
-          {card?.kind === "ferry" && (
-            <FerryCard
-              key={card.keys.join()}
-              scene={card}
-              company={currentMe.company}
-              appoints={currentMe.appointed !== "earlier"}
               onDismiss={dismissCard}
             />
           )}

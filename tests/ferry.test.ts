@@ -72,6 +72,20 @@ describe("the ferry", () => {
     expect(await written(store)).toEqual(["ferry:crossing", "ferry:request"]);
   });
 
+  it("brings a gift at each of the three moments without advancing the next", async () => {
+    const store = await foundNokama();
+    const user = await store.getOrCreateUser(true, PLAYER);
+    for (const key of ["joined:nokama", "ferry:request", "ferry:crossing"]) {
+      if (key !== "joined:nokama") await openPack(store);
+      await finish(store, key);
+      expect((await page(store)).gifts.waiting).toContainEqual({ key, kind: "pack" });
+      await openGiftForUser(user, key, { seed: key }, store);
+      expect((await page(store)).gifts.waiting.map((g) => g.key)).not.toContain(key);
+      expect(await ferry(store)).toEqual([]);
+    }
+    expect((await page(store)).appointed).toBe("ferry");
+  });
+
   it("doesn't come with the crab's packs", async () => {
     const store = await foundNokama();
     await finish(store, "joined:nokama");

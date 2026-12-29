@@ -14,10 +14,13 @@ export function Appointed() {
   );
 }
 
-/** The first time: the rule catches the light once, like the bay does, and the title comes in. */
-export function JustAppointed() {
+/**
+ * The first time: the rule catches the light once, like the bay does, and the title comes in.
+ * Neither starts while it's `held`.
+ */
+export function JustAppointed({ held = false }: { held?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const seen = useSeen(ref);
+  const seen = useSeen(ref) && !held;
   return (
     <div ref={ref}>
       <Rule glint={seen} />

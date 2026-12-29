@@ -1,7 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { FerryCard } from "../app/components/FerryCard";
 import { FirstFriend } from "../app/components/FirstFriend";
 import { FullPowerCard } from "../app/components/FullPowerCard";
 import { SceneQueue } from "../app/components/SceneQueue";
@@ -19,6 +18,7 @@ import {
 import { ENTRIES } from "../lib/story/entries";
 import { CROSSING, FERRY, REQUEST } from "../lib/story/ferry";
 import { lessonText } from "../lib/story/lessons";
+import { ALLIES } from "../lib/story/milestones";
 import { ARRIVALS, FULL_POWER, GATHERING, PATH, joinedLine } from "../lib/story/text";
 import type { CharacterId, CompanyMember, Scene } from "../lib/types";
 
@@ -222,14 +222,25 @@ describe("a scene", () => {
     expect(words(html)).toContain(`${FULL_POWER.gali} Gali now gives full power`);
   });
 
+  it.each(ALLIES)("gives you the title of $region, with its sign and its name", ({ key, region, title }) => {
+    const html = queue({ kind: "ally", keys: [key], characters: [] });
+    expect(html).toContain('role="dialog"');
+    expect(words(html)).toBe(`${region} ${title} Continue`);
+    expect(html).toContain("/story/signs/");
+    expect(entryTitle(key)).toBe(region);
+    expect(entryText(key)).toBe(title);
+  });
+
   describe("at the ferry", () => {
     const card = (key: string, appoints: boolean) =>
       renderToStaticMarkup(
-        createElement(FerryCard, {
+        createElement(SceneQueue, {
           scene: { kind: "ferry", keys: [key], characters: [] },
+          more: false,
           company,
           appoints,
-          onDismiss: () => {},
+          onDone: () => {},
+          onSkip: () => {},
         }),
       );
     const told = (key: string) => entryText(key).replace(/\s+/g, " ");

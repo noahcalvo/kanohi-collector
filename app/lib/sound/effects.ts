@@ -367,6 +367,19 @@ function createRecipes(
       drum(moment, time + 0.5, 0.35);
     },
 
+    /** A whole region calls you its ally: the Toa's low bowl, the Turaga's above it, then both. */
+    ally(moment: Moment) {
+      const { time } = moment;
+      drum(moment, time, 0.5);
+      bowl(moment, time, 62, 0.9, -0.3);
+      bowl(moment, time + 0.16, 69, 0.85, 0.3);
+      [74, 77, 81].forEach((pitch, i) => {
+        bowl(moment, time + 0.36, pitch, 0.7 - i * 0.08, i * 0.25 - 0.25);
+        wood(moment, time + 0.36 + i * 0.05, pitch, 0.35, i * 0.25 - 0.25);
+      });
+      drum(moment, time + 0.36, 0.35);
+    },
+
     /** The mist parts as someone arrives. */
     mist(moment: Moment) {
       const { time, seconds = 3.4 } = moment;

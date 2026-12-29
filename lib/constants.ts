@@ -43,6 +43,7 @@ export const DAILY_PACK_ID = "free_daily_v1";
 export const GIFT_PACK_IDS: Record<GiftKind, string> = {
   pack: "gift_pack_v1",
   better: "gift_better_pack_v1",
+  region: "gift_region_pack_v1",
 };
 // Error code of /api/packs/open when no pack is ready and this request opened none.
 export const PACK_NOT_READY = "PACK_NOT_READY";

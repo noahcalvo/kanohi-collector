@@ -27,8 +27,8 @@ import { Reflection } from "./Reflection";
 import { RegionSign } from "./RegionSign";
 
 const REGIONS = CAST.filter((c) => c.kind === "toa").map((c) => c.region!);
-const PRESS =
-  "transition duration-300 ease-out hover:scale-[1.03] active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 motion-reduce:transform-none";
+const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60";
+const PRESS = `transition duration-300 ease-out hover:scale-[1.03] active:scale-[0.99] motion-reduce:transform-none ${FOCUS}`;
 
 export interface CompanyProps {
   view: CompanyView<CollectionMask>;
@@ -75,9 +75,12 @@ export function Company(props: CompanyProps) {
             .filter(Boolean)
             .join(", ")}
           onClick={show("you")}
-          className={`flex max-w-full flex-col items-center rounded-3xl ${PRESS}`}
+          className={`group flex max-w-full flex-col items-center rounded-3xl ${FOCUS}`}
         >
-          <Reflection worn={you.worn} />
+          {/* Only the portrait grows. The words and the pill stay put. */}
+          <div className="max-w-full transition duration-300 ease-out motion-safe:group-hover:scale-[1.03] motion-safe:group-active:scale-[0.99]">
+            <Reflection worn={you.worn} />
+          </div>
           <span className="text-xl font-semibold leading-6">
             You
             {props.chronicler && (

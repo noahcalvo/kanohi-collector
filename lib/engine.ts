@@ -25,6 +25,7 @@ import { waitingGifts, writtenEntries } from "./story/chronicle";
 import { giftOf } from "./story/entries";
 import { RESTING_MS, advanceFerry, appointment } from "./story/ferry";
 import { waitingLessons } from "./story/lessons";
+import { allyFor } from "./story/milestones";
 import { pendingScenes } from "./story/scenes";
 import { syncStory } from "./story/sync";
 import type {
@@ -263,7 +264,7 @@ export async function openGiftForUser(
   const kind = giftOf(key);
   if (!kind) throw noGift();
 
-  await syncStory(user.id, store);
+  await syncStory(user.id, store, [], Boolean(user.clerk_id));
   const progress = await store.lockUserPackProgress(user.id, DAILY_PACK_ID);
   if (!(await store.markGiftOpened(user.id, key, new Date()))) throw noGift();
 
@@ -271,7 +272,10 @@ export async function openGiftForUser(
   const powers = companyPowers(await store.getCompany(user.id), masks);
   const rand = seededRandom(opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}-${key}`);
   // The certain one comes last, so the pack ends on it.
-  const odds: Odds[] = ["normal", kind === "better" ? "rare-or-better" : "normal"];
+  const allies = allyFor(key);
+  const odds: Odds[] = allies
+    ? ["common", "rare"]
+    : ["normal", kind === "better" ? "rare-or-better" : "normal"];
   const results = await openMasks(store, {
     userId: user.id,
     masks,
@@ -279,6 +283,7 @@ export async function openGiftForUser(
     inside: pickMasks(odds, powers, masks, rand),
     rand,
     source: "gift",
+    allies,
   });
   await syncStory(user.id, store, results.map(asWorn));
 
@@ -375,7 +380,12 @@ export async function mePayload(
   if (!user) throw new Error("User not found");
   if (opts?.visitsHome) await advanceFerry(user.id, store, RESTING_MS);
   // Ensure user exists before upserting pack progress
-  const { masks: userMasks, company, entries } = await syncStory(user.id, store);
+  const { masks: userMasks, company, entries } = await syncStory(
+    user.id,
+    store,
+    [],
+    Boolean(user.clerk_id),
+  );
   const buffs = companyPowers(company, userMasks);
   const status = await packStatus(kanohiId, userId, DAILY_PACK_ID, store, { buffs });
 
