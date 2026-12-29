@@ -40,6 +40,11 @@ export function foundLine(count: number, thing: "mask" | "color"): string {
   return `${count} ${thing}${count === 1 ? "" : "s"} found`;
 }
 
+/** The dots under a mask, in words: "found in gray, red and blue". */
+export function foundInLine(colors: string[]): string {
+  return `found in ${listed(colors.map(colorName))}`;
+}
+
 /** Under the shape that stands for every mask not found yet. It hints at how many, and never says. */
 export function undiscoveredLine(count: number): string {
   if (count >= 6) return "An island of masks to discover";
@@ -49,9 +54,12 @@ export function undiscoveredLine(count: number): string {
 
 /** People in a sentence: "Tahu, Gali and you". */
 export function listNames(people: Known[]): string {
-  const names = people.map((id) => (id === "you" || id === "someone" ? id : character(id).name));
-  const last = names[names.length - 1] ?? "";
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${last}` : last;
+  return listed(people.map((id) => (id === "you" || id === "someone" ? id : character(id).name)));
+}
+
+function listed(words: string[]): string {
+  const last = words[words.length - 1] ?? "";
+  return words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${last}` : last;
 }
 
 export function wornByLine(people: Known[]): string {

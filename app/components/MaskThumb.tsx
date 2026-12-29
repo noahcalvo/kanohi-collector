@@ -1,7 +1,26 @@
 import { Check } from "lucide-react";
+import { colorToHex } from "../../lib/colors";
 import type { CollectionMask } from "../../lib/types";
 import { ColoredMask } from "./ColoredMask";
 import { OLD_MASK_LOOK } from "./HeroImage";
+
+/** Too close to the page's own color to be seen without an edge. */
+const PALE = ["white", "light gray"];
+
+/** Only for looking: a tap on one picks its mask. Eight fit in a line, the most a mask can have. */
+function ColorDots({ colors }: { colors: string[] }) {
+  return (
+    <span aria-hidden="true" className="mt-1 flex justify-center gap-[3px]">
+      {colors.map((color) => (
+        <span
+          key={color}
+          className={`size-1.5 rounded-full ${PALE.includes(color) ? "ring-1 ring-inset ring-slate-400" : ""}`}
+          style={{ backgroundColor: colorToHex(color) }}
+        />
+      ))}
+    </span>
+  );
+}
 
 /** A small mask to pick from a row, with a line under it unless it's `compact`. */
 export function MaskThumb({
@@ -9,6 +28,7 @@ export function MaskThumb({
   color,
   label,
   caption,
+  colors = [],
   picked,
   compact = false,
   worn = false,
@@ -20,6 +40,8 @@ export function MaskThumb({
   color: string;
   label: string;
   caption: string;
+  /** A dot for each, under the caption. Say them in `label` too. */
+  colors?: string[];
   picked: boolean;
   compact?: boolean;
   /** The one that's on now, which can be another than the one picked. */
@@ -63,6 +85,7 @@ export function MaskThumb({
         />
       )}
       {!compact && <span className="mt-0.5 block text-xs text-slate-600">{caption}</span>}
+      {colors.length > 0 && <ColorDots colors={colors} />}
     </button>
   );
 }

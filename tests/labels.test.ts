@@ -5,6 +5,7 @@ import {
   colorLabel,
   colorTakenLine,
   favorLine,
+  foundInLine,
   foundLine,
   limitLine,
   listNames,
@@ -90,6 +91,15 @@ describe("foundLine", () => {
     expect(foundLine(1, "mask")).toBe("1 mask found");
     expect(foundLine(9, "mask")).toBe("9 masks found");
     expect(foundLine(0, "color")).toBe("0 colors found");
+  });
+});
+
+describe("foundInLine", () => {
+  it("names the colors as the player knows them", () => {
+    expect(foundInLine(["gold"])).toBe("found in gold");
+    expect(foundInLine(["standard", "perriwinkle", "light gray"])).toBe(
+      "found in gray, periwinkle and light gray",
+    );
   });
 });
 
