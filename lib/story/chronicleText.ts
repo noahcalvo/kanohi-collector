@@ -257,6 +257,12 @@ export function giftFor(key: string): string {
   }
 }
 
+/** Over a region's pack while it's still closed. Null for any other pack. */
+export function giftFrom(key: string): string | null {
+  const pair = allyFor(key);
+  return pair ? `Open a gift from Toa ${pair.toa.name}` : null;
+}
+
 /** The first line is for the very first pack. The others come in turn. */
 export function crabLine(opened: number): string {
   return opened === 0 ? FIRST_CRAB_LINE : CRAB_LINES[(opened - 1) % CRAB_LINES.length];

@@ -8,7 +8,8 @@ import {
   packSummaryAnnouncement,
   revealAnnouncement,
 } from "../../lib/revealCopy";
-import type { DrawResultItem, LookAction, OpenResult, PackLook } from "../../lib/types";
+import { giftFrom } from "../../lib/story/chronicleText";
+import type { DrawResultItem, Gift, LookAction, OpenResult, PackLook } from "../../lib/types";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useFullScreen } from "../hooks/useFullScreen";
 import { packLesson } from "../lib/lessons";
@@ -33,7 +34,11 @@ export interface PackOpeningModalProps {
   onAdvance: () => void;
   /** Keeps the pack they looked into, or swaps it. The starter pack can't be looked into. */
   onChoose?: (action: LookAction) => void;
+  /** The crab's pack this is, if it's one. A region's says who it's from. */
+  gift?: Gift | null;
   packsRemaining?: number;
+  /** The next award waits behind this one, and comes before any more packs. */
+  awardFollows?: boolean;
   errorMessage?: string | null;
   actionErrorMessage?: string | null;
   onDismissActionError?: () => void;
@@ -55,7 +60,9 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
     onSkip,
     onAdvance,
     onChoose,
+    gift,
     packsRemaining,
+    awardFollows = false,
     errorMessage,
     actionErrorMessage,
     onDismissActionError,
@@ -125,7 +132,9 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
   else if (stage === "look" && look) {
     announcement = looksForMe(stage, found) ? lookAnnouncement(lookBy) : foundAnnouncement(look);
   } else if (stage === "sealed") {
-    announcement = choice === "swap" ? `${FRESH_LINE} ${TEAR_ANNOUNCEMENT}` : TEAR_ANNOUNCEMENT;
+    const from = gift && giftFrom(gift.key);
+    const before = choice === "swap" ? `${FRESH_LINE} ` : from ? `${from}. ` : "";
+    announcement = before + TEAR_ANNOUNCEMENT;
   }
   else if (stage === "shown" && masks[index]) {
     announcement = revealAnnouncement(masks[index], index + 1, masks.length);
@@ -190,13 +199,18 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
 
           {showBoth && (
             <div className="mb-4 flex items-center justify-end gap-2">
-              {stage === "done" && (packsRemaining ?? 0) > 0 && (
+              {stage === "done" && !awardFollows && (packsRemaining ?? 0) > 0 && (
                 <Button size="sm" onClick={() => onOpenNextPack?.()}>
                   Open next ({packsRemaining})
                 </Button>
               )}
-              <Button variant="secondary" size="sm" onClick={onClose} disabled={!canClose}>
-                Close
+              <Button
+                variant={awardFollows ? "primary" : "secondary"}
+                size="sm"
+                onClick={onClose}
+                disabled={!canClose}
+              >
+                {awardFollows ? "Continue" : "Close"}
               </Button>
             </div>
           )}
@@ -206,6 +220,7 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
               <PackRevealScene
                 reveal={reveal}
                 masks={masks}
+                gift={gift}
                 look={look}
                 lookBy={lookBy}
                 found={found}

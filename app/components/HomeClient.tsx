@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import HomeLoading from "../(home)/loading";
 import { unmet } from "../../lib/company/choices";
 import { CROSSING } from "../../lib/story/ferry";
@@ -13,7 +13,7 @@ import { FullPowerCard } from "../components/FullPowerCard";
 import { InlineNotice } from "../components/InlineNotice";
 import { LessonsContext } from "../components/Lesson";
 import { PackArea } from "../components/PackArea";
-import { PackOpeningModalLazy } from "../components/PackOpeningModalLazy";
+import { PackOpeningModalLazy, preloadPackDialog } from "../components/PackOpeningModalLazy";
 import { SceneQueue } from "../components/SceneQueue";
 import { useLessons } from "../hooks/useLessons";
 import { useMe } from "../hooks/useMe";
@@ -22,6 +22,7 @@ import { usePackReadySound } from "../hooks/usePackReadySound";
 import { useScenes } from "../hooks/useScenes";
 import { useStatus } from "../hooks/useStatus";
 import { useWear } from "../hooks/useWear";
+import { allyGift, crabVisits } from "../lib/crabPacks";
 import { reflectionStory } from "../lib/reflection";
 
 interface HomeClientProps {
@@ -71,6 +72,7 @@ export function HomeClient({
     packOverlayStage,
     packDialog,
     source,
+    gift: openedGift,
 
     packError,
     clearPackError,
@@ -101,27 +103,42 @@ export function HomeClient({
   const modalActionError = packOverlayOpen ? wearError : null;
 
   const openFrom = useCallback(
-    async (from: typeof source) => {
+    async (from: typeof source, giftKey?: string) => {
       // Preserve prior behavior: opening a pack clears any existing error.
       clearPackError();
       clearWearError();
-      await (from === "crab" ? openCrabPack() : openDailyPack());
+      await (from === "crab" ? openCrabPack(giftKey) : openDailyPack());
     },
     [clearPackError, clearWearError, openCrabPack, openDailyPack],
   );
   // The dialog goes on with packs from wherever its first one came from.
   const openAnother = useCallback(() => openFrom(source), [openFrom, source]);
+  const openAgain = useCallback(
+    () => openFrom(source, openedGift?.key),
+    [openFrom, openedGift, source],
+  );
 
   const packsAvailable = currentStatus?.stored_packs ?? (currentStatus?.pack_ready ? 1 : 0);
   // The last pack may be out of storage without the player having seen it.
   const packsToOpen = Math.max(packsAvailable, packLost ? 1 : 0);
-  const packsLikeThis = source === "crab" ? crabPacks.length : packsAvailable;
   const [gift] = crabPacks;
-  // Opened and shown, though the last fetch may not know it yet.
-  const giftsOpened = currentMe.gifts.opened + currentMe.gifts.waiting.length - crabPacks.length;
+  const giftsOpened = crabVisits(currentMe.gifts, crabPacks);
+  // A Toa's pack doesn't lead on to the crab's before the crab has introduced itself.
+  const crabPacksNext = openedGift?.kind === "region" && giftsOpened === 0 ? 0 : crabPacks.length;
+  const packsLikeThis = source === "crab" ? crabPacksNext : packsAvailable;
   const earningPaused = Boolean(currentStatus?.earning_paused);
 
   const scenes = useScenes(currentMe.scenes);
+  // An ally's scene goes straight on to its pack. The next scene waits until that's closed.
+  const nextGift = allyGift(scenes.current, crabPacks);
+  const finishScene = () => {
+    scenes.done();
+    if (nextGift) void openFrom("crab", nextGift.key);
+  };
+  const giftFollows = nextGift !== null;
+  useEffect(() => {
+    if (giftFollows) preloadPackDialog();
+  }, [giftFollows]);
   const lessons = useLessons(currentMe.lessons);
   const view = useMemo(
     () => ({
@@ -163,6 +180,8 @@ export function HomeClient({
         <PackOpeningModalLazy
           returnFocusFallbackRef={packAreaRef}
           {...packDialog}
+          gift={openedGift}
+          awardFollows={openedGift?.kind === "region" && scenes.current !== null}
           packsRemaining={packOverlayStage === "done" ? packsLikeThis : 0}
           errorMessage={packError}
           actionErrorMessage={modalActionError}
@@ -170,7 +189,7 @@ export function HomeClient({
             modalActionError ? clearWearError : undefined
           }
           onChoose={choosePack}
-          onRetry={canRetry ? openAnother : undefined}
+          onRetry={canRetry ? openAgain : undefined}
           retrying={opening}
           wear={{ view, onWear: wear, wearing }}
           onClose={closePackOverlay}
@@ -183,7 +202,7 @@ export function HomeClient({
           more={scenes.more}
           company={currentMe.company}
           appoints={currentMe.appointed !== "earlier"}
-          onDone={scenes.done}
+          onDone={finishScene}
           onSkip={scenes.skipAll}
           focusAfterRef={packAreaRef}
         />
