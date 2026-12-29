@@ -14,7 +14,7 @@ export type Tear = ReturnType<typeof createTear>;
 /** Longer than most tears, and short enough to make without holding up a tap. */
 const SECONDS = 1.5;
 /** How loud opening a pack is: the tear, and the snap of paper that ends it. */
-export const TEAR_VOLUME = 0.5;
+export const TEAR_VOLUME = 0.25;
 const LOUDNESS = 1.07 * TEAR_VOLUME;
 /** How fast a tear is at its loudest, in packs a second. */
 const FULL_PACE = 1.6;
