@@ -1,6 +1,6 @@
 # Kanohi Collector · Narrative notebook
 
-**29 December 2026 · Spoilers for the creative team.** Phase 1 mapped against `origin/main` at `273a97e`, including PR #18. Phase 2 is open. Noah directs and approves the writing. This is a working document only. No authorization to change the game.
+**29 December 2026 · Spoilers for the creative team.** Phase 1 mapped against `origin/main` at `273a97e`, including PR #18. The protagonist’s motivation is settled. The event sequence is open. Noah directs and approves the writing. This is a working document only. No authorization to change the game.
 
 ## Approved direction from Noah
 
@@ -10,6 +10,26 @@ Read [Identity](../../../IDENTITY.md) first. The decisions below supersede the f
 - The faded blue Pakari is who you were. You wake alone. The island gradually shows that it remembers you.
 - Nokama recognizes curiosity and teaches you to be the Chronicler. Before the Vahi, you record the present. The Vahi helps you recover your past. The Avohkii transforms you into Takanuva and you begin writing the future.
 - Transformation is the climax. Belonging is the resolution. The island goes on. Aim for two to three months as a Matoran with roughly ten enjoyable minutes available a day. A short visit is complete in itself.
+
+### Approved character direction · 29 December
+
+Noah approved the following characterization. This is editorial guidance, never a speech for the player.
+
+> Perhaps our protagonist enjoys being noticed. They're mischievous, occasionally boastful, curious and delighted by their own discoveries.
+>
+> What makes them uncomfortable is being relied upon.
+>
+> They'll instinctively help someone in trouble. But accepting that people might actually need them means accepting responsibility.
+
+**Keep · Matatu 5**
+
+> You lift a pebble without touching it. You tell everyone. They ask to see the pebble.
+
+**Keep · Matatu 8**
+
+> A boat slips its rope in the night. You hold it from the shore until morning, and never mention it.
+
+These are the reference pair for the protagonist. The joy in showing off is real. So is the willingness to stay all night. Neither entry is a prerequisite for the main plot.
 
 ### Approved player-facing prose · awaiting implementation
 
@@ -74,7 +94,7 @@ I modeled 1,800 seeded 90-day collections at each visit frequency, paired across
 
 ## Phase 2 · proposal for Noah, unapproved
 
-**What if the Chronicler is very good at noticing what everyone else did, and has to learn to give himself a little credit?** The player already records personal experiences, including mistakes and jokes. The blind spot is narrower. When a friend needed help, the Chronicler remembers the friend's part best. Other people can supply the missing detail. This is a habit in a few stories, never a rule for every entry or a device for hiding a name.
+The earlier idea that the Chronicler primarily needs to give himself credit is retired. The dramatic question now is whether he will let somebody count on him. Preserve the pleasure of being admired, even after the transformation.
 
 **EXISTING** means the same event can carry the beat with content alone. **EXTENSION** changes triggers, presentation or conditional prose in an existing system. **NEW FEATURE** adds a mechanic, distinct interaction or new persistent state. No part of this proposal is approved for implementation.
 
@@ -82,16 +102,16 @@ I modeled 1,800 seeded 90-day collections at each visit frequency, paired across
 |---|---|---|---|
 | I · Awakening · EXISTING | Start tutorial, first slide | Approved fishing boat opening above. Claiming a Great Mask brings another stranger to share the island with. | Nothing. Each possible first Toa has to work alone. |
 | II · Familiar faces · EXISTING | Vakama or Whenua arrives in mist, or the first gift waits on Home | The guard greets you like an old friend, Whenua studies your mask, the delighted crab drops a pack on your foot. Keep the live passages. | No assumed order. A person or a crab may recognize you well after Nokama arrives. |
-| III · The Chronicler · EXISTING | Nokama arrives, then later reaches full power. Arrival, byline, Home card and Chronicle | Keep her invitation and the immediate title for this version. The work gives the title meaning. When she reads the wall, someone else has taken the trouble to record you. | Arrival needs no earlier meeting. Her wall line needs her invitation. Do not require this second encounter before Vahi can work. |
-| IV · Remembering · EXTENSION | Once Vahi is owned and Nokama's scene has cleared, offer a first memory through a Home card and save it in the Chronicle. For the race below, also require Vakama's arrival and a first crab gift opened. | The guard remembers a detail you skipped. Sample below. Other fragments can follow existing discoveries and friendships, each about a person already introduced. | Establish the guard and crab in the memory itself too. If either is missing, use a different eligible memory first. A lucky early Vahi needs an immediate sign of recognition even if the fuller recollection waits. |
-| V · The Light · NEW FEATURE | After a small sequence of memories and enough friendship moments, test the third distinct Toa full-power card as a pacing reference. Once the preceding cards have cleared, use a separate Home scene. | The Chronicler tries to work out whose mask this is, as the player has done for other masks. This time it fits them. The Avohkii transforms them. The name Takanuva comes after the change. | The player knows the job, has remembered their own part in a friend's story and has seen a mask bring someone to them. No specific Toa, late mastery entry, Golden Mask or past equip action required. |
+| III · The Chronicler · EXISTING | Nokama arrives, then later reaches full power. Arrival, byline, Home card and Chronicle | Keep her invitation. Test a short teaching sequence before the title, detailed in the opening pass below. When she reads the wall, someone else has taken the trouble to record you. | Arrival needs no earlier meeting. Her wall line needs her invitation. Do not require this second encounter before Vahi can work. |
+| IV · Remembering · EXTENSION | Once Vahi is owned and Nokama's scene has cleared, offer a first memory through a Home card and save it in the Chronicle. For the race below, also require Vakama's arrival and a first crab gift opened. | The guard remembers the lengths you went to for a friend. Sample below. Other fragments can follow existing discoveries and friendships, each about a person already introduced. | Establish the guard and crab in the memory itself too. If either is missing, use a different eligible memory first. A lucky early Vahi needs an immediate sign of recognition even if the fuller recollection waits. |
+| V · The Light · NEW FEATURE | After a small sequence of memories and enough friendship moments, test the third distinct Toa full-power card as a pacing reference. Once the preceding cards have cleared, use a separate Home scene. | The Chronicler tries to work out whose mask this is, as the player has done for other masks. This time it fits them. The Avohkii transforms them. The name Takanuva comes after the change. | The player knows the job, has remembered showing up for a friend and has seen a mask bring someone to them. No specific Toa, late mastery entry, Golden Mask or past equip action required. |
 | VI · Home · EXTENSION | First subsequent ordinary pack closed after the reveal and the guard's introduction, or the next such pack if the two come in reverse order. Quiet Chronicle entry. | The first dated plan with a friend, below. The collecting loop, visits and friendships continue. | The change has happened. The guard is familiar. The line works even if the player never saw the boat. No real appointment or time limit. |
 
-**Why the change might matter.** The game has spent months asking who should wear each mask. In the Light scene, let the Chronicler go down the familiar list of friends before realizing they belong on it. The interface already asks “Who wears it?” when equipping. Using that phrase in the scene costs less than building a special choice screen. Nobody should have to guess the right answer or actually have opened the equip menu.
+**Why the change might matter.** The game has spent months asking who should wear each mask. In the Light scene, let the Chronicler go down the familiar list of friends even after they suspect whose mask it is. Taking it up means accepting that people will count on them. The interface already asks “Who wears it?” when equipping. Using that phrase in the scene costs less than building a special choice screen. Nobody should have to guess the right answer or actually have opened the equip menu.
 
 **Order exceptions · EXTENSION.** If Vahi arrives before Nokama, its first Home card can give a small recollection of the old mask slipping even when it was new. It needs only the old mask, which the player already wears by default. After Nokama, if neither guard nor crab is available, recall the feel of the wet wall beneath your fingers from an earlier visit. Use the same card and Chronicle format. A player with an old save and no remaining unlocks can receive the race at Home once its conditions are met, then further memories on later visits. After the reveal, if even opening another pack is unnecessary, let the first return Home with the guard known carry the fishing entry instead. Keep the new entries readable even after a skip.
 
-### New writing for discussion only
+### Earlier sketches for discussion only
 
 **A Vahi recollection · the race**
 
@@ -104,6 +124,169 @@ I modeled 1,800 seeded 90-day collections at each visit frequency, paired across
 > Tomorrow the guard and I are going fishing.
 
 The switch to first person would be a deliberate exception for a line visibly written by the player. Keep second person around it. No player text input. No real-world day check. Neither draft is a quotation from another work.
+
+## Opening pass · the beach to the first meeting
+
+**For Noah’s review.** Only the fishing boat slide is approved. The passages below are original game writing unless explicitly labeled as existing text. This pass uses the two current decks, the starter choice and the existing arrivals. The first deck follows the player all the way up the beach. The second explains just enough to make a choice. No new screens, inputs, items or art.
+
+### Welcome to Mata Nui
+
+**1 · The beach · EXISTING · approved.** Start collecting, first slide. Nothing to know. Use the two approved paragraphs above without a quotation or illustration.
+
+**2 · The throw · EXISTING · Replace.** Advance from the beach. The player has seen the reef. Nobody is close enough to admire the throw. The original gives returning fans a date to place their childhood in. The jump to corporate history cuts short the first moment of solitude. Save toy history for the historical material in the design, which still needs a home in the game.
+
+**Original body**
+
+> BIONICLE launched in 2001, saving the LEGO Group from financial ruin.
+
+**Proposed**
+
+> The first stone sinks. The second skips twice.
+>
+> The third skips eleven times, all the way out to the reef.
+>
+> You turn to see who saw.
+
+**3 · The shore · EXISTING · Rework.** Advance from the throw. The player is still at the water's edge. The original promises an island worth staying on. Give us one particular stretch of it, with the village still out of reach.
+
+**Original body**
+
+> The story told of an island paradise.
+
+**Proposed**
+
+> The water is warm around your ankles. Far up the beach, a line of white shells winds out of the sea and into the trees.
+>
+> Each shell has a little hole drilled through it.
+
+**4 · The masks · EXISTING · Rework.** Advance from the shells. Introduce the collectible and the people it belongs to. Preserve the distinction between the island’s protectors and elders. The chosen Toa can come from any region. No name or preferred starter here.
+
+**Original body**
+
+> Elemental warriors called Toa washed onto the shore, sent to protect the island from evil.
+>
+> Turaga, the elders of the island clans, knew their arrival was destined.
+
+**Proposed**
+
+> Just inside the trees, six masks rest in the crook of an enormous root. Someone has been very careful to keep them out of the rain.
+>
+> Kanohi. You know the word for them.
+
+Keep the current button, **Learn about mask powers**. The shells and the root are original scenery. Following the shells happens in the text. The six masks lead into the existing choice and give no extra items. The history of the Toa washing ashore and the elders expecting them needs a later telling if we remove it here. Leave whoever arranged them unexplained.
+
+### More than armor
+
+**1 · The Hau · EXISTING · Polish.** Advance from the masks. Keep the gray Hau illustration and the concrete storage example. The word “buffs” asks the reader to translate a game term before seeing an example.
+
+**Original body and caption**
+
+> Masks known as Kanohi provide buffs in this game.
+>
+> Kanohi Hau
+>
+> The Great Mask of Shielding, when equipped allows for larger storage of unopened mask packs.
+
+**Proposed**
+
+> Wear a Kanohi to use its power.
+>
+> Kanohi Hau
+>
+> The Great Mask of Shielding can make room for more unopened packs.
+
+**2 · Your company · EXISTING · Polish.** Advance from the Hau. Keep the three short rules, the invitation and the link between color and trust. Put the names for the two groups here where they first matter. The player has seen the masks but has met nobody.
+
+**Original**
+
+> You won't be alone for long. Everyone who joins you wears a mask of their own.
+>
+> **You** wear any mask.
+>
+> **Toa** wear Rares in their color.
+>
+> **Turaga** wear Commons in their color.
+>
+> Find more masks in someone's color, and they'll trust you with their full power.
+
+**Proposed**
+
+> You won't be alone for long. Everyone who joins you wears a mask of their own.
+>
+> **You** can wear any mask.
+>
+> **Toa**, the island's protectors, wear Rares in their color.
+>
+> **Turaga**, the village elders, wear Commons in their color.
+>
+> Find more masks in someone's color, and they'll trust you with their full power.
+
+**3 · Color · EXISTING · Rework.** Advance from the company rules. Keep the red Hau image and the pleasure of collecting colors. The live text tells players to expect gray discoveries when a pack can reveal color and a color can bring someone with it.
+
+**Original body and caption**
+
+> Masks are discovered in a neutral, gray color. Bionicles change the color of the mask they wear.
+>
+> There are six colors to collect for most common and rare masks.
+
+**Proposed**
+
+> Most masks come in gray and six colors. Even a mask you already have can bring someone new.
+>
+> Find your first red Rare and you'll meet the Toa of Fire.
+
+**4 · The first choice · EXISTING · Rework.** Last slide before **Choose your mask**. Keep the invitation to make a story of your own. The current slide is solely a film quotation. Return to the root so the player knows what choosing does. The player knows what a Toa is.
+
+**Proposed**
+
+> You try to pick up all six. For a moment, you have a very good hold on five.
+>
+> Choose one Great Mask to begin. Its Toa will join you.
+
+**Quotation decision pending.** The original epigraphs are still in [the live decks](../../../../lib/tutorial/copy.ts). This draft tests the opening without them so the narrator stays on the beach. Their value is the sound of the old stories. The final invitation is the one I would most like to preserve if its source checks out. Verify each against its book or film before proposing exact words for reuse. No new text here is attributed to a canonical speaker.
+
+For side-by-side review, the seven original epigraphs are in [the first deck](../../../../lib/tutorial/copy.ts#L30-L44) and [the second deck](../../../../lib/tutorial/copy.ts#L56-L81). The present proposal omits the epigraphs as a group. The exact original for the final slide is [here](../../../../lib/tutorial/copy.ts#L77-L80). The proposals here leave the current controls and examples available to screen readers.
+
+### The first friend
+
+**EXISTING · Keep all six arrival texts.** The choice grants the original color, then the corresponding Toa appears in the mist. None needs a previous encounter. The player is still wearing the old mask. The existing confirmation identifies the bearer. Hiding the original-bearer row until after the introduction would be an **EXTENSION**. No change to the choice itself.
+
+| Pick | First arrival, verbatim from [the existing story](story.md#arrivals) | What to protect |
+|---|---|---|
+| Hau | Smoke on the ridge. A figure in red kneels in the ash, turning a mask over in his hands. "I know this," he says. "I don't know why." | The two of you have the same problem. |
+| Kaukau | The tide goes out and doesn't come back. A figure in blue stands where the waves were, holding them still with one hand. "Sorry," she says, and lets go. "I was trying to remember something." | An extraordinary power and an ordinary apology. |
+| Miru | Someone laughs above you. A figure in green hangs upside down from a vine, perfectly at ease. "Long sky-fall, quick-stop," he says. "Best part of my day." | The delight of meeting someone who is already having fun. |
+| Kakama | A boulder rolls past, then another. A figure in brown jogs after them, waving. "You're the first one who hasn't run away," he says. "Are you lost too?" | “Too” makes an equal of the stranger. |
+| Akaku | There are footprints in the snow, and they circle you twice. A figure in white steps out from behind the ice. "You're no threat," he decides. It seems to disappoint him. | Brief scrutiny and a wonderfully poor welcome. |
+| Pakari | The ground hums. A hand pushes up through the soil, then a figure in black, blinking at the light. "Forgive me," he says softly. "It's quieter down there." | A gentle first voice, and a reason to wonder what's underneath. |
+
+**EXISTING · Keep the starter pack.** Two Commons. If both are gray, let that first Toa be enough. If one or two elders arrive, use their own introductions when the pack closes. The guard can recognize you, Whenua can study the mask, or Nokama can make room beside her. None should depend on the crab having appeared. An interrupted tutorial can resume and a review grants nothing.
+
+### One small promise · proposed connection to Nokama
+
+**EXISTING · Keep · first periwinkle Common.** After the pack closes, her arrival text appears before the name in the scene.
+
+> The village floats, and so do its lights. An elder is reading a wet stone wall with her fingertips, and makes room for you beside her. "You notice things," she says. "Write them down."
+
+**EXTENSION · a new Home card and Chronicle entry, “The ferry”.** After Nokama's introduction has cleared, use the next regular pack the player closes on Home, after any waiting arrivals and full-power cards. Require no specific second character or color, no time away and no trip to another screen. The player only needs to know Nokama. The ferry and its passengers are introduced here. No new sound or special gift.
+
+> You've drawn the little ferry six times, once for each trip across the bay. Nokama turns the page sideways to get a better look at the passengers.
+>
+> "Will you do it again tomorrow?"
+>
+> "I might be somewhere else tomorrow."
+
+**EXTENSION · a second Home card and Chronicle entry, “The first ferry”.** On a subsequent ordinary pack close after the ferry card clears, even during the same real day. The fictional crossing continues at its own pace. Repeat the ferry and the drawing so the passage stands on its own after a break.
+
+> In the morning, the little ferry is still tied up at the landing.
+>
+> By the time the first passenger arrives, you've drawn the ferryman asleep, his breakfast going cold, and the bird that's been helping itself.
+
+**The title · decision pending.** Main currently adds “You're the Chronicler now.” to Nokama's arrival. That clear recognition is valuable. The timing leaves no opportunity to see how the player reacts to being asked. My preferred **EXTENSION** moves that exact line to the end of the second card for new players. Update the character card and byline at the same time. Preserve the title for everyone who already has it. If the title stays on arrival, both cards still work as lessons.
+
+**Order and implementation.** These two entries need their own saved keys, acknowledgement order, Home card support and Chronicle rendering. Existing players can receive them as ordinary episodes without a second appointment. A skipped or combined arrival still counts. If a player has no reason to open more packs, a later Home visit can advance one eligible card. Never infer that they read a particular dated entry. No attendance check, no actual ferry timetable, no writing input. Let an early Vahi recall something familiar without waiting on this pair.
+
+**A possible echo for later, still unwritten.** On the ferry the player can turn up whenever they like and draw what happens. By the Light, they should be willing to tell a friend in advance that they will be there. Home can then be the pleasure of having plans. Do not require the ferry itself, a favorite mask or a particular old page for the reveal.
 
 ### Keep during review
 
@@ -126,4 +309,4 @@ The [BIONICLE Encyclopedia, Chronicler and Chronicler's Staff](https://files.mas
 
 ## Next session
 
-Start with the single question at the top of Phase 2. If approved, map one remembered act of friendship to the decision to wear the Avohkii. Then settle the timing of Nokama's teaching before drafting the tutorial. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
+Continue on `narrative/working-notes`. Review the opening pass in small sections. Start with the throw on the beach, then the shells, masks, tutorial quotations and the ferry. Decide separately whether the title moves. Keep the existing title for returning Chroniclers. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
