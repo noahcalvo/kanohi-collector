@@ -87,3 +87,33 @@ describe("company and story storage", () => {
     expect(company).toEqual([{ character: "you", worn: null }]);
   });
 });
+
+describe("a waiting look into a pack", () => {
+  const PACK = "free_daily_v1";
+  let store: GameStore;
+
+  beforeEach(async () => {
+    store = createMemoryStore({ seedUserId: ANN, seedPackId: PACK });
+    await store.getOrCreateUser(true, BEN);
+  });
+
+  it("isn't there at first", async () => {
+    expect(await store.getWaitingLook(ANN, PACK)).toEqual([]);
+  });
+
+  it("keeps its masks in order, for that player only, until it's cleared", async () => {
+    await store.saveWaitingLook(ANN, PACK, ["7", "3"]);
+    expect(await store.getWaitingLook(ANN, PACK)).toEqual(["7", "3"]);
+    expect(await store.getWaitingLook(BEN, PACK)).toEqual([]);
+    await store.saveWaitingLook(ANN, PACK, []);
+    expect(await store.getWaitingLook(ANN, PACK)).toEqual([]);
+  });
+
+  // The status check does this without a lock, with what it read before the look was given.
+  it("survives the timer being saved with what was read before it", async () => {
+    const before = { ...(await store.getUserPackProgress(ANN, PACK))! };
+    await store.saveWaitingLook(ANN, PACK, ["7", "3"]);
+    await store.upsertUserPackProgress({ ...before, fractional_units: 5 });
+    expect(await store.getWaitingLook(ANN, PACK)).toEqual(["7", "3"]);
+  });
+});

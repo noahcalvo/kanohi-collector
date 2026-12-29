@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Akaku X-ray proposals</title>
+<meta name="claude:search" content="Three playable ideas for an X-ray power in a pixel art mask collecting game. Move a round scope over a sealed pack to find the mask shapes inside, then open it, swap it, or choose between three packs. Pale, airy look, with short notes under each idea on what it gives and what it takes to build.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--ink:#0f172a;--soft:#475569;--ice:#0369a1}
+*{box-sizing:border-box;min-width:0}
+html{background:#f8fafc}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(135deg,#f8fafc,#e8f5ff 50%,#f1f5f9) fixed;overflow-x:clip}
+header,main,footer{max-width:1180px;margin:auto;padding:0 20px}
+header{display:flex;gap:20px;align-items:center;padding-top:32px;padding-bottom:24px}
+header canvas{width:96px;height:96px;flex:none;image-rendering:pixelated;filter:drop-shadow(0 8px 12px rgb(15 23 42/.18))}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.08;letter-spacing:-.025em;font-weight:650;margin:0 0 8px;text-wrap:balance}
+p{margin:0}
+header p{color:var(--soft);max-width:66ch}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+article{background:rgb(255 255 255/.72);border:1px solid rgb(226 232 240/.7);border-radius:28px;padding:22px 18px 20px;box-shadow:0 1px 2px rgb(15 23 42/.04),0 4px 14px rgb(15 23 42/.06);display:flex;flex-direction:column}
+h2{font-size:21px;line-height:1.2;letter-spacing:-.015em;font-weight:650;margin:0 0 4px}
+article>p{color:var(--soft);font-size:15px;min-height:4.5em}
+.stage{position:relative;height:270px;margin:6px 0 0;overflow:clip;overflow-clip-margin:12px;user-select:none;-webkit-user-select:none}
+.pk{position:absolute;left:50%;top:50%;width:240px;height:180px;margin:-90px 0 0 -120px;transition:transform .7s cubic-bezier(.3,.8,.3,1),opacity .5s;filter:drop-shadow(0 10px 16px rgb(15 23 42/.2));border:0;padding:0;background:none;font:inherit}
+.pk>.art{position:absolute;inset:0;background:url(data:image/png;base64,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) 0/100% 100%;image-rendering:pixelated}
+.pk.look{touch-action:none;cursor:none}
+.pk.tap{cursor:pointer}.pk.tap:hover .art{filter:brightness(1.12)}
+.pk.tap:focus-visible,.btn:focus-visible{outline:3px solid #7dd3fc;outline-offset:4px;border-radius:12px}
+.film{position:absolute;inset:-60px;opacity:0;transition:opacity .4s;clip-path:circle(47px at calc(var(--x) + 60px) calc(var(--y) + 60px))}
+.film i{position:absolute;inset:60px;background:linear-gradient(135deg,#f4faff,#d9edfd)}
+.film b{position:absolute;inset:0;background:rgb(255 255 255/.35)}
+.look .film,.look .ring{opacity:1}
+.m{position:absolute;width:112px;height:112px;image-rendering:pixelated}
+.m0{left:10px;top:42px;transform:rotate(-7deg)}.m1{left:120px;top:36px;transform:rotate(6deg)}
+.film .m0{left:70px;top:102px}.film .m1{left:180px;top:96px}
+.mark{opacity:0;transition:opacity .6s;filter:drop-shadow(0 0 5px #e0f2fe) drop-shadow(0 0 9px #bae6fd)}
+.mark.on{opacity:1}
+.ring{position:absolute;left:var(--x);top:var(--y);width:112px;height:112px;margin:-56px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .4s;border:9px solid #f1f5fb;box-shadow:0 0 0 2px #8d99b8,inset 0 0 0 2px #8d99b8,0 8px 18px rgb(15 23 42/.28),inset 0 0 18px rgb(56 189 248/.45)}
+.ring::after{content:'';position:absolute;right:-17px;top:-13px;width:30px;height:30px;border-radius:50%;background:#d6deeb;border:7px solid #f1f5fb;box-shadow:0 0 0 2px #8d99b8}
+.won{position:absolute;top:50%;width:132px;height:132px;margin-top:-72px;image-rendering:pixelated;opacity:0;transform:translateY(46px) scale(.7);filter:brightness(.25) drop-shadow(0 10px 14px rgb(15 23 42/.2));transition:opacity .5s,transform .9s cubic-bezier(.2,.8,.3,1),filter 1s .45s;pointer-events:none}
+.won.on{opacity:1;transform:none;filter:brightness(1) drop-shadow(0 10px 14px rgb(15 23 42/.2))}
+.w0{left:calc(50% - 136px)}.w1{left:calc(50% + 4px)}
+.say{min-height:86px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.say p{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips span{font-size:14px;padding:3px 11px;border-radius:99px;background:#f1f5f9;color:#334155}
+.chips .rare{background:#e0f2fe;color:#075985;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:48px;margin-bottom:18px}
+.btn{font:inherit;font-size:15px;font-weight:600;min-height:46px;padding:8px 18px;border:0;border-radius:99px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgb(15 23 42/.08),0 4px 14px rgb(15 23 42/.1)}
+.btn.main{background:#1e293b;color:#fff}
+dl{margin:0;border-top:1px solid #e2e8f0;padding-top:14px;display:grid;gap:10px;font-size:15px}
+dt{font-weight:650}dd{margin:0;color:var(--soft)}
+footer{padding-top:22px;padding-bottom:44px;color:var(--soft);font-size:14px}
+@media(max-width:980px){main{grid-template-columns:minmax(0,480px);justify-content:center}article>p{min-height:0}}
+@media(max-width:480px){header{align-items:flex-start}header canvas{width:64px;height:64px}main,header,footer{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:reduce){.pk,.won,.mark,.film,.ring{transition:none}}
+</style>
+</head>
+<body>
+<header><canvas id="akaku" width="32" height="32" role="img" aria-label="White Akaku"></canvas>
+<div><h1>What Akaku’s X-ray could do</h1>
+<p>Move the scope over each pack to find the masks inside. X-rays show shape, never color, so the reveal still has something to give. In the game, a look would come on 1 pack in 10 at level 1, up to 1 in 2 at level 5.</p></div></header>
+<main>
+<article id="a"><h2>A. Look inside</h2><p>You see which masks are coming, then open the pack as usual.</p>
+<div class="stage"></div><div class="say" role="status"></div><div class="acts"></div>
+<dl><div><dt>What it gives</dt><dd>Anticipation only. It never changes what you get.</dd></div>
+<div><dt>To build</dt><dd>Smallest. Nothing new to store.</dd></div>
+<div><dt>The catch</dt><dd>It answers “Which mask is it?” early, and Akaku stays the one starter mask that doesn’t help you collect.</dd></div></dl></article>
+<article id="b"><h2>B. Keep it or swap it</h2><p>You see which masks are inside, then keep the pack or trade it, once, for one you can’t see into.</p>
+<div class="stage"></div><div class="say" role="status"></div><div class="acts"></div>
+<dl><div><dt>What it gives</dt><dd>About 7% more packs with a Rare or better at level 1, and 35% more at level 5.</dd></div>
+<div><dt>To build</dt><dd>Medium. An unfinished look has to be saved, so closing the app can’t lose the pack or give a second look.</dd></div>
+<div><dt>The catch</dt><dd>Two Commons you don’t need is an easy swap. The real choice comes with a Common you’re leveling or a Rare you already own.</dd></div></dl></article>
+<article id="c"><h2>C. One look, three packs</h2><p>Three packs come out. You pick one to look into, then open any of the three.</p>
+<div class="stage"></div><div class="say" role="status"></div><div class="acts"></div>
+<dl><div><dt>What it gives</dt><dd>The same odds as B, with more ceremony.</dd></div>
+<div><dt>To build</dt><dd>Largest. A new three-pack screen on top of everything B needs.</dd></div>
+<div><dt>The catch</dt><dd>One more step before every such pack, and the two packs you leave can feel like a loss.</dd></div></dl></article>
+</main>
+<footer>These packs are set up to show each case, not drawn at real odds. The percentages come from simulating 4 million packs, with the guaranteed Rare after 20 packs, swapping whenever both masks are Common.</footer>
+<script>
+{
+const TONES={"1":["..........344444444445..........",".......344444444444444445.......",".....3444444000000004444445.....",".....3444440........0444445.....","....33444400........00444445....","....334444445555555544444445....","...33444444444444455555444445...","...33444444444444555666544445...","...33444444444444445555544445...","..3343333344444444444433334445..","..3440004444444444444444000445..","..3404....444444444444....4045..","..3404.......224422.......4045..","..34044......455554......44045..","..3404444...44455444...4444045..","..3444444333435555343334444445..","..4440044434355566634344400444..","..440..444335555556633444..044..","..440.....355500005663.....044..","..3440....355000000653....0443..","..3444444335501112265334444443..","..340....33501111122553....043..","..340....33501111122553....043..","..3444443335011111225533444443..","..340...3335111112225453...043..",".3344..333351111122254533..4433.",".333433344456111222554443334333.",".333344444446612225544444443333.",".333344440111555555111044443333.","..3333001111111111111111003333..","..3330000000000000000000000333..","...300....................003..."],"3":["............55544555............","..........552254452255..........","........5522445445442255........","......35224444444444442255......",".....3524444444444455444255.....","....345444444444444566544545....","....344544444444444455654445....","...34444544444544544455554445...","...34444454444544544445554445...","...44404445544544544554440444...","..3440..4444555445554444..0445..","..3442...44444544544444...2445..","..3444.....4444444444.....4455..","..34444......444444......44455..","..344544.......44.......445455..","..34405444.....44.....44450455..","..3440.54444...44...44445.0455..","..3440..5544444444444455..0455..","..3440....555444444555....0455..","..3440......05555550......0455..","..3440......11111111......0455..","..3440......33333333......0455..","..3440.....2333333333.....0455..","..3444.....2333443333.....4455..","..3454.....2333443333.....4555..","..3454....223333333333....4555..","..3454....555555555555....4555..","..3454444422333333333344444555..","..3455555522333333333355555555..","..3455555222333333333325555555..","..3455555..............5555555..","..345......................555.."],"4":["...........343444444345...........","..........34443444435545..........",".........3444434445355545.........","........344444444455555445........","........344440000000054445........",".......3444440......0444445.......","......34444440......04444445......",".....344044445555555544440445.....",".....340.4444555666654444.045.....","....3446.4444444555444444.5445....","....3446..44444344344444..5445....","...33446..44444344344444..54445...","...33446...444434434444...54445...","...334446...4443443444...544445...","...334446...2243443433...544445...","...334446....23333333....544445...","...3344466....333333....5544445...","....344446....333333....544445....","....3444466...333333...6544445....","....55444466..333333..66444455....","..555544444666333333666444445555..","3335555444443333333333444445555444","3333555544442222222222444455554444","3333355554442222332222444555533333","3333335555442223333222445555333333","3333333555552223333222555553333333","33...333555522233332225555333...33","3333....330002223322200033....3333","33.33333.3030222222220303.33333.33",".33....333030222..222030333....33.",".333333.33030........03033.333333.","...3333333000........0003333333..."],"5":["..............444444............","............4444444445..........",".........3333444444444555.......","..5666663333334444444455555.....","..562266333333......44455555....",".5206626633............455665...",".506436246...44444444....5566...",".506406246.4444444444444455665..",".5206624446444......4444445665..","..5222644446..........444445555.","..3666444446444....444444444555.","...3444444446444444444444444555.","...3444444244644444444444444455.","....344446324644444444..44444455","...34444226444644334....14444445",".33366642244446333363..322444445",".3564226644446333336333334144444","22544322644462333336333334144444","25444332264462333336333334414444","2544433226462233333633333441444.","2544433226422233333633333444044.","2354443264422234444633333440044.","3356443664322233333444466666664.",".33366644432223311334333344444..","...334443332233111133433344444..",".....333333223311113343334444...",".....333333223331133344466664...","......3333323113333113433444....",".......33332311333311343344.....",".........3344331331334444.......","............4444444444..........","..............444444............"],"7":["............33333335............","..........343......345..........",".........344........445.........","........3444........4445........","........34444......45545........",".......344444444445555555.......",".......344444444445555555.......","......34443344444444334445......","......3442.3344334433.2445......",".....3442...33333333...2445.....",".....342.....222222.....245.....","....34444.....1111.....44455....","...3344444............4444555...","...33444443...6666...34444553...","....33444333.666666.33344433....","...33424433311111111333442555...","...33442333313333331333324555...","...33443233213333331233234555...","....343332221444444122233345....",".....3333312411111142133335.....","......33332143333334123333......",".......333224333333422333.......","........3322444444442233........",".........32242222224223.........","..........222544445222..........",".............544445.............",".............511115.............",".............555555.............",".............351153.............",".............266662.............","..............5665..............","..............2552.............."],"8":["............34444445............","..........344444444445..........",".........34444444444445.........","........3444444444555555........",".......344444444455566555.......",".......344444444555666655.......","......33444444445555665545......",".....3334444444445555555445.....",".....3334444444335555554455.....","....311444444333333444555115....","....244111444433334455111552....","...2411...114444444411...1142...","...2244.....11144111.....4422...","..24444.......2222.......44442..","..2444444......00......4444442..","..2334444444444444444445544442..","..2334444444444444444455554442..","..2444444444444444444455554552..","..2114444444444444444445555112..","..2331144444444444444555511332..","...24331111445555555511113342...","...44443333111111111133334555...","...11144444333333333344455111...","...33311444443300334455511333...","...22433111443000035511133422...","...22444333113000031133344422...","....444444433330033334444555....","....111444444433334444455111....","....222114444555555555511222....",".....2222111111111111112222.....","......22222222333333333322......","........2222222222222222........"],"10":["............4444444............","..........44444444444..........","........334244444522433........",".......3522.444455..2253.......","......352...444455....253......",".....352....444445.....255.....",".....32.....444444......25.....","....33......444444.......45....","...3344.....444444......4445...","...33444....444445.....44445...","..3344444...444445....4444445..",".334444444..444445...444444445.",".33444444444444445554444444445.","3344444444444444444444444444445","334444......4444444......222244","34111.......3444444.......23324",".2222.......3344444......22333.",".22222333332333344433333424333.",".22222355532333333333325344333.",".22222522232333333333254344333.","..222252333233333333253434433..","..222255553232323232533434433..","...2225222333355532533343443...",".....253333335112553333434.....",".....252333352111253333434.....",".....235233352111253333534.....","......3252335211125334553......",".......32522252115234533.......","........325555555555533........",".........3111115111113.........",".........3333555553333.........","..........33333333333.........."],"12":["............34422555............","........3444444225665555........","2.....44422444422566522555.....2","51...5442224444225665222555...26","511..5544224444225655225555..226","35113335444444422565555553332265","33511333544..443356..55533322635","3335133335....4335....5333326345","33351133335..443355..53333226345",".333513333354442255553333325345.",".333452223335442255533322254345.",".3343522..222442255222..2253445.",".3343462....22622622....2643445.",".3344342.....253352.....2434445.",".33443462.....3333.....26434445.","..34443461....3223....16434445..","..3444344633333443333364434445..","..3444434633334554333364344445..","..3444344123345335433214434445..","..3444341132245335422311434445..","..3443441233453333543321443445..","..3443411322453333542231143445..",".334344123345333333543321443445.",".334341132245333333542231143445.",".334341233453333333354332143445.",".333441322453233332354223144345.",".333412334533322223335433214345.",".334411224533333333335422114435.",".334413345111111111111543314435.",".334112455555555555555554211435.",".334133444444444444444444331445.",".3441......................1445."]}, SHADES={"standard":["#23272f","#3b414c","#5f6774","#7f8794","#a0a8b3","#c6ccd4","#f4f7fa"],"red":["#3a0716","#6e0b1c","#a5101c","#c9151a","#e3201b","#ff5a3c","#ffc2a0"],"green":["#03241f","#063f2c","#0a5c34","#0e7a39","#159a42","#4cc85f","#c9f7b4"],"brown":["#1c0b0d","#36150f","#532011","#6b2b14","#84391a","#b7683a","#f0bf86"],"white":["#46506e","#66718f","#8d99b8","#b3bed6","#d6deeb","#f1f5fb","#ffffff"],"orange":["#3d1403","#732804","#ab4306","#d86a08","#f98a12","#ffb347","#ffe7b0"],"perriwinkle":["#06213f","#0a3c6e","#0c5f9e","#0f84cc","#1ea7f2","#6dcdff","#d5f3ff"],"tan":["#3a2416","#64432a","#8f6742","#b98f5e","#d9b382","#efd3a8","#fff4dc"]};
+const XRAY=['#2f5f8f','#4f82b3','#7faad3','#9cc3e6','#b5d5f0','#d9ecfb','#ffffff'];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// name, rarity, what the player already has, color
+const M={huna:[7,'Huna','Common','level 4','orange'],rau:[8,'Rau','Common','level 2','perriwinkle'],komau:[10,'Komau','Common','level 3','tan'],
+ matatu:[12,'Matatu','Common','level 6','standard'],miru:[3,'Miru','Rare','new','green'],hau:[1,'Hau','Rare','level 1','red'],kakama:[4,'Kakama','Rare','new','brown']};
+const paint=(cv,id,pal)=>{const t=TONES[id];cv.width=t[0].length;cv.height=t.length;const x=cv.getContext('2d');t.forEach((r,j)=>[...r].forEach((v,i)=>{if(v!='.'){x.fillStyle=pal[+v];x.fillRect(i,j,1,1)}}));return cv};
+const el=(tag,cls,kid)=>{const e=document.createElement(tag);e.className=cls;(kid||[]).forEach(k=>e.append(k));return e};
+paint(document.getElementById('akaku'),5,SHADES.white);
+
+const RUNS={
+ a:[[['huna','miru']],[['rau','matatu']]],
+ b:[[['huna','rau'],['miru','komau']],[['matatu','hau'],['rau','huna']]],
+ c:[[['huna','rau'],['komau','miru'],['matatu','rau']],[['hau','huna'],['rau','komau'],['huna','kakama']]]};
+const SPOT=[[66,98],[176,92]];
+const ROW=['translate(-103px,8px) scale(.4) rotate(-5deg)','translate(0,-6px) scale(.4)','translate(103px,8px) scale(.4) rotate(5deg)'];
+
+const phone=id=>{
+ const root=document.getElementById(id), stage=root.querySelector('.stage'), say=root.querySelector('.say'), acts=root.querySelector('.acts');
+ let run=0, packs=[], live=0;
+ const wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
+ const tell=(line,masks)=>{say.replaceChildren(Object.assign(document.createElement('p'),{textContent:line}));
+  if(masks)say.append(el('div','chips',masks.map(m=>Object.assign(document.createElement('span'),{textContent:m[1]+', '+m[3],className:m[2]=='Rare'?'rare':''}))))};
+ const buttons=list=>acts.replaceChildren(...list.map(([t,f,main])=>{const b=el('button','btn'+(main?' main':''));b.type='button';b.textContent=t;b.onclick=f;return b}));
+ const makePack=names=>{
+  const ms=names.map(n=>M[n]), x=(m,c)=>paint(el('canvas','m m'+c),m[0],XRAY);
+  const e=el('div','pk',[el('div','art'),...ms.map((m,i)=>{const c=x(m,i);c.classList.add('mark');return c}),
+   el('div','film',[el('b',''),el('i',''),...ms.map(x)]),el('div','ring')]);
+  e.style.setProperty('--x','60px');e.style.setProperty('--y','96px');
+  stage.append(e);return{e,ms,seen:[0,0]}};
+ const place=(p,t,o=1)=>{p.e.style.transform=t;p.e.style.opacity=o};
+ const marks=(p,i)=>p.e.querySelectorAll('.mark')[i];
+
+ const look=(p,done)=>{
+  const my=++live; let x=52,y=100,held=false,last=performance.now(),auto=null,t0=last;
+  p.e.classList.add('look');
+  const move=e=>{const r=p.e.getBoundingClientRect(),k=240/r.width;x=Math.max(-10,Math.min(250,(e.clientX-r.left)*k));y=Math.max(-10,Math.min(190,(e.clientY-r.top)*k));held=true;auto=null};
+  p.e.onpointerdown=e=>{p.e.setPointerCapture(e.pointerId);move(e)};p.e.onpointermove=move;
+  const chips=()=>p.ms.filter((m,i)=>p.seen[i]>=1);
+  tell('Your Akaku can see into this one');
+  buttons([['Look for me',()=>{auto=performance.now();held=true}]]);
+  const frame=now=>{
+   if(my!=live)return; const dt=Math.min(50,now-last);last=now;
+   if(auto){const i=p.seen[0]<1?0:1,k=1-Math.pow(.004,dt/700);x+=(SPOT[i][0]-x)*k;y+=(SPOT[i][1]-y)*k}
+   else if(!held&&!calm){const s=(now-t0)/1000;x=50+16*Math.sin(s*1.1);y=98+12*Math.sin(s*1.7)}
+   p.e.style.setProperty('--x',x+'px');p.e.style.setProperty('--y',y+'px');
+   if(held)SPOT.forEach(([a,b],i)=>{if(p.seen[i]<1&&Math.hypot(a-x,b-y)<34){p.seen[i]+=dt/380;if(p.seen[i]>=1){marks(p,i).classList.add('on');tell(p.seen.every(s=>s>=1)?'Found both':'One more in there',chips())}}});
+   if(p.seen.every(s=>s>=1)){live++;p.e.onpointerdown=p.e.onpointermove=null;setTimeout(()=>{p.e.classList.remove('look');done()},calm?0:500);return}
+   requestAnimationFrame(frame)};
+  requestAnimationFrame(frame)};
+
+ const open=async p=>{
+  acts.replaceChildren();tell('Opening…');
+  packs.forEach(q=>q!=p&&place(q,q.e.style.transform,0));place(p,'none');await wait(p.e.style.transform=='none'?450:0);
+  const won=p.ms.map((m,i)=>paint(el('canvas','won w'+i),m[0],SHADES[m[4]]));won.forEach(w=>stage.append(w));
+  place(p,'translateY(110px) scale(.8)',0);await wait(180);won.forEach((w,i)=>setTimeout(()=>w.classList.add('on'),calm?0:i*260));
+  await wait(1200);tell('You got',p.ms);buttons([['Play again',()=>{run++;start()}]])};
+
+ const start=()=>{
+  live++;stage.replaceChildren();const set=RUNS[id][run%RUNS[id].length];packs=[];
+  if(id=='c'){
+   packs=set.map(makePack);packs.forEach((p,i)=>place(p,ROW[i]));
+   const pick=(line,f)=>{tell(line);acts.replaceChildren();packs.forEach((p,i)=>{p.e.classList.add('tap');p.e.tabIndex=0;p.e.setAttribute('role','button');p.e.setAttribute('aria-label','Pack '+(i+1));
+     const go=()=>{packs.forEach(q=>{q.e.classList.remove('tap');q.e.onclick=q.e.onkeydown=null;q.e.removeAttribute('tabindex');q.e.style.zIndex=''});p.e.style.zIndex=2;f(p,i)};
+     p.e.onclick=go;p.e.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}}})};
+   pick('You get one look. Which pack?',async(p,i)=>{
+    packs.forEach((q,j)=>q!=p&&place(q,ROW[j]+' translateY(-150px)',.0));place(p,'none');await wait(600);
+    look(p,async()=>{await wait(350);packs.forEach((q,j)=>place(q,ROW[j]));pick('Now open any of the three',open);say.append(el('div','chips',p.ms.map(m=>Object.assign(document.createElement('span'),{textContent:m[1]+', '+m[3],className:m[2]=='Rare'?'rare':''}))))})});
+   return}
+  const p=makePack(set[0]);packs=[p];
+  look(p,()=>{
+   if(id=='a')return tell('Found both',p.ms),buttons([['Open pack',()=>open(p),1]]);
+   tell('Keep this pack?',p.ms);
+   buttons([['Keep and open',()=>open(p),1],['Swap it',async()=>{
+    acts.replaceChildren();const n=makePack(set[1]);n.e.style.transition='none';place(n,'translateX(330px) rotate(8deg)',0);n.e.offsetWidth;n.e.style.transition='';
+    place(p,'translateX(-330px) rotate(-8deg)',0);await wait(160);place(n,'none');packs=[n];await wait(600);
+    tell('A fresh pack. No looking this time.');buttons([['Open pack',()=>open(n),1]])}]])})};
+ start()};
+['a','b','c'].forEach(phone);
+}
+</script>
+</body>
+</html>

@@ -401,10 +401,10 @@ export function createRevealAnimator(root: HTMLElement, onTorn: () => void): Rev
         grabbedTilt = null;
         lastFrameAt = null;
       }
-      if (reveal.stage !== "waiting" && reveal.stage !== "sealed") {
-        rock.style.animationPlayState = "paused";
-        tearRun = null;
-      }
+      // It holds still while it's looked into, and once it's torn.
+      const rocks = reveal.stage === "waiting" || reveal.stage === "sealed";
+      if (moved) rock.style.animationPlayState = rocks ? "running" : "paused";
+      if (!rocks) tearRun = null;
       wake();
     },
 

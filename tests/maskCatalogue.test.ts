@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { MAX_LEVEL_BY_RARITY } from "../lib/constants";
-import { getAvailableColors, mePayload, openPack } from "../lib/engine";
+import { mePayload, openPack } from "../lib/engine";
+import { getAvailableColors } from "../lib/maskColors";
 import { compareMaskIds } from "../lib/maskOrder";
 import { buildOpenResultReplay } from "../lib/packs/replay";
 import { masks } from "../lib/staticData";

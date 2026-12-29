@@ -57,6 +57,7 @@ export function createMemoryStore(opts?: {
   ];
 
   const events: EventRow[] = [];
+  const looks = new Map<string, string[]>();
   const companies = new Map<string, CompanyMember[]>();
   const stories = new Map<string, StoryEntry[]>();
   const copy = (member: CompanyMember): CompanyMember => ({
@@ -127,6 +128,14 @@ export function createMemoryStore(opts?: {
       );
       if (idx >= 0) userPackProgress[idx] = progress;
       else userPackProgress.push(progress);
+    },
+
+    async getWaitingLook(uid, pid) {
+      return [...(looks.get(`${uid} ${pid}`) ?? [])];
+    },
+
+    async saveWaitingLook(uid, pid, maskIds) {
+      looks.set(`${uid} ${pid}`, [...maskIds]);
     },
 
     async getCompany(uid) {

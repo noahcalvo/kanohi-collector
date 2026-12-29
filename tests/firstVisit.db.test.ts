@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PACK_UNITS_PER_PACK } from "../lib/constants";
+import type { OpenResult } from "../lib/types";
 
 // Needs real transactions, so it only runs with a local throwaway Postgres.
 // See "Testing" in README.md.
@@ -108,7 +109,7 @@ describe.skipIf(!url)("requests that overlap on the company", () => {
           tx,
           { isGuest, userId },
           { packId: PACK_ID, clientRequestId: randomUUID() },
-        ),
+        ) as Promise<OpenResult>,
       );
 
     it("set up one company when two first visits meet", async () => {

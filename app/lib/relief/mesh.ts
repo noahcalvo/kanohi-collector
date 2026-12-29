@@ -174,8 +174,12 @@ function sideKind(step: number | null, slope: number): number {
   return step > 3 ? EDGE : SMALL_EDGE;
 }
 
-export async function loadMesh(maskId: string): Promise<ReliefMesh> {
+export async function loadRelief(maskId: string): Promise<Relief> {
   const response = await fetch(`/masks/${maskId}/relief.json`);
   if (!response.ok) throw new Error(`No relief for mask ${maskId}`);
-  return buildMesh((await response.json()) as Relief);
+  return (await response.json()) as Relief;
+}
+
+export async function loadMesh(maskId: string): Promise<ReliefMesh> {
+  return buildMesh(await loadRelief(maskId));
 }

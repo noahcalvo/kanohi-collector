@@ -65,9 +65,12 @@ describe("Home", () => {
     expect(words(html)).toContain("Your old mask · No power");
   });
 
-  it("says no power yet for Akaku", () => {
-    const html = home({ company: [you(), wears("kopaka", "5", "white")], masks: [own("5", ["white"])] });
-    expect(names(html)).toContain("Kopaka, wearing Akaku, no power yet");
+  it("says no power yet for Vahi", () => {
+    const html = home({
+      company: [you({ mask_id: "13", color: "gold" })],
+      masks: [own("13", ["gold"])],
+    });
+    expect(names(html)).toContain("You, wearing Vahi, no power yet");
   });
 
   it("gives away nothing about someone you haven't met, joined or not", () => {
@@ -117,9 +120,9 @@ describe("one character up close", () => {
     expect(text).toContain("Orange Commons 4 of 6");
   });
 
-  it("says no power yet for Akaku", () => {
+  it("says no power yet for Vahi", () => {
     const text = words(
-      card("kopaka", { company: [you(), wears("kopaka", "5", "white")], masks: [own("5", ["white"])] }),
+      card("you", { company: [you({ mask_id: "13", color: "gold" })], masks: [own("13", ["gold"])] }),
     );
     expect(text).toContain("No power yet");
     expect(text).not.toMatch(/(Half|Full) power/);

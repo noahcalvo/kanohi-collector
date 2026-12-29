@@ -24,6 +24,11 @@ export async function reservePackOpen(
   return row?.id ?? null;
 }
 
+/** Gives a claimed request id back, for the choice that follows a look. */
+export async function releasePackOpen(tx: Prisma.TransactionClient, id: string): Promise<void> {
+  await tx.packOpen.delete({ where: { id } });
+}
+
 /** The result of a pack that was already opened with this request id. */
 export async function replayPackOpen(
   tx: Prisma.TransactionClient,

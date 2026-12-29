@@ -19,6 +19,7 @@ export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
   COLOR_VARIANTS: COLOR_BUFF_CAP,
   PROTODERMIS: 1,
   PACK_STACKING: 10,
+  INSPECTION: 0.5,
 };
 export const PITY_THRESHOLD = 20;
 export const GLOBAL_SEED_SALT = "kanohi-server-salt";
@@ -41,6 +42,9 @@ export const PACK_UNITS_PER_PACK = 5;
 export const DAILY_PACK_ID = "free_daily_v1";
 // Error code of /api/packs/open when no pack is ready and this request opened none.
 export const PACK_NOT_READY = "PACK_NOT_READY";
+// Its error code and words when the pack someone chose about isn't waiting anymore.
+export const LOOK_GONE = "LOOK_GONE";
+export const LOOK_GONE_LINE = "This pack was already opened.";
 // Pack stacking: maximum number of full packs a player can store without opening.
 // Additional storage comes from PACK_STACKING buffs.
 export const BASE_PACK_STORAGE_CAP = 3;

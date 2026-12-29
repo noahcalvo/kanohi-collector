@@ -43,6 +43,7 @@ UI components should appear soft and touch-friendly:
 - Prefer fade, slide, and scale transitions with easing curves.
 - Avoid fast bounces, elastic motion, or gamey particle effects in the base UI.
 - Opening a pack is an exception, because it is the moment players collect for. The player tears the pack, a dark shape rises out of it, and it turns to face them as color fills it from the chin up. A tap skips the dark shape, but never the color. Then they hold the mask: it sways slowly and tilts under a finger. The page around it stays pale.
+- Sometimes an Akaku sees into the pack first. The pack holds still under a white scope, which drifts until the player moves it. Inside it the pack turns to pale film, and the masks show as X-rays. A mask stays visible once the scope has rested on it, and "Look for me" finds both in a second. The scope shows shape and never hints at color. Once both are found the player keeps the pack, or swaps it: the old one slides off to the left as the new one comes in from the right.
 - As the color nears the top, light comes on behind the mask in that color, more of it with rarity (`lib/revealEffects.ts`). It plays once, stays behind the mask and the words, and settles to a pale tint:
   - A new Common: a small burst of pixels, with no bloom.
   - A new Rare: a bloom across the page and a bigger burst.
@@ -53,7 +54,7 @@ UI components should appear soft and touch-friendly:
 - Equipping a mask is the other exception. It should feel like clicking a plastic part into place: the mask lifts off, presses onto the head, sticks for a beat, then snaps shut and stops dead, with no bounce. It snaps only once the change is saved. If it can't be saved, the mask lowers again.
 - Someone joining is an exception too. Pale mist covers the page and parts, they step out of it, their eyes come on, then the story appears, then their name. It's the one motion that takes seconds, so a press anywhere ends it at once, and the next press goes on. It never gets dark, and it's never shown over an open pack.
 - Every head has lit eyes: a pale center in a glow of the character's own color (`lib/company/cast.ts`), with a little of that light on the mask, so they show behind a mask of the same color too. Only the parts of the eyes that a mask's holes leave open are lit; Kaukau is see-through, so both show in full. When a mask is equipped they come on at the snap, with one flicker.
-- With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. Equipping only fades the head and eyes in. A scene fades in whole, with no mist.
+- With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. The scope waits instead of drifting, "Look for me" finds both masks at once, and a swapped pack fades. Equipping only fades the head and eyes in. A scene fades in whole, with no mist.
 - The UI should feel like it’s inviting interaction, not demanding attention.
 
 ## Anti Patterns
@@ -73,6 +74,7 @@ Use these instead of writing a parallel version.
 - **Buttons:** `<Button>` (`app/components/Button.tsx`), or `buttonClasses()` for a link. Variants `primary`, `secondary`, `quiet`; sizes `sm` for cards and dialogs, `md` by default, `lg` for a screen's main action. While a press is being saved, set `busy` rather than `disabled`: a disabled button loses focus.
 - **Page titles:** `<PageHeader>` (`app/components/PageHeader.tsx`).
 - **Rarity colors:** `RARITY_STYLES` (`app/lib/rarityStyles.ts`).
+- **X-ray:** the ice blues of `XRAY_TONES` (`app/lib/xray.ts`), for a mask seen through a pack and nothing else. They're the same for every mask, so they never give its color away.
 - **Player-facing names:** rarities, buffs, limits and colors come from `lib/labels.ts`, never the stored values. The thirteen characters' names, regions and colors come from `lib/company/cast.ts`, and what happens to them from `lib/story/text.ts`.
 - **Characters:** `<CharacterHead>` draws anyone in the mask they wear, with their own head and eyes. Anyone whose arrival hasn't been shown yet stays unnamed: "Someone", or a shape in the mist.
 - **Dialogs:** `<Sheet>` (`app/components/Sheet.tsx`) for a list or card over a page, with `usePopup` to open it. A dialog that fills the screen uses `useFullScreen`.

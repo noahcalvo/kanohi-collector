@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { FRESH_LINE, foundAnnouncement, lookAnnouncement, lookGiver } from "../../lib/lookCopy";
 import {
   OPENING_LINE,
   TEAR_ANNOUNCEMENT,
   packSummaryAnnouncement,
   revealAnnouncement,
 } from "../../lib/revealCopy";
-import type { DrawResultItem, OpenResult } from "../../lib/types";
+import type { DrawResultItem, LookAction, OpenResult, PackLook } from "../../lib/types";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useFullScreen } from "../hooks/useFullScreen";
-import { canClose as canCloseAt, type PackReveal } from "../lib/packReveal";
+import { canClose as canCloseAt, looksForMe, type PackReveal } from "../lib/packReveal";
 import { Button } from "./Button";
 import { InlineNotice } from "./InlineNotice";
 import { PackRevealCard, isWearNews, type PackWear } from "./PackRevealCard";
@@ -21,11 +22,15 @@ const NO_MASKS: DrawResultItem[] = [];
 export interface PackOpeningModalProps {
   reveal: PackReveal;
   results: OpenResult | null;
+  /** What an Akaku sees in the pack, if one does. */
+  look: PackLook | null;
   /** The player prefers reduced motion. */
   calm: boolean;
   onTorn: () => void;
   onSkip: () => void;
   onAdvance: () => void;
+  /** Keeps the pack they looked into, or swaps it. The starter pack can't be looked into. */
+  onChoose?: (action: LookAction) => void;
   packsRemaining?: number;
   errorMessage?: string | null;
   actionErrorMessage?: string | null;
@@ -42,10 +47,12 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
   const {
     reveal,
     results,
+    look,
     calm,
     onTorn,
     onSkip,
     onAdvance,
+    onChoose,
     packsRemaining,
     errorMessage,
     actionErrorMessage,
@@ -56,8 +63,13 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
     onClose,
     onOpenNextPack,
   } = props;
-  const { stage, index } = reveal;
+  const { stage, index, choice } = reveal;
   const open = stage !== "idle";
+
+  // How many masks the player has found with the scope.
+  const [found, setFound] = useState(0);
+  if (stage !== "look" && found > 0) setFound(0);
+  const lookBy = look && lookGiver(look, wear?.view.unmet ?? []);
 
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -101,7 +113,11 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
   // Nothing while a mask is still a dark shape: that would give it away.
   let announcement = "";
   if (stage === "waiting") announcement = OPENING_LINE;
-  else if (stage === "sealed") announcement = TEAR_ANNOUNCEMENT;
+  else if (stage === "look" && look) {
+    announcement = looksForMe(stage, found) ? lookAnnouncement(lookBy) : foundAnnouncement(look);
+  } else if (stage === "sealed") {
+    announcement = choice === "swap" ? `${FRESH_LINE} ${TEAR_ANNOUNCEMENT}` : TEAR_ANNOUNCEMENT;
+  }
   else if (stage === "shown" && masks[index]) {
     announcement = revealAnnouncement(masks[index], index + 1, masks.length);
   } else if (showBoth) announcement = packSummaryAnnouncement(masks);
@@ -181,7 +197,12 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
               <PackRevealScene
                 reveal={reveal}
                 masks={masks}
+                look={look}
+                lookBy={lookBy}
+                found={found}
                 calm={calm}
+                onFound={setFound}
+                onChoose={onChoose}
                 onTorn={onTorn}
                 onSkip={onSkip}
                 onAdvance={onAdvance}
