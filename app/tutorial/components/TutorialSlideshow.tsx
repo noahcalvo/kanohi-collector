@@ -16,10 +16,10 @@ const START_MS = 500;
 const REST_OF_SLIDE_MS = 200;
 /** The pale beach comes up first. */
 const BEACH_START_MS = 1600;
+/** Nothing but the dark, before the oldest words there are. */
+const DARK_MS = 1500;
 /** With the words that just came, before anything else shows. */
 const REST_MS = 1000;
-/** In the dark, with nothing to read. */
-const DARK_MS = 1800;
 
 export function TutorialSlideshow(props: {
   deck: DeckName;
@@ -82,12 +82,9 @@ export function TutorialSlideshow(props: {
   useEffect(() => {
     if (phase !== "resting") return;
     const { beat: rested } = reading;
-    const timer = setTimeout(
-      () => onTime({ type: "rested", beat: rested }),
-      beats[rested].to === 0 ? DARK_MS : REST_MS,
-    );
+    const timer = setTimeout(() => onTime({ type: "rested", beat: rested }), REST_MS);
     return () => clearTimeout(timer);
-  }, [beats, onTime, phase, reading]);
+  }, [onTime, phase, reading]);
 
   const act = useCallback(
     (action: SlideAction) => {
@@ -135,9 +132,12 @@ export function TutorialSlideshow(props: {
     <div
       role="region"
       aria-label="Introduction"
-      // The beach leaves room for the mute button in the corner.
+      // As much room above the text as the controls take below it, so it's centered on the screen.
+      // The beach also clears the mute button in the corner.
       className={`absolute inset-0 flex select-none flex-col pb-[max(1.25rem,env(safe-area-inset-bottom))] ${
-        legend ? "pt-6" : "pt-[max(4rem,calc(env(safe-area-inset-top)+3rem))]"
+        legend
+          ? "pt-[calc(max(1.25rem,env(safe-area-inset-bottom))+2.5rem)]"
+          : "pt-[max(calc(env(safe-area-inset-top)+3rem),calc(max(1.25rem,env(safe-area-inset-bottom))+3.625rem))]"
       }`}
       style={{ touchAction: "pan-y" }}
       // A press on a button is the button's alone: it is never also a tap or swipe.
@@ -178,7 +178,14 @@ export function TutorialSlideshow(props: {
       <p className="sr-only" role="status">
         {slides[index].paragraphs.slice(0, beat.to).join(" ")}
       </p>
-      <div ref={scrollerRef} aria-hidden="true" className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+      {/* No scrollbar until every line is in its place: it would push the words aside. */}
+      <div
+        ref={scrollerRef}
+        aria-hidden="true"
+        className={`relative min-h-0 flex-1 overflow-x-hidden overscroll-contain ${
+          ready ? "overflow-y-auto" : "overflow-y-hidden"
+        }`}
+      >
         <AnimatePresence
           mode="wait"
           onExitComplete={() => {
@@ -200,9 +207,11 @@ export function TutorialSlideshow(props: {
               startMs={
                 beat.from > 0
                   ? REST_OF_SLIDE_MS
-                  : deck === "beach" && index === 0
-                    ? BEACH_START_MS
-                    : START_MS
+                  : slides[index].firstAlone
+                    ? DARK_MS
+                    : deck === "beach" && index === 0
+                      ? BEACH_START_MS
+                      : START_MS
               }
               onTyped={() => onTime({ type: "typed", beat: reading.beat })}
               className={`space-y-6 text-lg leading-loose sm:text-xl sm:leading-loose ${

@@ -17,8 +17,6 @@ export const DECKS: Record<DeckName, readonly TutorialSlide[]> = {
         `For some, it began with the rattle of a plastic canister.`,
       ],
     },
-    // Only the dark, before the oldest words there are.
-    { paragraphs: [] },
     {
       firstAlone: true,
       paragraphs: [

@@ -1,6 +1,6 @@
 import { clamp } from "../revealMotion";
 import { createNodes, createNoise, createValley, frequencyOf } from "./nodes";
-import { createTear, createTearMaterials, type Tear, type TearMaterials } from "./tear";
+import { TEAR_VOLUME, createTear, createTearMaterials, type Tear, type TearMaterials } from "./tear";
 import { createWaves } from "./wave";
 
 /**
@@ -201,8 +201,8 @@ function createRecipes(
      * The end of a tear: the last fibers give at once, and the top is off. No low part, as a
      * tone that drops is a drum.
      */
-    tearOff(moment: Moment) {
-      const { dry, wet, time } = moment;
+    tearOff({ time, ...to }: Moment) {
+      const [dry, wet] = [gain(TEAR_VOLUME, to.dry), gain(TEAR_VOLUME, to.wet)];
       const off = time + 0.05;
       const rip = gain(0, dry, gain(0.15, wet));
       rip.gain.setValueAtTime(0, time);
@@ -219,7 +219,7 @@ function createRecipes(
       // Grain alone is all peaks. This fills it out, and ties it to the smooth end of the tear.
       hiss(time, 0.2, filter("bandpass", 2800, 0.6, gain(0.42, rip)));
       hiss(off, 0.03, filter("bandpass", 3800, 0.7, strike(off, 0.8, 0.0005, 0.03, dry)));
-      whoosh(moment, off, 0.45, { level: 0.1, tones: [1200, 4200], pans: [0, 0], crest: 0.15 });
+      whoosh({ ...to, dry, wet, time }, off, 0.45, { level: 0.1, tones: [1200, 4200], pans: [0, 0], crest: 0.15 });
     },
 
     /** A dark shape comes up out of the pack. The same for every mask, so it gives nothing away. */

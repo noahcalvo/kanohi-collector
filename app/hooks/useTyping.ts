@@ -6,7 +6,7 @@ import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 /**
  * How many letters of a text show, while it's typed out. All of them when `typing` is false,
- * which is also how a press ends it. With reduced motion they come all at once.
+ * which is also how a press ends it. With reduced motion they come all at once, after the same pause.
  */
 export function useTyping(
   text: string,
@@ -30,7 +30,7 @@ export function useTyping(
       if (count === times.length) onDoneRef.current();
       else timer = setTimeout(step, times[count] - passed);
     };
-    timer = setTimeout(step, calm ? 0 : startMs);
+    timer = setTimeout(step, startMs);
     return () => clearTimeout(timer);
   }, [calm, startMs, text, typing]);
 

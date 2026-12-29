@@ -65,10 +65,7 @@ const button = (html: string, label: string) =>
 
 describe("the tutorial's words", () => {
   it("tells the legend, then wakes you up on the beach", () => {
-    const [first, dark, ...rest] = DECKS.prologue.map(({ paragraphs }) => paragraphs);
-    expect([first, ...rest]).toEqual(PROLOGUE);
-    // Nothing but black, before the time before time.
-    expect(dark).toEqual([]);
+    expect(DECKS.prologue.map(({ paragraphs }) => paragraphs)).toEqual(PROLOGUE);
     expect(DECKS.beach.map(({ paragraphs }) => paragraphs)).toEqual(BEACH);
   });
 
@@ -82,7 +79,7 @@ describe("the tutorial's slides", () => {
   it("put only the text and two arrows on the black ones", () => {
     const html = show("prologue");
     expect(read(html)).toBe(PROLOGUE[0].join(" "));
-    expect(words(html)).toContain("Slide 1 of 5");
+    expect(words(html)).toContain("Slide 1 of 4");
     expect(html.match(/<button/g)).toHaveLength(2);
     expect(html).not.toMatch(/<h[1-6]|<img|rounded-3xl|shadow-|rounded-full bg-/);
   });

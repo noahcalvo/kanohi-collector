@@ -68,8 +68,7 @@ UI components should appear soft and touch-friendly:
 
 The first slides of the tutorial are the one place that's dark: white text on pure black, with nothing around it. No card, dots, heading, picture or sound, only two small arrows next to each other (the `night` button). It's the legend, from before there was a you.
 
-- After the first slide there's one with nothing on it, only the dark. It waits for a press.
-- "In the time before time..." stands alone, and the rest of that slide waits for a press too.
+- Before "In the time before time..." there's nothing but the dark for a second and a half. Then it stands alone, and the rest of that slide waits for a press.
 - The black ends at the beach. The pale page comes up out of it, and the surf comes in with "Salt."
 
 Nothing else may be dark because of this.
@@ -78,7 +77,7 @@ Nothing else may be dark because of this.
 
 In the tutorial the words come first, and anything that could draw the eye from them waits.
 
-- The text is typed (`useTyping`, `<TypedText>`), a little slower than people read, with a pause at a comma, a longer one at the end of a sentence, and the longest between paragraphs. On the slides the line being typed stays in the middle of the screen and the ones before it rise, as on a typewriter (`<TypedSlide>`).
+- The text is typed (`useTyping`, `<TypedText>`), a little slower than people read, with a pause at a comma, a longer one at the end of a sentence, and the longest between paragraphs. On the slides it starts in the middle of the screen, and every new line lifts the ones before it, so the text is always centered as a whole (`<TypedSlide>`).
 - The arrows come a second after the last letter, the masks to choose from after the line above them, and a friend's name and Continue after their story.
 - A press while the words come shows all of them, and never skips any. What has been read once isn't typed again on the way back.
 - Between the beach and the first friend lies a walk (`<WalkIn>`): the line, nothing but mist for a while, then the name of the region you've come to. Only then does anyone step out.
@@ -144,7 +143,7 @@ Use these instead of writing a parallel version.
 - **Player-facing names:** rarities, buffs, limits and colors come from `lib/labels.ts`, never the stored values. The thirteen characters' names, regions and colors come from `lib/company/cast.ts`, and what happens to them from `lib/story/text.ts`. Every other word of the Chronicle and the crab is in `lib/story/chronicleText.ts`, and which entry gets a small picture in `lib/story/pictures.ts`.
 - **Masks:** `<HeldMask>` (`app/components/HeldMask.tsx`) for one mask in 3D, and never more than one 3D mask on a page. `<MaskThumb>` for a row of small masks to pick from. They sit straight on the page with no tile behind them, and the picked one has a blue outline.
 - **Masks to discover:** `<UndiscoveredMasks>` (`app/components/UndiscoveredMasks.tsx`) is one gray shape with a question mark, and a line under it that changes as fewer are left (`undiscoveredLine` in `lib/labels.ts`). It stands for every mask the player hasn't found, and never gives a number. Its shape belongs to no real mask, so it never says which are missing.
-- **Characters:** `<CharacterHead>` draws anyone in the mask they wear, with their own head and eyes. Anyone whose arrival hasn't been shown yet stays unnamed: "Someone", or a shape in the mist.
+- **Characters:** `<CharacterHead>` draws anyone in the mask they wear, with their own head and eyes. A mask whose drawing is too small for a head is worn larger with `maskScale` in `lib/staticData.ts`, as the Huna is. Anyone whose arrival hasn't been shown yet stays unnamed: "Someone", or a shape in the mist.
 - **The crab:** `<Crab>` (`app/components/Crab.tsx`), `lg` on its card and `xs` in a line of text. It has no name. Its drawing is `public/crab/crab.png`, 256×256 with pixels of 8×8.
 - **Regions:** `<RegionSign>` (`app/components/RegionSign.tsx`), always next to the region's name or someone from there. On Home the element stands under it (`elementOf` in `lib/labels.ts`).
 - **Lessons:** `<Lesson>` (`app/components/Lesson.tsx`), for something the game explains once, next to the thing it's about. The words are in `lib/story/lessons.ts`. A page shows one at a time and it can be dismissed. It never covers anything, and `when` keeps it back while a pack, an arrival or a friend has the word. What a player may need again also has to be somewhere for good.
