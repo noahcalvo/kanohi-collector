@@ -13,6 +13,7 @@ import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
 import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
 import { saveChange } from "@/app/lib/savedChanges";
+import { sound } from "@/app/lib/sound/sound";
 import { ClaimGreatMaskSection } from "@/app/tutorial/components/ClaimGreatMaskSection";
 import { CreateAccountSection } from "@/app/tutorial/components/CreateAccountSection";
 import { OpenStarterPackSection } from "@/app/tutorial/components/OpenStarterPackSection";
@@ -204,6 +205,7 @@ export default function TutorialPage() {
       } catch (err) {
         return formatApiErrorMessage(err, "Could not claim mask");
       }
+      sound.play("newRare");
       await refreshAfterWrite();
       return null;
     },

@@ -67,7 +67,14 @@ export interface RevealAnimator {
   dispose(): void;
 }
 
-export function createRevealAnimator(root: HTMLElement, onTorn: () => void): RevealAnimator {
+export function createRevealAnimator(
+  root: HTMLElement,
+  { onTear, onTorn }: {
+    /** Where the tear is now, 0 to 1. Also called as a finger takes hold. */
+    onTear: (progress: number) => void;
+    onTorn: () => void;
+  },
+): RevealAnimator {
   const part = (name: string) => root.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
   const mask = part("mask");
   const shade = part("shade");
@@ -281,6 +288,7 @@ export function createRevealAnimator(root: HTMLElement, onTorn: () => void): Rev
     const eased = tearRun.to === 1 ? smooth(k) : easeOut(k);
     tear = { ...tear, progress: tearRun.from + (tearRun.to - tearRun.from) * eased };
     drawTear();
+    onTear(tear.progress);
     if (k < 1) return;
     const opened = tearRun.to === 1;
     tearRun = null;
@@ -411,11 +419,15 @@ export function createRevealAnimator(root: HTMLElement, onTorn: () => void): Rev
     grabPack() {
       tearRun = null;
       grabbedTear = swipeFor(tear, pack.clientWidth);
+      if (!calm) onTear(tear.progress);
     },
 
     pullPack(dx) {
       tear = tearAt(grabbedTear + dx, pack.clientWidth, tear.side);
-      if (!calm) drawTear();
+      if (!calm) {
+        drawTear();
+        onTear(tear.progress);
+      }
       return tear.progress >= 1;
     },
 

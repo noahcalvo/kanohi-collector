@@ -1,3 +1,5 @@
+import { createStoredSwitch } from "../storedSwitch";
+
 /**
  * Whether music is on, and when it may actually sound: only after the player
  * has tapped something, and only while the app is in the foreground.
@@ -13,7 +15,6 @@ export interface Playable {
 }
 
 interface Deps<Context> {
-  /** Reading `window.localStorage` can itself throw, so it is asked for late. */
   storage: () => Pick<Storage, "getItem" | "setItem">;
   createContext: () => Context;
   loadIsland: () => Promise<(context: Context) => Playable>;
@@ -24,8 +25,7 @@ export function createMusicPlayer<Context extends Pick<AudioContext, "resume" | 
   createContext,
   loadIsland,
 }: Deps<Context>) {
-  const listeners = new Set<() => void>();
-  let on: boolean | null = null;
+  const setting = createStoredSwitch({ key: MUSIC_KEY, byDefault: false, storage });
   let hidden = false;
   let context: Context | null = null;
   let island: Playable | null = null;
@@ -33,20 +33,7 @@ export function createMusicPlayer<Context extends Pick<AudioContext, "resume" | 
   let playing = false;
   let suspendTimer: ReturnType<typeof setTimeout> | undefined;
 
-  function readStored(): boolean {
-    try {
-      return storage().getItem(MUSIC_KEY) === "on";
-    } catch {
-      return false;
-    }
-  }
-
-  function isOn(): boolean {
-    on ??= readStored();
-    return on;
-  }
-
-  const shouldPlay = () => isOn() && !hidden;
+  const shouldPlay = () => setting.isOn() && !hidden;
 
   function playIsland() {
     if (!island || playing || !shouldPlay()) return;
@@ -88,29 +75,12 @@ export function createMusicPlayer<Context extends Pick<AudioContext, "resume" | 
     }, SUSPEND_AFTER_MS);
   }
 
-  function change(next: boolean) {
-    if (next === isOn()) return false;
-    on = next;
-    listeners.forEach((listener) => listener());
-    return true;
-  }
-
   return {
-    subscribe(listener: () => void) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    isOn,
+    subscribe: setting.subscribe,
+    isOn: setting.isOn,
     /** Call it from the tap itself. */
     setOn(next: boolean) {
-      if (!change(next)) return;
-      try {
-        storage().setItem(MUSIC_KEY, next ? "on" : "off");
-      } catch {
-        // It still works for this visit.
-      }
+      if (!setting.set(next)) return;
       if (next) start();
       else stop();
     },
@@ -120,13 +90,13 @@ export function createMusicPlayer<Context extends Pick<AudioContext, "resume" | 
     },
     setHidden(next: boolean) {
       hidden = next;
-      if (!context || !isOn()) return;
+      if (!context || !setting.isOn()) return;
       if (hidden) stop();
       else start();
     },
     /** Another tab changed the setting. */
     syncFromStorage() {
-      if (!change(readStored()) || !context) return;
+      if (!setting.syncFromStorage() || !context) return;
       if (shouldPlay()) start();
       else stop();
     },

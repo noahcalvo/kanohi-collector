@@ -6,7 +6,7 @@ To converge on one design. The UI should feel like a premium digital collectible
 
 The interface should feel clean, sterile, airy and precise. The world it presents should feel warm, ancient and alive. The interface is the canvas: pages, cards, buttons and type. The world is what's on it: masks, characters, scenes and story, in the balance described under [the atmosphere](IDENTITY.md#the-atmosphere).
 
-What the whole game should feel like, and how it talks, is in [IDENTITY.md](IDENTITY.md). This page is how that looks and moves.
+What the whole game should feel like, and how it talks, is in [IDENTITY.md](IDENTITY.md). This page is how that looks, moves and sounds.
 
 ## Core Design
 
@@ -62,6 +62,33 @@ UI components should appear soft and touch-friendly:
 - With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. The scope waits instead of drifting, "Look for me" finds both masks at once, and a swapped pack fades. Equipping only fades the head and eyes in. A scene fades in whole, with no mist. A mask in the Chronicle is stopped at the moment that says it best, and small pictures are simply there.
 - The UI should feel like it’s inviting interaction, not demanding attention.
 
+## Sound
+
+Sound makes the big moments physical. On an iPhone, which can't vibrate from a web page, it's the only thing that lets a player feel a mask snap on.
+
+**For every new feature, ask whether it needs a sound.** Most don't. It does if the player will remember the moment, or if something physical happens: a part clicks, a pack tears, someone arrives. Say what you decided in the design, even if it's "silent".
+
+Stay silent for navigation, ordinary buttons, opening and closing, errors, scrolling, tilting, and anything that repeats by itself, such as a countdown. A sound on everything makes the big ones small.
+
+- **Never before the picture.** A sound must not give away what the player can't see yet. Until a mask lands, every mask sounds the same.
+- **Never for something that isn't saved.** A mask that couldn't be saved makes no click.
+- **With the movement, to the frame.** The sound goes with what the player sees, and ends with it if they skip it. A landing rings on.
+- **Bigger for rarer.** Duplicate, new Common, new Rare, Mythic. A new sound has to know its place in that order, and nothing is bigger than a Mythic.
+- **In key.** Notes come from D Dorian (D E F G A B C), as the island music does, so any two can play at once.
+- **Smooth for what a finger does, crisp for what clicks.** A tear is one long sound that follows the finger, not a row of small ones.
+- **Only when it's an answer.** Almost every sound follows something the player did. The pack chime is the one exception, and the softest of them all.
+- **With reduced motion, sounds stay**, at the moments the calmer pictures have. Leave out the ones whose picture is gone.
+- **Sound is never the only sign.** Everything it says is also on the screen, as many play with it off.
+
+Sound effects are on by default and music is off. Both switches are in Settings and behind the speaker button on Home.
+
+To add one:
+
+1. Describe it in `app/lib/sound/effects.ts` (the pack tear is in `tear.ts`, next to it). Effects are generated in the browser, so there are no files.
+2. Add it to `scripts/sounds/page.ts`, run `yarn sounds:page`, and listen to `out/sounds.html` on a phone speaker as well as headphones. A phone plays almost nothing below 400 Hz.
+3. Add it to the lists in `tests/soundEffects.test.ts`, which check that it ends and is in key.
+4. Play it with `sound.play("name")` (`app/lib/sound/sound.ts`). It does nothing when sound is off, in the background, or before the player's first tap, so there's no need to check. It returns a function that stops it.
+
 ## Anti Patterns
 
 Explicitly avoid:
@@ -87,6 +114,7 @@ Use these instead of writing a parallel version.
 - **Page titles:** `<PageHeader>` (`app/components/PageHeader.tsx`).
 - **Rarity colors:** `RARITY_STYLES` (`app/lib/rarityStyles.ts`).
 - **X-ray:** the ice blues of `XRAY_TONES` (`app/lib/xray.ts`), for a mask seen through a pack and nothing else. They're the same for every mask, so they never give its color away.
+- **Sound:** `sound.play()` (`app/lib/sound/sound.ts`), with the sounds in `app/lib/sound/effects.ts`. Never a new `AudioContext` or an `<audio>` element. See [Sound](#sound).
 - **Player-facing names:** rarities, buffs, limits and colors come from `lib/labels.ts`, never the stored values. The thirteen characters' names, regions and colors come from `lib/company/cast.ts`, and what happens to them from `lib/story/text.ts`. Every other word of the Chronicle and the crab is in `lib/story/chronicleText.ts`, and which entry gets a small picture in `lib/story/pictures.ts`.
 - **Characters:** `<CharacterHead>` draws anyone in the mask they wear, with their own head and eyes. Anyone whose arrival hasn't been shown yet stays unnamed: "Someone", or a shape in the mist.
 - **The crab:** `<Crab>` (`app/components/Crab.tsx`), `lg` on its card and `xs` in a line of text. It has no name. Its drawing is `public/crab/crab.png`, 256×256 with pixels of 8×8.

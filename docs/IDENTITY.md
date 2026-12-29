@@ -41,7 +41,7 @@ The balance holds in every craft. How is *(my call)*:
 
 - **Writing:** let the place be calm, let one strange thing stand in it, and don't explain it away.
 - **Visuals and animation:** pale, warm and slow. Strange things are far off or half seen, and don't perform for the player. Noah's hand-drawn masks are the most vivid thing on any page.
-- **Music and sound:** wind and waves first, then now and then a sound with no clear source. Uncanny, never menacing. Off until the player turns it on. See [the music design](superpowers/specs/2026-12-27-ambient-music-design.md).
+- **Music and sound:** wind and waves first, then now and then a sound with no clear source. Uncanny, never menacing. Music is off until the player turns it on. See [the music design](superpowers/specs/2026-12-27-ambient-music-design.md). Sound effects are on from the first visit, and almost all of them answer something the player did. See [UI.md](UI.md#sound).
 - **Interface:** the canvas for all of it. Pages, cards, buttons, type and numbers stay **clean, sterile, airy and precise**, while the world in them is **warm, ancient and alive**. Don't make the interface rustic, or the world clinical. See [UI.md](UI.md).
 
 ## Who the player is

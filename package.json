@@ -12,7 +12,8 @@
     "prisma:studio": "prisma studio",
     "test": "vitest run",
     "test:watch": "vitest",
-    "masks:bake": "vite-node scripts/bake-masks.ts"
+    "masks:bake": "vite-node scripts/bake-masks.ts",
+    "sounds:page": "vite-node scripts/sounds/build.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.22.0",

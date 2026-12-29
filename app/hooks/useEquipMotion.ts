@@ -9,6 +9,7 @@ import {
   type EquipPose,
   type EquipRun,
 } from "../lib/equipMotion";
+import { sound } from "../lib/sound/sound";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 /** What HeroImage needs to play it. */
@@ -110,9 +111,12 @@ export function useEquipMotion({ stays, onHead = false }: { stays: boolean; onHe
       if (snapped && feltRef.current !== run.startedAt) {
         feltRef.current = run.startedAt;
         setWaiting(false);
-        // Not if the page was away at the time. iPhones don't let a page do this at all.
+        // Not if the page was away at the time. iPhones don't let a page vibrate at all.
         const late = now - (snapAt(run) ?? 0);
-        if (!run.calm && late < 200) navigator.vibrate?.(12);
+        if (late < 200) {
+          sound.play("snap");
+          if (!run.calm) navigator.vibrate?.(12);
+        }
       }
       if (over) setRun(null);
       else if (moving) request = requestAnimationFrame(onFrame);

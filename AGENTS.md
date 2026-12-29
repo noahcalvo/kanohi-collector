@@ -45,7 +45,7 @@ The primary creative era is BIONICLE from 2001 to 2005.
 | For | Read |
 |---|---|
 | Soul, atmosphere, pillars, lore, voice and creative sources | [docs/IDENTITY.md](docs/IDENTITY.md) |
-| Look, motion and shared components | [docs/UI.md](docs/UI.md) |
+| Look, motion, sound and shared components | [docs/UI.md](docs/UI.md) |
 | Rules of the game | [docs/spec.md](docs/spec.md). Friends, the admin routes and a 3D viewer are plans, not built. |
 | Why a feature is the way it is | [docs/superpowers/specs/](docs/superpowers/specs/), one design per feature. A file named `-proposal` isn't approved, so don't build from it. |
 | Keeping pages up to date after a change | [docs/CACHE_STRATEGY.md](docs/CACHE_STRATEGY.md) |
@@ -87,5 +87,6 @@ npx tsc --noEmit
 
 - Keep rules in small pure functions in `lib/`, apart from anything that reads or saves. Test them there.
 - Use the shared components and names listed in [docs/UI.md](docs/UI.md#shared-vocabulary) before writing new ones.
+- **For every new feature, consider sound effects**, and say what you decided, even if it's "silent". What deserves one, and how to add it, is in [docs/UI.md](docs/UI.md#sound).
 - When a rule or a look changes, update `docs/spec.md` or `docs/UI.md` in the same change.
 - The `*.db.test.ts` tests are skipped without a throwaway Postgres. Pull requests run them.

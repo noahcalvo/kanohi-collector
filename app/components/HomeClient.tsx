@@ -15,6 +15,7 @@ import { PackOpeningModalLazy } from "../components/PackOpeningModalLazy";
 import { SceneQueue } from "../components/SceneQueue";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
+import { usePackReadySound } from "../hooks/usePackReadySound";
 import { useScenes } from "../hooks/useScenes";
 import { useStatus } from "../hooks/useStatus";
 import { useWear } from "../hooks/useWear";
@@ -127,6 +128,15 @@ export function HomeClient({
     [currentMe, scenes.waiting],
   );
 
+  const countdownRanOut = usePackReadySound(
+    packsAvailable,
+    packOverlayOpen || scenes.current !== null,
+  );
+  const onCountdownReady = useCallback(() => {
+    countdownRanOut();
+    refreshStatus();
+  }, [countdownRanOut, refreshStatus]);
+
   if (meOutdated || statusOutdated) return <HomeLoading />;
 
   return (
@@ -217,7 +227,7 @@ export function HomeClient({
           earningPaused={earningPaused}
           secondsToNext={secondsFromServer}
           syncKey={currentStatus}
-          onCountdownReady={refreshStatus}
+          onCountdownReady={onCountdownReady}
           canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
           onOpen={() => openFrom("daily")}
         />

@@ -23,6 +23,8 @@ import { RARITY_STYLES } from "../lib/rarityStyles";
 import { DARK_SHAPE, MASK_SHARE } from "../lib/relief/view";
 import { createRevealAnimator, type RevealAnimator } from "../lib/revealAnimator";
 import { FLASH_FROM } from "../lib/revealMotion";
+import { revealCues } from "../lib/sound/revealSounds";
+import { sound } from "../lib/sound/sound";
 import { Button } from "./Button";
 import { ColoredMask, maskShapeStyle } from "./ColoredMask";
 import { PackLookWords } from "./PackLookWords";
@@ -136,7 +138,10 @@ export function PackRevealScene({
 
   useEffect(() => {
     if (!boxRef.current) return;
-    const animator = createRevealAnimator(boxRef.current, () => latest.current.onTorn());
+    const animator = createRevealAnimator(boxRef.current, {
+      onTear: sound.tearTo,
+      onTorn: () => latest.current.onTorn(),
+    });
     animatorRef.current = animator;
     return () => animator.dispose();
   }, []);
@@ -144,6 +149,14 @@ export function PackRevealScene({
   useEffect(() => {
     animatorRef.current?.show(reveal, masks, calm);
   }, [reveal, masks, calm]);
+
+  useEffect(() => {
+    const stops = revealCues(reveal, item, calm).map((cue) => {
+      const stop = sound.play(cue.name, cue.options);
+      return cue.stops ? stop : null;
+    });
+    return () => stops.forEach((stop) => stop?.());
+  }, [reveal, item, calm]);
 
   // A tap anywhere skips the dark shape, and Space, Enter and the arrows work wherever focus is.
   const pressRef = useRef<Press | null>(null);
