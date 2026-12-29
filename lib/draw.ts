@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { wearable } from "./company/rules";
 import {
   DISCOVERY_ATTEMPTS_LIMIT,
   DISCOVERY_REROLL_CAP,
@@ -15,18 +16,27 @@ import type { BuffTotals, DrawResultItem, Mask, Rarity, UserMask } from "./types
 /** What one mask in a pack can turn out to be. */
 export type Odds = "normal" | "rare-or-better" | "common" | "rare";
 
-/** Which masks a pack holds, one for each of the `odds`. Their colors come when it's opened. */
+/**
+ * Which masks a pack holds, one for each of the `odds`. Their colors come when it's opened.
+ * A region's pack, from its `allies`, brings a Rare its Toa doesn't have yet.
+ */
 export function pickMasks(
   odds: Odds[],
   powers: BuffTotals,
   masks: UserMask[],
   rand: () => number,
+  allies?: Allies,
 ): Mask[] {
   const ownedIds = new Set(masks.filter((m) => m.owned_count > 0).map((m) => m.mask_id));
+  const toaHas = allies ? wearable(allies.toa.id, masks).map((worn) => worn.mask_id) : [];
   return odds.map((chance) => {
     const rarity = sampleRarity(chance, powers.rarity_odds, rand);
-    const first = sampleMaskByRarity(rarity, rand, ownedIds);
-    const def = discoveryReroll(rarity, rand, powers.discovery, first, ownedIds);
+    const ofRarity = maskDefs.filter((m) => m.base_rarity === rarity);
+    const missing = ofRarity.filter((m) => !toaHas.includes(m.mask_id));
+    // Once the Toa has them all, it can be any of them.
+    const candidates = missing.length > 0 ? missing : ofRarity;
+    const first = sampleMask(candidates, rand, ownedIds);
+    const def = discoveryReroll(candidates, rand, powers.discovery, first, ownedIds);
     // By the next one, the player has this one.
     ownedIds.add(def.mask_id);
     return def;
@@ -251,31 +261,19 @@ function sampleColor(
   return weightedSample(colors, weights, rand);
 }
 
-function sampleMaskByRarity(
-  rarity: Rarity,
+function sampleMask(
+  candidates: Mask[],
   rand: () => number,
   ownedMaskIds: ReadonlySet<string>,
 ): Mask {
-  const mask = trySampleMaskByRarity(rarity, rand, ownedMaskIds);
-  if (!mask) throw new Error("No masks available for rarity");
-  return mask;
-}
-
-function trySampleMaskByRarity(
-  rarity: Rarity,
-  rand: () => number,
-  ownedMaskIds: ReadonlySet<string>,
-  except?: string,
-): Mask | null {
-  const candidates = maskDefs.filter((m) => m.base_rarity === rarity && m.mask_id !== except);
-  if (candidates.length === 0) return null;
+  if (candidates.length === 0) throw new Error("No masks to draw from");
   const weights = candidates.map((m) => (ownedMaskIds.has(m.mask_id) ? 0.2 : 1));
   return weightedSample(candidates, weights, rand);
 }
 
 /** Gives a duplicate a few chances to become a mask the player doesn't own. A new mask is kept. */
 function discoveryReroll(
-  rarity: Rarity,
+  candidates: Mask[],
   rand: () => number,
   discoveryBonus: number,
   currentMask: Mask,
@@ -286,9 +284,9 @@ function discoveryReroll(
   for (let i = 0; i < DISCOVERY_ATTEMPTS_LIMIT && ownedMaskIds.has(selected.mask_id); i += 1) {
     const chance = Math.min(discoveryBonus, DISCOVERY_REROLL_CAP);
     if (rand() >= chance) break;
-    const candidate = trySampleMaskByRarity(rarity, rand, ownedMaskIds, selected.mask_id);
-    if (!candidate) break;
-    selected = candidate;
+    const others = candidates.filter((m) => m.mask_id !== selected.mask_id);
+    if (others.length === 0) break;
+    selected = sampleMask(others, rand, ownedMaskIds);
   }
   return selected;
 }

@@ -77,9 +77,9 @@ describe("player-facing labels", () => {
   });
 
   it("counts favor in the character's color", () => {
-    expect(favorLine("tahu", 2)).toBe("Red Rares 2 of 3");
+    expect(favorLine("tahu", 3)).toBe("Red Rares 3 of 4");
     expect(favorLine("nuju", 5)).toBe("Light gray Commons 5 of 6");
-    expect(favorLine("tahu", 3)).toBe("Full power");
+    expect(favorLine("tahu", 4)).toBe("Full power");
     expect(favorLine("tahu", 6)).toBe("Full power");
     expect(favorLine("you", 0)).toBeNull();
   });

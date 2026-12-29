@@ -54,7 +54,10 @@ describe("story moments", () => {
     expect(reachedEntries(red.slice(1))).toEqual(["joined:tahu", "full:tahu"]);
   });
 
-  it("trusts a Toa's favor at three and a Turaga's at six", () => {
+  it("trusts a Toa's favor at four and a Turaga's at six", () => {
+    const red = RARES.slice(0, 4).map((id) => owned(id, { unlocked_colors: ["red"] }));
+    expect(reachedEntries(red.slice(1))).toEqual(["joined:tahu"]);
+    expect(reachedEntries(red)).toEqual(["joined:tahu", "full:tahu"]);
     const orange = COMMONS.map((id) => owned(id, { unlocked_colors: ["orange"] }));
     expect(reachedEntries(orange.slice(1))).toEqual(["joined:vakama"]);
     expect(reachedEntries(orange)).toEqual(["joined:vakama", "full:vakama", "all-commons"]);
@@ -114,7 +117,7 @@ describe("what an entry knows", () => {
       owned("5", { owned_count: 0 }),
     ];
     const progress = (key: string) => entry(key).progress(masks);
-    expect(progress("full:tahu")).toEqual({ have: 2, need: 3 });
+    expect(progress("full:tahu")).toEqual({ have: 2, need: 4 });
     expect(progress("all-rares")).toEqual({ have: 2, need: 6 });
     expect(progress("colors:1")).toEqual({ have: 2, need: 6 });
     expect(progress("colors:5")).toEqual({ have: 0, need: 6 });

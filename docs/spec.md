@@ -50,7 +50,7 @@ Up to thirteen characters each wear one mask (`lib/company/`):
 | Who | When | Wears | Full power |
 |---|---|---|---|
 | You | From the start | Any mask, in any color you own | Once you own Vahi |
-| 6 Toa | With your first Rare in their color | Rares in their color | With 3 masks in their color, or always in their own Great Mask |
+| 6 Toa | With your first Rare in their color | Rares in their color | With 4 masks in their color, or always in their own Great Mask |
 | 6 Turaga | With your first Common in their color | Commons in their color | With all 6 masks in their color |
 
 - Your own sheet lets you try masks on first. What it shows is what you'd really get, in a color that's free and with your share of the power. Trying on is never sent to the server. Only **Wear mask** or **Put your old mask back on** saves it.
@@ -72,7 +72,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 | Chapter | Moments | The crab brings |
 |---|---|---|
 | Arrivals | Each Toa and Turaga who joins | A pack for Nokama, nothing for the others |
-| Allies | Both the Toa and the Turaga of a region have joined | A pack in their colors: one Common in the Turaga's, one Rare in the Toa's |
+| Allies | Both the Toa and the Turaga of a region have joined | A pack in their colors: one Common in the Turaga's, one Rare in the Toa's that the Toa doesn't have yet, until they have all 6 |
 | The ferry | Nokama's request; the first crossing | A pack each |
 | Favor | Each one's full power | Nothing |
 | Discoveries | All six Commons; all six Rares | A pack; a better pack |

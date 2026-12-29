@@ -112,6 +112,7 @@ describe("what comes next", () => {
     const masks = [
       owned("1", { unlocked_colors: ["red"] }),
       owned("3", { unlocked_colors: ["red"] }),
+      owned("4", { unlocked_colors: ["red"] }),
       owned("7", { level: 6, unlocked_colors: ["orange", "perriwinkle", "lime", "tan"] }),
       ...["8", "9", "10", "11"].map((id) => owned(id)),
     ];

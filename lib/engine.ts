@@ -280,7 +280,7 @@ export async function openGiftForUser(
     userId: user.id,
     masks,
     powers,
-    inside: pickMasks(odds, powers, masks, rand),
+    inside: pickMasks(odds, powers, masks, rand, allies),
     rand,
     source: "gift",
     allies,

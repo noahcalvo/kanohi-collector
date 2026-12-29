@@ -84,15 +84,15 @@ describe("who can wear what", () => {
 });
 
 describe("power", () => {
-  it("is full for a Toa at three masks, or in their own", () => {
+  it("is full for a Toa at four masks, or in their own", () => {
     const hau = [own("1", ["red"])];
     expect(favor("tahu", hau)).toBe(1);
     expect(powerShare("tahu", "1", hau)).toBe(1);
     expect(powerShare("tahu", "3", [own("3", ["red"])])).toBe(0.5);
-    const three = ["2", "3", "4"].map((id) => own(id, ["red"]));
-    expect(powerShare("tahu", "3", three.slice(1))).toBe(0.5);
-    expect(powerShare("tahu", "3", three)).toBe(1);
-    expect(fullPowerAt("tahu")).toBe(3);
+    const four = ["2", "3", "4", "5"].map((id) => own(id, ["red"]));
+    expect(powerShare("tahu", "3", four.slice(1))).toBe(0.5);
+    expect(powerShare("tahu", "3", four)).toBe(1);
+    expect(fullPowerAt("tahu")).toBe(4);
   });
 
   it("is full for a Turaga at six masks", () => {

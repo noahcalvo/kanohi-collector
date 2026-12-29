@@ -174,7 +174,7 @@ describe("what stays once the lessons are over", () => {
 
   it("is who wears what, next to how much someone trusts you", () => {
     expect(card("tahu", [own("1", ["red"])], null)).toContain(
-      `Red Rares 1 of 3 Toa wear Rares in their color. ${found}`,
+      `Red Rares 1 of 4 Toa wear Rares in their color. ${found}`,
     );
     expect(card("vakama", [own("7", ["orange"])], null)).toContain(
       "Turaga wear Commons in their color.",
@@ -182,9 +182,9 @@ describe("what stays once the lessons are over", () => {
   });
 
   it("goes when they give full power, and was never about you", () => {
-    const three = ["1", "2", "3"].map((id) => own(id, ["red"]));
-    expect(card("tahu", three, null)).not.toContain(found);
-    expect(card("you", three, null)).not.toContain(found);
+    const four = ["1", "2", "3", "4"].map((id) => own(id, ["red"]));
+    expect(card("tahu", four, null)).not.toContain(found);
+    expect(card("you", four, null)).not.toContain(found);
   });
 });
 

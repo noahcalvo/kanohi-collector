@@ -6,7 +6,7 @@ import { character } from "./cast";
 
 const VAHI = "13";
 const WEARS: Record<"toa" | "turaga", Rarity> = { toa: "RARE", turaga: "COMMON" };
-const FULL_POWER_AT = { toa: 3, turaga: 6, you: null };
+const FULL_POWER_AT = { toa: 4, turaga: 6, you: null };
 
 /** The color a Toa or Turaga would wear a mask in, or null if they can't. */
 function colorOn(id: CharacterId, mask: OwnedMask): string | null {

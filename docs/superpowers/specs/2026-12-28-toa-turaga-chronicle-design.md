@@ -4,6 +4,8 @@
 
 **Changed on 2026-12-29:** gray now has to be found, like any other color. Where this design says you can always wear a mask in gray, that's only true once you've found it, or for a mask from before the change. The rule is in [the spec](../../spec.md#5-equip).
 
+**Changed again on 2026-12-29:** a Toa gives full power at 4 masks in their color instead of 3, for players who already had 3 as well. The numbers and expected days below are from before that.
+
 ## Why
 
 Playing takes about two minutes a day, then the player waits for packs. Noah wants more to do, while keeping "the core of the game core": opening packs, collecting and equipping. He also said "the flavor/lore is almost more important than the feature and should guide how it's implemented."

@@ -137,9 +137,9 @@ describe("one character up close", () => {
   });
 
   it("counts a Toa's favor up to full power, and says nothing of what comes after", () => {
-    expect(tahu(1)).toContain("Red Rares 1 of 3");
-    expect(tahu(2)).toContain("Red Rares 2 of 3");
-    [3, 5, 6].forEach((count) => {
+    expect(tahu(1)).toContain("Red Rares 1 of 4");
+    expect(tahu(3)).toContain("Red Rares 3 of 4");
+    [4, 5, 6].forEach((count) => {
       expect(tahu(count)).toContain("Full power");
       expect(tahu(count)).not.toMatch(/ of \d|Golden/);
     });

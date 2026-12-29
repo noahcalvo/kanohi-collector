@@ -3,6 +3,7 @@ import { noBuffs } from "../lib/buffs";
 import { openMasks, pickMasks, seededRandom, type Odds } from "../lib/draw";
 import { getAvailableColors } from "../lib/maskColors";
 import { masks as maskDefs } from "../lib/staticData";
+import { allyFor } from "../lib/story/milestones";
 import { PLAYER, owned, playerWith } from "./fakePlayer";
 
 // The six Commons, in the order they're drawn from. A player here owns the first few.
@@ -139,5 +140,19 @@ describe("discovery", () => {
       }),
     );
     expect(colors[1]).toEqual(colors[0]);
+  });
+});
+
+describe("discovery in a region's pack", () => {
+  it("never swaps the Rare for one its Toa already has", () => {
+    // Tahu has three. The player owns the others too, in blue, so each can be rerolled.
+    const mine = ["1", "2", "3", "4", "5", "6"].map((id) =>
+      owned(id, { unlocked_colors: Number(id) <= 3 ? ["red"] : ["blue"] }),
+    );
+    const found = Array.from({ length: 300 }, (_, i) => {
+      const powers = { ...noBuffs(), discovery: 0.5 };
+      return pickMasks(["rare"], powers, mine, seededRandom(`a${i}`), allyFor("ally:tahu"))[0].mask_id;
+    });
+    expect(Array.from(new Set(found)).sort()).toEqual(["4", "5", "6"]);
   });
 });
