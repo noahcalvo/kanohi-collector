@@ -5,6 +5,7 @@ import {
   colorLabel,
   colorTakenLine,
   favorLine,
+  foundLine,
   limitLine,
   listNames,
   nowWearing,
@@ -86,5 +87,13 @@ describe("player-facing labels", () => {
     expect(favorLine("tahu", 3)).toBe("Full power");
     expect(favorLine("tahu", 6)).toBe("Full power");
     expect(favorLine("you", 0)).toBeNull();
+  });
+});
+
+describe("foundLine", () => {
+  it("counts what's found, one or many", () => {
+    expect(foundLine(1, "mask")).toBe("1 mask found");
+    expect(foundLine(9, "mask")).toBe("9 masks found");
+    expect(foundLine(0, "color")).toBe("0 colors found");
   });
 });

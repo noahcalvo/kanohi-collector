@@ -23,13 +23,7 @@ export function ColorPicker({
         <button
           key={color}
           type="button"
-          onPointerDown={(e) => {
-            // Prevent focus (which can trigger group-focus-within popovers),
-            // but allow the event to bubble so ArtCard can suppress hover popovers.
-            if (e.pointerType !== "touch") e.preventDefault();
-          }}
-          onClick={(e) => {
-            e.stopPropagation();
+          onClick={() => {
             if (!busy) onSelectColor(maskId, color);
           }}
           // Not disabled: that drops the focus of the swatch just picked.

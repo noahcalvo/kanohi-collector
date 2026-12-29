@@ -1,18 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { unmet } from "../../../lib/company/choices";
-import { compareMaskIds } from "../../../lib/maskOrder";
-import type { CollectionMask, Rarity, Mask, MePayload } from "../../../lib/types";
-
+import { buildAlbum, openingMask } from "../../../lib/album";
+import { unmet, wearersOf } from "../../../lib/company/choices";
+import { MORE_IN_THE_MIST, foundLine, wornByLine } from "../../../lib/labels";
+import type { CollectionMask, Mask, MePayload } from "../../../lib/types";
 import { InlineNotice } from "../../components/InlineNotice";
+import { Mist } from "../../components/Mist";
 import { useColorPicker } from "../../hooks/useColorPicker";
 import { useMe } from "../../hooks/useMe";
-import { useWear } from "../../hooks/useWear";
 import CollectionLoading from "../loading";
-import { Album } from "./Album";
-import FullCollectionSection from "./FullCollection";
-import { GenerationSection } from "./GenerationSection";
+import { MaskDetails } from "./MaskDetails";
+import { MaskStrip } from "./MaskStrip";
 
 interface CollectionClientProps {
   initialMe: MePayload;
@@ -21,11 +20,7 @@ interface CollectionClientProps {
   allMasks: Mask[];
 }
 
-export function CollectionClient({
-  initialMe,
-  requestedAfter,
-  allMasks,
-}: CollectionClientProps) {
+export function CollectionClient({ initialMe, requestedAfter, allMasks }: CollectionClientProps) {
   // Use the hook to get real-time updates, but start with server data
   const {
     me,
@@ -35,142 +30,64 @@ export function CollectionClient({
     loading: meLoading,
     error: meError,
     clearError: clearMeError,
-  } = useMe({
-    initialMe,
-    requestedAfter,
+  } = useMe({ initialMe, requestedAfter });
+  const { company, collection, scenes } = me ?? initialMe;
+
+  const { changeColor, changing, pending, changeError, clearChangeError } = useColorPicker({
+    refreshMe,
+    onSaved: applyColor,
   });
-  const currentMe = me ?? initialMe;
 
-  const { wear, wearing, wearError, clearWearError } = useWear({ refreshMe });
-
-  const { changeColor, changing, pending, changeError, clearChangeError } =
-    useColorPicker({ refreshMe, onSaved: applyColor });
-
-  const [expandedGenerations, setExpandedGenerations] = useState<Set<number>>(
-    new Set([1]),
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const { found, more, colorsFound } = useMemo(
+    () => buildAlbum(allMasks, collection),
+    [allMasks, collection],
   );
-
-  const toggleGeneration = (gen: number) => {
-    setExpandedGenerations((prev) => {
-      const next = new Set(prev);
-      if (next.has(gen)) {
-        next.delete(gen);
-      } else {
-        next.add(gen);
-      }
-      return next;
-    });
-  };
-
-  const maskNameById = useMemo(
-    () =>
-      new Map(
-        currentMe?.collection?.map((m) => [m.mask_id, m.name] as const) ?? [],
-      ),
-    [currentMe?.collection],
-  );
-
-  const view = useMemo(
-    () => ({
-      company: currentMe.company,
-      masks: currentMe.collection,
-      unmet: unmet(currentMe.scenes),
-    }),
-    [currentMe],
-  );
-
-  // Group masks by generation, then by rarity, sorted by mask_id
-  const masksByGeneration = useMemo(() => {
-    if (!currentMe?.collection)
-      return new Map<number, Map<Rarity, CollectionMask[]>>();
-
-    const grouped = new Map<number, Map<Rarity, CollectionMask[]>>();
-
-    currentMe.collection.forEach((mask) => {
-      const gen = mask.generation;
-      if (!grouped.has(gen)) {
-        grouped.set(gen, new Map());
-      }
-      const genGroup = grouped.get(gen)!;
-
-      if (!genGroup.has(mask.rarity)) {
-        genGroup.set(mask.rarity, []);
-      }
-      genGroup.get(mask.rarity)!.push(mask);
-    });
-
-    // Sort masks within each rarity group by mask_id
-    grouped.forEach((genMap) => {
-      genMap.forEach((masks) => {
-        masks.sort((a, b) => compareMaskIds(a.mask_id, b.mask_id));
-      });
-    });
-
-    return grouped;
-  }, [currentMe?.collection]);
-
-  const sortedGenerations = useMemo(() => {
-    return Array.from(masksByGeneration.keys()).sort((a, b) => a - b);
-  }, [masksByGeneration]);
-
-  // Count total available masks by generation and rarity
-  const totalMasksByGenRarity = useMemo(() => {
-    const totals = new Map<number, Map<Rarity, number>>();
-    allMasks.forEach((mask) => {
-      if (!totals.has(mask.generation)) {
-        totals.set(mask.generation, new Map());
-      }
-      const genMap = totals.get(mask.generation)!;
-      genMap.set(mask.base_rarity, (genMap.get(mask.base_rarity) || 0) + 1);
-    });
-    return totals;
-  }, [allMasks]);
-
-  const rarityOrder: Rarity[] = ["MYTHIC", "RARE", "COMMON"];
 
   if (outdated) return <CollectionLoading />;
 
+  const mask =
+    found.find(({ mask_id }) => mask_id === pickedId) ?? openingMask(found, company);
+  // A color shows as soon as it's picked, and goes back if it can't be saved.
+  const colorOf = ({ mask_id, equipped_color }: CollectionMask) =>
+    pending?.maskId === mask_id ? pending.color : equipped_color;
+
   return (
     <div className="space-y-6">
-      <section className="card">
-        {currentMe ? (
-          currentMe.collection.length === 0 ? (
-            <p className="text-slate-500 text-sm mt-3">
-              No masks owned yet. Open a pack to start collecting.
-            </p>
-          ) : (
-            <div className="mt-3 space-y-4">
-              {sortedGenerations.map((gen) => (
-                <GenerationSection
-                  key={gen}
-                  gen={gen}
-                  isExpanded={expandedGenerations.has(gen)}
-                  onToggle={() => toggleGeneration(gen)}
-                  genMasks={masksByGeneration.get(gen)!}
-                  totalMasksByGenRarity={totalMasksByGenRarity}
-                  rarityOrder={rarityOrder}
-                  maskNameById={maskNameById}
-                  view={view}
-                  onWear={wear}
-                  wearing={wearing}
-                  onChangeColor={changeColor}
-                  changing={changing}
-                  pendingColor={pending}
-                />
-              ))}
-            </div>
-          )
-        ) : (
-          <p className="text-slate-500 text-sm mt-3">Loading...</p>
-        )}
-      </section>
+      {mask ? (
+        <>
+          <p className="-mt-3 flex flex-wrap gap-x-5 text-slate-600">
+            <span>{foundLine(found.length, "mask")}</span>
+            <span>{foundLine(colorsFound, "color")}</span>
+          </p>
+          <MaskStrip
+            masks={found}
+            more={more}
+            pickedId={mask.mask_id}
+            colorOf={colorOf}
+            onPick={setPickedId}
+          />
+          <MaskDetails
+            mask={mask}
+            color={colorOf(mask)}
+            wornBy={wornByLine(
+              wearersOf(mask.mask_id, { company, masks: collection, unmet: unmet(scenes) }),
+            )}
+            onChangeColor={changeColor}
+            busy={changing !== null}
+          />
+        </>
+      ) : (
+        <section className="card text-center">
+          <p className="text-slate-600">
+            No masks owned yet. Open a pack to start collecting.
+          </p>
+          <Mist label={MORE_IN_THE_MIST} className="mt-4 h-40" />
+        </section>
+      )}
 
-      <Album allMasks={allMasks} collection={currentMe.collection} />
-
-      <FullCollectionSection masks={currentMe?.collection ?? []} />
-
-      {/* Floats above the nav, so errors are seen from anywhere in the list. */}
-      {(meError || wearError || changeError) && (
+      {/* Floats above the nav, so errors are seen from anywhere on the page. */}
+      {(meError || changeError) && (
         <div className="fixed inset-x-4 bottom-28 z-nav mx-auto max-w-md space-y-2">
           {meError && (
             <div className="rounded-2xl shadow-float">
@@ -183,16 +100,6 @@ export function CollectionClient({
                   clearMeError();
                   refreshMe();
                 }}
-              />
-            </div>
-          )}
-          {wearError && (
-            <div className="rounded-2xl shadow-float">
-              <InlineNotice
-                tone="error"
-                message={wearError}
-                actionLabel="Dismiss"
-                onAction={clearWearError}
               />
             </div>
           )}

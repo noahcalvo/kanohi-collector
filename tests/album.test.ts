@@ -1,58 +1,77 @@
 import { describe, it, expect } from "vitest";
-import { buildAlbum } from "../lib/album";
-import type { CollectionMask, Mask, Rarity } from "../lib/types";
+import { buildAlbum, openingMask } from "../lib/album";
+import type { CollectionMask, CompanyMember, Mask, Rarity } from "../lib/types";
 
 const def = (mask_id: string, base_rarity: Rarity) => ({ mask_id, base_rarity }) as Mask;
-const owned = (mask_id: string, rarity: Rarity, owned_count = 1) =>
-  ({ mask_id, rarity, owned_count }) as CollectionMask;
+const owned = (
+  mask_id: string,
+  rarity: Rarity,
+  { owned_count = 1, unlocked_colors = [] as string[] } = {},
+) => ({ mask_id, rarity, owned_count, unlocked_colors }) as CollectionMask;
+const wearing = (character: CompanyMember["character"], mask_id: string | null) =>
+  ({ character, worn: mask_id && { mask_id, color: "standard" } }) as CompanyMember;
 
 const catalogue = [
   def("10", "COMMON"),
   def("2", "COMMON"),
   def("7", "RARE"),
   def("13", "MYTHIC"),
-  def("3", "RARE"),
 ];
+const ids = (masks: CollectionMask[]) => masks.map((mask) => mask.mask_id);
 
 describe("buildAlbum", () => {
-  it("runs the pages Mythic, Rare, Common with slots in mask order", () => {
-    const pages = buildAlbum(catalogue, []);
-    expect(pages.map((p) => p.rarity)).toEqual(["MYTHIC", "RARE", "COMMON"]);
-    expect(pages.map((p) => p.slots.map((s) => s.maskId))).toEqual([
-      ["13"],
-      ["3", "7"],
-      ["2", "10"],
+  it("lists the masks found in mask order", () => {
+    const { found } = buildAlbum(catalogue, [owned("10", "COMMON"), owned("7", "RARE"), owned("2", "COMMON")]);
+    expect(ids(found)).toEqual(["2", "7", "10"]);
+  });
+
+  it("doesn't count a mask with no copies", () => {
+    const none = owned("2", "COMMON", { owned_count: 0, unlocked_colors: ["lime"] });
+    expect(buildAlbum(catalogue, [none])).toEqual({ found: [], more: true, colorsFound: 0 });
+  });
+
+  it("has more until every mask is found", () => {
+    const all = catalogue.map((mask) => owned(mask.mask_id, mask.base_rarity));
+    expect(buildAlbum(catalogue, all.slice(1)).more).toBe(true);
+    expect(buildAlbum(catalogue, all).more).toBe(false);
+  });
+
+  it("counts every color found once per mask, and never gray", () => {
+    const { colorsFound } = buildAlbum(catalogue, [
+      owned("2", "COMMON", { unlocked_colors: ["lime", "standard", "tan", "lime"] }),
+      owned("10", "COMMON", { unlocked_colors: ["lime"] }),
+      owned("7", "RARE"),
+      owned("13", "MYTHIC", { unlocked_colors: ["gold"] }),
     ]);
+    expect(colorsFound).toBe(4);
   });
 
-  it("fills found slots and counts them per page", () => {
-    const two = owned("2", "COMMON", 3);
-    const seven = owned("7", "RARE");
-    const [mythic, rare, common] = buildAlbum(catalogue, [seven, two]);
-    expect([mythic.owned, rare.owned, common.owned]).toEqual([0, 1, 1]);
-    expect(rare.slots.map((s) => s.mask)).toEqual([null, seven]);
-    expect(common.slots.map((s) => s.mask)).toEqual([two, null]);
-  });
-
-  it("treats a mask with no copies as missing", () => {
-    const [, , common] = buildAlbum(catalogue, [owned("2", "COMMON", 0)]);
-    expect(common.owned).toBe(0);
-    expect(common.slots[0].mask).toBeNull();
-  });
-
-  it("leaves every slot missing for an empty collection", () => {
-    const pages = buildAlbum(catalogue, []);
-    const slots = pages.flatMap((p) => p.slots);
-    expect(slots).toHaveLength(catalogue.length);
-    expect(slots.every((s) => s.mask === null)).toBe(true);
-    expect(pages.every((p) => p.owned === 0)).toBe(true);
+  it("looks the same however many masks are missing", () => {
+    const mine = [owned("2", "COMMON")];
+    expect(buildAlbum(catalogue, mine)).toEqual(buildAlbum(catalogue.slice(0, 3), mine));
   });
 
   it("does not mutate its inputs", () => {
-    const masks = [...catalogue];
     const collection = [owned("7", "RARE"), owned("2", "COMMON")];
-    const before = JSON.stringify([masks, collection]);
-    buildAlbum(masks, collection);
-    expect(JSON.stringify([masks, collection])).toBe(before);
+    const before = JSON.stringify([catalogue, collection]);
+    buildAlbum(catalogue, collection);
+    expect(JSON.stringify([catalogue, collection])).toBe(before);
+  });
+});
+
+describe("openingMask", () => {
+  const found = [owned("2", "COMMON"), owned("7", "RARE")];
+
+  it("is the one you wear, not one somebody else wears", () => {
+    expect(openingMask(found, [wearing("tahu", "2"), wearing("you", "7")])?.mask_id).toBe("7");
+  });
+
+  it("is the first one if you wear your old mask, or one that isn't there", () => {
+    expect(openingMask(found, [wearing("you", null)])?.mask_id).toBe("2");
+    expect(openingMask(found, [wearing("you", "13")])?.mask_id).toBe("2");
+  });
+
+  it("is nothing without any masks", () => {
+    expect(openingMask([], [wearing("you", null)])).toBeNull();
   });
 });
