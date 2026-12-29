@@ -73,7 +73,9 @@ Tasks 2, 3 and 5 don't wait for Task 1. Tasks 4, 6, 7 and 8 do.
 - [x] Draw three crabs on the heads' 32×32 grid, 256×256 px, in whole 8 px cells: sandy, low, one claw bigger than the other. They're new files; no existing art changes.
 - [x] Mock up, with the game's real art at 375 and 1280 px: Home with the crab (first pack, a better pack with 3 more waiting), and two layouts of the Chronicle: one floating card per day, and one unbroken page with the dates in the margin. Show each on day one, in month two, and for an existing player with a long "In the time before time". Show the bar at the bottom with four items.
 - [x] Mock up the pictures, moving: the twelve masks acting out their powers, the small pictures next to their lines, and the six region signs on Home.
-- [ ] **Stop for Noah:** a crab (or their own drawing), a layout, which pictures work, and edits to `story-chronicle.md`. Cut the mockups down to the picks and commit. They're the look for Tasks 6, 7 and 8.
+- [x] **Stop for Noah:** a crab (or their own drawing), a layout, which pictures work, and edits to `story-chronicle.md`. Cut the mockups down to the picks and commit. They're the look for Tasks 6, 7 and 8.
+
+**Picked:** the long page. All pictures stay, and the Kaukau's square now floods before its air rises. Crab A holds the place in `public/crab/crab.png`, as Noah may draw the final one by hand: a transparent 256×256 PNG in 8 px cells, facing the player, saved over that file. It's shown 92 px wide on Home and 20 px next to a goal. No text edits came with the picks, so the text is still a draft.
 
 ### Task 2: One draw for every pack
 
@@ -263,4 +265,4 @@ useSeen(ref: RefObject<Element>): boolean                      // true from the 
 - [ ] Run `npx vitest run`, `npx tsc --noEmit`, `npx eslint --no-eslintrc -c .eslintrc.json app lib tests --ext .ts,.tsx` and `yarn build`; expect all clean.
 - [ ] Read the diff once for anything that mentions gold, the light or an unmet friend.
 
-**Release:** nothing to run in Neon. Previews use the live database, so a gift opened in a preview is opened for real.
+**Release:** Noah approves `story-chronicle.md` and the final crab first. Nothing to run in Neon. Previews use the live database, so a gift opened in a preview is opened for real.

@@ -155,7 +155,7 @@ Nobody should have to remember a word to get the line. The [mockups](mockups-chr
 | Ruru | The light goes blue around it, and its eyes shine |
 | Matatu | Lifts a pebble and holds it there |
 | Hau | A ring of light stops a snowball |
-| Kaukau | Sways, with bubbles rising |
+| Kaukau | Water floods its square. Then it lets go of one big bubble of air, and two small ones follow |
 | Miru | Floats up, and its shadow shrinks |
 | Kakama | Gone in a streak, back from the other side |
 | Akaku | A wall slides in front of it, and you see through a round part of it |
