@@ -11,6 +11,10 @@ Read [Identity](../../../IDENTITY.md) first. The decisions below supersede the f
 - Nokama recognizes curiosity and teaches you to be the Chronicler. Before the Vahi, you record the present. The Vahi helps you recover your past. The Avohkii transforms you into Takanuva and you begin writing the future.
 - Transformation is the climax. Belonging is the resolution. The island goes on. Aim for two to three months as a Matoran with roughly ten enjoyable minutes available a day. A short visit is complete in itself.
 
+### Approved · the first Toa’s name
+
+For all six starter choices, name the Kanohi in the picker and preview. Withhold the Toa’s name until they emerge from the mist. Let the player recognize the mask for themselves. The first explicit introduction is the existing “[Name] has joined you.” line after the encounter.
+
 ### Approved character direction · 29 December
 
 Noah approved the following characterization. This is editorial guidance, never a speech for the player.
@@ -211,7 +215,7 @@ Noah's proposed order supersedes the earlier tutorial draft. Remove the entire f
 | 6 | Continue. Skip stones and look for an audience. | EXISTING |
 | 7 | Continue. Follow the shells inland. | EXISTING |
 | 8 | Continue. Find the six Kanohi at the root. | EXISTING |
-| 9 | Continue directly to the picker. Preview any mask, then choose one. | EXISTING choice, EXTENSION preview |
+| 9 | Continue directly to the picker. Preview any mask without naming its Toa, then choose one. | EXISTING choice, EXTENSION preview |
 | 10 | Confirm. Meet the Toa who wears that mask. | EXISTING |
 | 11 | Continue after the arrival. Open the starter pack. | EXISTING |
 | 12 | Close the pack. Meet zero, one or two Turaga. | EXISTING |
@@ -277,7 +281,7 @@ Noah's proposed order supersedes the earlier tutorial draft. Remove the entire f
 
 **Rework · EXISTING copy.** The current picker says “Choose your starter mask” and “Claim a Great Mask”. It makes the choice clear, but repeats the instruction and breaks away from the root. The passage above carries the story into the choice. “First” means the first mask the player chooses for the collection. Keep the faded blue mask on the player.
 
-**EXTENSION · preview before commitment.** The [existing picker](../../../../app/tutorial/components/ClaimGreatMaskSection.tsx) already opens a confirmation dialog with art, a name, a Rare badge, an original bearer and a combined description. Keep the art, name and reversible preview. Separate the power in the legend from the benefit in the game. My recommendation is to omit the rarity badge and save the Toa’s name for the arrival. Leave **Close** and **Pick this mask** available. Only the latter grants it. A preview never equips the player or starts an arrival.
+**EXTENSION · preview before commitment.** The [existing picker](../../../../app/tutorial/components/ClaimGreatMaskSection.tsx) already opens a confirmation dialog with art, a name, a Rare badge, an original bearer and a combined description. Keep the art, mask name and reversible preview. Separate the power in the legend from the benefit in the game. Remove the original-bearer row for all six choices, including in the accessible text. Omitting the rarity badge is a separate recommendation. Leave **Close** and **Pick this mask** available. Only the latter grants it. A preview never equips the player or starts an arrival.
 
 **Preview writing for review.** Read each row as artwork and name, then the power and a plain statement of the starter benefit. The source descriptions are preserved here for comparison. The canonical names follow [The Official Guide to BIONICLE, Kanohi Masks of Power](https://files.maskofdestiny.com/story/books/guides/The%20Official%20Guide%20to%20Bionicle.pdf#page=8). The game benefits assume a new collection and that the arriving Toa wears their own Great Mask. They are game rules, separate from the legend.
 
@@ -295,6 +299,8 @@ The Miru increases protodermis from duplicates. The Kakama speeds up the pack ti
 ### 10 · The first friend
 
 **EXISTING · Keep all six arrivals.** The confirmation grants the original color and brings its Toa. The player still wears the old mask. The mist parts, the encounter plays, then the game names the friend. No previous meeting required.
+
+**EXTENSION · reveal timing.** The [arrival dialog](../../../../app/components/SceneQueue.tsx) uses the joined line as its accessible label from the start. Use a neutral label until the introduction, then announce the name once. Keep the same reading order when motion is reduced or the player skips the animation. If an arrival is pending after an interruption, check that the Collection’s original-bearer field cannot introduce the Toa early.
 
 | Pick | First arrival, verbatim from [the existing story](story.md#arrivals) | What to protect |
 |---|---|---|
@@ -386,4 +392,4 @@ The [BIONICLE Encyclopedia, Chronicler and Chronicler's Staff](https://files.mas
 
 ## Next session
 
-Continue on `narrative/working-notes`. Review the beach in order, starting with the throw. The choice screen now carries the five-mask passage. Decide whether to save each Toa’s name for their arrival. Review the seven dashboard tips once the beach and choice are settled. The ferry and possible title change remain separate decisions. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
+Continue on `narrative/working-notes`. Review the beach in order, starting with the throw. The choice screen now carries the five-mask passage. Review the seven dashboard tips once the beach and choice are settled. The ferry and possible title change remain separate decisions. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
