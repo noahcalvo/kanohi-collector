@@ -22,6 +22,7 @@
 - Large center: the pack. Pressing it opens it, and it's faded while none are ready. It has no button beside it, only its name, "Open pack", for screen readers. With more than one ready it's a stack, with the number on the front pack. At most four show behind the first; after that only the number goes up.
 - Below it: the crab, when it has a gift pack for you.
 - Middle: your company. You above your reflection, with **Change mask**, then six villages with their Toa and Turaga. Anyone you haven't met is a shape in the mist.
+- Under **Change mask**, **Your powers** opens a sheet with everything the company's masks give, added up to their limits: each total, who gives it, and how much of it is theirs (`lib/powers.ts`). It's only for reading. The button is there once someone you've met gives a power.
 - Bottom nav: Home, Collection, Chronicle, Settings.
 
 ### 3. Pack opening

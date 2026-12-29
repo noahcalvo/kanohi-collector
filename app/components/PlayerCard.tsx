@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChevronRight, X } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { getBuffDescription } from "../../lib/clientConstants";
 import { OLD_MASK } from "../../lib/company/cast";
@@ -26,6 +26,7 @@ import { Lesson } from "./Lesson";
 import { MaskThumb } from "./MaskThumb";
 import { Passage } from "./Passage";
 import { Reflection } from "./Reflection";
+import { SheetClose } from "./Sheet";
 import { wearNotes } from "./WhoWearsIt";
 
 /** How long you see the mask on you before the sheet goes. */
@@ -289,14 +290,7 @@ export function PlayerCard({
 
   return (
     <div ref={cardRef} className="relative">
-      <button
-        type="button"
-        aria-label="Close"
-        onClick={onClose}
-        className="absolute -right-1 -top-1 z-10 flex size-11 items-center justify-center rounded-full bg-white shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
-      >
-        <X aria-hidden="true" size={18} />
-      </button>
+      <SheetClose onClose={onClose} />
 
       {page || picker}
     </div>

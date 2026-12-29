@@ -6,6 +6,7 @@ import {
   VILLAGE_HEADS,
   VILLAGE_LINE,
   VILLAGE_NAME,
+  YOUR_POWERS,
   YOU_BOX,
   YOU_HEAD,
 } from "../lib/companyLayout";
@@ -29,6 +30,7 @@ export default function HomeLoading() {
           <ShimmerBox className="h-6 w-12 rounded" />
           <ShimmerBox className="mt-1 h-5 w-40 rounded" />
           <ShimmerBox className="mt-3 h-9 w-36 rounded-full" />
+          <ShimmerBox className={`${YOUR_POWERS} h-9 w-32 rounded-full`} />
         </div>
         <div className={VILLAGES}>
           {Array.from({ length: 6 }, (_, index) => (
