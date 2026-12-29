@@ -2,11 +2,21 @@ import { masks as maskDefs } from "../../../lib/staticData";
 import type { CharacterId, MePayload, Rarity } from "../../../lib/types";
 import { CharacterHead } from "../../components/CharacterHead";
 import { ColoredMask, maskShapeStyle } from "../../components/ColoredMask";
+import { MaskAct } from "../../components/MaskAct";
 
 type Owned = Pick<MePayload, "company" | "collection">;
 
 /** Who or what an entry is about, as it looks now. The words next to it say the same. */
-export function EntryArt({ entryKey, owned }: { entryKey: string; owned: Owned }) {
+export function EntryArt({
+  entryKey,
+  owned,
+  acts = false,
+}: {
+  entryKey: string;
+  owned: Owned;
+  /** A mask shows what it can do. */
+  acts?: boolean;
+}) {
   const [kind, id] = entryKey.split(":");
   switch (kind) {
     case "joined":
@@ -15,8 +25,14 @@ export function EntryArt({ entryKey, owned }: { entryKey: string; owned: Owned }
       return <CharacterHead character={id as CharacterId} worn={worn} size="fill" />;
     }
     case "level":
-    case "colors":
-      return <MaskNow maskId={id} owned={owned} />;
+    case "colors": {
+      const mask = owned.collection.find(({ mask_id }) => mask_id === id);
+      return acts && mask ? (
+        <MaskAct maskId={id} color={mask.equipped_color} />
+      ) : (
+        <MaskNow maskId={id} owned={owned} />
+      );
+    }
     default:
       return <Six rarity={entryKey === "all-commons" ? "COMMON" : "RARE"} owned={owned} />;
   }

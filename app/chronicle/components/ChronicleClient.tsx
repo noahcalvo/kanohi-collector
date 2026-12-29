@@ -1,16 +1,20 @@
 "use client";
 
 import { useId, useMemo } from "react";
+import { character } from "../../../lib/company/cast";
 import { isChronicler, unmet } from "../../../lib/company/choices";
 import { chronicleDays, nextGoals, type Goal } from "../../../lib/story/chronicle";
 import { PAGE, entryText, entryTitle, goalLine } from "../../../lib/story/chronicleText";
-import type { MePayload } from "../../../lib/types";
+import { pictureFor } from "../../../lib/story/pictures";
+import type { CharacterId, MePayload } from "../../../lib/types";
 import { Crab } from "../../components/Crab";
 import { InlineNotice } from "../../components/InlineNotice";
+import { RegionSign } from "../../components/RegionSign";
 import { useMe } from "../../hooks/useMe";
 import { useTimeZone } from "../../hooks/useTimeZone";
 import ChronicleLoading from "../loading";
 import { EntryArt } from "./EntryArt";
+import { StoryPicture } from "./StoryPicture";
 
 interface ChronicleClientProps {
   initialMe: MePayload;
@@ -148,20 +152,41 @@ function Day({
       </div>
       <ul className="ml-1 border-l-2 border-sky-100 pl-5">
         {keys.map((key) => (
-          <li
-            key={key}
-            className="grid grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-4 py-4 md:grid-cols-[6.5rem_minmax(0,1fr)]"
-          >
-            <div className="p-1">
-              <EntryArt entryKey={key} owned={owned} />
-            </div>
-            <div>
-              <p className="leading-relaxed text-slate-800 text-pretty">{entryText(key)}</p>
-              <p className="mt-1 text-sm text-slate-500">{entryTitle(key)}</p>
-            </div>
-          </li>
+          <Written key={key} entryKey={key} owned={owned} />
         ))}
       </ul>
     </section>
+  );
+}
+
+/** One entry. Its small picture, if it has one, is under the art on a phone and at the end of a wide page. */
+function Written({ entryKey, owned }: { entryKey: string; owned: MePayload }) {
+  const picture = pictureFor(entryKey);
+  const [kind, id] = entryKey.split(":");
+  const region = kind === "joined" ? character(id as CharacterId).region : null;
+  return (
+    <li
+      className={`grid grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-4 ${
+        picture
+          ? "md:grid-cols-[6.5rem_minmax(0,1fr)_4.5rem]"
+          : "md:grid-cols-[6.5rem_minmax(0,1fr)]"
+      }`}
+    >
+      <div className={`p-1 ${picture ? "self-end md:self-center" : ""}`}>
+        <EntryArt entryKey={entryKey} owned={owned} acts />
+      </div>
+      <div className={picture ? "row-span-2 md:row-span-1" : ""}>
+        <p className="leading-relaxed text-slate-800 text-pretty">{entryText(entryKey)}</p>
+        <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+          {region && <RegionSign region={region} className="h-4 w-4" />}
+          {entryTitle(entryKey)}
+        </p>
+      </div>
+      {picture && (
+        <div className="col-start-1 self-start justify-self-center md:col-start-3 md:self-center">
+          <StoryPicture picture={picture} />
+        </div>
+      )}
+    </li>
   );
 }

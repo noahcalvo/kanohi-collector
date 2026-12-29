@@ -59,6 +59,12 @@ describe("Home", () => {
     expect(words(html)).toContain("Tahu and Vakama");
   });
 
+  it("says what each region is made of", () => {
+    ["Ta-Wahi Fire", "Ga-Wahi Water", "Le-Wahi Air", "Po-Wahi Stone", "Ko-Wahi Ice", "Onu-Wahi Earth"].forEach(
+      (line) => expect(words(home({}))).toContain(line),
+    );
+  });
+
   it("puts you in your old mask when you wear nothing else", () => {
     const html = home({});
     expect(names(html)[0]).toBe("You, in your old mask");

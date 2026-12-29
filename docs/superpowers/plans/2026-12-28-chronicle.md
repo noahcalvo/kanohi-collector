@@ -253,9 +253,9 @@ RegionSign({ region }: { region: string })                     // decorative: th
 useSeen(ref: RefObject<Element>): boolean                      // true from the first time half of it shows
 ```
 
-- [ ] Write the tests: every text with "koli", "Rahi" or "crab" in it has a picture; every file `pictureFor` names exists; each of the twelve masks has its own movement; each of the six regions has its own sign and color; the pictures are hidden from screen readers and no words depend on them.
-- [ ] Run `npx vitest run tests/pictures.test.ts`; expect failures. Implement with transforms and opacity only, from the picks; expect a pass.
-- [ ] Check in the browser at 375 and 1280 px: nothing moves before it's in view, nothing loops, no layout shift, a long history scrolls smoothly, and with reduced motion each picture still says the same thing.
+- [x] Write the tests: every text with "koli", "Rahi" or "crab" in it has a picture; every file `pictureFor` names exists; each of the twelve masks has its own movement; each of the six regions has its own sign and color; the pictures are hidden from screen readers and no words depend on them.
+- [x] Run `npx vitest run tests/pictures.test.ts`; expect failures. Implement with transforms and opacity only, from the picks; expect a pass.
+- [x] Check in the browser at 375 and 1280 px: nothing moves before it's in view, nothing loops, no layout shift, a long history scrolls smoothly, and with reduced motion each picture still says the same thing.
 
 ### Task 9: Docs and the whole branch
 

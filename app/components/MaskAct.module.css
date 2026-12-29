@@ -1,0 +1,509 @@
+/*
+ * Each mask acts out its power, once. Only transform and opacity move, and every
+ * movement ends where it began.
+ */
+.act {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  isolation: isolate;
+  cursor: pointer;
+}
+.act > * {
+  position: absolute;
+}
+.play > * {
+  animation: 4.2s ease-in-out both;
+}
+.mask,
+.twin {
+  inset: 9%;
+}
+.mask {
+  z-index: 2;
+}
+.shadow {
+  z-index: 0;
+  left: 22%;
+  right: 22%;
+  bottom: 1%;
+  height: 9%;
+  border-radius: 50%;
+  background: rgb(51 65 85 / 0.56);
+  filter: blur(1.5px);
+  opacity: 0.5;
+}
+
+/* Hau: a ring of light stops a snowball. */
+.shield {
+  z-index: 3;
+  inset: -5%;
+  border: 2px solid rgb(125 211 252 / 0.9);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 68%, rgb(186 230 253 / 0.75));
+  opacity: 0;
+}
+.snowball {
+  z-index: 4;
+  top: 34%;
+  right: -10%;
+  width: 15%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #cfe0ee);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.3);
+  opacity: 0;
+}
+.play.hau .shield {
+  animation-name: shield;
+}
+.play.hau .snowball {
+  animation-name: snowball;
+}
+@keyframes shield {
+  0%, 8% { opacity: 0; transform: scale(0.7); }
+  24%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes snowball {
+  0%, 28% { opacity: 0; transform: translate(190%, -60%); }
+  32% { opacity: 1; }
+  46%, 56% { opacity: 1; transform: none; }
+  78% { opacity: 1; transform: translateY(330%); }
+  88%, 100% { opacity: 0; transform: translateY(330%); }
+}
+
+/* Kaukau: water floods its square, then it lets go of its air. */
+.act.kaukau {
+  overflow: hidden;
+  border-radius: 18%;
+}
+.play.kaukau > * {
+  animation-duration: 6s;
+}
+.water {
+  z-index: 1;
+  inset: -6% 0 0;
+  background: linear-gradient(#7cc8ea, #2f86bd);
+  transform: translateY(112%);
+}
+.water.front {
+  z-index: 3;
+  opacity: 0.42;
+}
+.water::before {
+  content: "";
+  position: absolute;
+  bottom: 99%;
+  left: 0;
+  width: 200%;
+  height: 9%;
+  background: #7cc8ea;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10V5C8 -1 17 -1 25 5S42 11 50 5V10z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--wave) 0 100% / 25% 100% repeat-x;
+  mask: var(--wave) 0 100% / 25% 100% repeat-x;
+}
+.bubble {
+  z-index: 4;
+  top: 60%;
+  left: 41%;
+  width: 19%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #fff 0 12%,
+    rgb(255 255 255 / 0.25) 26%,
+    rgb(224 244 255 / 0.35) 60%,
+    rgb(255 255 255 / 0.85) 94%
+  );
+  opacity: 0;
+}
+.bubble.second {
+  top: 63%;
+  left: 55%;
+  width: 10%;
+}
+.bubble.third {
+  top: 65%;
+  left: 39%;
+  width: 7%;
+}
+.play.kaukau .water {
+  animation-name: flood;
+}
+.play.kaukau .water::before {
+  animation: drift 6s linear both;
+}
+.play.kaukau .water.front::before {
+  animation-direction: reverse;
+}
+.play.kaukau .mask {
+  animation-name: bob;
+}
+.play.kaukau .shadow {
+  animation-name: sink;
+}
+.play.kaukau .bubble {
+  animation-name: bubble;
+}
+.play.kaukau .bubble.second {
+  animation-delay: 0.5s;
+}
+.play.kaukau .bubble.third {
+  animation-delay: 0.85s;
+}
+@keyframes flood {
+  0%, 4% { transform: translateY(112%); }
+  34%, 84% { transform: none; }
+  100% { transform: translateY(112%); }
+}
+@keyframes drift {
+  to { transform: translateX(-50%); }
+}
+@keyframes bob {
+  0%, 14% { transform: none; }
+  30% { transform: translateY(-7%) rotate(-5deg); }
+  46% { transform: translateY(1%) rotate(3deg); }
+  62% { transform: translateY(-3%) rotate(-2deg); }
+  84% { transform: translateY(-1%) rotate(1deg); }
+  100% { transform: none; }
+}
+@keyframes sink {
+  30%, 84% { opacity: 0; }
+}
+@keyframes bubble {
+  0%, 38% { opacity: 0; transform: scale(0.2); }
+  43% { opacity: 1; transform: none; }
+  50% { transform: translate(18%, -70%); }
+  57% { transform: translate(-14%, -150%); }
+  64% { transform: translate(10%, -235%); }
+  70% { opacity: 1; transform: translate(0, -300%); }
+  73%, 100% { opacity: 0; transform: translate(0, -312%) scale(1.5); }
+}
+
+/* Miru: floats up, and its shadow shrinks. */
+.play.miru .mask {
+  animation-name: rise;
+}
+.play.miru .shadow {
+  animation-name: shrink;
+}
+@keyframes rise {
+  0%, 8% { transform: none; }
+  42% { transform: translateY(-24%); }
+  55% { transform: translateY(-20%); }
+  70% { transform: translateY(-24%); }
+  100% { transform: none; }
+}
+@keyframes shrink {
+  42%, 70% { opacity: 0.25; transform: scaleX(0.5); }
+}
+
+/* Kakama: gone in a streak, back from the other side. */
+.act.kakama {
+  overflow: hidden;
+  border-radius: 18%;
+}
+.streak {
+  z-index: 1;
+  top: 40%;
+  left: 0;
+  width: 80%;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--color));
+  opacity: 0;
+}
+.streak.low {
+  top: 60%;
+  width: 60%;
+}
+.play.kakama .mask {
+  animation-name: dash;
+  animation-timing-function: ease-in;
+}
+.play.kakama .streak {
+  animation-name: streak;
+}
+@keyframes dash {
+  0%, 22% { opacity: 1; transform: none; }
+  30% { transform: translateX(-8%); }
+  42% { opacity: 1; transform: translateX(130%) scaleX(1.35); }
+  43% { opacity: 0; transform: translateX(130%) scaleX(1.35); }
+  64% { opacity: 0; transform: translateX(-130%) scaleX(1.35); }
+  65% { opacity: 1; }
+  78% { transform: translateX(5%); }
+  86%, 100% { transform: none; }
+}
+@keyframes streak {
+  0%, 34% { opacity: 0; transform: translateX(-40%); }
+  42% { opacity: 1; }
+  56% { opacity: 0; transform: translateX(60%); }
+  100% { opacity: 0; }
+}
+
+/* Akaku: a wall slides in front of it, and a round part of the wall can be seen through. */
+.wall {
+  z-index: 3;
+  inset: 0;
+  border-radius: 14%;
+  background: #c9bea9 linear-gradient(#a5977d 2px, transparent 2px) 0 0 / 100% 25%;
+  box-shadow: inset 0 0 0 2px #a5977d;
+  opacity: 0;
+}
+.window {
+  z-index: 4;
+  top: 20.5%;
+  left: 4.1%;
+  width: 42.6%;
+  height: 42.6%;
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0;
+}
+/* As large as the mask, and it moves the other way, so only the window seems to move. */
+.behind {
+  position: absolute;
+  top: -27%;
+  left: 11.5%;
+  width: 192.5%;
+  height: 192.5%;
+}
+.play.akaku .wall {
+  animation-name: wall;
+}
+.play.akaku .window {
+  animation-name: look;
+}
+.play.akaku .behind {
+  animation: stay-put 4.2s ease-in-out both;
+}
+@keyframes wall {
+  0% { opacity: 0; transform: translateY(-14%); }
+  18%, 84% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes look {
+  0%, 24% { opacity: 0; transform: none; }
+  30% { opacity: 1; transform: none; }
+  60% { opacity: 1; transform: translate(115.5%, 0); }
+  78% { opacity: 1; transform: translate(57.75%, 19.25%); }
+  84%, 100% { opacity: 0; transform: translate(57.75%, 19.25%); }
+}
+@keyframes stay-put {
+  0%, 30% { transform: none; }
+  60% { transform: translate(-60%, 0); }
+  78%, 100% { transform: translate(-30%, -10%); }
+}
+
+/* Pakari: catches a block of stone and pushes it up. */
+.block {
+  z-index: 3;
+  top: -16%;
+  left: 8%;
+  right: 8%;
+  height: 30%;
+  border-radius: 14%;
+  background: linear-gradient(#b9a78c, #8f7d61);
+  box-shadow: inset 0 2px 0 #d8c9b0;
+  opacity: 0;
+}
+.play.pakari .block {
+  animation-name: block;
+}
+.play.pakari .mask {
+  animation-name: push;
+}
+@keyframes block {
+  0% { opacity: 0; transform: translateY(-90%); }
+  22% { opacity: 1; transform: translateY(38%); }
+  36% { transform: translateY(46%); }
+  62%, 80% { opacity: 1; transform: translateY(-14%); }
+  100% { opacity: 0; transform: translateY(-90%); }
+}
+@keyframes push {
+  0%, 18% { transform: none; }
+  30%, 38% { transform: translateY(9%) scaleY(0.94); }
+  62%, 80% { transform: translateY(-4%); }
+  100% { transform: none; }
+}
+
+/* Huna: fades until only its shadow is left. */
+.play.huna .mask {
+  animation-name: hide;
+}
+.play.huna .shadow {
+  animation-name: remain;
+}
+@keyframes hide {
+  0%, 15% { opacity: 1; }
+  40%, 68% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes remain {
+  40%, 68% { opacity: 1; }
+}
+
+/* Rau: strange signs turn into a word. */
+.words {
+  z-index: 4;
+  top: -6%;
+  right: -8%;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 14px rgb(15 23 42 / 0.06);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0;
+}
+.play.rau .words {
+  animation-name: read;
+}
+.play.rau .words.strange {
+  animation-name: puzzle;
+}
+@keyframes puzzle {
+  0% { opacity: 0; }
+  15%, 40% { opacity: 1; }
+  52%, 100% { opacity: 0; }
+}
+@keyframes read {
+  0%, 42% { opacity: 0; }
+  55%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Mahiki: splits into two, then one again. */
+.twin {
+  z-index: 1;
+  opacity: 0;
+}
+.play.mahiki .mask {
+  animation-name: go-left;
+}
+.play.mahiki .twin {
+  animation-name: go-right;
+}
+@keyframes go-left {
+  35%, 68% { transform: translateX(-24%) scale(0.86); }
+}
+@keyframes go-right {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  35%, 68% { opacity: 1; transform: translateX(24%) scale(0.86); }
+  96% { opacity: 1; }
+  100% { opacity: 0; transform: none; }
+}
+
+/* Komau: tilts its head, and a small mask copies it a moment later. */
+.follower {
+  z-index: 3;
+  right: -4%;
+  bottom: -2%;
+  width: 34%;
+  height: 34%;
+}
+.play.komau .mask,
+.play.komau .follower {
+  animation-name: nod;
+}
+.play.komau .follower {
+  animation-delay: 0.45s;
+}
+@keyframes nod {
+  0%, 8% { transform: none; }
+  22%, 34% { transform: rotate(-16deg); }
+  50%, 62% { transform: rotate(16deg); }
+  78%, 100% { transform: none; }
+}
+
+/* Ruru: it gets dark around it, and its eyes shine. */
+.dusk {
+  z-index: 0;
+  inset: 0;
+  border-radius: 22%;
+  background: linear-gradient(#5f7590, #8297ae);
+  opacity: 0;
+}
+.eyes {
+  z-index: 1;
+  inset: 26% 14% 34%;
+  background:
+    radial-gradient(closest-side at 28% 50%, #f3ffd0, #c9f26a 55%, transparent),
+    radial-gradient(closest-side at 72% 50%, #f3ffd0, #c9f26a 55%, transparent);
+  opacity: 0;
+}
+.shade {
+  z-index: 3;
+  inset: 9%;
+  background: #16202e;
+  opacity: 0;
+}
+.play.ruru .dusk {
+  animation-name: dusk;
+}
+.play.ruru .eyes {
+  animation-name: shine;
+}
+.play.ruru .shade {
+  animation-name: darken;
+}
+@keyframes dusk {
+  25%, 78% { opacity: 1; }
+}
+@keyframes shine {
+  0%, 32% { opacity: 0; }
+  42%, 78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes darken {
+  25%, 78% { opacity: 0.55; }
+}
+
+/* Matatu: lifts a pebble and holds it there. */
+.pebble {
+  z-index: 3;
+  right: -2%;
+  bottom: 2%;
+  width: 26%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+.play.matatu .pebble {
+  animation-name: lift;
+}
+@keyframes lift {
+  0%, 10% { transform: none; }
+  40% { transform: translateY(-150%) rotate(-14deg); }
+  55% { transform: translateY(-135%) rotate(6deg); }
+  72% { transform: translateY(-150%); }
+  100% { transform: none; }
+}
+
+/* Reduced motion: stopped at the moment that says it best. */
+.act.still {
+  cursor: default;
+}
+.still *,
+.still *::before {
+  animation-play-state: paused !important;
+  animation-delay: -2.45s !important;
+}
+.still.hau .snowball {
+  animation-delay: -2.2s !important;
+}
+.still.kaukau *,
+.still.kaukau *::before {
+  animation-delay: -3.45s !important;
+}
+.still.kakama * {
+  animation-delay: -1.5s !important;
+}
+.still.huna .mask {
+  animation-delay: -1.28s !important;
+}

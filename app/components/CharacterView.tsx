@@ -16,6 +16,7 @@ import { ColoredMask } from "./ColoredMask";
 import { ColorPicker } from "./ColorPicker";
 import type { CompanyProps } from "./Company";
 import { InlineNotice } from "./InlineNotice";
+import { RegionSign } from "./RegionSign";
 import { Sheet } from "./Sheet";
 import { WearPower, wearNotes } from "./WhoWearsIt";
 
@@ -41,7 +42,7 @@ export function CharacterCard({
   onClose,
 }: CardProps) {
   const rowId = useId();
-  const { name } = castMember(character);
+  const { name, region } = castMember(character);
   const isYou = character === "you";
   const title = isYou ? isChronicler(view) && CHRONICLER : titleOf(character);
   const worn = view.company.find((member) => member.character === character)?.worn ?? null;
@@ -87,7 +88,12 @@ export function CharacterCard({
         motion={motion}
       />
       <h2 className="mt-3 text-xl font-semibold tracking-tight">{name}</h2>
-      {title && <p className="text-sm text-slate-600">{title}</p>}
+      {title && (
+        <p className="flex items-center gap-1.5 text-sm text-slate-600">
+          {region && <RegionSign region={region} />}
+          {title}
+        </p>
+      )}
 
       <div role="status" className="mt-2">
         {settled && power ? (
