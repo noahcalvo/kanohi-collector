@@ -21,7 +21,8 @@ const PIXELS = EYE.flatMap((row, y) =>
 /**
  * Two eyes in the dark above the legend, looking at whoever reads it. They blink open if they
  * come while the words are typed, and are already open for whoever comes back to the slide. Then
- * they blink slowly for as long as it's there. A press that speeds up the words doesn't hurry them.
+ * they blink slowly for as long as it's there: only their light goes out, and nothing moves. A
+ * press that speeds up the words doesn't hurry them.
  * TypedSlide sets `--above-text`, so they never touch the words, on a low screen either.
  */
 export function MakutaEyes({ opening }: { opening: boolean }) {
@@ -32,7 +33,6 @@ export function MakutaEyes({ opening }: { opening: boolean }) {
     <div
       data-part="makuta-eyes"
       aria-hidden="true"
-      // The glow is on the parent, so that it keeps its size while the lids move.
       className="pointer-events-none fixed inset-x-0 top-0 flex h-[var(--above-text)] transform-gpu items-center justify-center [filter:drop-shadow(0_0_5px_rgb(255_42_24))_drop-shadow(0_0_20px_rgb(255_42_24/0.7))]"
     >
       <svg
