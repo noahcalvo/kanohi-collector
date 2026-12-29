@@ -37,8 +37,8 @@ const BEACH = [
     "You turn to see who saw.",
   ],
   [
-    "The water is warm around your ankles. Far up the beach, a line of white shells winds out of the sea and into the trees.",
-    "Each shell has a little hole drilled through it.",
+    "The water is warm around your ankles. A line of white shells starts here in the shallows and leads up the beach, into the trees.",
+    "You pick one up. It has a little hole drilled through it. So does the next one.",
   ],
   [
     "Just inside the trees, six masks rest in the crook of an enormous root. Someone has been very careful to keep them out of the rain.",
