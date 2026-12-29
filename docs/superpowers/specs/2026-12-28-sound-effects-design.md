@@ -72,8 +72,7 @@ All notes come from D Dorian, the scale of the island music.
 ## For future features
 
 - `docs/UI.md` gets a Sound section: when something deserves a sound, what stays silent, the rules above, and how to add one and listen to it.
-- `.github/copilot-instructions.md` gets a short pointer to it.
-- A new, short `CLAUDE.md` points to both, as Claude Code reads that file and the project has none.
+- `AGENTS.md`, which every person and agent reads first, asks for the decision with every new feature and points to it.
 
 ## Limits
 

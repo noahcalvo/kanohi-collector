@@ -102,5 +102,5 @@ createRevealAnimator(root, { onTorn, onTear }: { onTorn(): void; onTear(progress
 
 ### Task 4: Guidance and checks
 
-- [x] `docs/UI.md`: a Sound section. `.github/copilot-instructions.md`: a line under the UX style. A short new `CLAUDE.md` that points to both. README: the feature line and `yarn sounds:page`.
+- [x] `docs/UI.md`: a Sound section. `AGENTS.md`: a line that asks for the decision with every new feature. README: the feature line and `yarn sounds:page`.
 - [x] In the running app on a throwaway database, record which sounds play and when: a full pack, a skip, a swap, equipping in all three places, a failed equip, an earned pack, someone joining, the starter mask, reduced motion, both controls, a reload with sound off. No console errors.

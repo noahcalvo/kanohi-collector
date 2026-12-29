@@ -29,7 +29,7 @@ Today's milestones run out after about a month. This design gives the collection
 
 The player wakes on a beach with no memory, wearing a scuffed, pale blue mask with no power. Makuta's mist lies over the island. They meet the Turaga in their villages, find the Toa lost in their regions, and earn their favor. They write it all down. When gold light reaches them, they become the Toa of Light, and the Turaga call them **Takanuva** for the first time.
 
-The player is Takua, but the game never says so. Until the light arrives they are only "you".
+The player is Takua, but the game never says that name, before or after the light. Until it arrives they are only "you". Becoming Takanuva is the intended reveal, and nothing before it gives it away.
 
 - Mist is pale. `docs/UI.md` rules out dark themes.
 - Hints, all unnamed: a crab who is very pleased to see you (Pewku), a Ta-Koro guard who greets you like an old friend (Jaller), and knowing how to lava surf.
