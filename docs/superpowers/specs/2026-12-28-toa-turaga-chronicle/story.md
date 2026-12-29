@@ -130,7 +130,7 @@ Each ends with "Tahu has joined you.", with their name.
 > Someone laughs above you. A figure in green hangs upside down from a vine, perfectly at ease. "Long sky-fall, quick-stop," he says. "Best part of my day."
 
 **Pohatu**
-> A boulder rolls past, then another. A figure in brown jogs after them, waving. "You're the first one who hasn't run away," he says. "Are you lost too?"
+> A boulder rolls past, then another. A figure in brown jogs after them, waving. "Whoa, sorry! No dents?" he says. "Good." He falls in beside you. "So, where are we going?"
 
 **Kopaka**
 > There are footprints in the snow, and they circle you twice. A figure in white steps out from behind the ice. "You're no threat," he decides. It seems to disappoint him.

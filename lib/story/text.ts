@@ -9,7 +9,7 @@ export const ARRIVALS: Record<Friend, string> = {
   tahu: `Smoke on the ridge. A figure in red kneels in the ash, turning a mask over in his hands. "I know this," he says. "I don't know why."`,
   gali: `The tide goes out and doesn't come back. A figure in blue stands where the waves were, holding them still with one hand. "Sorry," she says, and lets go. "I was trying to remember something."`,
   lewa: `Someone laughs above you. A figure in green hangs upside down from a vine, perfectly at ease. "Long sky-fall, quick-stop," he says. "Best part of my day."`,
-  pohatu: `A boulder rolls past, then another. A figure in brown jogs after them, waving. "You're the first one who hasn't run away," he says. "Are you lost too?"`,
+  pohatu: `A boulder rolls past, then another. A figure in brown jogs after them, waving. "Whoa, sorry! No dents?" he says. "Good." He falls in beside you. "So, where are we going?"`,
   kopaka: `There are footprints in the snow, and they circle you twice. A figure in white steps out from behind the ice. "You're no threat," he decides. It seems to disappoint him.`,
   onua: `The ground hums. A hand pushes up through the soil, then a figure in black, blinking at the light. "Forgive me," he says softly. "It's quieter down there."`,
   vakama: `An elder feeds a fire that gives no smoke. The guard at the gate greets you like an old friend, then stops, confused. "Let them in," says the elder. "The stones said someone would come."`,
