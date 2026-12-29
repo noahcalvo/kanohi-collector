@@ -10,6 +10,16 @@
 >
 > Mist hides the rest of the island. Somewhere inside it, someone is calling.
 
+**Approved revision of that slide, for a later release.** Noah approved it on 2026-12-29. The game still shows the words above, and keeps them until this is built.
+
+> Salt. Sand. A sky you don't recognize. You sit up, and a mask slips down your nose: scuffed, pale blue, and yours. You're fairly sure.
+>
+> Mist hides the rest of the island. Beyond the reef, a small fishing boat drifts in and out of view.
+
+- **What survives:** the whole first paragraph, and the mist.
+- **Why it changes:** the player begins alone, with distant signs of civilization. The feeling of being sought develops gradually afterward.
+- **To build it:** change `lib/tutorial/copy.ts` and `tests/tutorialCopy.test.ts` together, then remove the old words here.
+
 **The page about slots.** Keeps its quote, "A Turaga carries wisdom, not strength." The text below it becomes:
 
 > You won't be alone for long. Everyone who joins you wears a mask of their own.

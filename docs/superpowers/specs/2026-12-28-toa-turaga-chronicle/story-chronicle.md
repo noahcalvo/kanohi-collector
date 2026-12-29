@@ -4,7 +4,12 @@
 
 Each mask has a small story of its own, told in parts as it gets stronger. The parts can come weeks apart, so each one also works alone. None of them names a Toa or Turaga, because the player may not have met them yet.
 
-**Tone:** most lines go for a grin. The last level of a mask is often the one that stings. No place names or species, and no lore anyone has to look up. Words everyone remembers are fine: Toa, Rahi, koli, "in the time before time". Hints at who you might be, or what the island is, work for a player who gets them and read as a normal line for one who doesn't.
+**Tone:** follow [the voice](../../../IDENTITY.md#the-voice). A line can be funny, tender, strange, quiet or ordinary, and none of them owes a payoff. The last level of a mask doesn't have to be the one that stings.
+
+- **Lore is welcome,** as long as the line makes it clear by itself. Go light on obscure terms, such as less known places and species. Words everyone remembers are fine: Toa, Rahi, koli, "in the time before time".
+- **Hints** at who you might be, or what the island is, work for a player who gets them and read as a normal line for one who doesn't.
+
+This replaces the first brief, which asked most lines for a grin. The text below was written to that brief and hasn't been changed. Before revising any of it, follow [Before changing existing words](../../../IDENTITY.md#before-changing-existing-words).
 
 ## Noble Masks
 
