@@ -23,7 +23,14 @@ const START_MS = 500;
 /** With that line alone, before the masks show. */
 const REST_MS = 1200;
 
-function StarterMaskArt({ info }: { info: StarterMaskRenderInfo }) {
+function StarterMaskArt({
+  info,
+  immediate = false,
+}: {
+  info: StarterMaskRenderInfo;
+  /** The picture is already on the page, so show it at once. A lazy one starts out blank. */
+  immediate?: boolean;
+}) {
   const maskReady = useMaskReady(info.maskId, info.originalColor);
   return (
     <div className={`h-24 w-24 shrink-0 ${maskReady ? "drop-shadow-art" : ""}`}>
@@ -33,6 +40,8 @@ function StarterMaskArt({ info }: { info: StarterMaskRenderInfo }) {
         transparent={info.transparent}
         alt=""
         className="h-full w-full"
+        priority={immediate}
+        decoding={immediate ? "sync" : "async"}
       />
     </div>
   );
@@ -50,7 +59,7 @@ export function StarterMaskPreview({
 }) {
   return (
     <div className="flex items-center gap-4 pr-16 text-left">
-      <StarterMaskArt info={info} />
+      <StarterMaskArt info={info} immediate />
       <div className="min-w-0">
         <h3 id={titleId} className="text-xl font-semibold tracking-tight text-slate-900">
           {info.name}
@@ -226,7 +235,7 @@ export function ClaimGreatMaskSection(props: {
       </div>
 
       {dialogOpen && (
-        <div className="fixed inset-0 z-dialog overflow-y-auto overscroll-contain bg-slate-200/70 backdrop-blur-sm">
+        <div className="fixed inset-0 z-dialog animate-reveal-fade overflow-y-auto overscroll-contain bg-slate-200/70 backdrop-blur-sm [animation-duration:500ms]">
           <div
             className="flex min-h-full items-center justify-center p-4"
             onClick={(e) => {

@@ -10,6 +10,8 @@ interface ColoredMaskProps {
   transparent?: boolean;
   style?: React.CSSProperties;
   priority?: boolean;
+  /** "sync" shows a picture that's already loaded in the first frame, with no blank before it. */
+  decoding?: "sync" | "async";
 }
 
 /** Mask offsets are in pixels of a 128 pixel picture, so a head fits its mask at any size. */
@@ -49,6 +51,7 @@ export const ColoredMask = memo(function ColoredMask({
   transparent = false,
   style,
   priority = false,
+  decoding = "async",
 }: ColoredMaskProps) {
   return (
     <div className={`relative ${className}`} style={{ opacity: transparent ? 0.8 : 1, ...style }}>
@@ -60,6 +63,7 @@ export const ColoredMask = memo(function ColoredMask({
         className="object-contain"
         draggable={false}
         priority={priority}
+        decoding={decoding}
         loading={priority ? undefined : "lazy"}
       />
     </div>
