@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { MakutaEyes } from "./MakutaEyes";
 import { TypedText } from "@/app/components/TypedText";
 import { useTyping } from "@/app/hooks/useTyping";
 import type { TypingVoice } from "@/app/lib/sound/typingSounds";
 import { riseOf } from "@/app/lib/typing";
-import type { Beat } from "@/lib/tutorial/slides";
+import { wordsShow, type Beat } from "@/lib/tutorial/slides";
 
 /**
  * The text of a slide, typed from the middle of the screen: every new line lifts the ones
@@ -18,6 +19,7 @@ export function TypedSlide({
   fast,
   startMs,
   voice,
+  eyesAfter,
   onTyped,
   className,
 }: {
@@ -29,6 +31,8 @@ export function TypedSlide({
   fast: boolean;
   startMs: number;
   voice: TypingVoice;
+  /** The words that open Makuta's eyes. */
+  eyesAfter?: string;
   onTyped: () => void;
   className: string;
 }) {
@@ -66,6 +70,9 @@ export function TypedSlide({
     block.style.transitionProperty = placed.current ? "" : "none";
     block.style.transform = `translateY(${-rise}px)`;
     placed.current = true;
+    // The dark over the whole text, for the eyes. Letters still to come already have their room.
+    const above = room.getBoundingClientRect().top + Math.max(0, room.clientHeight - block.offsetHeight) / 2;
+    room.style.setProperty("--above-text", `${above}px`);
   };
   const placeRef = useRef(place);
   placeRef.current = place;
@@ -82,6 +89,9 @@ export function TypedSlide({
 
   return (
     <div className="absolute inset-0 px-6 sm:px-8">
+      {eyesAfter && wordsShow(paragraphs, counts, eyesAfter) && (
+        <MakutaEyes opening={typing} fast={fast} />
+      )}
       <div
         ref={blockRef}
         className="absolute inset-x-6 top-1/2 transition-transform duration-500 ease-out motion-reduce:transition-none sm:inset-x-8"

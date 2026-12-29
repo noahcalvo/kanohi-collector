@@ -23,6 +23,15 @@ export function beatsOf(slides: readonly Slide[]): Beat[] {
   );
 }
 
+/** Whether these words show yet, when only the first `counts` letters of each paragraph do. */
+export function wordsShow(
+  paragraphs: readonly string[],
+  counts: readonly number[],
+  words: string,
+): boolean {
+  return counts.some((count, i) => paragraphs[i].slice(0, count).includes(words));
+}
+
 export interface Reading {
   beat: number;
   /** The words come, then the player has a moment with them, then they can go on. */

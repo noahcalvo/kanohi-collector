@@ -213,6 +213,7 @@ export function TutorialSlideshow(props: {
                       : START_MS
               }
               voice={legend ? "legend" : "island"}
+              eyesAfter={slides[index].eyesAfter}
               onTyped={() => onTime({ type: "typed", beat: reading.beat })}
               className={`space-y-6 text-lg leading-loose sm:text-xl sm:leading-loose ${
                 legend ? "text-white" : "text-slate-800"

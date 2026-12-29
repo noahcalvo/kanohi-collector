@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TutorialSlideshow } from "../app/tutorial/components/TutorialSlideshow";
+import { TypedSlide } from "../app/tutorial/components/TypedSlide";
 import { DECKS, type DeckName } from "../lib/tutorial/copy";
 
 // Word for word as Noah approved them, in story.md.
@@ -72,6 +73,38 @@ describe("the tutorial's words", () => {
   it("leaves only the oldest words alone", () => {
     const alone = [...DECKS.prologue, ...DECKS.beach].filter(({ firstAlone }) => firstAlone);
     expect(alone.map(({ paragraphs }) => paragraphs[0])).toEqual(["In the time before time..."]);
+  });
+});
+
+describe("Makuta's eyes", () => {
+  it("open on his jealousy, and nowhere else", () => {
+    const watched = [...DECKS.prologue, ...DECKS.beach].filter(({ eyesAfter }) => eyesAfter);
+    expect(watched).toHaveLength(1);
+    expect(watched[0].eyesAfter).toMatch(/Makuta, grew jealous$/);
+    expect(watched[0].paragraphs[2].startsWith(watched[0].eyesAfter!)).toBe(true);
+  });
+
+  const slide = (typing: boolean) =>
+    renderToStaticMarkup(
+      createElement(TypedSlide, {
+        ...DECKS.prologue[1],
+        beat: { slide: 1, from: 1, to: 3 },
+        typing,
+        fast: false,
+        startMs: 0,
+        voice: "legend",
+        onTyped: () => {},
+        className: "",
+      }),
+    );
+
+  it("aren't there before his words are", () => {
+    expect(slide(true)).not.toContain("makuta-eyes");
+  });
+
+  it("are simply open for whoever comes back to the slide", () => {
+    expect(slide(false)).toContain("makuta-eyes");
+    expect(slide(false)).not.toContain("animate-blink-open");
   });
 });
 
