@@ -37,7 +37,7 @@ export function PackRevealCard(props: {
   lesson?: "colors" | "leveling";
 }) {
   const { item, delayMs = 0, wear, lesson } = props;
-  const { motion, play, leave, waiting } = useEquipMotion({ stays: true });
+  const { motion, play, leave, waiting } = useEquipMotion();
   const [choice, setChoice] = useState<WearChoice | null>(null);
 
   const wornNow = wear?.view.company.find((m) => m.character === choice?.character)?.worn;

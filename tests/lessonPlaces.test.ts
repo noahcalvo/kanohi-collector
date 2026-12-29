@@ -1,7 +1,8 @@
 import { createElement, createRef, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { GenerationSection } from "../app/collection/components/GenerationSection";
+import { describe, expect, it, vi } from "vitest";
+import { MaskDetails } from "../app/collection/components/MaskDetails";
+import { MaskStrip } from "../app/collection/components/MaskStrip";
 import { CharacterCard } from "../app/components/CharacterView";
 import { FullPowerCard } from "../app/components/FullPowerCard";
 import { LessonsContext } from "../app/components/Lesson";
@@ -10,13 +11,13 @@ import { PackRevealCard } from "../app/components/PackRevealCard";
 import { masks as defs } from "../lib/staticData";
 import { lessonText } from "../lib/story/lessons";
 import { FULL_POWER } from "../lib/story/text";
-import type {
-  CharacterId,
-  CollectionMask,
-  DrawResultItem,
-  LessonId,
-  Rarity,
-} from "../lib/types";
+import type { CharacterId, CollectionMask, DrawResultItem, LessonId } from "../lib/types";
+
+// It scrolls once the page is in a browser, and React warns about that here.
+vi.mock("react", async (original) => {
+  const react = await original<typeof import("react")>();
+  return { ...react, useLayoutEffect: () => {} };
+});
 
 const words = (html: string) =>
   html.replace(/<[^>]+>/g, " ").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
@@ -88,27 +89,18 @@ describe("where the lessons are", () => {
     expect(area(true)).toMatch(new RegExp(`${lessonText.packs(4)} Dismiss$`));
   });
 
-  it("explains powers right above the first mask you own", () => {
+  it("explains powers right above the masks you own", () => {
     const text = during(
       "powers",
-      createElement(GenerationSection, {
-        gen: 1,
-        first: true,
-        isExpanded: true,
-        onToggle: nothing,
-        genMasks: new Map<Rarity, CollectionMask[]>([["COMMON", [own("7", ["orange"])]]]),
-        totalMasksByGenRarity: new Map([[1, new Map<Rarity, number>([["RARE", 6], ["COMMON", 6]])]]),
-        rarityOrder: ["MYTHIC", "RARE", "COMMON"],
-        maskNameById: new Map(),
-        view: { company, masks: [own("7", ["orange"])], unmet: [] },
-        onWear: async () => true,
-        wearing: null,
-        onChangeColor: nothing,
-        changing: null,
-        pendingColor: null,
+      createElement(MaskStrip, {
+        masks: [own("7", ["orange"])],
+        toDiscover: 12,
+        pickedId: "7",
+        colorOf: () => "orange",
+        onPick: nothing,
       }),
     );
-    expect(text).toContain(`Common 1 of 6 ${lessonText.powers} Dismiss Huna`);
+    expect(text).toMatch(new RegExp(`^${lessonText.powers} Dismiss Level 1`));
   });
 
   it("explains choosing on someone's card, if there is something to choose", () => {
@@ -162,5 +154,28 @@ describe("what stays once the lessons are over", () => {
     const three = ["1", "2", "3"].map((id) => own(id, ["red"]));
     expect(card("tahu", three, null)).not.toContain(found);
     expect(card("you", three, null)).not.toContain(found);
+  });
+});
+
+describe("a mask up close in the Collection", () => {
+  const details = (bearerMet: boolean) => {
+    const mask = own("1", ["red"]);
+    return during(
+      null,
+      createElement(MaskDetails, {
+        mask,
+        color: "red",
+        pickable: [mask],
+        wornBy: "",
+        bearerMet,
+        onChangeColor: nothing,
+        busy: false,
+      }),
+    );
+  };
+
+  it("says who first wore it, but never before they've arrived", () => {
+    expect(details(true)).toContain("Originally worn by Toa Tahu");
+    expect(details(false)).not.toMatch(/Originally worn by|Tahu/);
   });
 });

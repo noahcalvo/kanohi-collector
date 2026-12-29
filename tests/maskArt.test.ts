@@ -81,6 +81,46 @@ describe("the masks' art", () => {
     expect(files.has(`${mask.mask_id}/relief.json`)).toBe(true);
   });
 
+  it("sinks the Miru's dark mouth behind the brow, lip and jaw around it", () => {
+    const { tones, depth } = JSON.parse(files.get("3/relief.json")!.toString());
+    const at = (x: number, y: number) => parseInt(depth[y][x], 36) / 2;
+    const isDark = (x: number, y: number) => Number(tones[y][x]) <= 3;
+    const [brow, lip] = [19, 26];
+    for (let x = 12; x <= 19; x += 1) {
+      for (const y of [20, 21, 22]) expect(at(x, brow) - at(x, y)).toBeGreaterThanOrEqual(3);
+      for (const y of [25, 27]) expect(at(x, lip) - at(x, y)).toBeGreaterThanOrEqual(2);
+    }
+    for (const y of [28, 29]) {
+      const inside = [9, 10, 11].find((x) => isDark(x, y))!;
+      expect(at(inside - 1, y)).toBeGreaterThan(at(inside, y));
+    }
+  });
+
+  it("slopes the Kakama's face up to its square mouth, with the gills standing in front of it", () => {
+    const { width, depth } = JSON.parse(files.get("4/relief.json")!.toString());
+    const at = (x: number, y: number) => parseInt(depth[y][x], 36) / 2;
+    const mouth = at(16, 24);
+    const mirrored = (x: number) => [x, width - 1 - x];
+
+    // Down the bridge and in from each side, it rises in small steps, never a cliff.
+    const bridge = [14, 15, 16, 17, 18, 19, 20, 21].map((y) => at(16, y));
+    const sides = [0, 1].map((side) =>
+      [4, 5, 6, 7, 8, 9, 10, 11, 12].map((x) => at(mirrored(x)[side], x < 9 ? 18 : 21)),
+    );
+    for (const slope of [bridge, ...sides]) {
+      expect(slope[slope.length - 1]).toBe(mouth);
+      expect(mouth - slope[0]).toBeGreaterThanOrEqual(2);
+      slope.slice(1).forEach((z, i) => {
+        expect(z - slope[i]).toBeGreaterThanOrEqual(0);
+        expect(z - slope[i]).toBeLessThanOrEqual(1);
+      });
+    }
+
+    for (const x of [10, 11, 12].flatMap(mirrored))
+      for (const y of [27, 28]) expect(at(x, y)).toBeGreaterThan(mouth);
+    for (const x of mirrored(0)) expect(at(x, 24)).toBeLessThan(mouth);
+  });
+
   it("matches what is in public/masks (if not, run: yarn masks:bake)", () => {
     for (const [path, data] of Array.from(files)) {
       const saved = `public/masks/${path}`;

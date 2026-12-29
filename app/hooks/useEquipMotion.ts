@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import {
-  LINGER_MS,
   equipFrame,
   isOnHead,
   snapAt,
@@ -55,10 +54,10 @@ function draw(box: HTMLElement, pose: EquipPose) {
 
 /**
  * Plays a mask being put on, on the picture that takes `motion`. The snap comes only
- * once `save` says the server has it. With `stays` the head is kept until `leave`,
- * otherwise it goes after a moment. `onHead` is for a picture that always has a head.
+ * once `save` says the server has it. The head is kept until `leave`. `onHead` is for a
+ * picture that always has a head.
  */
-export function useEquipMotion({ stays, onHead = false }: { stays: boolean; onHead?: boolean }) {
+export function useEquipMotion({ onHead = false }: { onHead?: boolean } = {}) {
   const calm = usePrefersReducedMotion();
   const boxRef = useRef<HTMLDivElement>(null);
   const [run, setRun] = useState<EquipRun | null>(null);
@@ -83,13 +82,12 @@ export function useEquipMotion({ stays, onHead = false }: { stays: boolean; onHe
       const at = performance.now();
       setRun((now) => {
         if (now?.startedAt !== startedAt) return now;
-        const answered = { ...now, answer: { at, saved } };
-        return stays ? answered : { ...answered, leaveAt: (snapAt(answered) ?? at) + LINGER_MS };
+        return { ...now, answer: { at, saved } };
       });
       if (!saved) setWaiting(false);
       return saved;
     },
-    [calm, onHead, stays],
+    [calm, onHead],
   );
 
   /** The mask isn't equipped any more. Does nothing before it's on. */
@@ -127,5 +125,5 @@ export function useEquipMotion({ stays, onHead = false }: { stays: boolean; onHe
   }, [run]);
 
   const motion: EquipMotion = { boxRef, active: run !== null };
-  return { motion, play, leave, playing: run !== null, waiting };
+  return { motion, play, leave, waiting };
 }

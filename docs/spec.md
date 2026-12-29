@@ -33,10 +33,17 @@
 
 ### 4. Collection page
 
-- Grid by generation/filter/sort (rarity, owned, new)
-- Mask detail page: stats (rarity, level, protodermis pool, buffs), visual (hero), equip button ("Who wears it?"), history of pulls.
+For looking and reading. Nobody is equipped here.
+
+- How many masks and colors you've found.
+- A strip of every mask you've found, with its level. While any are missing it ends in one plain mask shape with a question mark. A line under it hints at how many are left, and never says how many or which: "An island of masks to discover" (6 or more left), "Secrets remain in Mata Nui" (3 to 5) or "Something ancient is still waiting" (1 or 2).
+- The picked mask, large and in 3D. It opens on the one you wear, or else the first.
+- About that mask: rarity, who wears it, the colors you've found, level and protodermis, what it gives at full power, its description and who first wore it, once you've met them.
+- Picking a color changes how the mask is displayed, not what anyone wears.
 
 ### 5. Equip
+
+Masks are put on at Home: by opening a character there, or right after a pack with a new mask or color.
 
 Up to thirteen characters each wear one mask (`lib/company/`):
 

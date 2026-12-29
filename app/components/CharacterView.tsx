@@ -13,11 +13,11 @@ import { useEquipMotion } from "../hooks/useEquipMotion";
 import { powerOf } from "../lib/companyPower";
 import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
-import { ColoredMask } from "./ColoredMask";
 import { ColorPicker } from "./ColorPicker";
 import type { CompanyProps } from "./Company";
 import { InlineNotice } from "./InlineNotice";
 import { Lesson } from "./Lesson";
+import { MaskThumb } from "./MaskThumb";
 import { RegionSign } from "./RegionSign";
 import { Sheet } from "./Sheet";
 import { WearPower, wearNotes } from "./WhoWearsIt";
@@ -51,7 +51,7 @@ export function CharacterCard({
   const worn = view.company.find((member) => member.character === character)?.worn ?? null;
   const wornKey = worn ? `${worn.mask_id} ${worn.color}` : "";
 
-  const { motion, play, waiting } = useEquipMotion({ stays: true, onHead: true });
+  const { motion, play, waiting } = useEquipMotion({ onHead: true });
   // What was just picked, until the page knows they wear it. Your old mask is null.
   const [putOn, setPutOn] = useState<{ worn: Worn | null } | null>(null);
   useEffect(() => setPutOn(null), [wornKey]);
@@ -168,6 +168,8 @@ export function CharacterCard({
               <MaskThumb
                 key={mask.mask_id}
                 mask={mask}
+                label={mask.name}
+                caption={mask.name}
                 color={
                   isYou
                     ? mask === picked && choice
@@ -233,43 +235,6 @@ export function CharacterCard({
         </Button>
       </div>
     </div>
-  );
-}
-
-function MaskThumb({
-  mask,
-  color,
-  picked,
-  onPick,
-}: {
-  mask: CollectionMask;
-  color: string;
-  picked: boolean;
-  onPick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={mask.name}
-      aria-pressed={picked}
-      onClick={onPick}
-      className="w-[4.75rem] shrink-0 rounded-2xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
-    >
-      <span
-        className={`block rounded-2xl border-2 p-1.5 transition-colors ease-out ${
-          picked ? "border-sky-300 bg-sky-50" : "border-transparent bg-slate-50 hover:bg-sky-50"
-        }`}
-      >
-        <ColoredMask
-          maskId={mask.mask_id}
-          color={color}
-          transparent={mask.transparent}
-          alt=""
-          className="aspect-square w-full"
-        />
-      </span>
-      <span className="mt-0.5 block text-xs text-slate-600">{mask.name}</span>
-    </button>
   );
 }
 
