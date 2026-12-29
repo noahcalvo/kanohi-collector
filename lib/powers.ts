@@ -1,0 +1,151 @@
+import { TOTAL_FOR, companyPowers } from "./buffs";
+import { TOTAL_PACK_COOLDOWN_SECONDS, computeMaskBuffValue } from "./clientConstants";
+import type { CompanyView, Known } from "./company/choices";
+import { powerShare } from "./company/rules";
+import { POWER_LIMITS } from "./constants";
+import { BUFF_LABELS, maskName, shareLabel } from "./labels";
+import { packCap } from "./packTimer";
+import { masks as maskDefs } from "./staticData";
+import type { BuffTotals, BuffType, Worn } from "./types";
+
+/** Every power a mask can give today, in the order they're shown. */
+const POWERS = [
+  "PACK_STACKING",
+  "CD_REDUCTION",
+  "RARITY_ODDS",
+  "DISCOVERY",
+  "COLOR_VARIANTS",
+  "PROTODERMIS",
+  "INSPECTION",
+] as const satisfies readonly BuffType[];
+type Power = (typeof POWERS)[number];
+
+/** Someone's part of a power. */
+export interface PowerGiver {
+  who: Known;
+  /** Null for someone you haven't met, so that nothing gives them away. */
+  worn: Worn | null;
+  /** "Hau level 2 · Full power", or empty for someone you haven't met. */
+  detail: string;
+  /** What they'd give without a limit: "+2 packs". */
+  part: string;
+}
+
+/** What everyone gives of one power together. */
+export interface PowerRow {
+  power: BuffType;
+  name: string;
+  total: string;
+  meaning: string;
+  /** How close the total is to its limit, from 0 to 1. */
+  filled: number;
+  atLimit: boolean;
+  givers: PowerGiver[];
+}
+
+/** The powers of the whole company, and the names of those nobody gives. */
+export function powerRows(view: CompanyView): { given: PowerRow[]; missing: string[] } {
+  const totals = companyPowers(view.company, view.masks);
+  const rows = POWERS.map((power) => rowOf(power, totals, view));
+  return {
+    given: rows.filter((row) => row.givers.length > 0),
+    missing: rows.filter((row) => row.givers.length === 0).map((row) => row.name),
+  };
+}
+
+function rowOf(power: Power, totals: BuffTotals, view: CompanyView): PowerRow {
+  const total = totals[TOTAL_FOR[power]!];
+  const limit = POWER_LIMITS[power]!;
+  return {
+    power,
+    name: BUFF_LABELS[power],
+    total: totalLine(power, total),
+    meaning: meaningOf(power, totals),
+    filled: Math.min(total / limit, 1),
+    // Adding up tenths can fall just short.
+    atLimit: total >= limit - 1e-9,
+    givers: giversOf(power, view),
+  };
+}
+
+function giversOf(power: Power, { company, masks, unmet }: CompanyView): PowerGiver[] {
+  const givers = company.reduce<PowerGiver[]>((list, { character, worn }) => {
+    const mask = worn && masks.find((m) => m.mask_id === worn.mask_id);
+    const def = mask && maskDefs.find((m) => m.mask_id === mask.mask_id);
+    if (!mask || def?.buff_type !== power) return list;
+    const share = powerShare(character, mask.mask_id, masks);
+    const part = partLine(power, computeMaskBuffValue(def.buff_base_value, mask.level, share));
+    if (unmet.includes(character)) {
+      return [...list, { who: "someone", worn: null, detail: "", part }];
+    }
+    const detail = `${maskName(mask.mask_id)} level ${mask.level} · ${shareLabel(power, share)}`;
+    return [...list, { who: character, worn, detail, part }];
+  }, []);
+  // Anyone you haven't met comes last, as their place in the order would say who it is.
+  return [...givers.filter((g) => g.who !== "someone"), ...givers.filter((g) => g.who === "someone")];
+}
+
+function totalLine(power: Power, total: number): string {
+  switch (power) {
+    case "PACK_STACKING":
+      return total < 1 ? "Not a whole pack yet" : packs(Math.floor(total));
+    case "CD_REDUCTION":
+      return `${timeSaved(total)} sooner`;
+    case "INSPECTION":
+      return `Sees into ${percent(total)} of packs`;
+    default:
+      return `+${percent(total)}`;
+  }
+}
+
+/** Hours don't add up from person to person, so a part of the pack timer is a speed. */
+function partLine(power: Power, value: number): string {
+  switch (power) {
+    case "PACK_STACKING":
+      return packs(value);
+    case "CD_REDUCTION":
+      return `+${percent(value)} speed`;
+    case "INSPECTION":
+      return percent(value);
+    default:
+      return `+${percent(value)}`;
+  }
+}
+
+function meaningOf(power: Power, totals: BuffTotals): string {
+  switch (power) {
+    case "PACK_STACKING":
+      return `You can store ${packCap(totals)} packs.`;
+    case "CD_REDUCTION":
+      return "How much earlier each pack is ready.";
+    case "RARITY_ODDS":
+      return "Rares and Mythics turn up more often.";
+    case "DISCOVERY":
+      return "How often a mask you have gets another chance to be a new one.";
+    case "COLOR_VARIANTS":
+      return "New colors turn up more often.";
+    case "PROTODERMIS":
+      return "More from every mask you find again.";
+    case "INSPECTION":
+      return "Shows the masks before you open the pack.";
+  }
+}
+
+const percent = (value: number) => `${Number((value * 100).toFixed(1))}%`;
+
+const QUARTERS = ["", "¼", "½", "¾"];
+
+/** "+2 packs" or "+1¼ packs". A mask gives packs in quarters. */
+function packs(count: number): string {
+  const whole = Math.floor(count);
+  const quarters = QUARTERS[Math.round((count - whole) * 4)];
+  return `+${whole || ""}${quarters} pack${count > 1 ? "s" : ""}`;
+}
+
+function timeSaved(bonus: number): string {
+  // The engine divides pack time by (1 + bonus).
+  const seconds = TOTAL_PACK_COOLDOWN_SECONDS - TOTAL_PACK_COOLDOWN_SECONDS / (1 + bonus);
+  const minutes = Math.max(Math.round(seconds / 60), 1);
+  const hours = Math.floor(minutes / 60);
+  return [hours && `${hours}h`, minutes % 60 && `${minutes % 60}m`].filter(Boolean).join(" ");
+}

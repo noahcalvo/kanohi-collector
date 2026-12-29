@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useFocusTrap } from "../hooks/useFocusTrap";
@@ -73,4 +74,18 @@ export function Sheet({
   );
   // react-dom's types come with their own copy of React's.
   return portal as ReactElement;
+}
+
+/** The round button in the corner of a sheet. Put it in a `relative` box around the content. */
+export function SheetClose({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="Close"
+      onClick={onClose}
+      className="absolute -right-1 -top-1 z-10 flex size-11 items-center justify-center rounded-full bg-white shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+    >
+      <X aria-hidden="true" size={18} />
+    </button>
+  );
 }

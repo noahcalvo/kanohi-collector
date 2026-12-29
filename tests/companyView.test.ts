@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CharacterCard } from "../app/components/CharacterView";
 import { Company } from "../app/components/Company";
+import { PowerList } from "../app/components/PowersSheet";
 import { reflectionStory, tryOn, type ReflectionStory } from "../app/lib/reflection";
 import { wearChoices, type CompanyView } from "../lib/company/choices";
 import { masks as defs } from "../lib/staticData";
@@ -114,6 +115,46 @@ describe("Home", () => {
     expect(nobody).not.toMatch(/Lewa|Matau|Tahu|green|lime|150 230 20/);
     // Yours are the only eyes on the page.
     expect(nobody.match(/data-part="eyes"/g)).toHaveLength(1);
+  });
+});
+
+describe("your powers", () => {
+  const list = (over: Partial<View>) =>
+    renderToStaticMarkup(createElement(PowerList, { view: view(over) }));
+  const tahu = { company: [you(), wears("tahu", "1", "red")], masks: [own("1", ["red"], 2)] };
+
+  it("has a button on Home once someone you've met gives a power", () => {
+    expect(words(home(tahu))).toContain("Change mask Your powers Ta-Wahi");
+    expect(words(home({}))).not.toContain("Your powers");
+    // Your old mask and Vahi give none, and someone you haven't met stays a secret.
+    const vahi = { company: [wears("you", "13", "gold")], masks: [own("13", ["gold"])] };
+    expect(words(home(vahi))).not.toContain("Your powers");
+    expect(words(home({ ...tahu, unmet: ["tahu"] }))).not.toContain("Your powers");
+  });
+
+  it("lists each total with who gives it, and then what nobody gives", () => {
+    const html = list(tahu);
+    expect(words(html)).toBe(
+      "Pack storage +2 packs from Tahu " +
+        "Nobody gives these yet: Pack timer, Rarity odds, Discovery, Color variants, Protodermis, X-ray",
+    );
+    expect(html.match(/aria-expanded="false"/g)).toHaveLength(1);
+  });
+
+  it("says when a power is at its limit", () => {
+    const pakari = { company: [you(), wears("onua", "6", "black")], masks: [own("6", ["black"], 2)] };
+    expect(words(list(pakari))).toContain("Rarity odds +20% from Onua At its limit");
+    expect(words(list(tahu))).not.toContain("At its limit");
+  });
+
+  it("shows someone you haven't met as a shape", () => {
+    const html = list({
+      company: [you({ mask_id: "3", color: "standard" }), wears("lewa", "3", "green")],
+      masks: [own("3", ["green", "standard"], 2)],
+      unmet: ["lewa"],
+    });
+    expect(words(html)).toContain("Protodermis +30% from you and someone");
+    expect(html).not.toMatch(/Lewa|green|150 230 20/);
   });
 });
 

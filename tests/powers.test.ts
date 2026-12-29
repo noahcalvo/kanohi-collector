@@ -1,0 +1,146 @@
+import { describe, expect, it } from "vitest";
+import { companyPowers } from "../lib/buffs";
+import type { CompanyView } from "../lib/company/choices";
+import { powerRows } from "../lib/powers";
+import type { CharacterId, CompanyMember, OwnedMask } from "../lib/types";
+
+const own = (mask_id: string, colors: string[], level = 1): OwnedMask => ({
+  mask_id,
+  level,
+  owned_count: 1,
+  unlocked_colors: colors,
+});
+const wears = (character: CharacterId, mask_id: string, color: string): CompanyMember => ({
+  character,
+  worn: { mask_id, color },
+});
+const oldMask: CompanyMember = { character: "you", worn: null };
+const rows = (over: Partial<CompanyView>) =>
+  powerRows({ company: [oldMask], masks: [], unmet: [], ...over });
+const only = (over: Partial<CompanyView>) => {
+  const { given } = rows(over);
+  expect(given).toHaveLength(1);
+  return given[0];
+};
+
+const everyone: Partial<CompanyView> = {
+  company: [
+    wears("you", "2", "standard"),
+    wears("tahu", "1", "red"),
+    wears("pohatu", "4", "brown"),
+    wears("kopaka", "5", "white"),
+    wears("onua", "6", "black"),
+    wears("vakama", "7", "orange"),
+    wears("nokama", "8", "perriwinkle"),
+    wears("nuju", "12", "light gray"),
+  ],
+  masks: [
+    own("1", ["red"], 2),
+    own("2", ["standard"]),
+    own("4", ["brown"], 2),
+    own("5", ["white"]),
+    own("6", ["black"], 2),
+    own("7", ["orange"], 5),
+    own("8", ["perriwinkle"], 3),
+    own("12", ["light gray"], 4),
+  ],
+};
+
+describe("powerRows", () => {
+  it("adds up every power, always in the same order", () => {
+    const { given, missing } = rows(everyone);
+    expect(given.map(({ name, total, meaning }) => [name, total, meaning])).toEqual([
+      ["Pack storage", "+3 packs", "You can store 6 packs."],
+      ["Pack timer", "1h sooner", "How much earlier each pack is ready."],
+      ["Rarity odds", "+20%", "Rares and Mythics turn up more often."],
+      ["Discovery", "+5%", "How often a mask you have gets another chance to be a new one."],
+      ["Color variants", "+2.5%", "New colors turn up more often."],
+      ["Protodermis", "+3%", "More from every mask you find again."],
+      ["X-ray", "Sees into 10% of packs", "Shows the masks before you open the pack."],
+    ]);
+    expect(missing).toEqual([]);
+  });
+
+  it("says who gives what, at full or half power", () => {
+    const [storage, timer, , , , , xray] = rows(everyone).given;
+    expect(storage.givers).toEqual([
+      { who: "tahu", worn: { mask_id: "1", color: "red" }, detail: "Hau level 2 · Full power", part: "+2 packs" },
+      {
+        who: "nuju",
+        worn: { mask_id: "12", color: "light gray" },
+        detail: "Matatu level 4 · Half power",
+        part: "+1 pack",
+      },
+    ]);
+    // Hours don't add up from person to person, and speed does.
+    expect(timer.givers[0].part).toBe("+20% speed");
+    expect(xray.givers[0].part).toBe("10%");
+  });
+
+  it("fills each bar by how close the game's own total is to its limit", () => {
+    const { given } = rows(everyone);
+    const totals = companyPowers(everyone.company!, everyone.masks!);
+    expect(given[0].filled).toBeCloseTo(totals.pack_stacking / 10);
+    expect(given[1].filled).toBeCloseTo(totals.cd_reduction / 0.6);
+    expect(given.map((row) => row.atLimit)).toEqual([false, false, true, false, false, false, false]);
+  });
+
+  it("stops a total at its limit, and still shows the whole of every part", () => {
+    const row = only({
+      company: [wears("you", "6", "standard"), wears("onua", "6", "black")],
+      masks: [own("6", ["black", "standard"], 5)],
+    });
+    expect(row).toMatchObject({ total: "+20%", filled: 1, atLimit: true });
+    expect(row.givers.map((giver) => giver.part)).toEqual(["+25%", "+50%"]);
+  });
+
+  it.each([
+    [1, "Not a whole pack yet", "+¼ pack", 3],
+    [2, "Not a whole pack yet", "+½ pack", 3],
+    [3, "Not a whole pack yet", "+¾ pack", 3],
+    [4, "+1 pack", "+1 pack", 4],
+    [5, "+1 pack", "+1¼ packs", 4],
+  ])("counts whole packs of storage, with a half power Matatu at level %i", (level, total, part, room) => {
+    const row = only({
+      company: [oldMask, wears("nuju", "12", "light gray")],
+      masks: [own("12", ["light gray"], level)],
+    });
+    expect(row.total).toBe(total);
+    expect(row.givers[0].part).toBe(part);
+    expect(row.meaning).toBe(`You can store ${room} packs.`);
+  });
+
+  it("says how much sooner in hours and minutes", () => {
+    const sooner = (level: number) =>
+      only({ company: [wears("pohatu", "4", "brown")], masks: [own("4", ["brown"], level)] }).total;
+    expect(sooner(1)).toBe("33m sooner");
+    expect(sooner(3)).toBe("1h 23m sooner");
+  });
+
+  it("counts someone you haven't met, without saying who or what they wear", () => {
+    const row = only({
+      company: [oldMask, wears("lewa", "3", "green")],
+      masks: [own("3", ["green"], 2)],
+      unmet: ["lewa"],
+    });
+    expect(row.total).toBe("+20%");
+    expect(row.givers).toEqual([{ who: "someone", worn: null, detail: "", part: "+20%" }]);
+  });
+
+  it("puts someone you haven't met last, as their place would say who it is", () => {
+    const row = only({
+      company: [wears("tahu", "1", "red"), wears("gali", "1", "blue"), wears("lewa", "1", "green")],
+      masks: [own("1", ["red", "blue", "green"])],
+      unmet: ["gali"],
+    });
+    expect(row.givers.map(({ who }) => who)).toEqual(["tahu", "lewa", "someone"]);
+  });
+
+  it("has no row for your old mask or Vahi", () => {
+    expect(rows({}).given).toEqual([]);
+    const vahi = rows({ company: [wears("you", "13", "gold")], masks: [own("13", ["gold"])] });
+    expect(vahi.given).toEqual([]);
+    expect(vahi.missing).toHaveLength(7);
+    expect(vahi.missing).not.toContain("Friend bonus");
+  });
+});

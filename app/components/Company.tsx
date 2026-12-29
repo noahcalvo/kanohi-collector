@@ -1,12 +1,14 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { CAST, character } from "../../lib/company/cast";
 import type { CompanyView } from "../../lib/company/choices";
 import { colorLabel, elementOf, listNames, maskName, someoneIn } from "../../lib/labels";
+import { powerRows } from "../../lib/powers";
 import { CHRONICLER } from "../../lib/story/chronicleText";
 import type { CharacterId, CollectionMask, CompanyMember } from "../../lib/types";
+import { usePopup } from "../hooks/usePopup";
 import type { WearHandler, Wearing } from "../hooks/useWear";
 import {
   VILLAGE,
@@ -15,16 +17,19 @@ import {
   VILLAGE_HEADS,
   VILLAGE_LINE,
   VILLAGE_NAME,
+  YOUR_POWERS,
   YOU_BOX,
 } from "../lib/companyLayout";
 import { powerOf } from "../lib/companyPower";
 import type { ReflectionStory } from "../lib/reflection";
 import { restoreFocus } from "../lib/returnFocus";
+import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
 import { CharacterView } from "./CharacterView";
-import { headShapeStyle } from "./Head";
+import { PowersSheet } from "./PowersSheet";
 import { Reflection } from "./Reflection";
 import { RegionSign } from "./RegionSign";
+import { ShapeInTheMist } from "./ShapeInTheMist";
 
 const REGIONS = CAST.filter((c) => c.kind === "toa").map((c) => c.region!);
 const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60";
@@ -58,9 +63,12 @@ export function Company(props: CompanyProps) {
   }, [open]);
 
   const close = useCallback(() => setOpen(null), []);
+  const powers = usePopup();
 
   const met = view.company.filter((member) => !view.unmet.includes(member.character));
   const you = met.find((member) => member.character === "you")!;
+  // Someone you haven't met may give one, but a button for it would give them away.
+  const hasPowers = powerRows({ ...view, company: met }).given.length > 0;
   const show = (id: CharacterId) => (event: MouseEvent<HTMLElement>) => {
     openerRef.current = event.currentTarget;
     setOpen(id);
@@ -89,6 +97,19 @@ export function Company(props: CompanyProps) {
             Change mask <ChevronRight aria-hidden="true" className="inline size-4" />
           </span>
         </button>
+        {hasPowers && (
+          <Button
+            ref={powers.triggerRef}
+            variant="quiet"
+            size="sm"
+            className={YOUR_POWERS}
+            aria-haspopup="dialog"
+            onClick={powers.show}
+          >
+            <Sparkles aria-hidden="true" className="mr-1.5 size-4" />
+            Your powers
+          </Button>
+        )}
       </div>
 
       <ul className={VILLAGES}>
@@ -140,20 +161,8 @@ export function Company(props: CompanyProps) {
       </ul>
 
       {open && <CharacterView {...props} character={open} onClose={close} />}
+      {powers.open && <PowersSheet view={view} onClose={powers.close} />}
     </section>
-  );
-}
-
-/** Someone you haven't met. It's the same shape for everyone, so it can't say who. */
-function ShapeInTheMist() {
-  return (
-    <span className="relative block aspect-square w-full">
-      <span
-        className="absolute inset-[6%] bg-gradient-to-b from-slate-300 via-slate-200 to-transparent opacity-80 blur-[1.5px]"
-        style={headShapeStyle}
-      />
-      <span className="absolute inset-x-[-10%] bottom-0 h-3/5 bg-[radial-gradient(closest-side,rgb(255_255_255/0.9),transparent)]" />
-    </span>
   );
 }
 

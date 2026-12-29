@@ -3,7 +3,8 @@ import { POWER_LIMITS } from "./constants";
 import { masks as maskDefs } from "./staticData";
 import type { BuffTotals, BuffType, CompanyMember, OwnedMask } from "./types";
 
-const TOTAL_FOR: Partial<Record<BuffType, keyof BuffTotals>> = {
+/** Where the total of each power is kept. */
+export const TOTAL_FOR: Partial<Record<BuffType, keyof BuffTotals>> = {
   RARITY_ODDS: "rarity_odds",
   CD_REDUCTION: "cd_reduction",
   PROTODERMIS: "protodermis",
