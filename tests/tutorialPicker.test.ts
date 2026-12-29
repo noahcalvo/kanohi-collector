@@ -58,6 +58,13 @@ describe("choosing a first mask", () => {
     ]);
   });
 
+  it("has the preview's picture ready with the dialog, not a moment after", () => {
+    previews.forEach((html) => {
+      expect(html).not.toContain('loading="lazy"');
+      expect(html).toContain('decoding="sync"');
+    });
+  });
+
   it("never says how rare a mask is, or who will come for it", () => {
     const toa = CAST.filter(({ kind }) => kind === "toa").map(({ name }) => name);
     [picker(), ...previews].forEach((html) =>
