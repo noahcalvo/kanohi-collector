@@ -1,15 +1,27 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import type { Gift, OpenResult } from "../../lib/types";
+import { LOOK_GONE_LINE } from "../../lib/clientConstants";
+import { isLook } from "../../lib/packs/look";
+import type { Gift, LookAction, LookChoice, PackAnswer } from "../../lib/types";
 import { crabPacks as packsOfCrab } from "../lib/crabPacks";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
-import { afterFailedOpen, type PackRequest } from "../lib/packRequest";
+import {
+  afterFailedOpen,
+  forgetChoice,
+  isLookGone,
+  type PackRequest,
+} from "../lib/packRequest";
 import { canClose } from "../lib/packReveal";
 import { maskImageUrl, preloadImages } from "../lib/preloadImages";
 import { saveChange } from "../lib/savedChanges";
 import { usePackReveal } from "./usePackReveal";
+
+/** How long a pack that's swapped away takes to leave, before the new one may come. */
+const SWAP_LEAVE_MS = 450;
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Where the pack in the dialog came from. */
 export type PackSource = "daily" | "crab";
@@ -24,8 +36,9 @@ export function usePackOpening(args: {
   const { packReady, gifts, refreshStatus, refreshMe } = args;
 
   const [opening, setOpening] = useState(false);
-  const { reveal, begin, ready, fail, close, dialog, isOpen } = usePackReveal();
+  const { reveal, begin, showLook, ready, fail, close, dialog, isOpen } = usePackReveal();
   const { stage } = reveal;
+  const { look, calm } = dialog;
   const [source, setSource] = useState<PackSource>("daily");
 
   const [packError, setPackError] = useState<string | null>(null);
@@ -34,6 +47,8 @@ export function usePackOpening(args: {
   const [unfinished, setUnfinished] = useState<PackRequest | null>(null);
   const [lostGift, setLostGift] = useState<Gift | null>(null);
   const [shownGifts, setShownGifts] = useState<string[]>([]);
+  // The pack they chose about was opened somewhere else, so there is nothing to try again.
+  const [gone, setGone] = useState(false);
   const crabPacks = useMemo(
     () => packsOfCrab(gifts, shownGifts, lostGift),
     [gifts, lostGift, shownGifts],
@@ -42,6 +57,8 @@ export function usePackOpening(args: {
   const closePackOverlay = useCallback(() => {
     if (!canClose(stage)) return;
     close();
+    // They may want to choose again next time.
+    setUnfinished(forgetChoice);
     refreshMe();
     // The pack may have been opened without its answer reaching us.
     if (stage === "error") refreshStatus();
@@ -54,21 +71,38 @@ export function usePackOpening(args: {
   const open = useCallback(
     async (
       from: PackSource,
-      request: { url: string; body: unknown; onOpened: () => void; onFailed: (err: unknown) => void },
+      request: {
+        url: string;
+        body: unknown;
+        /** What they chose about the pack they looked into. */
+        choice?: LookAction;
+        onLook?: () => void;
+        onOpened: () => void;
+        onFailed: (err: unknown) => void;
+      },
     ) => {
-      begin();
+      begin(request.choice);
       setSource(from);
       setOpening(true);
       setPackError(null);
+      setGone(false);
 
       try {
-        const data = await saveChange(() =>
-          fetchJson<OpenResult>(request.url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(request.body),
-          }),
-        );
+        const [data] = await Promise.all([
+          saveChange(() =>
+            fetchJson<PackAnswer>(request.url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(request.body),
+            }),
+          ),
+          request.choice === "swap" && !calm ? wait(SWAP_LEAVE_MS) : undefined,
+        ]);
+        if (isLook(data)) {
+          request.onLook?.();
+          showLook(data.look);
+          return;
+        }
         // Whoever this pack brought is part of the choice of who wears its masks. The dialog
         // covers the page, so the page can show them now without anyone seeing it.
         refreshMe();
@@ -78,26 +112,52 @@ export function usePackOpening(args: {
         refreshStatus();
       } catch (err) {
         request.onFailed(err);
-        setPackError(formatApiErrorMessage(err));
+        setGone(isLookGone(err));
+        setPackError(isLookGone(err) ? LOOK_GONE_LINE : formatApiErrorMessage(err));
         fail();
       } finally {
         setOpening(false);
       }
     },
-    [begin, fail, ready, refreshMe, refreshStatus],
+    [begin, calm, fail, ready, refreshMe, refreshStatus, showLook],
   );
 
+  const openDaily = useCallback(
+    async (choice?: LookChoice) => {
+      const requestId = unfinished?.id ?? crypto.randomUUID();
+      await open("daily", {
+        url: "/api/packs/open",
+        body: {
+          pack_id: "free_daily_v1",
+          client_request_id: requestId,
+          can_look: true,
+          choice,
+        },
+        choice: choice?.action,
+        // Nothing was opened yet. The choice goes with the same id.
+        onLook: () => setUnfinished({ id: requestId, lost: false }),
+        onOpened: () => setUnfinished(null),
+        onFailed: (err) => setUnfinished(afterFailedOpen(unfinished, requestId, err, choice)),
+      });
+    },
+    [open, unfinished],
+  );
+
+  /** Opens the next pack. After an error, tries again what failed. */
   const openPack = useCallback(async () => {
     // An unfinished open may already have spent the last pack.
     if ((!packReady && !unfinished) || opening) return;
-    const requestId = unfinished?.id ?? crypto.randomUUID();
-    await open("daily", {
-      url: "/api/packs/open",
-      body: { pack_id: "free_daily_v1", client_request_id: requestId },
-      onOpened: () => setUnfinished(null),
-      onFailed: (err) => setUnfinished(afterFailedOpen(unfinished, requestId, err)),
-    });
-  }, [open, opening, packReady, unfinished]);
+    await openDaily(unfinished?.choice);
+  }, [openDaily, opening, packReady, unfinished]);
+
+  /** Keeps the pack they looked into, or swaps it for another. */
+  const choosePack = useCallback(
+    (action: LookAction) => {
+      if (stage !== "look" || !look || opening) return;
+      void openDaily({ action, mask_ids: look.masks.map((mask) => mask.mask_id) });
+    },
+    [look, openDaily, opening, stage],
+  );
 
   const openCrabPack = useCallback(async () => {
     const gift = crabPacks[0];
@@ -130,7 +190,11 @@ export function usePackOpening(args: {
     /** An opened pack may be waiting to be seen, even with none left in storage. */
     packLost: Boolean(unfinished?.lost),
 
+    /** Whether trying again after an error could still work. */
+    canRetry: !gone,
+
     openPack,
+    choosePack,
     crabPacks,
     openCrabPack,
     closePackOverlay,

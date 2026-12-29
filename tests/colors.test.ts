@@ -8,7 +8,7 @@ import {
   maskColorSlug,
   type MaskColor,
 } from "../lib/colors";
-import { getAvailableColors } from "../lib/draw";
+import { getAvailableColors } from "../lib/maskColors";
 import { masks } from "../lib/staticData";
 
 const luminance = (hex: string) => {

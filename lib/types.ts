@@ -181,6 +181,34 @@ export interface OpenResult {
   pity_counter: number;
 }
 
+/** What a player does with a pack they looked into. */
+export type LookAction = "keep" | "swap";
+
+/** A choice, and the masks it was made for, as a newer look may be waiting by now. */
+export interface LookChoice {
+  action: LookAction;
+  mask_ids: string[];
+}
+
+/** What an X-ray tells about a mask. Never its color: that isn't drawn until the pack is opened. */
+export interface LookMask {
+  mask_id: string;
+  name: string;
+  rarity: Rarity;
+  // Null: new to the player.
+  level: number | null;
+  colors_to_find: number;
+}
+
+export interface PackLook {
+  // Whose Akaku it was. Null if nobody wears one anymore.
+  by: CharacterId | null;
+  masks: LookMask[];
+}
+
+/** The answer to opening a pack: what was in it, or a look inside before it's opened. */
+export type PackAnswer = OpenResult | { look: PackLook };
+
 export interface CollectionMask {
   mask_id: string;
   name: string;

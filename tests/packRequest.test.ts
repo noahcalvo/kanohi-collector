@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../app/lib/fetchJson";
-import { afterFailedOpen, type PackRequest } from "../app/lib/packRequest";
-import { NO_GIFT, PACK_NOT_READY } from "../lib/clientConstants";
+import {
+  afterFailedOpen,
+  forgetChoice,
+  isLookGone,
+  type PackRequest,
+} from "../app/lib/packRequest";
+import { LOOK_GONE, NO_GIFT, PACK_NOT_READY } from "../lib/clientConstants";
+import type { LookChoice } from "../lib/types";
 
 const lostConnection = new TypeError("Failed to fetch");
 const answered = (status: number) => new ApiError("x", status, null, null);
@@ -40,5 +46,43 @@ describe("afterFailedOpen", () => {
   it("keeps an id whose first attempt was lost, even if a retry is rejected", () => {
     const kept: PackRequest = { id: "a", lost: true };
     expect(afterFailedOpen(kept, "a", answered(401))).toEqual(kept);
+  });
+});
+
+describe("a choice about a look that failed to save", () => {
+  const keep: LookChoice = { action: "keep", mask_ids: ["7", "3"] };
+  const looked: PackRequest = { id: "a", lost: false };
+  const gone = new ApiError("x", 409, { code: LOOK_GONE }, null);
+
+  it("is sent again by a retry after a lost connection", () => {
+    expect(afterFailedOpen(looked, "a", lostConnection, keep)).toEqual({
+      id: "a",
+      lost: true,
+      choice: keep,
+    });
+  });
+
+  it("is sent again after being turned down for coming too soon", () => {
+    expect(afterFailedOpen(looked, "a", answered(429), keep)).toEqual({
+      id: "a",
+      lost: false,
+      choice: keep,
+    });
+  });
+
+  it("is forgotten by closing the dialog, but not the request itself", () => {
+    expect(forgetChoice({ id: "a", lost: true, choice: keep })).toStrictEqual({
+      id: "a",
+      lost: true,
+    });
+    expect(forgetChoice(null)).toBeNull();
+  });
+
+  // The server looks for a pack this request opened first, so there isn't one.
+  it("leaves nothing to retry once that pack is gone", () => {
+    expect(isLookGone(gone)).toBe(true);
+    expect(isLookGone(answered(409))).toBe(false);
+    expect(isLookGone(lostConnection)).toBe(false);
+    expect(afterFailedOpen({ id: "a", lost: true, choice: keep }, "a", gone, keep)).toBeNull();
   });
 });

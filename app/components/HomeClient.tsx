@@ -70,8 +70,10 @@ export function HomeClient({
     packError,
     clearPackError,
     packLost,
+    canRetry,
 
     openPack: openDailyPack,
+    choosePack,
     crabPacks,
     openCrabPack,
     closePackOverlay,
@@ -138,7 +140,8 @@ export function HomeClient({
         onDismissActionError={
           modalActionError ? clearWearError : undefined
         }
-        onRetry={openAnother}
+        onChoose={choosePack}
+        onRetry={canRetry ? openAnother : undefined}
         retrying={opening}
         wear={{ view, onWear: wear, wearing }}
         onClose={closePackOverlay}

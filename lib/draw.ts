@@ -6,6 +6,7 @@ import {
   LEVEL_BASE,
   RARITY_BASE_PROBS,
 } from "./constants";
+import { getAvailableColors } from "./maskColors";
 import { masks as maskDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
 import type { BuffTotals, DrawResultItem, Mask, Rarity, UserMask } from "./types";
@@ -13,42 +14,51 @@ import type { BuffTotals, DrawResultItem, Mask, Rarity, UserMask } from "./types
 /** What one mask in a pack can turn out to be. */
 export type Odds = "normal" | "rare-or-better" | "common";
 
+/** Which masks a pack holds, one for each of the `odds`. Their colors come when it's opened. */
+export function pickMasks(
+  odds: Odds[],
+  powers: BuffTotals,
+  masks: UserMask[],
+  rand: () => number,
+): Mask[] {
+  const ownedIds = new Set(masks.filter((m) => m.owned_count > 0).map((m) => m.mask_id));
+  return odds.map((chance) => {
+    const rarity = sampleRarity(chance, powers.rarity_odds, rand);
+    const first = sampleMaskByRarity(rarity, rand, ownedIds);
+    const def = discoveryReroll(rarity, rand, powers.discovery, first, ownedIds);
+    // By the next one, the player has this one.
+    ownedIds.add(def.mask_id);
+    return def;
+  });
+}
+
 /**
- * Draws one mask for each of the `odds`, and saves the masks and their events.
- * The caller holds the player's lock, and read their masks after taking it.
+ * Opens a pack with these masks `inside`: draws their colors, and saves the masks and
+ * their events. The caller holds the player's lock, and read their masks after taking it.
  */
-export async function drawMasks(
+export async function openMasks(
   store: GameStore,
   {
     userId,
     masks,
     powers,
-    odds,
-    seed,
+    inside,
+    rand,
     source,
   }: {
     userId: string;
     masks: UserMask[];
     powers: BuffTotals;
-    odds: Odds[];
-    seed: string;
+    inside: Mask[];
+    rand: () => number;
     source?: string;
   },
 ): Promise<DrawResultItem[]> {
-  const rand = seededRandom(seed);
   const byId = new Map(masks.map((m) => [m.mask_id, m] as const));
-  const ownedIds = new Set(masks.filter((m) => m.owned_count > 0).map((m) => m.mask_id));
   const results: DrawResultItem[] = [];
 
-  for (const chance of odds) {
-    const rarity = sampleRarity(chance, powers.rarity_odds, rand);
-    const def = discoveryReroll(
-      rarity,
-      rand,
-      powers.discovery,
-      sampleMaskByRarity(rarity, rand, ownedIds),
-      ownedIds,
-    );
+  for (const def of inside) {
+    const rarity = def.base_rarity;
     const before = byId.get(def.mask_id) ?? newUserMask(userId, def.mask_id);
     const color = sampleColor(def, before.unlocked_colors, rand, powers.color_variants);
     const isNew = before.owned_count === 0;
@@ -69,7 +79,6 @@ export async function drawMasks(
       def,
     );
     byId.set(def.mask_id, after);
-    ownedIds.add(def.mask_id);
     await store.upsertUserMask(after);
 
     await store.appendEvent({
@@ -145,7 +154,7 @@ function applyLeveling(mask: UserMask, def: Mask): UserMask {
   return mask;
 }
 
-function seededRandom(seed: string): () => number {
+export function seededRandom(seed: string): () => number {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < seed.length; i += 1) {
     h ^= seed.charCodeAt(i);
@@ -177,7 +186,6 @@ function weightedSample<T>(
 }
 
 function sampleRarity(odds: Odds, bonus: number, rand: () => number): Rarity {
-  // Uses no random number, so the seeds of old tutorial packs still give the same masks.
   if (odds === "common") return "COMMON";
   const scale = 1 + bonus;
   const rare = RARITY_BASE_PROBS.RARE * scale;
@@ -185,60 +193,6 @@ function sampleRarity(odds: Odds, bonus: number, rand: () => number): Rarity {
   if (odds === "rare-or-better") return weightedSample(["MYTHIC", "RARE"], [mythic, rare], rand);
   const common = Math.max(1 - (rare + mythic), 1e-6);
   return weightedSample(["MYTHIC", "RARE", "COMMON"], [mythic, rare, common], rand);
-}
-
-const COLOR_PALETTES_BY_SET_AND_RARITY: Record<
-  string,
-  Record<Rarity, string[]>
-> = {
-  "1": {
-    COMMON: [
-      "standard",
-      "orange",
-      "perriwinkle",
-      "lime",
-      "tan",
-      "light gray",
-      "dark gray",
-    ],
-    RARE: ["standard", "red", "blue", "green", "brown", "white", "black"],
-    MYTHIC: [],
-  },
-};
-
-const DEFAULT_COLORS_BY_RARITY: Record<Rarity, string[]> = {
-  COMMON: [
-    "standard",
-    "orange",
-    "perriwinkle",
-    "lime",
-    "tan",
-    "light gray",
-    "dark gray",
-  ],
-  RARE: ["standard", "red", "blue", "green", "brown", "white", "black"],
-  MYTHIC: [],
-};
-
-// available colors depend on rarity and set id
-export function getAvailableColors(
-  rarity: Rarity,
-  setId: number,
-  originalColor?: string,
-): string[] {
-  // MYTHIC masks are single-color only: their original color.
-  if (rarity === "MYTHIC") {
-    return originalColor ? [originalColor] : [];
-  }
-
-  const setPalette = COLOR_PALETTES_BY_SET_AND_RARITY[setId]?.[rarity];
-
-  const palette = setPalette?.length ? setPalette : DEFAULT_COLORS_BY_RARITY[rarity];
-  // A mask can always unlock the color it was originally worn in.
-  if (originalColor && !palette.includes(originalColor)) {
-    return [...palette, originalColor];
-  }
-  return palette;
 }
 
 function sampleColor(

@@ -218,6 +218,21 @@ export function createPrismaStore(
     });
   },
 
+  async getWaitingLook(userId: string, packId: string): Promise<string[]> {
+    const row = await client.userPackProgress.findUnique({
+      where: { userId_packId: { userId, packId } },
+      select: { waitingLook: true },
+    });
+    return row?.waitingLook ?? [];
+  },
+
+  async saveWaitingLook(userId: string, packId: string, maskIds: string[]): Promise<void> {
+    await client.userPackProgress.update({
+      where: { userId_packId: { userId, packId } },
+      data: { waitingLook: maskIds },
+    });
+  },
+
   async getCompany(userId: string): Promise<CompanyMember[]> {
     const rows = await client.companyMember.findMany({ where: { userId } });
     return inCastOrder(

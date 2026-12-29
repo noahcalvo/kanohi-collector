@@ -19,7 +19,7 @@ const powers = () => [
   owned("7", { level: 10, unlocked_colors: ["orange"], equipped_color: "orange" }),
 ];
 
-// What a seed draws must never change: saved seeds are how a pack is looked into later.
+// So a change to how packs are drawn is never an accident.
 describe("the draw", () => {
   it("draws the same daily packs from the same seeds", async () => {
     const packs: string[] = [];
@@ -32,26 +32,26 @@ describe("the draw", () => {
     }
     expect(packs).toMatchInlineSnapshot(`
       [
-        "s0: 5 standard RARE level 1 new, 12 standard COMMON level 1 new, pity 0",
-        "s1: 12 standard COMMON level 1 new, 8 standard COMMON level 1 new, pity 1",
-        "s2: 6 standard RARE level 1 new, 6 black RARE level 1 +100, pity 0",
-        "s3: 10 standard COMMON level 1 new, 9 standard COMMON level 1 new, pity 1",
-        "s4: 6 green RARE level 1 new, 10 standard COMMON level 1 new, pity 0",
-        "s5: 9 standard COMMON level 1 new, 9 standard COMMON level 1 +100, pity 1",
-        "s6: 6 black RARE level 1 new, 8 orange COMMON level 1 new, pity 0",
-        "s7: 8 tan COMMON level 1 new, 10 standard COMMON level 1 new, pity 1",
-        "s8: 2 standard RARE level 1 new, 10 standard COMMON level 1 new, pity 0",
-        "s9: 3 standard RARE level 1 new, 10 lime COMMON level 1 new, pity 0",
-        "s10: 3 standard RARE level 1 new, 8 perriwinkle COMMON level 1 new, pity 0",
-        "s11: 10 tan COMMON level 1 new, 11 standard COMMON level 1 new, pity 1",
-        "s12: 2 standard RARE level 1 new, 9 standard COMMON level 1 new, pity 0",
-        "s13: 11 standard COMMON level 1 new, 10 standard COMMON level 1 new, pity 1",
-        "s14: 3 standard RARE level 1 new, 12 standard COMMON level 1 new, pity 0",
-        "s15: 7 standard COMMON level 10 +100, 12 tan COMMON level 1 new, pity 1",
-        "s16: 6 standard RARE level 1 new, 12 standard COMMON level 1 new, pity 0",
-        "s17: 10 dark gray COMMON level 1 new, 11 standard COMMON level 1 new, pity 1",
-        "s18: 2 brown RARE level 1 new, 9 standard COMMON level 1 new, pity 0",
-        "s19: 10 standard COMMON level 1 new, 9 standard COMMON level 1 new, pity 1",
+        "s0: 5 white RARE level 1 new, 11 standard COMMON level 1 new, pity 0",
+        "s1: 12 standard COMMON level 1 new, 9 standard COMMON level 1 new, pity 1",
+        "s2: 6 black RARE level 1 new, 1 brown RARE level 1 +100, pity 0",
+        "s3: 10 standard COMMON level 1 new, 4 standard RARE level 1 new, pity 0",
+        "s4: 6 standard RARE level 1 new, 10 standard COMMON level 1 new, pity 0",
+        "s5: 9 standard COMMON level 1 new, 12 standard COMMON level 1 new, pity 1",
+        "s6: 6 standard RARE level 1 new, 12 orange COMMON level 1 new, pity 0",
+        "s7: 8 standard COMMON level 1 new, 11 tan COMMON level 1 new, pity 1",
+        "s8: 2 standard RARE level 1 new, 12 standard COMMON level 1 new, pity 0",
+        "s9: 3 green RARE level 1 new, 11 lime COMMON level 1 new, pity 0",
+        "s10: 3 standard RARE level 1 new, 9 perriwinkle COMMON level 1 new, pity 0",
+        "s11: 10 perriwinkle COMMON level 1 new, 9 standard COMMON level 1 new, pity 1",
+        "s12: 2 standard RARE level 1 new, 3 standard RARE level 1 new, pity 0",
+        "s13: 11 standard COMMON level 1 new, 9 lime COMMON level 1 new, pity 1",
+        "s14: 3 green RARE level 1 new, 12 standard COMMON level 1 new, pity 0",
+        "s15: 7 tan COMMON level 10 +100, 9 lime COMMON level 1 new, pity 1",
+        "s16: 6 black RARE level 1 new, 9 standard COMMON level 1 new, pity 0",
+        "s17: 10 standard COMMON level 1 new, 9 standard COMMON level 1 new, pity 1",
+        "s18: 2 standard RARE level 1 new, 9 standard COMMON level 1 new, pity 0",
+        "s19: 10 standard COMMON level 1 new, 8 standard COMMON level 1 new, pity 1",
       ]
     `);
   });
@@ -64,16 +64,16 @@ describe("the draw", () => {
     }
     expect(packs).toMatchInlineSnapshot(`
       [
-        "s0: 8 perriwinkle COMMON level 1 new, 9 lime COMMON level 1 new, pity 0",
-        "s1: 8 dark gray COMMON level 1 new, 11 standard COMMON level 1 new, pity 0",
-        "s2: 8 tan COMMON level 1 new, 7 standard COMMON level 1 new, pity 0",
+        "s0: 8 standard COMMON level 1 new, 11 tan COMMON level 1 new, pity 0",
+        "s1: 8 perriwinkle COMMON level 1 new, 12 standard COMMON level 1 new, pity 0",
+        "s2: 8 standard COMMON level 1 new, 12 standard COMMON level 1 new, pity 0",
         "s3: 8 standard COMMON level 1 new, 10 standard COMMON level 1 new, pity 0",
-        "s4: 9 dark gray COMMON level 1 new, 11 standard COMMON level 1 new, pity 0",
-        "s5: 11 orange COMMON level 1 new, 7 standard COMMON level 1 new, pity 0",
-        "s6: 9 lime COMMON level 1 new, 12 white COMMON level 1 new, pity 0",
-        "s7: 11 dark gray COMMON level 1 new, 8 standard COMMON level 1 new, pity 0",
-        "s8: 11 standard COMMON level 1 new, 8 light gray COMMON level 1 new, pity 0",
-        "s9: 7 standard COMMON level 1 new, 7 standard COMMON level 1 +100, pity 0",
+        "s4: 9 lime COMMON level 1 new, 12 standard COMMON level 1 new, pity 0",
+        "s5: 11 standard COMMON level 1 new, 10 standard COMMON level 1 new, pity 0",
+        "s6: 9 tan COMMON level 1 new, 12 white COMMON level 1 new, pity 0",
+        "s7: 11 standard COMMON level 1 new, 12 standard COMMON level 1 new, pity 0",
+        "s8: 11 standard COMMON level 1 new, 7 light gray COMMON level 1 new, pity 0",
+        "s9: 7 standard COMMON level 1 new, 8 standard COMMON level 1 new, pity 0",
       ]
     `);
   });

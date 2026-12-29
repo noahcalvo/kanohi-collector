@@ -61,6 +61,17 @@ describe("opening a gift", () => {
     expect(plainFirst).toBeGreaterThan(100);
   });
 
+  it("can't be looked into, and leaves a pack that waits for a choice alone", async () => {
+    for (const seed of seeds(50)) {
+      // Kopaka's Akaku sees into half of all packs.
+      const store = await playerWith([huna(), owned("5", { level: 5, unlocked_colors: ["white"] })]);
+      await store.saveWaitingLook(PLAYER, PACK, ["7", "3"]);
+      expect((await open(store, "level:7:5", seed)).masks).toHaveLength(2);
+      expect(await store.getWaitingLook(PLAYER, PACK)).toEqual(["7", "3"]);
+      expect(await storedPacks(store)).toBe(1);
+    }
+  });
+
   it("uses the company's powers", async () => {
     // Lewa in his own Miru: half as much protodermis again.
     const miru = () => owned("3", { level: 5, unlocked_colors: ["green"], equipped_color: "green" });

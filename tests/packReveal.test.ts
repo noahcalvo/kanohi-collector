@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   CLOSED,
   isSkippable,
+  isStrayChoice,
   isStrayClick,
+  looksForMe,
   nextReveal,
   stageMs,
   type PackReveal,
@@ -21,6 +23,56 @@ const at = (stage: RevealStage, index = 0, rarities: Rarity[] = ["COMMON", "RARE
   stage,
   index,
   rarities,
+  choice: null,
+});
+
+describe("a look inside", () => {
+  const LOOK: RevealEvent = { type: "look" };
+  const KEEP: RevealEvent = { type: "open", choice: "keep" };
+  const looking = play([OPEN, LOOK]);
+
+  it("comes between asking for the pack and tearing it, and remembers the choice", () => {
+    const seen: string[] = [];
+    let state = CLOSED;
+    [OPEN, LOOK, KEEP, ready("COMMON", "RARE"), TORN, TIME_UP, TIME_UP, TIME_UP].forEach((event) => {
+      state = nextReveal(state, event);
+      seen.push(`${state.stage} ${state.choice}`);
+    });
+    expect(seen).toEqual([
+      "waiting null", "look null", "waiting keep", "sealed keep",
+      "rise keep", "guess keep", "turn keep", "shown keep",
+    ]);
+  });
+
+  it("only comes as an answer to opening a pack", () => {
+    (["idle", "sealed", "rise", "shown", "done", "error"] as const).forEach((stage) =>
+      expect(nextReveal(at(stage), LOOK)).toEqual(at(stage)),
+    );
+  });
+
+  it("waits for the player's choice, whatever else happens", () => {
+    const others: RevealEvent[] = [
+      TORN, TIME_UP, { type: "skip" }, CONTINUE, { type: "close" }, { type: "fail" },
+      ready("COMMON", "COMMON"),
+    ];
+    expect(looking.stage).toBe("look");
+    expect(play(others, looking)).toBe(looking);
+    expect(stageMs(looking)).toBeNull();
+  });
+
+  it("takes Space and Enter for looking, never for choosing", () => {
+    expect([0, 1, 2].map((found) => looksForMe("look", found))).toEqual([true, true, false]);
+    (["idle", "waiting", "sealed", "rise", "shown", "done", "error"] as const).forEach((stage) =>
+      expect(looksForMe(stage, 0)).toBe(false),
+    );
+  });
+
+  it("can fail to save the choice, then be sent again or started over", () => {
+    const failed = play([KEEP, { type: "fail" }], looking);
+    expect(failed).toMatchObject({ stage: "error", choice: "keep" });
+    expect(nextReveal(failed, KEEP)).toMatchObject({ stage: "waiting", choice: "keep" });
+    expect(nextReveal(failed, OPEN)).toMatchObject({ stage: "waiting", choice: null });
+  });
 });
 
 describe("nextReveal", () => {
@@ -148,5 +200,25 @@ describe("isStrayClick", () => {
   it("takes a click with no press behind it, as from a screen reader", () => {
     expect(isStrayClick(null, SHOWN_AT, 6000)).toBe(false);
     expect(isStrayClick({ downAt: 100, upAt: 200 }, SHOWN_AT, 6000)).toBe(false);
+  });
+});
+
+describe("isStrayChoice", () => {
+  const FOUND_AT = 5000;
+  const press = (downAt: number) => ({ downAt, upAt: downAt + 80 });
+
+  // With reduced motion the choice appears at once, right where "Look for me" was.
+  it.each([150, 320, 400, 500, 650])("ignores a second press %i ms after the question", (ms) => {
+    const downAt = FOUND_AT + ms - 80;
+    expect(isStrayChoice(press(downAt), FOUND_AT, downAt + 81)).toBe(true);
+  });
+
+  it("takes a press by someone who has seen the question", () => {
+    expect(isStrayChoice(press(5900), FOUND_AT, 5981)).toBe(false);
+    expect(isStrayChoice(null, FOUND_AT, 6000)).toBe(false);
+  });
+
+  it("ignores a press that began before the question, however long it was held", () => {
+    expect(isStrayChoice({ downAt: 4900, upAt: 7000 }, FOUND_AT, 7001)).toBe(true);
   });
 });

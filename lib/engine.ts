@@ -4,15 +4,18 @@ import {
   DAILY_PACK_ID,
   GIFT_PACK_IDS,
   GLOBAL_SEED_SALT,
+  LOOK_GONE,
+  LOOK_GONE_LINE,
   NO_GIFT,
   PACK_NOT_READY,
   PACK_UNITS_PER_PACK,
   PACK_UNIT_SECONDS,
   PITY_THRESHOLD,
 } from "./constants";
-import { addColor, drawMasks, newUserMask } from "./draw";
+import { addColor, newUserMask, openMasks, pickMasks, seededRandom, type Odds } from "./draw";
 import { log } from "./logger";
 import { compareMaskIds } from "./maskOrder";
+import { describeLook, isLook } from "./packs/look";
 import { packCap, settleTimer } from "./packTimer";
 import { masks as maskDefs, packs as packDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
@@ -25,8 +28,10 @@ import type {
   BuffTotals,
   CollectionMask,
   DrawResultItem,
+  LookChoice,
   MePayload,
   OpenResult,
+  PackAnswer,
   User,
   Worn,
 } from "./types";
@@ -53,12 +58,15 @@ export async function openTutorialCommonsOnlyPack(
   const seed =
     opts?.seed ??
     `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}-tutorial-commons-only`;
-  const results = await drawMasks(store, {
+  const rand = seededRandom(seed);
+  const powers = noBuffs();
+  const masks = await store.getUserMasks(user.id);
+  const results = await openMasks(store, {
     userId: user.id,
-    masks: await store.getUserMasks(user.id),
-    powers: noBuffs(),
-    odds: Array.from({ length: pulls }, () => "common"),
-    seed,
+    masks,
+    powers,
+    inside: pickMasks(Array.from({ length: pulls }, () => "common"), powers, masks, rand),
+    rand,
     source: "tutorial_starter_pack",
   });
 
@@ -110,15 +118,22 @@ export async function openPack(
   store: GameStore = prismaStore,
 ): Promise<OpenResult> {
   const user = await store.getOrCreateUser(guest, userId);
-  return openPackForUser(user, packId, opts, store);
+  const answer = await openPackForUser(user, packId, opts, store);
+  if (isLook(answer)) throw new Error("Got a look without asking for one");
+  return answer;
 }
 
+/**
+ * Opens a pack. If `canLook`, an Akaku may answer with a look inside instead, which spends
+ * nothing and waits until a `choice` is made about it. Without `canLook`, whatever is waiting
+ * is opened: a page from before looks couldn't show one.
+ */
 export async function openPackForUser(
   user: User,
   packId: string,
-  opts?: { seed?: string },
+  opts?: { seed?: string; canLook?: boolean; choice?: LookChoice },
   store: GameStore = prismaStore,
-): Promise<OpenResult> {
+): Promise<PackAnswer> {
   const pack = db.packs.find((p) => p.pack_id === packId);
   if (!pack) throw new Error("Pack not found");
 
@@ -148,7 +163,18 @@ export async function openPackForUser(
   }
 
   const userMasks = await store.getUserMasks(user.id);
-  const buffs = companyPowers(await store.getCompany(user.id), userMasks);
+  const waiting = await store.getWaitingLook(user.id, packId);
+  const choice = opts?.choice;
+  // The pack may have been opened on another device, and a newer look may have come since.
+  if (choice && (waiting.length === 0 || choice.mask_ids.join() !== waiting.join())) {
+    throw Object.assign(new Error(LOOK_GONE_LINE), {
+      statusCode: 409,
+      extra: { code: LOOK_GONE },
+    });
+  }
+
+  const company = await store.getCompany(user.id);
+  const buffs = companyPowers(company, userMasks);
   const refreshed = settleTimer(progress, buffs);
   if (refreshed.fractional_units < PACK_UNITS_PER_PACK) {
     throw Object.assign(new Error("Pack not ready"), {
@@ -157,15 +183,44 @@ export async function openPackForUser(
     });
   }
 
+  if (waiting.length > 0 && opts?.canLook && !choice) {
+    return { look: describeLook(waiting, company, userMasks) };
+  }
+
+  const rand = seededRandom(opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}`);
   const rareIsDue = refreshed.pity_counter >= PITY_THRESHOLD;
-  const results = await drawMasks(store, {
+  const odds = Array.from({ length: pack.masks_per_pack }, (_, i): Odds =>
+    rareIsDue && i === 0 ? "rare-or-better" : "normal",
+  );
+  const pick = () => pickMasks(odds, buffs, userMasks, rand);
+
+  if (waiting.length === 0 && opts?.canLook && rand() < buffs.inspection) {
+    const found = pick().map((mask) => mask.mask_id);
+    await store.saveWaitingLook(user.id, packId, found);
+    return { look: describeLook(found, company, userMasks) };
+  }
+
+  const inside =
+    waiting.length > 0 && choice?.action !== "swap"
+      ? waiting.map((id) => db.masks.find((m) => m.mask_id === id)!)
+      : pick();
+  if (waiting.length > 0) await store.saveWaitingLook(user.id, packId, []);
+  if (choice) {
+    await store.appendEvent({
+      event_id: randomUUID(),
+      user_id: user.id,
+      type: "pack_choice",
+      payload: { ...choice },
+      timestamp: new Date(),
+    });
+  }
+
+  const results = await openMasks(store, {
     userId: user.id,
     masks: userMasks,
     powers: buffs,
-    odds: Array.from({ length: pack.masks_per_pack }, (_, i) =>
-      rareIsDue && i === 0 ? "rare-or-better" : "normal",
-    ),
-    seed: opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}`,
+    inside,
+    rand,
   });
 
   const sawRarePlus = results.some((m) => m.rarity !== "COMMON");
@@ -192,7 +247,8 @@ export async function openPackForUser(
 
 /**
  * Opens the pack the crab brought for a moment of the story. It isn't one of the
- * player's stored packs, so the timer and the count toward a Rare stay as they are.
+ * player's stored packs, so the timer and the count toward a Rare stay as they are,
+ * and an Akaku has nothing to look into: only a stored pack can wait for a choice.
  */
 export async function openGiftForUser(
   user: User,
@@ -207,14 +263,17 @@ export async function openGiftForUser(
   const progress = await store.lockUserPackProgress(user.id, DAILY_PACK_ID);
   if (!(await store.markGiftOpened(user.id, key, new Date()))) throw noGift();
 
-  const userMasks = await store.getUserMasks(user.id);
-  const results = await drawMasks(store, {
+  const masks = await store.getUserMasks(user.id);
+  const powers = companyPowers(await store.getCompany(user.id), masks);
+  const rand = seededRandom(opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}-${key}`);
+  // The certain one comes last, so the pack ends on it.
+  const odds: Odds[] = ["normal", kind === "better" ? "rare-or-better" : "normal"];
+  const results = await openMasks(store, {
     userId: user.id,
-    masks: userMasks,
-    powers: companyPowers(await store.getCompany(user.id), userMasks),
-    // The certain one comes last, so the pack ends on it.
-    odds: ["normal", kind === "better" ? "rare-or-better" : "normal"],
-    seed: opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}-${key}`,
+    masks,
+    powers,
+    inside: pickMasks(odds, powers, masks, rand),
+    rand,
     source: "gift",
   });
   await syncStory(user.id, store, results.map(asWorn));

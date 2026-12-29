@@ -8,6 +8,11 @@ import { openPackPayload } from "../../../../lib/packs/service";
 const schema = z.object({
   pack_id: z.string(),
   client_request_id: z.string().uuid(),
+  // Whether the page can show a look. One from before looks doesn't say so.
+  can_look: z.boolean().optional(),
+  choice: z
+    .object({ action: z.enum(["keep", "swap"]), mask_ids: z.array(z.string()) })
+    .optional(),
 });
 
 const PACK_ID = "free_daily_v1";
@@ -39,6 +44,8 @@ export async function POST(request: Request) {
           packId: parsed.pack_id,
           clientRequestId: parsed.client_request_id,
           requestId,
+          canLook: parsed.can_look,
+          choice: parsed.choice,
         },
       );
     });

@@ -98,6 +98,8 @@ model UserPackProgress {
   lastUnitTs     DateTime @default(now())
   pityCounter    Int      @default(0)
   lastPackClaimTs DateTime?
+  // The masks of a pack that was looked into but not opened yet.
+  waitingLook    String[] @default([])
 
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

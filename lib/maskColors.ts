@@ -16,3 +16,57 @@ export function applySavedColor(me: MePayload, maskId: string, color: string): M
     ),
   };
 }
+
+const COLOR_PALETTES_BY_SET_AND_RARITY: Record<
+  string,
+  Record<Rarity, string[]>
+> = {
+  "1": {
+    COMMON: [
+      "standard",
+      "orange",
+      "perriwinkle",
+      "lime",
+      "tan",
+      "light gray",
+      "dark gray",
+    ],
+    RARE: ["standard", "red", "blue", "green", "brown", "white", "black"],
+    MYTHIC: [],
+  },
+};
+
+const DEFAULT_COLORS_BY_RARITY: Record<Rarity, string[]> = {
+  COMMON: [
+    "standard",
+    "orange",
+    "perriwinkle",
+    "lime",
+    "tan",
+    "light gray",
+    "dark gray",
+  ],
+  RARE: ["standard", "red", "blue", "green", "brown", "white", "black"],
+  MYTHIC: [],
+};
+
+// available colors depend on rarity and set id
+export function getAvailableColors(
+  rarity: Rarity,
+  setId: number,
+  originalColor?: string,
+): string[] {
+  // MYTHIC masks are single-color only: their original color.
+  if (rarity === "MYTHIC") {
+    return originalColor ? [originalColor] : [];
+  }
+
+  const setPalette = COLOR_PALETTES_BY_SET_AND_RARITY[setId]?.[rarity];
+
+  const palette = setPalette?.length ? setPalette : DEFAULT_COLORS_BY_RARITY[rarity];
+  // A mask can always unlock the color it was originally worn in.
+  if (originalColor && !palette.includes(originalColor)) {
+    return [...palette, originalColor];
+  }
+  return palette;
+}

@@ -126,10 +126,18 @@ describe("a power at its limit", () => {
     expect(limits([you(), ...three], ["gali", "lewa"]).you).toEqual(["tahu", "someone"]);
   });
 
-  it("never happens to a mask with no power yet", () => {
+  it("is reached by Kopaka alone with a level 5 Akaku", () => {
     const company = [you(), wears("kopaka", AKAKU, "white")];
     const list = choices({ maskId: AKAKU, masks: [own(AKAKU, ["white"], 5)], company });
-    expect(list.map((c) => c.limitThanksTo)).toEqual([[], []]);
+    expect(list.map((c) => [c.character, c.limitThanksTo])).toEqual([
+      ["kopaka", []],
+      ["you", ["kopaka"]],
+    ]);
+  });
+
+  it("never happens to a mask with no power yet", () => {
+    const list = choices({ maskId: VAHI, masks: [own(VAHI, ["gold"], 3)], company: [you()] });
+    expect(list.map((c) => c.limitThanksTo)).toEqual([[]]);
   });
 });
 

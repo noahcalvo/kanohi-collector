@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import {
+  FRESH_LINE,
+  KEEP_BUTTON,
+  KEEP_QUESTION,
+  LOOK_BUTTON,
+  ONE_FOUND_LINE,
+  SWAP_BUTTON,
+  foundAnnouncement,
+  guessLine,
+  lookAnnouncement,
+  lookFacts,
+  lookGiver,
+  lookLine,
+} from "../lib/lookCopy";
+import type { LookMask, PackLook } from "../lib/types";
+
+const huna: LookMask = {
+  mask_id: "7",
+  name: "Huna",
+  rarity: "COMMON",
+  level: 4,
+  colors_to_find: 3,
+};
+const miru: LookMask = {
+  mask_id: "3",
+  name: "Miru",
+  rarity: "RARE",
+  level: null,
+  colors_to_find: 6,
+};
+const look = (by: PackLook["by"]): PackLook => ({ by, masks: [huna, miru] });
+
+// The words Noah approved, in docs/superpowers/specs/2026-12-28-akaku-xray-design.md.
+describe("the words of a look", () => {
+  it("are his", () => {
+    expect([LOOK_BUTTON, ONE_FOUND_LINE, KEEP_QUESTION, KEEP_BUTTON, SWAP_BUTTON, FRESH_LINE]).toEqual([
+      "Look for me",
+      "One more in there.",
+      "Keep this pack?",
+      "Keep it",
+      "Swap it",
+      "A fresh pack. No looking this time.",
+    ]);
+  });
+
+  it("say whose Akaku it is", () => {
+    expect(lookLine("kopaka")).toBe('Kopaka turns his scope on the pack. "Hold still."');
+    expect(lookLine("tahu")).toBe("Tahu's Akaku can see into this pack.");
+    expect(lookLine("you")).toBe("Your Akaku can see into this pack.");
+  });
+
+  it("name nobody the player hasn't met, and nobody at all once it's taken off", () => {
+    expect(lookGiver(look("kopaka"), [])).toBe("kopaka");
+    expect(lookGiver(look("kopaka"), ["kopaka"])).toBe("someone");
+    expect(lookGiver(look(null), ["kopaka"])).toBeNull();
+    expect(lookLine("someone")).toBe("Someone's Akaku can see into this pack.");
+    expect(lookLine(null)).toBeNull();
+  });
+
+  it("give each mask's level and the colors it still has", () => {
+    expect(lookFacts(huna)).toEqual({ title: "Huna, level 4", colors: "3 colors to find" });
+    expect(lookFacts({ ...huna, colors_to_find: 1 }).colors).toBe("1 color to find");
+    expect(lookFacts({ ...huna, colors_to_find: 0 }).colors).toBeNull();
+    expect(lookFacts(miru)).toEqual({ title: "Miru, new", colors: null });
+  });
+
+  it("ask about the color once the mask is known, except for Vahi, which is always gold", () => {
+    expect(guessLine(null, "RARE")).toBe("Which mask is it?");
+    expect(guessLine("keep", "RARE")).toBe("What color is it?");
+    expect(guessLine("keep", "MYTHIC")).toBeNull();
+    expect(guessLine("swap", "MYTHIC")).toBe("Which mask is it?");
+  });
+
+  it("tell a screen reader how to look, and what was found", () => {
+    expect(lookAnnouncement("tahu")).toBe(
+      "Tahu's Akaku can see into this pack. Press Look for me to find out which masks are inside.",
+    );
+    expect(lookAnnouncement(null)).toBe("Press Look for me to find out which masks are inside.");
+    expect(foundAnnouncement(look("tahu"))).toBe(
+      "Huna, level 4, 3 colors to find. Miru, new. Keep this pack?",
+    );
+  });
+});

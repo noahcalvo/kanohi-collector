@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PACK_UNITS_PER_PACK } from "../lib/constants";
+import type { OpenResult } from "../lib/types";
 import { TEST_DATABASE_URL, together } from "./overlap";
 
 const PACK_ID = "free_daily_v1";
@@ -67,7 +68,7 @@ describe.skipIf(!TEST_DATABASE_URL)("requests that overlap on the company", () =
           tx,
           { isGuest, userId },
           { packId: PACK_ID, clientRequestId: randomUUID() },
-        ),
+        ) as Promise<OpenResult>,
       );
 
     it("set up one company when two first visits meet", async () => {
