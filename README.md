@@ -41,6 +41,7 @@ View my mask pixel art in [`art/masks`](art/masks), and every color of it in `pu
 * ⚡ Mask powers that grow as they come to trust you
 * 🔭 X-ray looks into a pack with Kopaka's Akaku, to keep it or swap it
 * 🌊 Optional ambient island music, generated in the browser
+* 🔊 Sound effects for equipping, opening packs and unlocks, generated the same way (`yarn sounds:page` builds a page to hear them on)
 * 💾 Persistent storage with Prisma & Postgres
 * 🧪 Test coverage with Vitest
 

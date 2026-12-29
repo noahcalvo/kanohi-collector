@@ -26,6 +26,7 @@ import {
   stepScope,
   type Scope,
 } from "../lib/scope";
+import { sound } from "../lib/sound/sound";
 import { drawXray } from "../lib/xray";
 import { maskShapeStyle } from "./ColoredMask";
 
@@ -112,8 +113,13 @@ export const PackScope = forwardRef<
 
       const seen = foundMasks(scope.current);
       if (seen.join() !== before.join()) {
+        const count = seen.filter(Boolean).length;
         setFound(seen);
-        tell.current(seen.filter(Boolean).length);
+        tell.current(count);
+        // One after the other, even if both turn up at once.
+        for (let had = before.filter(Boolean).length, i = had; i < count; i += 1) {
+          sound.play("found", { progress: i, delay: (i - had) * 0.18 });
+        }
       }
       if (seen.includes(false)) request = requestAnimationFrame(frame);
     };

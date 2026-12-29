@@ -3,8 +3,10 @@
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { ARRIVALS, GATHERING, joinedLine } from "../../lib/story/text";
 import type { CompanyMember, Scene } from "../../lib/types";
+import { useArrivalSounds } from "../hooks/useArrivalSounds";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useFullScreen } from "../hooks/useFullScreen";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { restoreFocus } from "../lib/returnFocus";
 import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
@@ -29,6 +31,8 @@ export function SceneQueue({
   focusAfterRef?: RefObject<HTMLElement>;
 }) {
   const open = scene !== null;
+  // Asked here, as a scene must know from its start.
+  const calm = usePrefersReducedMotion();
   useFullScreen(open);
   useEffect(() => {
     if (!open) return;
@@ -43,6 +47,7 @@ export function SceneQueue({
       scene={scene}
       more={more}
       company={company}
+      calm={calm}
       onDone={onDone}
       onSkip={onSkip}
     />
@@ -58,12 +63,15 @@ function SceneDialog({
   scene,
   more,
   company,
+  calm,
   onDone,
   onSkip,
 }: {
   scene: Scene;
   more: boolean;
   company: CompanyMember[];
+  /** The player prefers reduced motion. */
+  calm: boolean;
   onDone: () => void;
   onSkip: () => void;
 }) {
@@ -72,6 +80,7 @@ function SceneDialog({
   const [joinedId, textId] = [useId(), useId()];
   // Moving until it ends by itself, or a press ends it.
   const [moving, setMoving] = useState(true);
+  useArrivalSounds(moving, calm);
   useFocusTrap(dialogRef, true);
 
   // The button is out of sight at first, but Enter on it already works.

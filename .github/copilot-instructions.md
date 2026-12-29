@@ -30,6 +30,7 @@
 ### Frontend & UX Style (from UI doc)
 - Visuals: light, airy, premium collectible album; soft gradients, rounded cards, pill buttons, subtle shadows; avoid dark themes, harsh borders, dense layouts, neon accents.
 - Motion: gentle fade/slide/scale; no snappy/elastic/gamey effects by default.
+- Sound: for every new feature, consider whether it needs a sound effect, and say what you decided. Most stay silent. Follow the Sound section of `docs/UI.md`.
 - Use color sparingly to highlight rarity/actions; avoid heavy chrome.
 - Favor clear hierarchy and breathing room; fewer elements per screen beats density.
 

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kanohi Collector sounds</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--ink:#0f172a;--soft:#475569}
+*{box-sizing:border-box;min-width:0}
+html{background:#f8fafc}
+body{margin:0;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(135deg,#f8fafc,#e8f5ff 50%,#f1f5f9) fixed}
+main{max-width:860px;margin:auto;padding:32px 20px 64px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.1;letter-spacing:-.025em;margin:0 0 8px}
+h2{font-size:20px;letter-spacing:-.015em;margin:0 0 4px}
+p{margin:0;color:var(--soft)}
+section{margin-top:20px;background:rgb(255 255 255/.75);border-radius:24px;padding:20px;box-shadow:0 1px 2px rgb(15 23 42/.04),0 4px 14px rgb(15 23 42/.06)}
+.bar{position:sticky;top:0;z-index:5;margin-top:16px;padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 18px;border:0;border-radius:99px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgb(15 23 42/.08),0 4px 14px rgb(15 23 42/.1)}
+button:active{transform:scale(.99)}
+button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+button[aria-pressed=true]{background:#1e293b;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+.stage{position:relative;width:min(100%,280px);aspect-ratio:1;margin:8px auto 0;user-select:none;-webkit-user-select:none}
+.stage img{image-rendering:pixelated;pointer-events:none;display:block}
+.pack{position:absolute;left:50%;top:50%;width:66%;aspect-ratio:4/3;transform:translate(-50%,-50%);touch-action:none;cursor:grab}
+.pack img{position:absolute;left:0;top:0;width:100%}
+.mask,.dark,.head{position:absolute;inset:14%;opacity:0}
+.mask img,.dark img,.head img{width:100%;height:100%;object-fit:contain}
+.dark img{filter:brightness(.18)}
+.say{min-height:3em;text-align:center;font-weight:600;color:var(--ink)}
+ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+li button{min-width:148px}
+li span{color:var(--soft);font-size:15px}
+@media(max-width:480px){li{grid-template-columns:1fr;gap:4px}li button{justify-self:start}}
+</style>
+</head>
+<body>
+<main>
+<h1>Kanohi Collector sounds</h1>
+<p>Every effect, as the app would play it. Try it on a phone speaker and on headphones.</p>
+<div class="bar"><button id="music" aria-pressed="false">Island music underneath</button></div>
+
+<section>
+<h2>Open a pack</h2>
+<p>Swipe across the pack to tear it, or press a pull to have it torn for you.</p>
+<div class="stage" id="reveal">
+  <div class="dark"><img alt=""></div><div class="mask"><img alt=""></div>
+  <div class="pack"><img data-art="packBottom" alt=""><img data-top alt="" data-art="packTop"></div>
+</div>
+<p class="say" id="revealSay" role="status"></p>
+<div class="row" id="pulls"></div>
+</section>
+
+<section>
+<h2>Equip a mask</h2>
+<p>The click comes as the mask shuts, once it's saved.</p>
+<div class="stage" id="equip">
+  <div class="head"><img data-art="head" alt=""></div><div class="mask"><img data-art="hau" alt=""></div>
+</div>
+<div class="row"><button id="equipButton">Equip</button></div>
+</section>
+
+<section>
+<h2>One at a time</h2>
+<ul id="sounds"></ul>
+</section>
+</main>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

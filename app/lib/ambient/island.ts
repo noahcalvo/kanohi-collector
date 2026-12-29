@@ -1,3 +1,4 @@
+import { createNodes, createNoise, createValley, frequencyOf } from "../sound/nodes";
 import { createScore, type IslandEvent } from "./score";
 
 /**
@@ -16,74 +17,8 @@ const TICK_MS = 1000;
 /** A note this late is dropped, so a stalled page doesn't play a pile of them. */
 const TOO_LATE_SECONDS = 0.2;
 
-const frequencyOf = (pitch: number) => 440 * 2 ** ((pitch - 69) / 12);
-
-function createNoise(context: BaseAudioContext, seconds: number, random: () => number) {
-  const buffer = context.createBuffer(2, Math.ceil(seconds * context.sampleRate), context.sampleRate);
-  for (let channel = 0; channel < 2; channel += 1) {
-    const data = buffer.getChannelData(channel);
-    for (let i = 0; i < data.length; i += 1) data[i] = random() * 2 - 1;
-  }
-  return buffer;
-}
-
-/** The echo of a wide valley: noise that dies away, and gets darker as it does. */
-function createValley(context: BaseAudioContext, random: () => number) {
-  const seconds = 5;
-  const buffer = createNoise(context, seconds, random);
-  for (let channel = 0; channel < 2; channel += 1) {
-    const data = buffer.getChannelData(channel);
-    let smoothed = 0;
-    for (let i = 0; i < data.length; i += 1) {
-      const progress = i / data.length;
-      smoothed += (data[i] - smoothed) * (0.45 * (1 - progress) ** 2 + 0.04);
-      const attack = Math.min(1, i / (0.02 * context.sampleRate));
-      data[i] = smoothed * attack * (1 - progress) ** 3;
-    }
-  }
-  return buffer;
-}
-
 export function createIsland(context: BaseAudioContext, random: () => number = Math.random) {
-  const gain = (value: number, ...outputs: (AudioNode | AudioParam)[]) => {
-    const node = context.createGain();
-    node.gain.value = value;
-    outputs.forEach((output) => {
-      // Nodes and params are separate overloads, so they need telling apart.
-      if (output instanceof AudioParam) node.connect(output);
-      else node.connect(output);
-    });
-    return node;
-  };
-  const filter = (type: BiquadFilterType, frequency: number, q: number, output: AudioNode) => {
-    const node = context.createBiquadFilter();
-    node.type = type;
-    node.frequency.value = frequency;
-    node.Q.value = q;
-    node.connect(output);
-    return node;
-  };
-  const panner = (pan: number, output: AudioNode) => {
-    const node = context.createStereoPanner();
-    node.pan.value = pan;
-    node.connect(output);
-    return node;
-  };
-  const oscillator = (
-    type: OscillatorType,
-    frequency: number,
-    start: number,
-    stop: number,
-    output: AudioNode,
-  ) => {
-    const node = context.createOscillator();
-    node.type = type;
-    node.frequency.value = frequency;
-    node.connect(output);
-    node.start(start);
-    node.stop(stop);
-    return node;
-  };
+  const { gain, filter, panner, oscillator } = createNodes(context);
 
   // --- The space everything sits in ---
 
@@ -94,7 +29,7 @@ export function createIsland(context: BaseAudioContext, random: () => number = M
   const master = gain(0, limiter);
 
   const valley = context.createConvolver();
-  valley.buffer = createValley(context, random);
+  valley.buffer = createValley(context, 5, random);
   valley.connect(gain(0.9, master));
 
   const echo = context.createDelay(2);

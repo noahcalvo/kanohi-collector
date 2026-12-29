@@ -4,7 +4,7 @@ import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
-import { AmbientMusic } from "./components/AmbientMusic";
+import { AppAudio } from "./components/AppAudio";
 import { BottomNav } from "./components/BottomNav";
 
 const voyanui = localFont({
@@ -58,7 +58,7 @@ export default function RootLayout({
             </div>
           </div>
         </div>
-        <AmbientMusic />
+        <AppAudio />
         <Analytics />
       </body>
     </html>
