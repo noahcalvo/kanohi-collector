@@ -70,7 +70,9 @@ Noah’s 29 December edit. The four text blocks below are the reading copy. The 
 ### Staging and dependencies
 
 - **EXISTING · text.** Start collecting opens the first deck. No previous knowledge required. Slide 1 introduces the toy. Advance to the legend on slide 2, then the prophecy on slide 3 and its fulfillment on slide 4. These replace the historical and legendary interludes after the beach. Keep the practical instructions with the mask choice.
-- **EXTENSION · black prologue.** On slide 2, show only “In the time before time...” in white against pure black. No card, heading, attribution, dots or visible buttons compete with it. Let the line stand alone before the next two paragraphs appear on the same slide. The reveal should yield to a tap or key press without skipping the text. No fifth slide. Keep the opening accessible to screen readers and remove the fade for reduced motion.
+- **EXTENSION · all four black slides.** Set the white text directly on pure black. Give it generous margins and space between paragraphs. Omit the white card, decorative borders, progress dots, heading and subheading, including the tutorial label. Use quiet navigation. No forced delays. The black treatment ends at the beach and is a deliberate exception to [UI.md](../../../UI.md).
+- **EXTENSION · navigation.** Keep Back and Continue understated, with generous tap targets and visible keyboard focus. Retain tap, swipe, keyboard access and screen-reader position. Every transition can be advanced immediately. Reduced motion uses a direct cut.
+- **EXTENSION · slide 2.** “In the time before time...” appears alone in white against pure black. The first advance during its reveal brings up the remaining paragraphs immediately on that same slide. It must never skip those paragraphs or require waiting. Preserve accessible navigation during the isolated line.
 - **EXTENSION · handoff.** After “The tide came in again.” advance to the usual pale background and the approved “Salt. Sand.” passage. No intervening title, prompt or seventh canister. The Toa are already on their way. The beach belongs to the player.
 
 ### Editorial record
@@ -82,9 +84,25 @@ Noah’s 29 December edit. The four text blocks below are the reading copy. The 
 - The first five words of slide 2 open [“The Legend of Mata Nui” in *Tale of the Toa*](https://wallofhistory.com/read/thelegendofmatanui/). The ellipsis is Noah’s pause. The rest is our retelling of the early legend, including the way it describes Makuta as a brother. [*Dark Destiny*, chapter 9](https://wallofhistory.com/read/bioniclelegends2darkdestiny/chapternine/) gives the thousand years at sea.
 
 - Save the elements for the six regions and the friends who embody them. The player needn't remember a list before meeting anyone.
-- **EXTENSION** to the existing slideshow. Its arrays already accept new text slides. The pale page, white card, tutorial heading, label, dots and button treatment are shared across slides today. Give only the prologue a black field and white type. Outside the isolated opening line, keep quiet, visible navigation, Back across the transition, keyboard controls, screen-reader position and a direct cut for reduced motion. No forced wait. This would be a deliberate exception to [UI.md](../../../UI.md) and the project’s light palette. No separate route, persistent prologue state or new interaction needed. Keep it silent, respect existing audio settings and avoid an automatic music cue.
+- The [current slideshow](../../../../app/tutorial/components/TutorialSlideshow.tsx) shares one header, card and footer treatment. A prologue-specific presentation can reuse its navigation and slide state. No new route or saved progress field needed.
 - This is a brief history of how the franchise began and how the island legend opens. Later eras and the ending would give away discoveries. The canister rattle and the returning tide are newly written sensory details. The precise timing of the tide is our own.
 - Sources for review are [LEGO's retrospective on the toys and their stories](https://www.lego.com/en-us/themes/retired/lego-bionicle), [the original packaging concept](https://files.maskofdestiny.com/marketing/storyselling/TheBionicleStory.pdf#page=13), [the legend and the canisters in the game manual](https://files.maskofdestiny.com/gms/console/Manuals/BIONICLE%20PC.pdf#page=7) and [the 2001 comic on the elders and the search for the masks](https://files.maskofdestiny.com/story/comics/bionicle/2001/BIONICLE%20Comic_Issue%202.pdf#page=2).
+
+### Beach audio · proposal awaiting Noah’s decision
+
+**EXTENSION.** Keep all four black slides silent, including “The tide came in again.” Trigger the first soft wash of surf when “Salt.” first appears on the pale beach slide. The player needs no prior audio cue. Never hold the text for audio, change a saved preference or introduce a sound prompt.
+
+**Current behavior.** [AppAudio](../../../../app/components/AppAudio.tsx) wakes enabled audio on taps and key presses across the app. [Music](../../../../app/lib/ambient/player.ts) defaults off. [Sound effects](../../../../app/lib/sound/player.ts) default on. The ongoing [ocean and wind](../../../../app/lib/ambient/island.ts) share a mix with the instruments. Simply starting that mix would start music too.
+
+**Recommended behavior, pending approval.** Let the first wave be the first sound of the player's own story. Use the same surf texture for both cases.
+
+| Already enabled at the beach | Proposed experience |
+|---|---|
+| Music, with or without effects | Hold the island mix through the prologue. Bring in the ocean at the beach, then let the instruments join gradually. Avoid a second wave effect. |
+| Sound effects only | Play one soft wave as the beach appears. It recedes into silence. No ongoing ambience or music. |
+| Neither, or audio unavailable | Stay silent. The text and timing are identical. |
+
+Reuse the existing wave generation and separate its start from the instrumental layers for this transition. A simpler version would let only players with Music enabled hear the existing mix starting at the beach, with instruments included. On Back, silence the prologue again. Do not stack waves, restart the cue on refocus or play a late cue over a later slide. Resume the usual audio behavior when the player leaves the tutorial.
 
 ## Approved beach opening · awaiting implementation
 
@@ -364,4 +382,4 @@ The [BIONICLE Encyclopedia, Chronicler and Chronicler's Staff](https://files.mas
 
 ## Next session
 
-Continue on `narrative/working-notes`. Review the opening pass in small sections. Resume with the stone throw after the approved beach opening, then the shells, masks, tutorial quotations and ferry. Decide separately whether the title moves. Keep the existing title for returning Chroniclers. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
+Continue on `narrative/working-notes`. Review the opening pass in small sections. Decide whether effects-only players hear one wave at the beach. Resume with the stone throw after the approved beach opening, then the shells, masks, tutorial quotations and ferry. Decide separately whether the title moves. Keep the existing title for returning Chroniclers. Continue with the cast, individual masks, recurring relationships, memories, transformation, Home and the final continuity pass. Move only Noah's confirmed decisions and verbatim lines into the approved section.
