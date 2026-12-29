@@ -2,7 +2,11 @@
 
 ## Purpose
 
-To converge one one desireable design -- The UI should feel like a premium digital collectible album, not a game HUD.
+To converge on one design. The UI should feel like a premium digital collectible album, not a game HUD.
+
+The interface should feel clean, sterile, airy and precise. The world it presents should feel warm, ancient and alive. The interface is the canvas: pages, cards, buttons and type. The world is what's on it: masks, characters, scenes and story, in the balance described under [the atmosphere](IDENTITY.md#the-atmosphere).
+
+What the whole game should feel like, and how it talks, is in [IDENTITY.md](IDENTITY.md). This page is how that looks and moves.
 
 ## Core Design
 
@@ -70,7 +74,8 @@ Explicitly avoid:
 
 ## Words and pictures
 
-- The story is read by people who loved BIONICLE years ago. Aim for a grin or a small heartbreak, with few names.
+- The story is read by people who loved BIONICLE years ago. How it's written is in [IDENTITY.md](IDENTITY.md#the-voice).
+- What a mask does in the game, its lore, and its history as a toy are separate parts of a page, each easy to tell from the others.
 - A word they may only half remember comes with a picture, a color or a movement that explains it: a koli ball, a Rahi, a region's sign. The picture is never the only one to say something, and screen readers skip it.
 - Nothing in the story nags, counts down or expires. Goals say what's close, never how much is left of everything.
 

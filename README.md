@@ -1,23 +1,21 @@
 # Kanohi Collector 🛡️
 
-*A Bionicle “Kanohi” mask collector game*
+*A game about collecting the masks of BIONICLE*
 [Live Demo](https://kanohi-collector.vercel.app) 🚀
 
-Welcome! This project is a passive BIONICLE **Kanohi mask collection game**—in the spirit of classic Bionicle fandom and geekery.([GitHub][2])
+> You have returned to an island you don't remember, but which remembers you.
+>
+> There is no hurry. The ocean is warm. The villages are alive. Somewhere in the mist, old friends are waiting.
+>
+> As you collect the masks of Mata Nui, you rediscover its legends, its people, and eventually yourself.
 
 ---
 
 ## 📌 What It Does
 
-Kanohi Collector is a web app that lets users:
+You open packs of masks, a few a day. Each mask comes in several colors and grows stronger as you find it again. Masks in someone's color bring them to you: six Toa and six Turaga, who come to trust you and lend you their full power. The Chronicle writes your story down as you go, and nothing in it expires.
 
-* Discover masks via packs
-* Track what you’ve collected
-* Apply buffs and level up with duplicates
-* Persist state (DB + cookies)
-* View your collection and settings
-
-It combines a **game-like loop** with **collection tracking mechanics** for pure geek joy.
+What the game should feel like, and why, is in [`docs/IDENTITY.md`](docs/IDENTITY.md). It gives away where the story goes, so play first if you'd rather find out.
 
 ---
 
@@ -129,7 +127,7 @@ DATABASE_URL=$TEST_DATABASE_URL npx prisma db push --skip-generate
 npm test
 ```
 
-Focus for now: pack logic, rarity distribution, equip constraints. More tests (stats, concurrency guards) coming. ([GitHub][5])
+Focus for now: pack logic, rarity distribution, equip constraints. More tests (stats, concurrency guards) coming.
 
 ---
 
@@ -155,15 +153,13 @@ These give you programmatic access to core interactions for UI or automation.
 * **Duplicates**: Turn into levels/buffs
 * **Cooldowns**: Timed pack openings
 
-Think of it like a collector’s gacha with purpose.
-
 ---
 
 ## 🤝 Contributing
 
 Love Bionicle? 🧱 Got ideas?
 
-We welcome contributions! Please:
+Start with [`AGENTS.md`](AGENTS.md), which is for people too, and [`docs/IDENTITY.md`](docs/IDENTITY.md). Then:
 
 1. Fork the repo
 2. Create a feature branch
@@ -177,15 +173,3 @@ We welcome contributions! Please:
 ## 🧾 License
 
 MIT © Noah Calvo
-
----
-
-If you want, I can also generate sample GIFs + badges to embed or automatically hook up GitHub Actions for readme freshness.
-
-[1]: https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories?utm_source=chatgpt.com "Best practices for repositories - GitHub Docs"
-[2]: https://github.com/noahcalvo?utm_source=chatgpt.com "noahcalvo (Noah Calvo) · GitHub"
-[3]: https://blog.beautifulmarkdown.com/10-github-readme-examples-that-get-stars?utm_source=chatgpt.com "10 GitHub README Examples That Get Stars: A Developer's Guide to ..."
-[4]: https://kanohicollector.com/?utm_source=chatgpt.com "Kanohi Collector | Track your masks!"
-[5]: https://github.com/noahcalvo/kanohi-collector "GitHub - noahcalvo/kanohi-collector: A Bionicle \"Kanohi\" mask collector game"
-[6]: https://www.freecodecamp.org/news/how-to-write-a-good-readme-file/?utm_source=chatgpt.com "How to Write a Good README File for Your GitHub Project"
-[7]: https://github.com/matiassingers/awesome-readme?utm_source=chatgpt.com "GitHub - matiassingers/awesome-readme: A curated list of awesome READMEs"
