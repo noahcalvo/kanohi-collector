@@ -7,7 +7,7 @@ Two masks per pack, one free pack every 6 hours, three stored at most before pow
 | Ordinary | `/api/packs/open` | Both |
 | X-ray look, then keep or swap (Akaku) | The same route, `can_look` and `choice` | Only the pack that's opened |
 | Called forward (Vahi) | `/api/packs/time` | Pity only |
-| Gift, from the crab or a region's Toa | `/api/packs/gift` | Neither |
+| Gift from the crab, a region's Toa or Sounds of Mata Nui | `/api/packs/gift` | Neither |
 | Starter | The [tutorial](tutorial.md) | Neither |
 
 ## Code

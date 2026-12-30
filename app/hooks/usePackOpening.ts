@@ -26,6 +26,9 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 /** Where the pack in the dialog came from. */
 export type PackSource = "daily" | "crab" | "time";
 
+/** A scene can let the player tear its gift before asking for the masks. */
+export type GiftOpening = Gift & { torn?: boolean };
+
 export function usePackOpening(args: {
   packReady: boolean;
   /** The packs the crab has, as last fetched. */
@@ -40,10 +43,10 @@ export function usePackOpening(args: {
   const [opening, setOpening] = useState(false);
   const { reveal, begin, showLook, ready, fail, close, dialog, isOpen } = usePackReveal();
   const { stage } = reveal;
-  const { look, calm } = dialog;
+  const { look, calm, onTorn } = dialog;
   const [source, setSource] = useState<PackSource>("daily");
   // The crab's pack in the dialog.
-  const [gift, setGift] = useState<Gift | null>(null);
+  const [gift, setGift] = useState<GiftOpening | null>(null);
 
   const [packError, setPackError] = useState<string | null>(null);
   // These three outlive the dialog, so opening again after a lost answer shows that same
@@ -79,6 +82,7 @@ export function usePackOpening(args: {
       request: {
         url: string;
         body: unknown;
+        torn?: boolean;
         /** What they chose about the pack they looked into. */
         choice?: LookAction;
         onLook?: () => void;
@@ -114,6 +118,8 @@ export function usePackOpening(args: {
         await preloadImages(data.masks.map((m) => maskImageUrl(m.mask_id, m.color)));
         request.onOpened();
         ready(data);
+        // Both updates land together, so an already torn gift goes straight to its first mask.
+        if (request.torn) onTorn();
         refreshStatus();
       } catch (err) {
         request.onFailed(err);
@@ -124,7 +130,7 @@ export function usePackOpening(args: {
         setOpening(false);
       }
     },
-    [begin, calm, fail, ready, refreshMe, refreshStatus, showLook],
+    [begin, calm, fail, onTorn, ready, refreshMe, refreshStatus, showLook],
   );
 
   const openDaily = useCallback(
@@ -164,14 +170,15 @@ export function usePackOpening(args: {
     [look, openDaily, opening, stage],
   );
 
-  /** Opens the crab's next pack, or the one with this key. */
-  const openCrabPack = useCallback(async (key?: string) => {
-    const next = crabPacks.find((pack) => pack.key === key) ?? crabPacks[0];
+  /** Opens the crab's next pack, or the exact gift a scene or retry asked for. */
+  const openCrabPack = useCallback(async (requested?: GiftOpening) => {
+    const next = requested ?? crabPacks[0];
     if (!next || opening) return;
     setGift(next);
     await open("crab", {
       url: "/api/packs/gift",
       body: { key: next.key },
+      torn: requested?.torn,
       onOpened: () => {
         setLostGifts((lost) => lost.filter((pack) => pack.key !== next.key));
         setShownGifts((keys) => [...keys, next.key]);

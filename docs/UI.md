@@ -152,7 +152,7 @@ Stay silent for navigation, ordinary buttons, opening and closing, errors, scrol
 
 Sound effects are on by default. Music turns on with the tutorial, unless the player has ever chosen for themselves, and is off for anyone who played it before that. Both switches are in Settings and behind the speaker button on Home.
 
-**Sounds of Mata Nui** fades in over Home once both switches are on and the gift is saved. The title appears first, then the pack with two pixel notes, then the reason for the gift and Continue. The pack plays the two soft notes of `named` as it appears. A press speeds up the scene. With reduced motion everything fades in together. Continue opens the pack with its usual sounds.
+**Sounds of Mata Nui** fades in over Home once both switches are on and the gift is saved. Two pixel notes appear beside the pack with the two soft notes of `named`, then the reason for the gift fades in. With reduced motion everything fades in together. The player can swipe across this pack or choose “Open for me” immediately. The tear leads straight into the usual mask reveal, sounds and all.
 
 To add one:
 
