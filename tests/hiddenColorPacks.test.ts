@@ -83,6 +83,23 @@ describe("a hidden color in a pack", () => {
     expect(found.filter(({ colors }) => colors.includes("blue"))).toEqual([]);
   });
 
+  it("leaves the count toward a certain Rare as any pack of Commons does", async () => {
+    let commons = 0;
+    for (const seed of seeds) {
+      const store = await player();
+      const progress = (await store.getUserPackProgress(PLAYER, PACK))!;
+      await store.upsertUserPackProgress({ ...progress, pity_counter: 7 });
+      const user = await store.getOrCreateUser(true, PLAYER);
+      const { masks, pity_counter } = await ordinary(store, user, seed);
+      if (!masks.some((m) => m.color === "blue" && m.mask_id === "7")) continue;
+      if (masks.some((m) => m.rarity !== "COMMON")) continue;
+      commons += 1;
+      expect(pity_counter).toBe(8);
+      expect((await store.getUserPackProgress(PLAYER, PACK))?.pity_counter).toBe(8);
+    }
+    expect(commons).toBeGreaterThan(0);
+  });
+
   it.each([
     [
       "a region's pack",

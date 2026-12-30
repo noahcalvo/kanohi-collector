@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { noBuffs } from "../lib/buffs";
 import { openMasks, type HiddenColor } from "../lib/draw";
+import { getAvailableColors } from "../lib/maskColors";
 import { masks as defs } from "../lib/staticData";
 import { MEMORIES, hiddenColors, isMemory } from "../lib/story/memories";
 import type { StoryEntry, UserMask } from "../lib/types";
@@ -50,6 +51,17 @@ describe("hidden colors", () => {
     const [before, after] = [await open([owned("6")], ["6"], 0.999), await open([owned("6")], ["6"], 0.999, purple)];
     expect(after.colors).toEqual(before.colors);
     expect(after.count).toBe(before.count + 1);
+  });
+
+  it("is still there to find once every other color has been", async () => {
+    const { base_rarity, generation, original_color } = def("6");
+    const every = getAvailableColors(base_rarity, generation, original_color);
+    expect(every).toContain("standard");
+    expect(every).not.toContain("purple");
+    const mine = () => [owned("6", { unlocked_colors: [...every] })];
+    expect((await open(mine(), ["6"], 0, purple)).colors).toEqual(["purple"]);
+    // Gray is all that's left, so only the hidden color asks for a number.
+    expect(await open(mine(), ["6"], 0.999, purple)).toMatchObject({ colors: ["standard"], count: 1 });
   });
 
   it.each([

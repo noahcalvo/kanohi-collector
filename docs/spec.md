@@ -240,7 +240,7 @@ Once a memory has been seen, one companion's color can turn up on their mask (`l
 
 - It's only tried on a mask you already have, in a color you haven't found. A mask found earlier in the same pack counts. If it misses, the color is drawn as usual.
 - Ordinary packs, packs called forward and the crab's packs can hold one. The starter pack and a region's pack can't.
-- Neither the count toward a certain Rare nor new color power changes the chance.
+- Neither the count toward a certain Rare nor new color power changes the chance. Finding a hidden color doesn't change that count either: the pack counts as any other with the same masks.
 - Nothing tells the browser that one is possible: not `/api/me`, and not a look into a pack.
 
 ### For 2 masks per pack
