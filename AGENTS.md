@@ -27,12 +27,13 @@ Read the one summary for your task. It names the code, the rules that catch peop
 | Chronicle, scenes, the crab, ferry, memories, lessons | [story](docs/features/story.md) |
 | First run, prologue, typed words | [tutorial](docs/features/tutorial.md) |
 | Sound effects and music | [sound](docs/features/sound.md) |
+| Friends, their codes and links, packs between friends | [friends](docs/features/friends.md) |
 | Accounts, saving, database, API, stale pages | [player data](docs/features/player-data.md) |
 
 Also, only when it applies:
 
 - **Changing what a player sees, hears or reads:** the soul, pillars and voice in [docs/IDENTITY.md](docs/IDENTITY.md), and the look and motion in [docs/UI.md](docs/UI.md). Use its [shared components](docs/UI.md#shared-vocabulary) before writing new ones. Know which pillar your change serves. If it works against another one, tell Noah before you build it.
-- **Changing a rule:** its section of [docs/spec.md](docs/spec.md). Friends, the admin routes and a 3D viewer are plans, not built.
+- **Changing a rule:** its section of [docs/spec.md](docs/spec.md). The admin routes and a 3D viewer are plans, not built.
 - **Setup and changing the database:** [README.md](README.md).
 
 ## Reading without waste

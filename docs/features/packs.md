@@ -7,7 +7,7 @@ Two masks per pack, one free pack every 6 hours, three stored at most before pow
 | Ordinary | `/api/packs/open` | Both |
 | X-ray look, then keep or swap (Akaku) | The same route, `can_look` and `choice` | Only the pack that's opened |
 | Called forward (Vahi) | `/api/packs/time` | Pity only |
-| Gift, from the crab or a region's Toa | `/api/packs/gift` | Neither |
+| Gift, from the crab, a region's Toa or a [friend](friends.md) | `/api/packs/gift` | Neither |
 | Starter | The [tutorial](tutorial.md) | Neither |
 
 ## Code
@@ -22,7 +22,7 @@ Two masks per pack, one free pack every 6 hours, three stored at most before pow
 
 - The browser never sends odds, powers or results, and never learns a result early. A look shows masks, not colors: those aren't drawn until the pack opens.
 - Nothing tells the browser that a companion's hidden color is possible.
-- Every open can be sent twice and gives the same masks. A gift opens once per moment.
+- Every open can be sent twice and gives the same masks. A gift opens once per moment, and a friend's pack once.
 - A favorite mask can take the place of a duplicate (`lib/favorites.ts`), while someone wears a Kaukau or a Ruru. Never in a region's pack or the starter pack. At its highest level it passes its protodermis on to another mask (`openMasks`). Without favorites the same random numbers are drawn in the same order.
 - Pity counts packs, not masks: after 20 without a Rare or better, the next one has one.
 

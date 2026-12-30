@@ -24,7 +24,7 @@
 - Below it: the crab, when it has a gift pack for you.
 - Middle: your company. You above your reflection, with **Change mask**, then six villages with their Toa and Turaga. A Toa or Turaga you haven't met is a shape in the mist. A village can also hold a companion, once you've met them: its row of heads scrolls sideways to show them.
 - Under **Change mask**, **Your powers** opens a sheet with everything the company's masks give, added up to their limits: each total, who gives it, and how much of it is theirs (`lib/powers.ts`). It's only for reading. The button is there once someone you've met gives a power.
-- Bottom nav: Home, Collection, Chronicle, Settings.
+- Bottom nav: Home, Collection, Chronicle, Friends, Settings.
 
 ### 3. Pack opening
 
@@ -94,7 +94,8 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 | Mastery | A Common at levels 5, 6, 7, 8 and 10; a Rare at 2, 3 and 5 | A pack for a Common, a better one for a Rare |
 
 - A gift pack holds 2 masks and doesn't touch the pack timer, the stored packs or the pity counter. A better one has at least one Rare or Mythic.
-- The first mask to reach level 2 and having an account each bring a pack without an entry in the Chronicle. A guest gets the second when they link an account.
+- The first mask to reach level 2, having an account and having a first friend each bring a pack without an entry in the Chronicle. A guest gets the second when they link an account. The third doesn't count toward Naming day.
+- Packs from friends come after all of the crab's own, and are never opened straight after another pack, as only their card on Home says who sent them. See [Friend System](#friend-system).
 - **Sounds of Mata Nui** awards one gift pack per player with both music and sound effects on. Home checks after the tutorial and on return. Enabling the last switch in Settings takes the player Home for the scene. Continue opens that specific gift. An unopened pack waits with the crab. Like a regional gift, it doesn't count as a visit from the crab and has no effect on the timer or pity counter. Like the account gift, it adds no Chronicle entry.
 - Players who qualified before these packs existed get them too on their next visit.
 - It can't be looked into: that's for stored packs.
@@ -114,7 +115,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
     |---|---|
     | The wrong size | You have worn a Pakari from your collection, in any color. A friend wearing one doesn't count, and neither does your old mask. |
     | The first morning | The scene that calls you an ally of the Ta-Matoran has been shown |
-    | Naming day | You have opened 8 of the crab's packs. A region's pack doesn't count. |
+    | Naming day | You have opened 8 of the crab's packs. A region's pack doesn't count, and neither do a friend's or the one for a first friend. |
     | A question for Gali | You have found three Kaukau, in any colors, and Gali's arrival has been shown |
     | The starfish | The scene that calls you an ally of the Ga-Matoran has been shown |
     | Seven sets of footprints | The arrivals of all six Toa have been shown |
@@ -131,9 +132,12 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 
 ### 7. Friends page
 
-- List friends (import/contact/search later, MVP minimal) showing their equipped Toa mask and one-line brag.
-- See a small passive bonus icon when a friend is online.
-- Friend interactions limited to "view" and "follow" (no trading in MVP).
+- At the top are your own code with **Share**, your name and **Change code**, then a field for a friend's code or their whole link. Without a name there's only the field for one, as a code comes with the name. Without a mask nobody can be added yet.
+- Each friend is a row: their head in the mask they wear, their name, a dot for each character who has joined them, and their level. The newest friend is first.
+- A row opens a sheet with their days on the island, how many different masks they've found, their favorites, **Send a pack** and **Remove**. Removing and changing the code ask first.
+- What the viewer hasn't found is left out by the server (`lib/friends/card.ts`). A mask is the gray shape with a question mark, and a hidden color is gray. There are no dots for characters they haven't met, no Vahi among the number of masks, and no favorites before the memory of the little shop.
+- A level is the levels of all masks a player owns, added up. It's shown here and, for your own, in Settings, and nowhere else. Nothing depends on it.
+- **A link** (`/friends?code=…`) never adds anyone by itself. It asks "Add Noah?" with **Add** and **Not now**, and for a name if the player has none. A new player goes through the tutorial first: the code is kept for 30 days, and Home asks once the tutorial is finished and nothing else is playing. Either answer puts it away.
 
 ## Core Data Model (DB tables / key fields)
 
@@ -149,7 +153,7 @@ Use relational DB (Postgres) or document store with equivalent fields.
 - `created_at`
 - `last_active_at`
 - `settings` (json) — display options, variant toggles
-- `friend_ids` (array of UUIDs) OR separate friends table
+- `friend_name`, `friend_code` (unique) — both null until the player chooses a name
 
 #### `masks` (master catalog — immutable once published for a generation)
 
@@ -195,6 +199,22 @@ A newer version may have saved characters, keys or colors this one doesn't know.
 - `reached_at` — null if it was reached before the story was saved
 - `seen_at` — null until its scene has been shown
 - `gift_opened_at` — null until its gift pack is opened. Set once, in the same transaction that saves the masks.
+
+#### `friendships`
+
+- `id` — the only id of a friend that reaches a browser
+- `user_a_id`, `user_b_id` — one row per pair, the id that sorts first as `a`
+- `created_at` — starts again when someone is added back
+- `ended_at`, `ended_by_id` — null while they're friends. Only whoever ended it can add the other back.
+
+#### `friend_packs`
+
+- `id`
+- `sender_id`, `receiver_id`
+- `sender_name` — their name when they sent it
+- `client_request_id` — unique per sender, so a pack can't be sent twice by accident
+- `sent_at` — both limits are counted from this
+- `opened_at` — null until it's opened
 
 #### `packs` (catalog of pack types — MVP has one free pack type)
 
@@ -403,16 +423,18 @@ They add up: a Kaukau at level 3 and a Ruru at level 5, both at full power, give
 
 Once the memory of the little shop has been seen, every screen tells of the Kaukau's and Ruru's power as "Favorite masks" instead of "Discovery": "+67% favorites" for a Kaukau at level 1, which is `FAVORITE_STEP × level × power`. In Your powers the total is `lift`, up to 380%, where the share reaches 80%. Discovery itself stays in the rules.
 
-## Friend System (MVP)
+## Friend System
 
-Friends are optional. Minimal integration:
+Friends are optional, and give no bonus of any kind.
 
-- `friends` table / `user.friend_ids`.
-- Each friend who is "nearby/online" or in friend list contributes a small passive buff if they have an equipped mask with `buff_type == PACK_LUCK` or similar.
-- **friend_buff_per_friend example:** +0.25% pack luck (0.0025) per friend with such equipped mask.
-- **Cap:** count up to 5 friends to apply buff (max friend buff e.g., +1.25%).
-- **Visual:** show friend badge with their equipped Toa mask and small buff icon.
-- Friend effects only additive and small; allow toggles to disable friend buffs in settings.
+- A code is 8 characters from `34679BCDFGHJKMNPQRTVWXYZ`, without vowels or anything that looks like something else. Capitals, spaces and the dash don't matter. It has nothing to do with the player's id. A changed code stops working at once, and friends stay friends.
+- A name is up to 24 characters and can be changed at any time. Only friends and people with the code see it.
+- Entering a code makes both players friends at once, up to 100 each (`FRIEND_LIMIT`).
+- Removing ends it for both, and nobody is told. Whoever was removed can't add the other again, not even with a new code: it "doesn't work". Whoever removed them can.
+- The first time a player has a friend, both get one of the crab's plain packs, once ever.
+- **Sending a pack** needs an account and the scene of Naming day. Until that scene nothing on the page mentions it. A player can send the same friend one every 72 hours (`FRIEND_PACK_REST_HOURS`), and nobody can be sent more than 5 in 7 days by everyone together (`FRIEND_PACKS_PER_WEEK`). Both are counted from the saved packs, so removing and adding again doesn't get around them.
+- **Receiving** needs nothing. It's a gift pack like the crab's plain ones: 2 masks, and it doesn't touch the timer, the stored packs or the pity counter. It never expires, and stays if the friendship ends.
+- No player id is ever sent to a browser, as a guest's id is also their login.
 
 ## Timers & Pack Units (Invisible currency)
 
@@ -422,7 +444,7 @@ Each pack takes five units of 4,320 seconds by default. Divide the base time by 
 
 ### Account
 
-- `GET /api/me` -> user payload + company + scenes still to be shown + `chronicle` (written moments, newest first) + `gifts` (`waiting`, next one first, and how many were `opened`) + `appointed` (how the player became the Chronicler, or null) + `lessons` (the ones they haven't seen) + `favorites` (`common` and `rare`, each an id or null, and null altogether until the memory of the little shop has been seen) + collection summary
+- `GET /api/me` -> user payload + company + scenes still to be shown + `chronicle` (written moments, newest first) + `gifts` (`waiting`, next one first, and how many were `opened`) + `appointed` (how the player became the Chronicler, or null) + `lessons` (the ones they haven't seen) + `friend_packs` (the same for packs from friends, oldest first) + `favorites` (`common` and `rare`, each an id or null, and null altogether until the memory of the little shop has been seen) + collection summary
 
 ### Packs
 
@@ -431,7 +453,7 @@ Each pack takes five units of 4,320 seconds by default. Divide the base time by 
   - With `can_look: true` it may answer `{look: {by, masks}}` instead, and nothing is opened. The page then sends the same `client_request_id` with `choice: {action: "keep" | "swap", mask_ids}`, where `mask_ids` are the ones it was shown.
   - If that pack isn't waiting anymore, it answers 409 with the code `LOOK_GONE`, and opens nothing.
   - Without `can_look`, a waiting pack is opened as if it was kept.
-- `POST /api/packs/gift` {key} -> opens the gift pack of a moment such as `level:7:5`, and returns the same as `open`. Asking again returns the same masks, so a lost answer can be asked for again. An error if the moment hasn't been reached or has no gift.
+- `POST /api/packs/gift` {key} -> opens the gift pack of a moment such as `level:7:5`, and returns the same as `open`. A friend's pack has a key of its own, `friend:` and the pack's id. Asking again returns the same masks, so a lost answer can be asked for again. An error if the moment hasn't been reached or has no gift.
 
 ### Collection
 
@@ -449,9 +471,14 @@ Each pack takes five units of 4,320 seconds by default. Divide the base time by 
 
 ### Friends
 
-- `GET /api/friends` -> list
-- `POST /api/friends/invite` -> invite flow
-- `GET /api/friends/{id}` -> friend detail + equipped mask preview
+All answer 401 without a player, and 404 or 409 with a `code` when something can't be done, never 400. Codes are shown with their dash.
+
+- `GET /api/friends` -> `name`, `code`, `can_add` (whether they own a mask) and `friends`, newest first
+- `POST /api/friends` {code} -> adds whoever the code or link belongs to, and returns `id` and `name`
+- `PATCH /api/friends/me` {name} -> saves the player's name, and returns it with their code
+- `POST /api/friends/code` -> a new code
+- `DELETE /api/friends/{id}` -> removes a friend
+- `POST /api/friends/{id}/pack` {client_request_id} -> sends a pack. Asking again with the same id sends nothing more.
 
 ### Telemetry / Events
 
@@ -484,9 +511,9 @@ With an equipped PACK_LUCK mask (e.g., +1% effective), server alters probabiliti
 
 When Discovery buff present and duplicate drawn, reroll will attempt up to 3 times to find an unowned mask of same rarity before returning duplicate.
 
-### Friend buff
+### Friends
 
-Adding friends results in small passive buff capped at 5 friends; buff persists across sessions and is visible in user's stat summary.
+Two players add each other with a code, and one sends the other a pack. A second one within 72 hours is refused, and so is a sixth to the same player within 7 days. No answer holds a player's id.
 
 ### No visible currency
 
@@ -534,10 +561,6 @@ Server-side draw logic, pity, duplicate → essence, level logic. Expose packs/o
 ### Collection UI & equip flow (1.5 weeks)
 
 Collection grid, mask detail, equip actions, buff calculations applied to GET /api/me.
-
-### Friend list + passive buff (1 week)
-
-Basic friend add/view; friend buff aggregation.
 
 ### Telemetry & QA + polish (1.5 weeks)
 

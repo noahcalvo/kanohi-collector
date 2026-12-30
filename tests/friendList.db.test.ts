@@ -187,11 +187,13 @@ describe.skipIf(!TEST_DATABASE_URL)("the list of friends", () => {
 
   it("takes as many queries for 20 friends as for one", async () => {
     const noah = await player("Noah");
+    // Events arrive a little later than answers, also those of whatever came before.
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
     const count = async () => {
+      await settle();
       queries = 0;
       const { friends } = await friendsPayload(noah.actor);
-      // Events arrive a little later than answers.
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await settle();
       return { friends: friends.length, queries };
     };
     await befriend(noah, await player("Lena"));

@@ -1,6 +1,6 @@
 # Cache Strategy
 
-Home, Collection and the Chronicle render on the server for one player, so their HTML is never cached. What can go stale is the browser's copy: Next's router keeps the pages it has shown or prefetched and reuses them on navigation.
+Home, Collection, the Chronicle and Friends render on the server for one player, so their HTML is never cached. What can go stale is the browser's copy: Next's router keeps the pages it has shown or prefetched and reuses them on navigation.
 
 ## 1. After an action, the page refreshes its own data
 
@@ -41,4 +41,4 @@ if (latestChange() !== before) await refreshMe();
 
 ## Adding a page that shows player data
 
-Give it a `loading.tsx`, pass `requestedAfter={cookies().get(LAST_CHANGE_COOKIE)?.value}` along with the data, read the data through `useMe` or `useStatus`, and show the placeholders while they report `outdated`.
+Give it a `loading.tsx`, pass `requestedAfter={cookies().get(LAST_CHANGE_COOKIE)?.value}` along with the data, read the data through `useMe`, `useStatus` or `useFriends`, and show the placeholders while they report `outdated`.
