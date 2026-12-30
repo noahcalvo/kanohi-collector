@@ -69,8 +69,10 @@ describe("story moments", () => {
     expect(reachedEntries(orange)).toEqual(["joined:vakama", "full:vakama", "all-commons"]);
   });
 
-  it("counts Matatu's white toward its colors, as Nuju's", () => {
-    const colors = TURAGA_COLORS.map((color) => (color === "light gray" ? "white" : color));
+  it("requires all six Turaga colors for Matatu", () => {
+    const colors = TURAGA_COLORS;
+    const white = colors.map((color) => (color === "light gray" ? "white" : color));
+    expect(reachedEntries([owned("12", { unlocked_colors: white })])).not.toContain("colors:12");
     expect(reachedEntries([owned("12", { unlocked_colors: colors })])).toContain("colors:12");
     expect(reachedEntries([owned("12", { unlocked_colors: colors.slice(1) })])).not.toContain(
       "colors:12",
@@ -180,12 +182,12 @@ describe("a new player", () => {
     expect(wornBy((await syncStory(PLAYER, store, pulls)).company).tahu).toBe("3 red");
   });
 
-  it("meets Nuju through a white Matatu", async () => {
+  it("meets Nuju through a light gray Matatu", async () => {
     const store = await playerWith([]);
     await syncStory(PLAYER, store);
-    await store.upsertUserMask(owned("12", { unlocked_colors: ["white"] }));
-    const story = await syncStory(PLAYER, store, [{ mask_id: "12", color: "white" }]);
-    expect(wornBy(story.company)).toEqual({ you: null, nuju: "12 white" });
+    await store.upsertUserMask(owned("12", { unlocked_colors: ["light gray"] }));
+    const story = await syncStory(PLAYER, store, [{ mask_id: "12", color: "light gray" }]);
+    expect(wornBy(story.company)).toEqual({ you: null, nuju: "12 light gray" });
   });
 
   it("leaves everyone's masks alone when someone new arrives", async () => {

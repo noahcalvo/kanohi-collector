@@ -56,3 +56,12 @@ describe("hidden colors", () => {
     expect(getAvailableColors("COMMON", 1, "orange")).not.toContain("blue");
   });
 });
+
+it("gives Nuju's light gray Matatu the same seven colors as every Common", () => {
+  expect(masks.find((mask) => mask.mask_id === "12")?.original_color).toBe("light gray");
+  for (const mask of masks.filter((mask) => mask.base_rarity === "COMMON")) {
+    expect(getAvailableColors(mask.base_rarity, mask.generation, mask.original_color)).toEqual([
+      "standard", "orange", "perriwinkle", "lime", "tan", "light gray", "dark gray",
+    ]);
+  }
+});

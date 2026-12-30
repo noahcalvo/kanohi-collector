@@ -100,8 +100,9 @@ describe("who can wear what", () => {
     CAST.forEach((c) => expect(wearable(c.id, [own("13", ["gold"])])).toEqual([]));
   });
 
-  it("counts Matatu's white as Nuju's light gray", () => {
-    expect(wearable("nuju", [own("12", ["white"])])).toEqual([{ mask_id: "12", color: "white" }]);
+  it("requires light gray for Nuju even on Matatu", () => {
+    expect(wearable("nuju", [own("12", ["white"])])).toEqual([]);
+    expect(favor("nuju", [own("12", ["white"])])).toBe(0);
     expect(wearable("nuju", [own("12", ["light gray"])])).toEqual([
       { mask_id: "12", color: "light gray" },
     ]);

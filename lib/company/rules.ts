@@ -19,10 +19,7 @@ function colorOn(id: CharacterId, mask: OwnedMask): string | null {
   }
   const def = maskDefs.find((m) => m.mask_id === mask.mask_id);
   if (def?.base_rarity !== WEARS[kind]) return null;
-  if (mask.unlocked_colors.includes(color)) return color;
-  // Nuju's own Matatu is white, which no other Common has. It counts as his light gray.
-  if (id === "nuju" && mask.unlocked_colors.includes("white")) return "white";
-  return null;
+  return mask.unlocked_colors.includes(color) ? color : null;
 }
 
 /** What a friend or companion can wear, in mask order. You can wear anything, so you have no list. */
