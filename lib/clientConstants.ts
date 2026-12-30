@@ -85,6 +85,23 @@ export function formatBuffValue(
   }
 }
 
+/**
+ * What a companion's mask gives. It's next to nothing, and it's written to two decimals
+ * because the game means it.
+ */
+export function companionPowerLine(buff: BuffType, value: number): string {
+  if (buff === "PACK_STACKING") return `Room for +${value.toFixed(2)} packs`;
+  const share = `+${(value * 100).toFixed(2)}%`;
+  switch (buff) {
+    case "RARITY_ODDS":
+      return `${share} rarity odds`;
+    case "COLOR_VARIANTS":
+      return `${share} color variants`;
+    default:
+      return share;
+  }
+}
+
 // Map buff types to user-friendly descriptions
 export function getBuffDescription(buffType: BuffType): string {
   const buffDescriptions: Record<BuffType, string> = {

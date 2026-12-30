@@ -23,6 +23,9 @@ const only = (over: Partial<CompanyView>) => {
   return given[0];
 };
 
+const withCompanion = (id: CharacterId, mask: OwnedMask, color: string, ...others: CompanyMember[]) =>
+  only({ company: [oldMask, ...others, wears(id, mask.mask_id, color)], masks: [mask] });
+
 const everyone: Partial<CompanyView> = {
   company: [
     wears("you", "2", "standard"),
@@ -160,5 +163,37 @@ describe("powerRows", () => {
         part: "2 packs",
       },
     ]);
+  });
+
+  it("counts a companion to the hundredth", () => {
+    const onepu = withCompanion("onepu", own("6", ["black", "purple"]), "purple", wears("onua", "6", "black"));
+    expect(onepu.total).toBe("+10.01%");
+    expect(onepu.givers[1]).toMatchObject({ who: "onepu", detail: "Pakari", part: "+0.01%" });
+    const jaller = withCompanion("jaller", own("1", ["red", "yellow"], 2), "yellow", wears("tahu", "1", "red"));
+    expect([jaller.total, jaller.givers[1].part]).toEqual(["+2.01 packs", "+0.01 packs"]);
+    expect(jaller.meaning).toBe("You can store 5 packs.");
+    const maku = withCompanion("maku", own("7", ["orange", "blue"], 10), "blue", wears("vakama", "7", "orange"));
+    expect([maku.total, maku.givers[1].part]).toEqual(["+5.01%", "+0.01%"]);
+  });
+
+  it("adds Jaller's hundredth to whole packs, and never past the limit", () => {
+    const hau = own("1", ["red", "yellow"], 2);
+    const matatu = own("12", ["light gray", "standard"], 2);
+    const company = [oldMask, wears("tahu", "1", "red"), wears("nuju", "12", "light gray"), wears("jaller", "1", "yellow")];
+    // 2.5 from the others is 2, as today.
+    expect(only({ company, masks: [hau, matatu] }).total).toBe("+2.01 packs");
+    expect(withCompanion("jaller", own("1", ["yellow"]), "yellow").total).toBe("+0.01 packs");
+    const full = withCompanion("onepu", own("6", ["black", "purple"], 5), "purple", wears("onua", "6", "black"));
+    expect([full.total, full.atLimit]).toEqual(["+20.00%", true]);
+  });
+
+  it("writes two decimals for a companion you haven't met, without saying who", () => {
+    const row = only({
+      company: [oldMask, wears("jaller", "1", "yellow")],
+      masks: [own("1", ["yellow"])],
+      unmet: ["jaller"],
+    });
+    expect(row.total).toBe("+0.01 packs");
+    expect(row.givers).toEqual([{ who: "someone", worn: null, detail: "", part: "+0.01 packs" }]);
   });
 });
