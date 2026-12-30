@@ -47,6 +47,11 @@ export function character(id: CharacterId): Character {
   return CAST.find((c) => c.id === id)!;
 }
 
+/** False for a character saved by a newer version. */
+export function isCharacter(id: string): id is CharacterId {
+  return CAST.some((c) => c.id === id);
+}
+
 /** Puts a company in the order of the cast. */
 export function inCastOrder(company: CompanyMember[]): CompanyMember[] {
   const place = (member: CompanyMember) => CAST.findIndex((c) => c.id === member.character);

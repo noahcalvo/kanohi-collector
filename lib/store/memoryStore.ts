@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { inCastOrder } from "../company/cast";
+import { inCastOrder, isCharacter } from "../company/cast";
 import { PACK_UNITS_PER_PACK } from "../constants";
 import type {
   CompanyMember,
@@ -8,6 +8,7 @@ import type {
   User,
   UserMask,
   UserPackProgress,
+  Worn,
 } from "../types";
 import type { GameStore } from "./gameStore";
 
@@ -139,7 +140,15 @@ export function createMemoryStore(opts?: {
     },
 
     async getCompany(uid) {
-      return (companies.get(uid) ?? []).map(copy);
+      return (companies.get(uid) ?? []).filter((m) => isCharacter(m.character)).map(copy);
+    },
+
+    async getUnknownWorn(uid) {
+      return (companies.get(uid) ?? []).reduce<Worn[]>(
+        (list, { character, worn }) =>
+          !isCharacter(character) && worn ? [...list, { ...worn }] : list,
+        [],
+      );
     },
 
     async saveCompanyMember(uid, member) {

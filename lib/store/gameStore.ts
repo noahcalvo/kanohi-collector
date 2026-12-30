@@ -5,6 +5,7 @@ import type {
   User,
   UserMask,
   UserPackProgress,
+  Worn,
 } from "../types";
 
 export type GameStore = {
@@ -42,6 +43,8 @@ export type GameStore = {
 
   /** Everyone who has joined, in cast order. */
   getCompany: (userId: string) => Promise<CompanyMember[]>;
+  /** What characters from a newer version wear. Their rows stay as they are. */
+  getUnknownWorn: (userId: string) => Promise<Worn[]>;
   /** Fails if someone else already wears that mask in that color. */
   saveCompanyMember: (userId: string, member: CompanyMember) => Promise<void>;
 

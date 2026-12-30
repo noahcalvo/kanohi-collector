@@ -35,6 +35,12 @@ export async function wearMask(
     const company = await tx.getCompany(user.id);
 
     const changes = changesFor(args.character, args.maskId, args.color, company, masks);
+    // Someone a newer version saved keeps their mask, though they aren't in the company here.
+    for (const worn of await tx.getUnknownWorn(user.id)) {
+      if (changes.some((c) => c.worn?.mask_id === worn.mask_id && c.worn.color === worn.color)) {
+        throw refusal(colorTakenLine("someone", worn.color), 409);
+      }
+    }
     const next = company.map(
       (member) => changes.find((change) => change.character === member.character) ?? member,
     );

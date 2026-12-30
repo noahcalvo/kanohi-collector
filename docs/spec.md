@@ -157,6 +157,8 @@ Use relational DB (Postgres) or document store with equivalent fields.
 - `character` (string) — `you`, or a name from `lib/company/cast.ts`; one row per player and character
 - `mask_id`, `color` (both null when you wear your old mask) — one row per player, mask and color
 
+A newer version may have saved characters, keys or colors this one doesn't know. They're ignored, and never deleted or changed.
+
 #### `story_entries`
 
 - `id`
