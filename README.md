@@ -73,7 +73,7 @@ View my mask pixel art in [`art/masks`](art/masks), and every color of it in `pu
 3. **Configure environment**
 
    ```bash
-   cp .env.example .env.local
+   cp .env.example .env
    # Add your Clerk auth keys, from the Vercel env vars
    # Add DATABASE_URL, for a Postgres of your own. The one in Vercel is the live database.
    ```
