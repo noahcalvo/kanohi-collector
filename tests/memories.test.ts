@@ -87,6 +87,10 @@ describe("what's ready to come back", () => {
     ["two Kaukau", { masks: kaukau(2), entries: [entry("joined:gali", at)] }, []],
     ["six Toa", { entries: TOA }, ["memory:footprints"]],
     ["five Toa", { entries: TOA.slice(1) }, []],
+    ["every Common and every Rare", { entries: [entry("all-commons", at), entry("all-rares")] }, ["memory:little-shop"]],
+    ["both sets from before the story was saved", { entries: [entry("all-commons", null, null), entry("all-rares", null, null)] }, ["memory:little-shop"]],
+    ["every Common alone", { entries: [entry("all-commons", at)] }, []],
+    ["every Rare alone", { entries: [entry("all-rares", at)] }, []],
     ["eight of the crab's packs", { entries: opened(8) }, ["memory:naming-day"]],
     ["seven, and a region's", { entries: [...opened(7), { ...entry("ally:lewa", at), gift_opened_at: at }] }, []],
   ] as [string, Partial<Story>, string[]][])("is ready with %s", (_, over, keys) => {
@@ -101,6 +105,8 @@ describe("what's ready to come back", () => {
       entry("ally:tahu", at),
       ...opened(8),
       entry(WORE_PAKARI),
+      entry("all-commons", at),
+      entry("all-rares", at),
     ];
     expect(ready({ masks: kaukau(3), entries })).toEqual([...MEMORIES]);
     expect(

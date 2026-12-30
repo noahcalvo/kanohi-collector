@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import HomeLoading from "../(home)/loading";
 import { unmet } from "../../lib/company/choices";
+import { NO_FAVORITES, knowsFavorites } from "../../lib/favorites";
 import { CROSSING } from "../../lib/story/ferry";
 import type { MePayload, StatusPayload } from "../../lib/types";
 import { buttonClasses } from "../components/Button";
@@ -16,6 +17,7 @@ import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy, preloadPackDialog } from "../components/PackOpeningModalLazy";
 import { SceneQueue } from "../components/SceneQueue";
 import { TimeCall } from "../components/TimeCall";
+import { useFavorites } from "../hooks/useFavorites";
 import { useLessons } from "../hooks/useLessons";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
@@ -103,6 +105,8 @@ export function HomeClient({
   }, [refreshMe, refreshStatus]);
 
   const { wear, wearing, wearError, clearWearError } = useWear({ refreshMe: refreshAfterWear });
+  // Null until the little shop has been seen, and an older server leaves it out.
+  const favorites = useFavorites({ favorites: currentMe.favorites ?? NO_FAVORITES, refreshMe });
   const combinedError = packOverlayOpen ? null : error ?? wearError;
   const modalActionError = packOverlayOpen ? wearError : null;
 
@@ -156,8 +160,9 @@ export function HomeClient({
       masks: currentMe.collection,
       // Everyone stays a shape in the mist until their own scene is over.
       unmet: unmet(scenes.waiting),
+      hasFavorites: knowsFavorites(currentMe.favorites, scenes.over),
     }),
-    [currentMe, scenes.waiting],
+    [currentMe, scenes.waiting, scenes.over],
   );
 
   // Cards wait for whatever covers the page, so that they're seen from their start.
@@ -212,6 +217,7 @@ export function HomeClient({
           more={scenes.more}
           company={currentMe.company}
           appoints={currentMe.appointed !== "earlier"}
+          shop={{ masks: currentMe.collection, view, onWear: wear, wearing, wearError, favorites }}
           onDone={finishScene}
           onSkip={scenes.skipAll}
           focusAfterRef={packAreaRef}

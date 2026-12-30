@@ -21,13 +21,19 @@ export function protodermisGain(item: DrawResultItem): string | null {
   return item.essence_awarded > 0 ? `+${item.essence_awarded} protodermis` : null;
 }
 
+/** What became of a full favorite's protodermis. */
+export function passedOnLine({ passed_to }: Pick<DrawResultItem, "passed_to">): string | null {
+  return passed_to ? `Its protodermis went to your ${passed_to.name}.` : null;
+}
+
 /** For screen readers. The position keeps two identical pulls from sounding like one. */
 export function revealAnnouncement(item: DrawResultItem, position: number, total: number): string {
   const facts = [item.is_new ? "New mask" : null, newColorLabel(item), protodermisGain(item)]
     .filter(Boolean)
     .map((fact) => ` ${fact}.`)
     .join("");
-  return `Mask ${position} of ${total}: ${item.name}, ${RARITY_LABELS[item.rarity]}.${facts}`;
+  const passedOn = passedOnLine(item);
+  return `Mask ${position} of ${total}: ${item.name}, ${RARITY_LABELS[item.rarity]}.${facts}${passedOn ? ` ${passedOn}` : ""}`;
 }
 
 /** For screen readers, when the final view appears. */

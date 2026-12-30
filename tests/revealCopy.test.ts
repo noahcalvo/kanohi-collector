@@ -1,8 +1,12 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { PackRevealCard } from "../app/components/PackRevealCard";
 import {
   TEAR_ANNOUNCEMENT,
   newColorLabel,
   packSummaryAnnouncement,
+  passedOnLine,
   revealAnnouncement,
 } from "../lib/revealCopy";
 import type { DrawResultItem } from "../lib/types";
@@ -49,6 +53,25 @@ describe("revealAnnouncement", () => {
     expect(revealAnnouncement(item({ essence_awarded: 50 }), 2, 2)).toBe(
       "Mask 2 of 2: Hau, Rare. +50 protodermis.",
     );
+  });
+});
+
+describe("a full favorite", () => {
+  it("says whom its protodermis went to", () => {
+    const huna = item({ name: "Huna", rarity: "COMMON", passed_to: { mask_id: "8", name: "Rau" } });
+    expect(revealAnnouncement(huna, 1, 2)).toBe(
+      "Mask 1 of 2: Huna, Common. Its protodermis went to your Rau.",
+    );
+    expect(passedOnLine(item())).toBeNull();
+  });
+
+  it("says so on its card", () => {
+    const card = (over: Partial<DrawResultItem>) =>
+      renderToStaticMarkup(createElement(PackRevealCard, { item: item(over) }));
+    expect(card({ passed_to: { mask_id: "8", name: "Rau" } })).toContain(
+      "Its protodermis went to your Rau.",
+    );
+    expect(card({})).not.toContain("went to");
   });
 });
 

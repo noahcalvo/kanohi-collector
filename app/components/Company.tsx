@@ -179,13 +179,13 @@ export function Company(props: CompanyProps) {
 function memberLabel({ character: id, worn }: CompanyMember, view: CompanyView): string {
   const { name } = character(id);
   if (!worn) return `${name}, in your old mask`;
-  const { value, share } = powerOf(id, worn, view.masks);
+  const { value, share } = powerOf(id, worn, view.masks, view.hasFavorites);
   return `${name}, wearing ${maskName(worn.mask_id)}, ${(share ?? value).toLowerCase()}`;
 }
 
 function yourLine({ worn }: CompanyMember, view: CompanyView): string {
   if (!worn) return "Your old mask";
-  const { value } = powerOf("you", worn, view.masks);
+  const { value } = powerOf("you", worn, view.masks, view.hasFavorites);
   return `${colorLabel(worn.color)} ${maskName(worn.mask_id)} · ${value}`;
 }
 

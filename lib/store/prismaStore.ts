@@ -245,6 +245,21 @@ export function createPrismaStore(
     });
   },
 
+  async getFavoriteMasks(userId: string, packId: string): Promise<string[]> {
+    const row = await client.userPackProgress.findUnique({
+      where: { userId_packId: { userId, packId } },
+      select: { favoriteMasks: true },
+    });
+    return row?.favoriteMasks ?? [];
+  },
+
+  async saveFavoriteMasks(userId: string, packId: string, maskIds: string[]): Promise<void> {
+    await client.userPackProgress.update({
+      where: { userId_packId: { userId, packId } },
+      data: { favoriteMasks: maskIds },
+    });
+  },
+
   async getCompany(userId: string): Promise<CompanyMember[]> {
     const rows = await client.companyMember.findMany({ where: { userId } });
     return inCastOrder(

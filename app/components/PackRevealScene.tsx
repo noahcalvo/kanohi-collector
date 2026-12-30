@@ -35,7 +35,7 @@ import { sound } from "../lib/sound/sound";
 import { Button } from "./Button";
 import { ColoredMask, maskShapeStyle } from "./ColoredMask";
 import { PackLookWords } from "./PackLookWords";
-import { NewBadges, RarityPill } from "./PackRevealParts";
+import { NewBadges, PassedOn, RarityPill } from "./PackRevealParts";
 import { PackScope, type PackScopeHandle } from "./PackScope";
 import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
 import { RevealEffects } from "./RevealEffects";
@@ -556,6 +556,7 @@ function MaskFacts({ item, fast }: { item: DrawResultItem; fast: boolean }) {
       <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{item.name}</h2>
       <RarityPill rarity={item.rarity} />
       <NewBadges item={item} />
+      <PassedOn item={item} />
       {before && (
         <div className="w-full max-w-64">
           {/* As of this pull: a second one of the same mask carries on from here. */}

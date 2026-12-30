@@ -58,4 +58,18 @@ describe("power lines", () => {
     expect(powerOf("jaller", { mask_id: "1", color: "yellow" }, masks).value).toBe("Room for +0.01 packs");
     expect(powerOf("maku", { mask_id: "7", color: "blue" }, masks).value).toBe("+0.01% color variants");
   });
+
+  it("is about favorites once the player can have them", () => {
+    const masks = [
+      { mask_id: "2", level: 5, owned_count: 1, unlocked_colors: ["blue"] },
+      { mask_id: "1", level: 2, owned_count: 1, unlocked_colors: ["red"] },
+    ];
+    const kaukau = { mask_id: "2", color: "blue" };
+    expect(powerOf("gali", kaukau, masks, true).value).toBe("+333% favorites");
+    expect(powerOf("gali", kaukau, masks).value).toBe("+50.0% discovery");
+    // At half power.
+    expect(powerOf("you", kaukau, masks, true).value).toBe("+167% favorites");
+    const hau = { mask_id: "1", color: "red" };
+    expect(powerOf("tahu", hau, masks, true)).toEqual(powerOf("tahu", hau, masks));
+  });
 });

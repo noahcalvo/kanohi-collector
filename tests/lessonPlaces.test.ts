@@ -201,6 +201,10 @@ describe("a mask up close in the Collection", () => {
         bearerMet,
         onChangeColor: nothing,
         busy: false,
+        favorites: null,
+        searching: false,
+        savingFavorite: false,
+        onChangeFavorite: nothing,
       }),
     );
   };

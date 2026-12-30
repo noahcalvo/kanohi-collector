@@ -71,7 +71,7 @@ export function PlayerCard({
     wearChoices({ ...view, maskId: picked.mask_id, look }).find((c) => c.character === "you");
   const colors = picked ? freeColors(picked.mask_id, view.company, view.masks) : [];
   const { shown, changed } = tryOn(worn, pick.maskId, choice);
-  const power = shown && powerOf("you", shown, view.masks);
+  const power = shown && powerOf("you", shown, view.masks, view.hasFavorites);
   const legend =
     shown && isStarterMaskId(shown.mask_id) ? getStarterMaskRenderInfo(shown.mask_id).power : null;
 
@@ -163,7 +163,9 @@ export function PlayerCard({
               {[power.value, power.share].filter(Boolean).join(" · ")}
             </p>
             {picked && power.share && (
-              <p className="text-sm text-slate-600">{getBuffDescription(picked.buff_type)}</p>
+              <p className="text-sm text-slate-600">
+                {getBuffDescription(picked.buff_type, view.hasFavorites)}
+              </p>
             )}
             {choice &&
               wearNotes(choice, look).map((note) => (

@@ -15,7 +15,16 @@ import {
   PITY_THRESHOLD,
   TIME_PACK_ID,
 } from "./constants";
-import { addColor, newUserMask, openMasks, pickMasks, seededRandom, type Odds } from "./draw";
+import {
+  addColor,
+  newUserMask,
+  openMasks,
+  pickMasks,
+  seededRandom,
+  type Odds,
+  type Search,
+} from "./draw";
+import { LITTLE_SHOP, favoriteLift, readFavorites } from "./favorites";
 import { log } from "./logger";
 import { compareMaskIds } from "./maskOrder";
 import { describeLook, isLook } from "./packs/look";
@@ -28,7 +37,7 @@ import { giftOf } from "./story/entries";
 import { RESTING_MS, advanceFerry, appointment } from "./story/ferry";
 import { waitingLessons } from "./story/lessons";
 import { hiddenColors } from "./story/memories";
-import { advanceMemories, nextMemory } from "./story/memoryTurns";
+import { advanceMemories, advanceShop, nextMemory } from "./story/memoryTurns";
 import { allyFor, crabPacksOpened } from "./story/milestones";
 import { pendingScenes } from "./story/scenes";
 import { syncStory, type Story } from "./story/sync";
@@ -36,6 +45,7 @@ import { heldSince, timeCalls } from "./timeCalls";
 import type {
   BuffTotals,
   CollectionMask,
+  CompanyMember,
   DrawResultItem,
   LookChoice,
   MePayload,
@@ -44,6 +54,7 @@ import type {
   StoryEntry,
   TimeCalls,
   User,
+  UserMask,
   UserPackProgress,
   Worn,
 } from "./types";
@@ -187,7 +198,8 @@ export async function openPackForUser(
 
   const rand = seededRandom(opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}`);
   const odds = oddsOf(pack.masks_per_pack, refreshed.pity_counter);
-  const pick = () => pickMasks(odds, buffs, userMasks, rand);
+  const search = await searchOf(user.id, company, userMasks, store);
+  const pick = () => pickMasks(odds, buffs, userMasks, rand, undefined, search);
 
   if (waiting.length === 0 && opts?.canLook && rand() < buffs.inspection) {
     const found = pick().map((mask) => mask.mask_id);
@@ -218,6 +230,7 @@ export async function openPackForUser(
     rand,
     // Read under the lock, like the masks.
     hidden: hiddenColors(await store.getStoryEntries(user.id)),
+    favorites: search.favorites,
   });
 
   const nextPity = pityAfter(results, refreshed.pity_counter);
@@ -230,6 +243,7 @@ export async function openPackForUser(
   await store.upsertUserPackProgress(updatedProgress);
   await syncStory(user.id, store, results.map(asWorn));
   await advanceFerry(user.id, store);
+  await advanceShop(user.id, store);
   await advanceMemories(user.id, store);
 
   await store.appendEvent({
@@ -265,6 +279,19 @@ async function lockProgress(
   return (await store.lockUserPackProgress(userId, packId)) ?? progress;
 }
 
+/** What everyone looks for in a pack. The caller holds the lock, and read the rest after taking it. */
+async function searchOf(
+  userId: string,
+  company: CompanyMember[],
+  masks: UserMask[],
+  store: GameStore,
+): Promise<Search> {
+  const lift = favoriteLift(company, masks);
+  // Read even if nobody is looking: a full favorite passes its protodermis on all the same.
+  const ids = await store.getFavoriteMasks(userId, DAILY_PACK_ID);
+  return { favorites: readFavorites(ids), lift };
+}
+
 /** An ordinary pack, whose first mask is a certain Rare or better once that's due. */
 function oddsOf(count: number, pity: number): Odds[] {
   const rareIsDue = pity >= PITY_THRESHOLD;
@@ -291,7 +318,8 @@ export async function openTimePackForUser(
   const progress = await lockProgress(user.id, DAILY_PACK_ID, store);
 
   const masks = await store.getUserMasks(user.id);
-  const powers = companyPowers(await store.getCompany(user.id), masks);
+  const company = await store.getCompany(user.id);
+  const powers = companyPowers(company, masks);
   const calls = await timeCallsOf(user.id, powers, store);
   if (!calls) throw noTime("Only Vahi can call time forward.");
   if (calls.left < 1) throw noTime("You can't call time forward again yet.");
@@ -299,20 +327,23 @@ export async function openTimePackForUser(
   const pack = db.packs.find((p) => p.pack_id === DAILY_PACK_ID)!;
   const rand = seededRandom(opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}-time`);
   const odds = oddsOf(pack.masks_per_pack, progress.pity_counter);
+  const search = await searchOf(user.id, company, masks, store);
   const results = await openMasks(store, {
     userId: user.id,
     masks,
     powers,
-    inside: pickMasks(odds, powers, masks, rand),
+    inside: pickMasks(odds, powers, masks, rand, undefined, search),
     rand,
     source: "time",
     hidden: hiddenColors(await store.getStoryEntries(user.id)),
+    favorites: search.favorites,
   });
 
   const nextPity = pityAfter(results, progress.pity_counter);
   await store.upsertUserPackProgress({ ...progress, pity_counter: nextPity });
   await syncStory(user.id, store, results.map(asWorn));
   await advanceFerry(user.id, store);
+  await advanceShop(user.id, store);
   await advanceMemories(user.id, store);
 
   // This one spends the use.
@@ -367,25 +398,31 @@ export async function openGiftForUser(
   if (!(await store.markGiftOpened(user.id, key, new Date()))) throw noGift();
 
   const masks = await store.getUserMasks(user.id);
-  const powers = companyPowers(await store.getCompany(user.id), masks);
+  const company = await store.getCompany(user.id);
+  const powers = companyPowers(company, masks);
   const rand = seededRandom(opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}-${key}`);
   // The certain one comes last, so the pack ends on it.
   const allies = allyFor(key);
   const odds: Odds[] = allies
     ? ["common", "rare"]
     : ["normal", kind === "better" ? "rare-or-better" : "normal"];
+  // A region's pack has its own promise to keep.
+  const search = allies ? undefined : await searchOf(user.id, company, masks, store);
   const results = await openMasks(store, {
     userId: user.id,
     masks,
     powers,
-    inside: pickMasks(odds, powers, masks, rand, allies),
+    inside: pickMasks(odds, powers, masks, rand, allies, search),
     rand,
     source: "gift",
     allies,
     // A region's pack has fixed colors.
     hidden: allies ? undefined : hiddenColors(await store.getStoryEntries(user.id)),
+    favorites: search?.favorites,
   });
   await syncStory(user.id, store, results.map(asWorn));
+  // The only memory that comes with these, as they can hold the last of the twelve.
+  await advanceShop(user.id, store);
 
   await store.appendEvent({
     event_id: randomUUID(),
@@ -512,6 +549,11 @@ export async function mePayload(
   const buffs = companyPowers(company, userMasks);
   const status = await packStatus(kanohiId, userId, DAILY_PACK_ID, store, { buffs });
 
+  const knowsShop = entries.some(({ key, seen_at }) => key === LITTLE_SHOP && seen_at !== null);
+  const favorites = knowsShop
+    ? readFavorites(await store.getFavoriteMasks(user.id, DAILY_PACK_ID))
+    : null;
+
   // Ensure MYTHIC masks are never exposed in a colorless/"standard" state.
   const defById = new Map(db.masks.map((m) => [m.mask_id, m] as const));
   const normalizedUserMasks = userMasks.map((um) => {
@@ -563,6 +605,7 @@ export async function mePayload(
       waiting: waitingGifts(entries),
       opened: crabPacksOpened(entries),
     },
+    favorites,
     // A page opened before the company arrived still reads this.
     equipped: [],
     total_buffs: buffs,

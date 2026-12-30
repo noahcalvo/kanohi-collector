@@ -1,6 +1,7 @@
 import { CAST, character } from "../company/cast";
 import { CRAB_VISITS_BEFORE_NAMING, HIDDEN_COLOR_CHANCE } from "../constants";
 import type { HiddenColor } from "../draw";
+import { LITTLE_SHOP } from "../favorites";
 import type { CompanionId, CompanyMember, StoryEntry } from "../types";
 import { ALLIES, crabPacksOpened } from "./milestones";
 import type { Story } from "./sync";
@@ -14,6 +15,7 @@ export const MEMORIES = [
   "memory:starfish",
   "memory:footprints",
   "memory:new-move",
+  LITTLE_SHOP,
 ] as const;
 
 export type MemoryKey = (typeof MEMORIES)[number];
@@ -83,6 +85,14 @@ For one wonderful moment, you were upside down, the ball was exactly where you w
 
 You remember the taste of sand.`,
   },
+  [LITTLE_SHOP]: {
+    title: "The little shop",
+    text: `You dream of a little shop in a very large city.
+
+There are things from all over the world on the shelves. Someone has been meaning to put prices on them.
+
+You'd rather keep most of them.`,
+  },
 };
 
 const KAUKAU = "2";
@@ -100,6 +110,10 @@ export function wearsPakari(company: CompanyMember[]): boolean {
 const seen = (entries: StoryEntry[], key: string) =>
   entries.some((entry) => entry.key === key && entry.seen_at !== null);
 
+/** Whether they have every Common and every Rare. Nothing has to be shown for that first. */
+export const hasBothSets = (entries: StoryEntry[]) =>
+  ["all-commons", "all-rares"].every((set) => entries.some(({ key }) => key === set));
+
 /** What brings each memory back. A scene counts once it has been shown. */
 const READY: Record<MemoryKey, (story: Story) => boolean> = {
   "memory:wrong-size": ({ company, entries }) =>
@@ -113,6 +127,7 @@ const READY: Record<MemoryKey, (story: Story) => boolean> = {
   "memory:footprints": ({ entries }) =>
     CAST.filter((c) => c.kind === "toa").every(({ id }) => seen(entries, `joined:${id}`)),
   "memory:new-move": ({ entries }) => seen(entries, "ally:pohatu"),
+  [LITTLE_SHOP]: ({ entries }) => hasBothSets(entries),
 };
 
 /** The memories that could come back now, in the order they're told. */

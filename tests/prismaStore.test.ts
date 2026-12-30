@@ -177,3 +177,36 @@ describe("createPrismaStore atomically", () => {
     expect(opened).toBe(1);
   });
 });
+
+describe("favorite masks", () => {
+  const where = { userId_packId: { userId: "ann", packId: "daily" } };
+
+  // Every other column of that row belongs to a pack open.
+  it("reads and saves only their own column", async () => {
+    const calls: unknown[] = [];
+    const client = {
+      userPackProgress: {
+        async findUnique(args: unknown) {
+          calls.push(args);
+          return { favoriteMasks: ["7", "1"] };
+        },
+        async update(args: unknown) {
+          calls.push(args);
+        },
+      },
+    };
+    const store = createPrismaStore(client as unknown as Parameters<typeof createPrismaStore>[0]);
+    expect(await store.getFavoriteMasks("ann", "daily")).toEqual(["7", "1"]);
+    await store.saveFavoriteMasks("ann", "daily", ["7"]);
+    expect(calls).toEqual([
+      { where, select: { favoriteMasks: true } },
+      { where, data: { favoriteMasks: ["7"] } },
+    ]);
+  });
+
+  it("has none before the player's first pack", async () => {
+    const client = { userPackProgress: { findUnique: async () => null } };
+    const store = createPrismaStore(client as unknown as Parameters<typeof createPrismaStore>[0]);
+    expect(await store.getFavoriteMasks("ann", "daily")).toEqual([]);
+  });
+});

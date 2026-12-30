@@ -6,10 +6,11 @@ Thirteen masks: six Common, six Rare, and Vahi, the one Mythic. Each is found in
 
 - `lib/staticData.ts`: the catalogue. `lib/colors.ts`: the seven shades of each color. `lib/maskColors.ts`: which colors a player can pick.
 - `lib/levelGain.ts`, and the level rules in `lib/draw.ts` and `lib/constants.ts`.
+- `lib/favoriteWords.ts`: what the Collection says about favorites. The rules are in `lib/favorites.ts`, see [packs](packs.md).
 - `lib/album.ts`: what the Collection shows. Page: `app/collection/`.
 - Drawing a mask: `<ColoredMask>`, `<MaskThumb>` for rows, `<HeldMask>` for the big one in 3D.
 - Art: `art/masks/`, turned into `public/masks` by `yarn masks:bake`.
-- Tests: `maskCatalogue`, `maskColors`, `maskArt`, `album`, `maskStrip`, `levelGain`, `colors`.
+- Tests: `maskCatalogue`, `maskColors`, `maskArt`, `album`, `maskStrip`, `favoriteControl`, `levelGain`, `colors`.
 
 ## Watch out
 

@@ -4,7 +4,9 @@ import { isCompanion } from "./company/cast";
 import type { CompanyView, Known } from "./company/choices";
 import { powerGiven, powerShare } from "./company/rules";
 import { COMPANION_POWER, POWER_LIMITS, TIME_RETURNS_HOURS } from "./constants";
-import { BUFF_LABELS, maskName, shareLabel } from "./labels";
+import { FAVORITE_LIFT_LIMIT, favoriteLift, liftOf } from "./favorites";
+import { FAVORITE_POWER } from "./favoriteWords";
+import { buffLabel, maskName, shareLabel } from "./labels";
 import { packCap } from "./packTimer";
 import { masks as maskDefs } from "./staticData";
 import type { BuffTotals, BuffType, CharacterId, CompanionId, OwnedMask, Worn } from "./types";
@@ -65,15 +67,19 @@ export function powerRows(all: CompanyView): { given: PowerRow[]; missing: strin
 }
 
 function rowOf(power: Power, totals: BuffTotals, view: CompanyView): PowerRow {
-  const total = totals[TOTAL_FOR[power]!];
-  const limit = POWER_LIMITS[power]!;
+  // Discovery is told as favorite masks once the player can have them.
+  const favorites = Boolean(view.hasFavorites) && power === "DISCOVERY";
+  const limit = favorites ? FAVORITE_LIFT_LIMIT : POWER_LIMITS[power]!;
+  const total = favorites
+    ? Math.min(favoriteLift(view.company, view.masks), limit)
+    : totals[TOTAL_FOR[power]!];
   const givers = wearersOfPower(power, view);
   const companion = givers.map((giver) => giver.character).find(isCompanion);
   return {
     power,
-    name: BUFF_LABELS[power],
-    total: totalLine(power, total, companion),
-    meaning: meaningOf(power, totals),
+    name: buffLabel(power, view.hasFavorites),
+    total: favorites ? wholePercent(total) : totalLine(power, total, companion),
+    meaning: favorites ? FAVORITE_POWER.meaning : meaningOf(power, totals),
     filled: Math.min(total / limit, 1),
     // Adding up tenths can fall just short.
     atLimit: total >= limit - 1e-9,
@@ -96,16 +102,20 @@ function wearersOfPower(power: Power, { company, masks }: CompanyView) {
 function giversOf(
   power: Power,
   wearers: ReturnType<typeof wearersOfPower>,
-  { masks, unmet }: CompanyView,
+  { masks, unmet, hasFavorites }: CompanyView,
 ): PowerGiver[] {
   const givers = wearers.reduce<PowerGiver[]>((list, { character, worn, mask }) => {
     const companion = isCompanion(character);
-    const part = partLine(power, powerGiven(character, mask, masks), companion);
+    const fraction = powerShare(character, mask.mask_id, masks);
+    const part =
+      hasFavorites && power === "DISCOVERY"
+        ? wholePercent(liftOf(mask.mask_id, mask.level, fraction))
+        : partLine(power, powerGiven(character, mask, masks), companion);
     if (unmet.includes(character)) {
       return [...list, { who: "someone", worn: null, detail: "", part }];
     }
     const name = maskName(mask.mask_id);
-    const share = shareLabel(power, powerShare(character, mask.mask_id, masks));
+    const share = shareLabel(power, fraction);
     // A companion's part doesn't come from a level or a share.
     const detail = companion ? name : `${name} level ${mask.level} · ${share}`;
     return [...list, { who: character, worn, detail, part }];
@@ -178,6 +188,9 @@ function meaningOf(power: Power, totals: BuffTotals): string {
 }
 
 const percent = (value: number) => `${Number((value * 100).toFixed(1))}%`;
+
+/** "+67%". A Kaukau's thirds don't come out even. */
+const wholePercent = (value: number) => `+${Math.round(value * 100)}%`;
 
 const QUARTERS = ["", "¼", "½", "¾"];
 

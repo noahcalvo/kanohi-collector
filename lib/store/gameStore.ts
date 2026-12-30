@@ -41,6 +41,11 @@ export type GameStore = {
    */
   saveWaitingLook: (userId: string, packId: string, maskIds: string[]) => Promise<void>;
 
+  /** The masks marked as favorites, or none. Read it under the lock. */
+  getFavoriteMasks: (userId: string, packId: string) => Promise<string[]>;
+  /** Not part of UserPackProgress, so saving the timer can't undo it. */
+  saveFavoriteMasks: (userId: string, packId: string, maskIds: string[]) => Promise<void>;
+
   /** Everyone who has joined, in cast order. */
   getCompany: (userId: string) => Promise<CompanyMember[]>;
   /** What characters from a newer version wear. Their rows stay as they are. */

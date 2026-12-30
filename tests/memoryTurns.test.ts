@@ -11,7 +11,7 @@ import type { GameStore } from "../lib/store/gameStore";
 import { writtenEntries } from "../lib/story/chronicle";
 import { RESTING_MS } from "../lib/story/ferry";
 import { MEMORIES, WORE_PAKARI, isMemory } from "../lib/story/memories";
-import { advanceMemories } from "../lib/story/memoryTurns";
+import { advanceMemories, advanceShop } from "../lib/story/memoryTurns";
 import { finishScenes } from "../lib/story/seen";
 import type { UserMask } from "../lib/types";
 import { PACK, PLAYER, owned, playerWith, setPacks, withLocks } from "./fakePlayer";
@@ -24,6 +24,7 @@ const NOW = new Date("2026-12-29T12:00:00.000Z");
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const FIRST = "memory:first-morning";
+const SHOP = "memory:little-shop";
 const HAU = "1";
 const KAUKAU = "2";
 const HUNA = "7";
@@ -307,17 +308,149 @@ describe("taking turns", () => {
     await wearMask(true, PLAYER, { character: "you", maskId: "6" }, store);
     await wearMask(true, PLAYER, { character: "you", maskId: null }, store);
 
+    // They don't own every mask, so there's no little shop.
+    const others = MEMORIES.filter((key) => key !== SHOP);
     const told: string[] = [];
     for (let day = 0; day < 9; day += 1) {
       await openQuietPack(store);
       const waiting = await memories(store);
       expect(await rows(store)).toHaveLength(told.length + waiting.length);
-      expect(waiting).toHaveLength(day < MEMORIES.length ? 1 : 0);
+      expect(waiting).toHaveLength(day < others.length ? 1 : 0);
       told.push(...waiting);
       await finish(store, ...waiting);
       pass(DAY);
     }
-    expect(told).toEqual([...MEMORIES]);
-    expect((await written(store)).reverse()).toEqual([...MEMORIES]);
+    expect(told).toEqual(others);
+    expect((await written(store)).reverse()).toEqual(others);
+  });
+});
+
+describe("the little shop", () => {
+  const LAST = "12";
+  const ALL_BUT_LAST = ["2", "3", "4", "5", "6", "8", "9", "10", "11"];
+  /** Someone with every Common and Rare but the last one. The first morning is ready too. */
+  const collector = (more: UserMask[] = []) =>
+    player([...ALL_BUT_LAST.map((id) => owned(id)), ...more]);
+  const kept = async (store: GameStore) => (await rows(store)).map(({ key }) => key);
+  /** The first of many collectors who found the last mask this way. */
+  const completed = async (open: (store: GameStore, seed: string) => Promise<unknown>) => {
+    for (let i = 0; i < 60; i += 1) {
+      vi.setSystemTime(NOW);
+      const store = await collector([owned(VAHI, { unlocked_colors: ["gold"] })]);
+      await open(store, `s${i}`);
+      if (await store.getUserMask(PLAYER, LAST)) return store;
+    }
+    throw new Error("The last mask never came");
+  };
+
+  it("comes with the pack that completes the twelve, however lately another memory did", async () => {
+    const store = await collector();
+    await saw(store, "memory:starfish");
+    pass(HOUR);
+    await openPack(store, [LAST, VAHI]);
+    expect(await memories(store)).toEqual([SHOP]);
+    expect(await kept(store)).toEqual(["memory:starfish", SHOP]);
+    expect(await written(store)).toEqual(["memory:starfish"]);
+
+    await finishAll(store);
+    expect(await written(store)).toContain(SHOP);
+  });
+
+  it("doesn't come while one is missing", async () => {
+    const store = await collector();
+    await openQuietPack(store);
+    expect(await kept(store)).toEqual([FIRST]);
+  });
+
+  it("comes after whoever that pack brings", async () => {
+    const store = await whoever(
+      async (seed) => {
+        const made = await collector();
+        await openPack(made, [LAST, VAHI], seed);
+        return made;
+      },
+      (company) => company.includes("nuju"),
+    );
+    expect((await scenes(store)).map(({ keys }) => keys[0])).toEqual(["joined:nuju", SHOP]);
+  });
+
+  it("comes with a pack called forward", async () => {
+    const store = await completed(async (made, seed) => {
+      const change = { character: "you", maskId: VAHI, confirmPackLoss: true } as const;
+      await wearMask(true, PLAYER, change, made);
+      await openTimePackForUser(await made.getOrCreateUser(true, PLAYER), { seed }, made);
+    });
+    expect(await kept(store)).toEqual([SHOP]);
+  });
+
+  it("comes with the crab's packs, though no other memory does", async () => {
+    const store = await completed(async (made, seed) => {
+      await made.addStoryEntries(PLAYER, ["level:7:5"], new Date());
+      const user = await made.getOrCreateUser(true, PLAYER);
+      await openGiftForUser(user, "level:7:5", { seed }, made);
+      if (!(await made.getUserMask(PLAYER, LAST))) expect(await kept(made)).toEqual([]);
+    });
+    expect(await kept(store)).toEqual([SHOP]);
+  });
+
+  it("waits while another memory is unseen, and comes with the next pack after it", async () => {
+    const store = await collector();
+    await openQuietPack(store);
+    await openPack(store, [LAST, VAHI]);
+    expect(await kept(store)).toEqual([FIRST]);
+    await finishAll(store);
+    expect(await kept(store)).toEqual([FIRST]);
+    await openQuietPack(store);
+    expect(await memories(store)).toEqual([SHOP]);
+  });
+
+  it("comes with the next pack for someone who had all twelve before", async () => {
+    const store = await collector([owned(LAST)]);
+    expect(await kept(store)).toEqual([]);
+    await openQuietPack(store);
+    expect(await kept(store)).toEqual([SHOP]);
+  });
+
+  it("comes with a visit to Home once nothing has happened for three days", async () => {
+    const store = await collector([owned(LAST)]);
+    await store.addStoryEntries(PLAYER, ["level:7:5"], new Date());
+    pass(RESTING_MS - 1);
+    await home(store);
+    expect(await kept(store)).toEqual([]);
+    pass(1);
+    expect((await home(store)).scenes).toEqual([{ kind: "memory", keys: [SHOP], characters: [] }]);
+    expect(await kept(store)).toEqual([SHOP]);
+  });
+
+  it("rests like any other before the next memory", async () => {
+    const store = await collector([owned(LAST)]);
+    await openQuietPack(store);
+    await finish(store, SHOP);
+    pass(MEMORY_REST_MS - 1);
+    await openQuietPack(store);
+    expect(await kept(store)).toEqual([SHOP]);
+    pass(1);
+    await openQuietPack(store);
+    expect(await memories(store)).toEqual([FIRST]);
+  });
+
+  it("is saved once when two packs are opened at once", async () => {
+    const store = await collector([owned(LAST)]);
+    const add = vi.spyOn(store, "addStoryEntries");
+    const locking = withLocks(store);
+    const user = await store.getOrCreateUser(true, PLAYER);
+    const open = (seed: string) =>
+      locking.atomically((tx) => openPackForUser(user, PACK, { seed }, tx));
+    await Promise.all([open("a"), open("b")]);
+    expect(await kept(store)).toEqual([SHOP]);
+    expect(add.mock.calls.filter(([, keys]) => keys.includes(SHOP))).toHaveLength(1);
+  });
+
+  it("saves nothing, and says so, when there's nothing to save", async () => {
+    const store = await collector();
+    expect(await advanceShop(PLAYER, store)).toBe(false);
+    await store.addStoryEntries(PLAYER, ["all-commons"], new Date());
+    expect(await advanceShop(PLAYER, store)).toBe(true);
+    expect(await advanceShop(PLAYER, store)).toBe(false);
   });
 });

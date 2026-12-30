@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { CharacterCard } from "../app/components/CharacterView";
 import { Company } from "../app/components/Company";
 import { PowerList } from "../app/components/PowersSheet";
+import { WearChoiceList } from "../app/components/WhoWearsIt";
 import { reflectionStory, tryOn, type ReflectionStory } from "../app/lib/reflection";
 import { wearChoices, type CompanyView } from "../lib/company/choices";
 import { masks as defs } from "../lib/staticData";
@@ -382,5 +383,34 @@ describe("the memory behind your reflection", () => {
 
   it("isn't there while the tutorial still has it to tell", () => {
     expect(words(card("you", {}, { reflectionStory: null }))).not.toMatch(/beach|ferry/i);
+  });
+});
+
+describe("once the player can have favorite masks", () => {
+  const over = {
+    company: [you({ mask_id: "11", color: "standard" }), wears("gali", "2", "blue")],
+    masks: [own("2", ["blue"]), own("11", ["standard"], 2), own("1", ["blue"])],
+  };
+
+  it("every place that tells of a Kaukau's or Ruru's power is about those", () => {
+    const places = (hasFavorites: boolean) => {
+      const now = { ...over, hasFavorites };
+      const choices = wearChoices({ ...view(now), maskId: "11", look: "standard" });
+      return [
+        home(now),
+        card("you", now),
+        card("gali", now),
+        renderToStaticMarkup(
+          createElement(WearChoiceList, { choices, look: "standard", hasFavorites, onChoose: () => {} }),
+        ),
+      ].map(words);
+    };
+    // Half of two levels of a Ruru, and all of a Kaukau.
+    ["+25% favorites", "+25% favorites", "+67% favorites", "+25% favorites"].forEach((line, index) => {
+      expect(places(true)[index]).toContain(line);
+      expect(places(true)[index]).not.toMatch(/discover/i);
+      expect(places(false)[index]).toMatch(/% discovery/);
+      expect(places(false)[index]).not.toMatch(/favorite/i);
+    });
   });
 });

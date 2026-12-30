@@ -102,6 +102,8 @@ model UserPackProgress {
   lastPackClaimTs DateTime?
   // The masks of a pack that was looked into but not opened yet.
   waitingLook    String[] @default([])
+  // One Common and one Rare the player would never sell.
+  favoriteMasks  String[] @default([])
 
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

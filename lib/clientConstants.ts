@@ -12,6 +12,7 @@ import {
   POWER_LIMITS,
   TIME_RETURNS_HOURS,
 } from "./constants";
+import { FAVORITE_POWER } from "./favoriteWords";
 import type { BuffType, Rarity } from "./types";
 
 export {
@@ -44,11 +45,8 @@ export function hasPower(buffType: BuffType): boolean {
   return buffType !== "VISUAL";
 }
 
-// Format buff value as percentage or time reduction
-export function formatBuffValue(
-  buffType: BuffType,
-  value: number,
-): string {
+/** A power in words. `value` comes from maskValue in favorites.ts, which knows `hasFavorites` too. */
+export function formatBuffValue(buffType: BuffType, value: number, hasFavorites = false): string {
   if (value === 0) return "No effect";
 
   switch (buffType) {
@@ -68,6 +66,7 @@ export function formatBuffValue(
     case "PROTODERMIS":
       return `+${(value * 100).toFixed(1)}% protodermis`;
     case "DISCOVERY":
+      if (hasFavorites) return `+${Math.round(value * 100)}% favorites`;
       return `+${(value * 100).toFixed(1)}% discovery`;
     case "COLOR_VARIANTS":
       return `+${(Math.min(value, COLOR_BUFF_CAP) * 100).toFixed(0)}% color unlock`;
@@ -111,7 +110,8 @@ export function companionPowerLine(buff: BuffType, value: number): string {
 }
 
 // Map buff types to user-friendly descriptions
-export function getBuffDescription(buffType: BuffType): string {
+export function getBuffDescription(buffType: BuffType, hasFavorites = false): string {
+  if (hasFavorites && buffType === "DISCOVERY") return FAVORITE_POWER.description;
   const buffDescriptions: Record<BuffType, string> = {
     RARITY_ODDS: "Increases chance of higher rarity masks in packs",
     CD_REDUCTION: "Reduces time required to earn pack units",

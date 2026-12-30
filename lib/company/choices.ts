@@ -1,6 +1,6 @@
 import { addPowers } from "../buffs";
-import { computeMaskBuffValue } from "../clientConstants";
-import { POWER_LIMITS } from "../constants";
+import { FAVORITE_STEP, POWER_LIMITS } from "../constants";
+import { maskValue } from "../favorites";
 import { masks as maskDefs } from "../staticData";
 import type { CharacterId, CompanyMember, OwnedMask, Scene, Worn } from "../types";
 import { CAST, character, isCompanion } from "./cast";
@@ -15,6 +15,8 @@ export interface CompanyView<M extends OwnedMask = OwnedMask> {
   masks: M[];
   /** Joined, but their arrival hasn't been shown yet. */
   unmet: CharacterId[];
+  /** The player can have favorite masks, so Discovery is told as those. */
+  hasFavorites?: boolean;
 }
 
 export interface WearChoice {
@@ -40,6 +42,7 @@ export function wearChoices({
   company,
   masks,
   unmet,
+  hasFavorites = false,
 }: CompanyView & { maskId: string; look: string }): WearChoice[] {
   const mask = masks.find((m) => m.mask_id === maskId && m.owned_count > 0);
   const def = maskDefs.find((m) => m.mask_id === maskId);
@@ -67,11 +70,15 @@ export function wearChoices({
           now: member.worn,
           next,
           share,
-          value: computeMaskBuffValue(def.buff_base_value, mask.level, share),
+          value: maskValue(maskId, mask.level, { share, hasFavorites }),
           wearingIt: isSame(member.worn, next),
           colorTakenBy: holder && known(holder),
           yourFallback: handoff ? (afterHandoff(mask) ? "gray" : "old") : null,
-          limitThanksTo: atLimitWithout(id, maskId, company, masks).map(known).filter(isFirst),
+          // Discovery's limit says nothing about favorites.
+          limitThanksTo:
+            hasFavorites && maskId in FAVORITE_STEP
+              ? []
+              : atLimitWithout(id, maskId, company, masks).map(known).filter(isFirst),
         },
       ];
     }, [])
