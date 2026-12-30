@@ -186,6 +186,14 @@ export interface FriendCard {
   send: SendState;
 }
 
+/** Whom a friend's code belongs to. */
+export interface FriendInvite {
+  code: string;
+  name: string;
+  // Whether the player has to choose a name of their own first.
+  needs_name: boolean;
+}
+
 /** The Friends page. */
 export interface FriendsPayload {
   // Null until they choose one, and the code comes with it.

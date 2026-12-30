@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import { FRIENDS } from "../../../lib/friends/words";
 import { Button } from "../../components/Button";
 import { useAction } from "../../hooks/useAction";
-import type { Outcome } from "../../hooks/useFriends";
+import type { Outcome } from "../../hooks/useChange";
 import { ErrorLine } from "./ErrorLine";
 import { FIELD } from "./field";
 

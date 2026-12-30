@@ -20,7 +20,7 @@ import { FriendHead } from "../../components/FriendHead";
 import { ColorDots } from "../../components/MaskThumb";
 import { Sheet, SheetClose } from "../../components/Sheet";
 import { useAction } from "../../hooks/useAction";
-import type { Outcome } from "../../hooks/useFriends";
+import type { Outcome } from "../../hooks/useChange";
 import { AskFirst } from "./AskFirst";
 import { ErrorLine } from "./ErrorLine";
 

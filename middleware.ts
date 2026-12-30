@@ -1,6 +1,11 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  FRIEND_CODE_COOKIE,
+  FRIEND_CODE_COOKIE_OPTIONS,
+  friendCodeToKeep,
+} from "./lib/friends/codeCookie";
+import {
   GUEST_COOKIE,
   guestCookieOptions,
   shouldRefreshGuestCookie,
@@ -14,6 +19,7 @@ import {
  * - For API routes, return a 401 JSON response.
  * - Always allow /splash, /tutorial and the create-account endpoint (/api/me) to pass through.
  * - Always allow /api/upgrade-guest through, so it can redirect to sign-in itself.
+ * - A friend's link leaves its code in a cookie, as a new player goes through the tutorial first.
  * - On page visits with a guest cookie, re-set the guest cookie so it lasts a year from the last visit.
  */
 
@@ -26,6 +32,12 @@ const isUpgradeGuestRoute = createRouteMatcher(["/api/upgrade-guest"]);
 
 function hasClerkSessionCookie(req: NextRequest): boolean {
   return (req.headers.get("cookie") ?? "").includes("__session=");
+}
+
+function keepFriendCode(req: NextRequest, res: NextResponse): NextResponse {
+  const code = friendCodeToKeep(req.nextUrl);
+  if (code) res.cookies.set(FRIEND_CODE_COOKIE, code, FRIEND_CODE_COOKIE_OPTIONS);
+  return res;
 }
 
 // NextResponse.next(), re-setting the guest cookie where it needs refreshing.
@@ -77,7 +89,7 @@ export default clerkMiddleware(async (_auth, req: NextRequest) => {
       (req.headers.get("referer") ?? req.headers.get("referrer"));
 
     if (isDocumentRequest || isClientSideNavigation) {
-      return NextResponse.redirect(new URL("/splash", req.url));
+      return keepFriendCode(req, NextResponse.redirect(new URL("/splash", req.url)));
     }
 
     // conservative fallback
@@ -85,7 +97,7 @@ export default clerkMiddleware(async (_auth, req: NextRequest) => {
   }
 
   // has guest or clerk session -> proceed
-  return proceed(req);
+  return keepFriendCode(req, proceed(req));
 });
 
 export const config = {

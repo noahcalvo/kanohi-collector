@@ -5,10 +5,12 @@ import { readCode } from "@/lib/friends/code";
 import { cleanName } from "@/lib/friends/name";
 import { newCode } from "@/lib/friends/newCode";
 import { sendStates } from "@/lib/friends/sending";
+import { FRIENDS } from "@/lib/friends/words";
 import type { PackActor } from "@/lib/packs/service";
 import { createPrismaStore, prismaStore } from "@/lib/store/prismaStore";
 import { NAMING_DAY } from "@/lib/story/memories";
 import { FIRST_FRIEND } from "@/lib/story/milestones";
+import type { FriendInvite } from "@/lib/types";
 
 // A guest's player id is also their login. Nothing here returns one, or puts it in an error.
 
@@ -21,7 +23,7 @@ function refuse(statusCode: 404 | 409, code: string, message: string): Error {
   return Object.assign(new Error(message), { statusCode, extra: { code } });
 }
 
-const badCode = () => refuse(404, "BAD_CODE", "This code doesn't work.");
+const badCode = () => refuse(404, "BAD_CODE", FRIENDS.badCode);
 const noName = () => refuse(409, "NO_NAME", "Choose a name first.");
 
 /** What friends call a player from now on. Their first name comes with their code. */
@@ -57,7 +59,7 @@ export async function changeFriendCode(actor: PackActor): Promise<{ code: string
 export async function friendInvite(
   actor: PackActor,
   typed: string,
-): Promise<{ code: string; name: string; needs_name: boolean } | null> {
+): Promise<FriendInvite | null> {
   const code = readCode(typed);
   const owner = code && (await ownerOf(prisma, code));
   if (!owner) return null;

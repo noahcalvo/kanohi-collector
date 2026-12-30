@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { Outcome } from "./useFriends";
+import type { Outcome } from "./useChange";
 
 /** One button's own change: whether it's being saved, and what went wrong the last time. */
 export function useAction() {

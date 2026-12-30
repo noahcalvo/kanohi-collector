@@ -2,13 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FriendsPayload } from "../../lib/types";
-import { formatApiErrorMessage, friendErrorMessage } from "../lib/errors";
+import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
 import { knownFriends } from "../lib/knownFriends";
-import { isOutdated, saveChange, trackPage } from "../lib/savedChanges";
-
-/** How a change went. `error` is null if it was refused for a reason the page now shows. */
-export type Outcome = { saved: boolean; error: string | null };
+import { isOutdated, trackPage } from "../lib/savedChanges";
+import { useChange } from "./useChange";
 
 export function useFriends(options: {
   initialFriends: FriendsPayload;
@@ -56,21 +54,7 @@ export function useFriends(options: {
     return trackPage(refreshFriends);
   }, [requestedAfter, refreshFriends]);
 
-  /** Saves a change and shows how things are then, also after an error. */
-  const change = useCallback(
-    async (url: string, init: RequestInit, onSaved?: () => void): Promise<Outcome> => {
-      let outcome: Outcome = { saved: true, error: null };
-      try {
-        await saveChange(() => fetchJson(url, init));
-        onSaved?.();
-      } catch (err) {
-        outcome = { saved: false, error: friendErrorMessage(err) };
-      }
-      await refreshFriends();
-      return outcome;
-    },
-    [refreshFriends],
-  );
+  const change = useChange(refreshFriends);
 
   return { friends, outdated, refreshFriends, change, loading, error };
 }

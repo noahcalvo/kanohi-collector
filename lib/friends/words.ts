@@ -15,9 +15,10 @@ export const FRIENDS = {
   editName: "Edit",
   nameAsk: "What should friends call you?",
   nameHint: "Any name you like. Only friends and people with your code see it.",
-  saveName: "Continue",
+  saveName: "Write it down",
   enterCode: "Enter a friend's code",
   add: "Add",
+  badCode: "This code doesn't work.",
   needsMask: "Find your first mask before you add a friend.",
   empty: "Somewhere there's another beach like yours. Someone woke up on that one too.",
   send: "Send a pack",
@@ -42,7 +43,7 @@ export function friendPackLine(opened: number): string {
   return opened === 0 ? FIRST_PACK_LINE : PACK_LINES[(opened - 1) % PACK_LINES.length];
 }
 
-/** Only on the Friends page, a friend's sheet and in Settings. See IDENTITY.md. */
+/** Only on the Friends page, a friend's sheet and in Settings. See docs/features/friends.md. */
 export function levelLine(level: number): string {
   return `Level ${level}`;
 }
@@ -59,6 +60,10 @@ export function joinedLine(joined: CharacterId[]): string {
 
 export function favoritesLine(maskIds: string[]): string {
   return `Favorites: ${maskIds.map(maskName).join(", ")}`;
+}
+
+export function addAsk(name: string): string {
+  return `Add ${name}?`;
 }
 
 export function removeAsk(name: string): string {

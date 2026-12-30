@@ -7,7 +7,8 @@ import { unmet } from "../../lib/company/choices";
 import { NO_FAVORITES, knowsFavorites } from "../../lib/favorites";
 import { CROSSING } from "../../lib/story/ferry";
 import { isSceneGift } from "../../lib/story/milestones";
-import type { MePayload, StatusPayload } from "../../lib/types";
+import type { FriendInvite, MePayload, StatusPayload } from "../../lib/types";
+import { AddFriend } from "../components/AddFriend";
 import { buttonClasses } from "../components/Button";
 import { Company } from "../components/Company";
 import { CrabCard } from "../components/CrabCard";
@@ -21,7 +22,9 @@ import { PageHeader } from "../components/PageHeader";
 import { SceneQueue } from "../components/SceneQueue";
 import { SoundButton } from "../components/SoundControls";
 import { TimeCall } from "../components/TimeCall";
+import { useChange } from "../hooks/useChange";
 import { useFavorites } from "../hooks/useFavorites";
+import { useFriendLink } from "../hooks/useFriendLink";
 import { useLessons } from "../hooks/useLessons";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
@@ -48,6 +51,8 @@ interface HomeClientProps {
   requestedAfter?: string;
   isGuest?: boolean;
   tutorialCta?: "start" | "resume" | null;
+  /** Whom to ask about, after a friend's link and the tutorial. */
+  invite?: FriendInvite | null;
 }
 
 export function HomeClient({
@@ -56,6 +61,7 @@ export function HomeClient({
   requestedAfter,
   isGuest,
   tutorialCta,
+  invite,
 }: HomeClientProps) {
   // Use hooks for real-time updates, but start with server data
   const {
@@ -202,6 +208,14 @@ export function HomeClient({
     scenes.dismissCard();
   };
 
+  const link = useFriendLink(invite);
+  const change = useChange(refreshMe);
+  const answerLink = () => {
+    // Its button leaves with the card too.
+    packAreaRef.current?.focus({ preventScroll: true });
+    link.answer();
+  };
+
   const countdownRanOut = usePackReadySound(
     packsAvailable,
     packOverlayOpen || scenes.current !== null,
@@ -333,6 +347,12 @@ export function HomeClient({
               company={currentMe.company}
               onDismiss={dismissCard}
             />
+          )}
+
+          {link.invite && quiet && (
+            <div className="mx-auto max-w-xl">
+              <AddFriend invite={link.invite} change={change} onDone={answerLink} />
+            </div>
           )}
 
           {/* One thing at a time: the crab lets a friend go first. */}

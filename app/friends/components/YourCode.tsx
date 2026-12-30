@@ -4,7 +4,7 @@ import { Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FRIENDS } from "../../../lib/friends/words";
 import { Button } from "../../components/Button";
-import type { Outcome } from "../../hooks/useFriends";
+import type { Outcome } from "../../hooks/useChange";
 import { AskFirst } from "./AskFirst";
 import { NameField } from "./NameField";
 
