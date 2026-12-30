@@ -97,7 +97,7 @@ function Arrow({
       onClick={onClick}
       className={`${VILLAGE_ROW_ARROW} ${place} ${shown ? "" : "pointer-events-none opacity-0"}`}
     >
-      <Icon className={`size-4 shrink-0 ${blinks ? "animate-soft-blink motion-reduce:animate-none" : ""}`} />
+      <Icon className={`size-6 shrink-0 ${blinks ? "animate-soft-blink motion-reduce:animate-none" : ""}`} />
     </button>
   );
 }
