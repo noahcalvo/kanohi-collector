@@ -35,3 +35,19 @@ describe("shared card and button styles", () => {
     },
   );
 });
+
+describe("the shadow under mask and pack art", () => {
+  const { art, "art-far": far, "art-near": near } = config.theme!.extend!.dropShadow as Record<
+    string,
+    string | string[]
+  >;
+
+  it("comes apart into the same two shadows, for Safari to keep while the art is animated", () => {
+    expect([far, near]).toEqual(art);
+  });
+
+  it("is never whole around a face, whose eyes are animated", () => {
+    const picture = readFileSync(resolve(__dirname, "../app/components/HeroImage.tsx"), "utf8");
+    expect(picture.match(/drop-shadow-art[\w-]*/g)).toEqual(["drop-shadow-art-near", "drop-shadow-art-far"]);
+  });
+});

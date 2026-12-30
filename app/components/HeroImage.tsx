@@ -64,49 +64,52 @@ export function HeroImage({
   return (
     <div
       ref={motion?.boxRef}
-      className={`relative ${SIZES[size]} ${maskReady ? "drop-shadow-art" : ""}`}
+      className={`relative ${SIZES[size]} ${maskReady ? "drop-shadow-art-near" : ""}`}
       style={{
         transform: "translateZ(0)",
         willChange: "transform",
         backfaceVisibility: "hidden",
       }}
     >
-      {onHead && <Head hidden={hidden} wearer={wearer} raise={raise} />}
-      <div className="absolute inset-0 z-10" style={{ transform: maskPlaced(maskOffsetY, scale) }}>
-        <div
-          data-part="mask"
-          className="relative h-full w-full"
-          style={bare ? { opacity: 0 } : undefined}
-        >
-          <ColoredMask
-            maskId={maskId}
-            color={color}
-            className={`w-full h-full ${old ? OLD_MASK_LOOK : ""}`}
-            alt={alt}
-            transparent={transparent}
-            priority={priority}
-          />
-          {motion?.active && (
-            <canvas
-              data-part="band"
-              aria-hidden="true"
-              width={32}
-              height={32}
-              className="pointer-events-none absolute inset-0 h-full w-full [image-rendering:pixelated]"
-              style={maskShapeStyle(maskId, color)}
+      {/* Safari can't keep two shadows in one filter while the eyes inside it are animated. */}
+      <div className={`relative h-full w-full ${maskReady ? "drop-shadow-art-far" : ""}`}>
+        {onHead && <Head hidden={hidden} wearer={wearer} raise={raise} />}
+        <div className="absolute inset-0 z-10" style={{ transform: maskPlaced(maskOffsetY, scale) }}>
+          <div
+            data-part="mask"
+            className="relative h-full w-full"
+            style={bare ? { opacity: 0 } : undefined}
+          >
+            <ColoredMask
+              maskId={maskId}
+              color={color}
+              className={`w-full h-full ${old ? OLD_MASK_LOOK : ""}`}
+              alt={alt}
+              transparent={transparent}
+              priority={priority}
             />
-          )}
+            {motion?.active && (
+              <canvas
+                data-part="band"
+                aria-hidden="true"
+                width={32}
+                height={32}
+                className="pointer-events-none absolute inset-0 h-full w-full [image-rendering:pixelated]"
+                style={maskShapeStyle(maskId, color)}
+              />
+            )}
+          </div>
         </div>
+        {onHead && (
+          <EyeLight
+            hidden={hidden}
+            wearer={wearer}
+            raise={raise}
+            cover={transparent || bare ? undefined : { maskId, offsetY: maskOffsetY, scale }}
+            answers={answers}
+          />
+        )}
       </div>
-      {onHead && (
-        <EyeLight
-          hidden={hidden}
-          wearer={wearer}
-          raise={raise}
-          cover={transparent || bare ? undefined : { maskId, offsetY: maskOffsetY, scale }}
-          answers={answers}
-        />
-      )}
     </div>
   );
 }
