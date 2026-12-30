@@ -2,7 +2,7 @@ import { CAST, character } from "../company/cast";
 import { CRAB_VISITS_BEFORE_NAMING, HIDDEN_COLOR_CHANCE } from "../constants";
 import type { HiddenColor } from "../draw";
 import type { CompanionId, CompanyMember, StoryEntry } from "../types";
-import { allyFor } from "./milestones";
+import { crabPacksOpened } from "./milestones";
 import type { Story } from "./sync";
 
 /** The side memories, in the order they're told. */
@@ -105,10 +105,7 @@ const READY: Record<MemoryKey, (story: Story) => boolean> = {
   "memory:wrong-size": ({ company, entries }) =>
     wearsPakari(company) || entries.some(({ key }) => key === WORE_PAKARI),
   "memory:first-morning": ({ entries }) => seen(entries, "ally:tahu"),
-  // A region's pack comes from its Toa, not from the crab.
-  [NAMING_DAY]: ({ entries }) =>
-    entries.filter(({ key, gift_opened_at }) => gift_opened_at !== null && !allyFor(key)).length >=
-    CRAB_VISITS_BEFORE_NAMING,
+  [NAMING_DAY]: ({ entries }) => crabPacksOpened(entries) >= CRAB_VISITS_BEFORE_NAMING,
   "memory:question": ({ masks, entries }) =>
     masks.some((m) => m.mask_id === KAUKAU && m.owned_count >= KAUKAU_BEFORE_QUESTION) &&
     seen(entries, "joined:gali"),

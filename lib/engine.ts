@@ -28,10 +28,10 @@ import { giftOf } from "./story/entries";
 import { RESTING_MS, advanceFerry, appointment } from "./story/ferry";
 import { waitingLessons } from "./story/lessons";
 import { hiddenColors } from "./story/memories";
-import { advanceMemories } from "./story/memoryTurns";
-import { allyFor } from "./story/milestones";
+import { advanceMemories, nextMemory } from "./story/memoryTurns";
+import { allyFor, crabPacksOpened } from "./story/milestones";
 import { pendingScenes } from "./story/scenes";
-import { syncStory } from "./story/sync";
+import { syncStory, type Story } from "./story/sync";
 import { heldSince, timeCalls } from "./timeCalls";
 import type {
   BuffTotals,
@@ -471,15 +471,21 @@ async function powersOf(userId: string, store: GameStore): Promise<BuffTotals> {
   return companyPowers(company, masks);
 }
 
-/** The story with the memory that this visit brought, or null if it brought none. */
-async function entriesWithMemory(userId: string, store: GameStore): Promise<StoryEntry[] | null> {
+/** The moments of the story, with the memory that this visit brings, if any. */
+async function entriesAtHome(
+  userId: string,
+  story: Story,
+  store: GameStore,
+): Promise<StoryEntry[]> {
+  // Most visits bring none, and then there's nothing more to read.
+  if (!nextMemory(story, new Date(), RESTING_MS)) return story.entries;
   try {
     const saved = await advanceMemories(userId, store, RESTING_MS);
-    return saved ? await store.getStoryEntries(userId) : null;
+    return saved ? await store.getStoryEntries(userId) : story.entries;
   } catch (err) {
     // It can come another time, so a visit never fails over it.
     log.warn("[mePayload] couldn't bring a memory", err);
-    return null;
+    return story.entries;
   }
 }
 
@@ -495,8 +501,9 @@ export async function mePayload(
   // Ensure user exists before upserting pack progress
   const story = await syncStory(user.id, store, [], Boolean(user.clerk_id));
   const { masks: userMasks, company } = story;
-  const recalled = opts?.visitsHome ? await entriesWithMemory(user.id, store) : null;
-  const entries = recalled ?? story.entries;
+  const entries = opts?.visitsHome
+    ? await entriesAtHome(user.id, story, store)
+    : story.entries;
   const buffs = companyPowers(company, userMasks);
   const status = await packStatus(kanohiId, userId, DAILY_PACK_ID, store, { buffs });
 
@@ -549,9 +556,7 @@ export async function mePayload(
     lessons: waitingLessons(entries),
     gifts: {
       waiting: waitingGifts(entries),
-      // A region's pack comes from its Toa.
-      opened: entries.filter((entry) => entry.gift_opened_at !== null && !allyFor(entry.key))
-        .length,
+      opened: crabPacksOpened(entries),
     },
     // A page opened before the company arrived still reads this.
     equipped: [],

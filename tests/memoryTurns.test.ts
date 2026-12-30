@@ -246,6 +246,20 @@ describe("with a visit to Home", () => {
     expect(await rows(store)).toHaveLength(1);
   });
 
+  it.each(["nothing is ready", "one is resting"])("reads the story once while %s", async (why) => {
+    const store = why === "one is resting" ? await player() : await playerWith([owned(HAU)]);
+    await page(store);
+    if (why === "one is resting") await saw(store, "memory:starfish");
+    const reads = [
+      vi.spyOn(store, "getUserMasks"),
+      vi.spyOn(store, "getCompany"),
+      vi.spyOn(store, "getStoryEntries"),
+    ];
+    await home(store);
+    // The ferry looks at the moments first, by itself.
+    expect(reads.map(({ mock }) => mock.calls.length)).toEqual([1, 1, 2]);
+  });
+
   it("goes on without one if it can't be saved", async () => {
     const store = await player();
     const failing: GameStore = {

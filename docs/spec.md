@@ -106,7 +106,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
   - Until its scene is over, a memory is nowhere else: not in the Chronicle or among what isn't written yet. It brings no gift and no lesson, and is never announced beforehand.
   - In the Chronicle it has its title and its day, next to your head in your old mask, or the crab for Naming day.
   - On Naming day the player types a name for the crab, of up to 24 characters. Whatever it is, the crab is called Pewku. The typed name is only shown in that scene, and never leaves the page (`lib/story/naming.ts`).
-  - Each is ready once this is true. Players who got that far before memories existed count too:
+  - Each is ready once this is true. Players who got that far before memories existed count too, except for The wrong size: whoever had already taken their Pakari off by then has to wear one again.
 
     | Memory | Ready when |
     |---|---|
