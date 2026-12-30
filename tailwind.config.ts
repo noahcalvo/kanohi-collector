@@ -1,5 +1,8 @@
 import type { Config } from "tailwindcss";
 
+/** Under mask and pack art. */
+const ART_SHADOWS = ["0 10px 18px rgba(15, 23, 42, 0.16)", "0 4px 6px rgba(15, 23, 42, 0.1)"];
+
 const config: Config = {
   content: ["./app/**/*.{js,ts,jsx,tsx}", "./components/**/*.{js,ts,jsx,tsx}"],
   theme: {
@@ -171,7 +174,10 @@ const config: Config = {
         float: "0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 40px rgba(15, 23, 42, 0.1)",
       },
       dropShadow: {
-        art: ["0 10px 18px rgba(15, 23, 42, 0.16)", "0 4px 6px rgba(15, 23, 42, 0.1)"],
+        art: ART_SHADOWS,
+        // The same two, one to an element, for art with something animated inside it. See docs/UI.md.
+        "art-far": ART_SHADOWS[0],
+        "art-near": ART_SHADOWS[1],
         // Head sets --eye-glow to the color of the wearer's eyes.
         eyes: ["0 0 1.5px rgb(var(--eye-glow))", "0 0 3px rgb(var(--eye-glow) / 0.7)"],
         // At their brightest, when a tap on the face is answered.
