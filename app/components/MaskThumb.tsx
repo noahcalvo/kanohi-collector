@@ -8,14 +8,23 @@ import { OLD_MASK_LOOK } from "./HeroImage";
 /** Too close to the page's own color to be seen without an edge. */
 const PALE = ["white", "light gray"];
 
-/** Only for looking: a tap on one picks its mask. Eight fit in a line, the most a mask can have. */
-function ColorDots({ colors }: { colors: string[] }) {
+const DOTS = {
+  sm: { row: "mt-1 justify-center gap-[3px]", dot: "size-1.5" },
+  md: { row: "flex-wrap gap-1", dot: "size-2.5" },
+};
+
+/**
+ * Only for looking: a tap on one picks what it's under. Eight small ones fit in a line under a
+ * mask, the most it can have. The same color can be there twice.
+ */
+export function ColorDots({ colors, size = "sm" }: { colors: string[]; size?: keyof typeof DOTS }) {
+  const { row, dot } = DOTS[size];
   return (
-    <span aria-hidden="true" className="mt-1 flex justify-center gap-[3px]">
-      {colors.map((color) => (
+    <span aria-hidden="true" className={`flex ${row}`}>
+      {colors.map((color, i) => (
         <span
-          key={color}
-          className={`size-1.5 rounded-full ${PALE.includes(color) ? "ring-1 ring-inset ring-slate-400" : ""}`}
+          key={i}
+          className={`${dot} rounded-full ${PALE.includes(color) ? "ring-1 ring-inset ring-slate-400" : ""}`}
           style={{ backgroundColor: colorToHex(color) }}
         />
       ))}

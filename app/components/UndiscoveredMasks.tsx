@@ -33,21 +33,28 @@ const QUESTION_MARK = QUESTION.flatMap((row, y) =>
   ),
 ).join("");
 
+/** The gray shape with a question mark, as wide as the box it's in. */
+export function UndiscoveredShape() {
+  return (
+    <svg
+      viewBox={`0 0 ${SIZE} ${SIZE}`}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className="block aspect-square w-full"
+    >
+      <path d={SILHOUETTE} className="fill-slate-400" />
+      <path d={QUESTION_MARK} className="fill-white" />
+    </svg>
+  );
+}
+
 /** One shape for every mask the player hasn't found, with a line that changes as they find more. */
 export function UndiscoveredMasks({ count }: { count: number }) {
   return (
     <div className="w-[4.75rem] shrink-0 text-center">
       {/* The same width as a `<MaskThumb>`, so the gaps match, but there's nothing to pick. */}
       <div className="rounded-2xl border-2 border-transparent p-1.5">
-        <svg
-          viewBox={`0 0 ${SIZE} ${SIZE}`}
-          shapeRendering="crispEdges"
-          aria-hidden="true"
-          className="block aspect-square w-full"
-        >
-          <path d={SILHOUETTE} className="fill-slate-400" />
-          <path d={QUESTION_MARK} className="fill-white" />
-        </svg>
+        <UndiscoveredShape />
       </div>
       <p className="mt-0.5 text-balance text-xs text-slate-600">{undiscoveredLine(count)}</p>
     </div>

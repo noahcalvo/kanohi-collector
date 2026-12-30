@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { formatApiErrorMessage } from "../app/lib/errors";
+import { formatApiErrorMessage, friendErrorMessage } from "../app/lib/errors";
 import { ApiError, fetchJson } from "../app/lib/fetchJson";
 
 const COULD_NOT_CONNECT = "Couldn't connect. Check your connection and try again.";
@@ -18,6 +18,23 @@ describe("formatApiErrorMessage", () => {
     expect(formatApiErrorMessage(new ApiError("Pack not ready", 400, null, "r1"))).toBe(
       "Pack not ready (ref r1)",
     );
+  });
+
+  it("leaves the reference out of what a player can put right about a friend", () => {
+    const answer = (code: string, message: string) => new ApiError(message, 409, { code }, "r1");
+    expect(formatApiErrorMessage(answer("BAD_CODE", "This code doesn't work."))).toBe(
+      "This code doesn't work.",
+    );
+    expect(formatApiErrorMessage(answer("NO_GIFT", "No gift"))).toBe("No gift (ref r1)");
+  });
+
+  it("never shows a player the words that are for developers", () => {
+    const answer = (code: string) => new ApiError("No such friend", 404, { code }, "r1");
+    ["NO_FRIEND", "CANT_SEND", "BAD_REQUEST"].forEach((code) =>
+      expect(friendErrorMessage(answer(code))).toBeNull(),
+    );
+    expect(friendErrorMessage(answer("BAD_CODE"))).toBe("No such friend");
+    expect(friendErrorMessage(new TypeError("Load failed"))).toBe(COULD_NOT_CONNECT);
   });
 
   it("falls back for something that isn't an error", () => {
