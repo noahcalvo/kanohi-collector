@@ -13,6 +13,7 @@ Opening a pack or a gift, equipping and changing a colour call `refreshMe` and/o
 - `staleTimes: { dynamic: 0 }` in `next.config.mjs` stops the router reusing the data of a page visited before.
 - That setting doesn't cover the first use of a prefetched page, so a prefetch must carry placeholders only. It stops at the first `loading.tsx` below the part of the route both pages share. **Each page with player data needs its own `loading.tsx`, never one in `app/` itself.** That is why Home lives in `app/(home)/`.
 - A page prefetched from itself always comes with its data, so `BottomNav` doesn't prefetch the page you are on.
+- `staleTimes: { static: 30 days }` keeps those placeholders, so a link shows them at once however long the player has been on a page. Next's own 5 minutes is too short: the nav never leaves the screen, so its links aren't prefetched again, and a tap would wait for the server. Placeholders are part of the build, and after a deploy Next loads the whole page anyway. The same setting would keep a *full* prefetch, so never use `prefetch={true}` for a page with player data.
 
 Data can still be older than a change, for example when the request was sent while the change was being saved. Rule 3 catches that.
 

@@ -177,6 +177,7 @@ Explicitly avoid:
 Use these instead of writing a parallel version.
 
 - **Buttons:** `<Button>` (`app/components/Button.tsx`), or `buttonClasses()` for a link. Variants `primary`, `secondary`, `quiet` (and `night`, for [the prologue](#the-prologue) only); sizes `sm` for cards and dialogs, `md` by default, `lg` for a screen's main action. While a press is being saved, set `busy` rather than `disabled`: a disabled button loses focus.
+- **The bottom bar:** `<BottomNav>` (`app/components/BottomNav.tsx`). The button lights up with the tap, never once the page has loaded, and the page's placeholders follow. If the player changes their mind, the light goes with them.
 - **Page titles:** `<PageHeader>` (`app/components/PageHeader.tsx`).
 - **Rarity colors:** `RARITY_STYLES` (`app/lib/rarityStyles.ts`).
 - **X-ray:** the ice blues of `XRAY_TONES` (`app/lib/xray.ts`), for a mask seen through a pack and nothing else. They're the same for every mask, so they never give its color away.
