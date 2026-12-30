@@ -9,6 +9,7 @@ import { useFocusTrap } from "@/app/hooks/useFocusTrap";
 import { useMaskReady } from "@/app/hooks/useMaskReady";
 import { useMoments } from "@/app/hooks/useMoments";
 import { useReturnFocus } from "@/app/hooks/useReturnFocus";
+import { useScrollLock } from "@/app/hooks/useScrollLock";
 import { useTyping } from "@/app/hooks/useTyping";
 import { isInteractiveTarget } from "@/app/lib/interactiveTarget";
 import {
@@ -137,6 +138,7 @@ export function ClaimGreatMaskSection(props: {
   // The section takes focus if the chosen mask can't have it back.
   useReturnFocus(dialogOpen, sectionRef);
   useFocusTrap(dialogRef, dialogOpen);
+  useScrollLock(dialogOpen);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -249,7 +251,7 @@ export function ClaimGreatMaskSection(props: {
           }}
         >
           <div
-            className="flex min-h-full items-center justify-center p-4"
+            className="flex min-h-full items-center justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]"
             onClick={(e) => {
               if (e.target === e.currentTarget) closeDialog();
             }}

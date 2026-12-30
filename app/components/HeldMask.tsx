@@ -146,9 +146,9 @@ export function HeldMask({
           if (e.altKey || e.ctrlKey || e.metaKey) return;
           if (animatorRef.current?.nudge(e.key)) e.preventDefault();
         }}
-        // A swipe up or down still scrolls the page.
-        className={`absolute inset-0 touch-pan-y rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 ${
-          tilts ? (held ? "cursor-grabbing" : "cursor-grab") : ""
+        // In 3D a finger only ever tilts it. The still picture lets the page scroll.
+        className={`absolute inset-0 rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 ${
+          tilts ? `touch-none ${held ? "cursor-grabbing" : "cursor-grab"}` : ""
         }`}
       >
         <div data-part="still" className={`absolute ${fading}`} style={STILL}>

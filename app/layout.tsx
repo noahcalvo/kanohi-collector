@@ -1,7 +1,7 @@
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from '@vercel/analytics/next';
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
 import { AppAudio } from "./components/AppAudio";
@@ -26,6 +26,15 @@ export const metadata: Metadata = {
   },
 };
 
+// The page reaches behind the status bar and the home indicator. Without this, iOS keeps
+// everything `fixed` out of there, so a dialog's backdrop leaves the page showing above it.
+// Whatever touches an edge of the screen has to stay clear of `env(safe-area-inset-*)` itself.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -45,12 +54,12 @@ export default function RootLayout({
           aria-hidden="true"
           className="fixed inset-0 -z-10 bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 pointer-events-none"
         />
-        <main className="flex-1 max-w-5xl mx-auto w-full px-6 py-10 space-y-8 pb-32">
+        <main className="flex-1 max-w-5xl mx-auto w-full space-y-8 pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(6.5rem+max(1.5rem,env(safe-area-inset-bottom)))]">
           {children}
         </main>
 
         <div className="fixed inset-x-0 bottom-0 z-nav backdrop-blur">
-          <div className="w-full px-4 pb-6">
+          <div className="w-full pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <div className="max-w-5xl mx-auto">
               <Suspense fallback={null}>
                 <BottomNav />

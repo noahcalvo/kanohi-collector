@@ -5,8 +5,9 @@ import { SplashMask } from "./SplashMask";
 
 export default function SplashPage() {
   return (
-    // There is no bottom nav here, so take back the room the layout keeps for it.
-    <div className="-mb-24 flex min-h-[calc(100dvh-4.5rem)] flex-col items-center justify-center text-center">
+    // There is no bottom nav here, so take back the room the layout keeps for it. What's left is
+    // the layout's 2.5rem above this and 0.5rem below, next to the edges of the screen.
+    <div className="-mb-24 flex min-h-[calc(100dvh-3rem-env(safe-area-inset-top)-max(1.5rem,env(safe-area-inset-bottom)))] flex-col items-center justify-center text-center">
       <SplashMask />
 
       <div className="mt-8">
