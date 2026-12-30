@@ -1,4 +1,4 @@
-import { character } from "./company/cast";
+import { character, isCharacter } from "./company/cast";
 import type { Known } from "./company/choices";
 import { GUESS_LINE } from "./revealCopy";
 import type { CharacterId, LookAction, LookMask, PackLook, Rarity } from "./types";
@@ -13,8 +13,12 @@ export const SWAP_BUTTON = "Swap it";
 export const FRESH_LINE = "A fresh pack. No looking this time.";
 const COLOR_LINE = "What color is it?";
 
-/** Whose Akaku to name. A pack can bring someone whose own scene is still to come. */
+/**
+ * Whose Akaku to name. A pack can bring someone whose own scene is still to come, and
+ * someone only a newer version knows is nobody here.
+ */
 export function lookGiver({ by }: PackLook, unmet: CharacterId[]): Known | null {
+  if (by !== null && !isCharacter(by)) return null;
   return by !== null && unmet.includes(by) ? "someone" : by;
 }
 

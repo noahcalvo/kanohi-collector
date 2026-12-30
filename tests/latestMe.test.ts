@@ -20,4 +20,12 @@ describe("the player's data, fetched again", () => {
     const { company } = me;
     expect(latestMe(me, { company } as MePayload)).toEqual(me);
   });
+
+  it("leaves out someone a newer server knows about", () => {
+    const company = [
+      { character: "someone-new", worn: null },
+      { character: "you", worn: null },
+    ];
+    expect(latestMe(me, { ...me, company } as unknown as MePayload).company).toEqual(me.company);
+  });
 });

@@ -27,11 +27,10 @@ interface ChronicleClientProps {
 
 /** Everything that has happened, as one long page with the dates in its margin. */
 export function ChronicleClient({ initialMe, requestedAfter }: ChronicleClientProps) {
-  const { me, outdated, refreshMe, loading, error, clearError } = useMe({
+  const { me: currentMe, outdated, refreshMe, loading, error, clearError } = useMe({
     initialMe,
     requestedAfter,
   });
-  const currentMe = me ?? initialMe;
   const timeZone = useTimeZone();
   const view = useMemo(
     () => ({

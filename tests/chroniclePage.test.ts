@@ -159,6 +159,12 @@ describe("the Chronicle's page", () => {
     expect(html).not.toContain("/masks/7/orange.png");
   });
 
+  it("leaves out moments from a newer version", () => {
+    const known = on("joined:tahu", null);
+    const unknown = [on("newer:thing", null), on("joined:someone-new", null)];
+    expect(page({ ...tahu, chronicle: [...unknown, known] })).toBe(page({ ...tahu, chronicle: [known] }));
+  });
+
   it("doesn't say which masks are still missing", () => {
     const html = page({ company: [you], collection: [own("7", ["orange"]), own("8", ["lime"])] });
     expect(words(html)).toContain("2 of 6 found");

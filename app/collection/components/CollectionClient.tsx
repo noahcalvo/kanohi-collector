@@ -33,7 +33,7 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
     error: meError,
     clearError: clearMeError,
   } = useMe({ initialMe, requestedAfter });
-  const { company, collection, scenes, lessons: unseen } = me ?? initialMe;
+  const { company, collection, scenes, lessons: unseen } = me;
   const lessons = useLessons(unseen);
 
   const { changeColor, changing, pending, changeError, clearChangeError } = useColorPicker({

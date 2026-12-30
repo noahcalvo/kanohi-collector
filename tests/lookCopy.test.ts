@@ -13,7 +13,7 @@ import {
   lookGiver,
   lookLine,
 } from "../lib/lookCopy";
-import type { LookMask, PackLook } from "../lib/types";
+import type { CharacterId, LookMask, PackLook } from "../lib/types";
 
 const huna: LookMask = {
   mask_id: "7",
@@ -56,6 +56,8 @@ describe("the words of a look", () => {
     expect(lookGiver(look(null), ["kopaka"])).toBeNull();
     expect(lookLine("someone")).toBe("Someone's Akaku can see into this pack.");
     expect(lookLine(null)).toBeNull();
+    // Someone a newer version saved.
+    expect(lookGiver({ by: "someone-new" as CharacterId, masks: [] }, [])).toBeNull();
   });
 
   it("give each mask's level and the colors it still has", () => {

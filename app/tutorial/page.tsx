@@ -12,6 +12,7 @@ import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 import { useScenes } from "@/app/hooks/useScenes";
 import { formatApiErrorMessage } from "@/app/lib/errors";
 import { fetchJson } from "@/app/lib/fetchJson";
+import { knownMe } from "@/app/lib/knownMe";
 import { maskImageUrl, preloadImages } from "@/app/lib/preloadImages";
 import { saveChange } from "@/app/lib/savedChanges";
 import { ClaimGreatMaskSection } from "@/app/tutorial/components/ClaimGreatMaskSection";
@@ -110,7 +111,7 @@ export default function TutorialPage() {
     setError(null);
     try {
       const data = await fetchJson<ProgressResponse>("/api/tutorial/progress");
-      setProgress(data);
+      setProgress(knownMe(data));
       unshownWriteRef.current = false;
       setNeedsReload(false);
     } catch (err) {
