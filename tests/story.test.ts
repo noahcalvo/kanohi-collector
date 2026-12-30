@@ -210,6 +210,57 @@ describe("a new player", () => {
   });
 });
 
+describe("an arrival in the mask you're wearing", () => {
+  const HUNA = "7";
+  /** A started company, in which you wear a mask that nobody has arrived in yet. */
+  async function wearing(mask: UserMask, color: string, packs = 1) {
+    const store = await playerWith([owned(mask.mask_id)], packs);
+    await syncStory(PLAYER, store);
+    await store.upsertUserMask(mask);
+    await store.saveCompanyMember(PLAYER, {
+      character: "you",
+      worn: { mask_id: mask.mask_id, color },
+    });
+    return store;
+  }
+
+  it("can't be saved while you still wear it", async () => {
+    const store = await wearing(owned(HUNA, { unlocked_colors: ["blue"] }), "blue");
+    await expect(
+      store.saveCompanyMember(PLAYER, { character: "maku", worn: { mask_id: HUNA, color: "blue" } }),
+    ).rejects.toThrow("Unique constraint");
+  });
+
+  it("turns yours gray, if you have gray", async () => {
+    const huna = owned(HUNA, { unlocked_colors: ["standard", "blue"] });
+    const store = await wearing(huna, "blue");
+    const story = await syncStory(PLAYER, store);
+    expect(wornBy(story.company)).toEqual({ you: "7 standard", maku: "7 blue" });
+    expect(story.entries.map((e) => e.key)).toEqual(["joined:maku"]);
+    expect(story.masks).toEqual([huna]);
+    expect(await syncStory(PLAYER, store)).toEqual(story);
+  });
+
+  it("puts your old mask back on, if that was your only color", async () => {
+    const store = await wearing(owned(HUNA, { unlocked_colors: ["blue"] }), "blue");
+    const story = await syncStory(PLAYER, store);
+    expect(wornBy(story.company)).toEqual({ you: null, maku: "7 blue" });
+    expect(await syncStory(PLAYER, store)).toEqual(story);
+  });
+
+  it("keeps every pack, earned ones too, when storage shrinks", async () => {
+    // Your level 5 Hau has room for five packs. Jaller's part of it isn't a whole one.
+    const hau = owned("1", { level: 5, unlocked_colors: ["yellow"] });
+    const store = await wearing(hau, "yellow", 0);
+    await setPacks(store, 0, new Date(NOW.getTime() - 48 * HOUR));
+    const { company, masks } = await syncStory(PLAYER, store);
+    expect(packCap(companyPowers(company, masks))).toBe(3);
+    expect(await storedPacks(store)).toBe(5);
+    await syncStory(PLAYER, store);
+    expect(await storedPacks(store)).toBe(5);
+  });
+});
+
 describe("an existing player's first visit", () => {
   const old = (slot: "TOA" | "TURAGA", mask_id: string, more: Partial<UserMask> = {}) =>
     owned(mask_id, { equipped_slot: slot, ...more });

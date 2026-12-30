@@ -89,6 +89,13 @@ describe("who may wear what", () => {
     expect(await worn(store, "you")).toBeNull();
   });
 
+  it("doesn't name a friend whose arrival hasn't been shown", async () => {
+    const store = await visited([owned(HAU, colors("red"))]);
+    await expect(
+      wear(store, { character: "you", maskId: HAU, color: "red" }),
+    ).rejects.toMatchObject({ statusCode: 409, message: "Someone is already wearing the red one." });
+  });
+
   it("has Vahi in gold, on you alone", async () => {
     const store = await visited([owned(HAU, colors("red")), owned(VAHI)]);
     await wear(store, { character: "you", maskId: VAHI });
@@ -129,7 +136,7 @@ describe("who may wear what", () => {
 describe("a companion's mask", () => {
   const PAKARI = "6";
   const taken = { character: "you", maskId: PAKARI, color: "purple" } as const;
-  /** Onepu has joined, and their arrival has been shown if \`met\`. */
+  /** Onepu has joined, and their arrival has been shown if `met`. */
   async function withOnepu(met: boolean) {
     const store = await visited([owned(PAKARI, colors("standard")), owned("7")]);
     await store.upsertUserMask(owned(PAKARI, colors("standard", "purple")));

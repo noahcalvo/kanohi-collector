@@ -1,4 +1,4 @@
-import { addPowers } from "../buffs";
+import { addPowers, companyPowers } from "../buffs";
 import { computeMaskBuffValue } from "../clientConstants";
 import { CAST, inCastOrder, isCompanion } from "../company/cast";
 import { afterHandoff, favor, powerShare, wearable } from "../company/rules";
@@ -50,7 +50,17 @@ export async function syncStory(
       for (const member of fromOldSlots(current.masks)) await tx.saveCompanyMember(userId, member);
       await tx.addStoryEntries(userId, missing, null);
     } else if (missing.length > 0) {
-      for (const member of arrivals(current, brought)) await tx.saveCompanyMember(userId, member);
+      const joining = arrivals(current, brought);
+      const yours = current.company.find((member) => member.character === "you")!.worn;
+      const next = yoursBeside(yours, joining, current.masks);
+      if (next !== yours) {
+        // Storage can shrink with it. Settled first, as on a first visit, no pack is lost.
+        const powers = companyPowers(current.company, current.masks);
+        if (timer) await tx.upsertUserPackProgress(settleTimer(timer, powers));
+        // A mask is given up before it's taken.
+        await tx.saveCompanyMember(userId, { character: "you", worn: next });
+      }
+      for (const member of joining) await tx.saveCompanyMember(userId, member);
       await tx.addStoryEntries(userId, missing, new Date());
     }
     return read(userId, tx);
@@ -97,6 +107,12 @@ function arrivesIn(id: CharacterId, masks: OwnedMask[], brought: Worn[]): Worn {
   );
 }
 
+/** What you wear beside the others: if one of them has yours, you step off it. */
+function yoursBeside(yours: Worn | null, others: CompanyMember[], masks: UserMask[]): Worn | null {
+  if (!yours || !others.some(({ worn }) => worn && isSame(worn, yours))) return yours;
+  return afterHandoff(masks.find((mask) => mask.mask_id === yours.mask_id)!);
+}
+
 function isSame(a: Worn, b: Worn): boolean {
   return a.mask_id === b.mask_id && a.color === b.color;
 }
@@ -137,15 +153,11 @@ export function fromOldSlots(masks: UserMask[]): CompanyMember[] {
     ...arrivals({ masks, company: placed, entries: [] }, []),
   ];
 
-  const you = company.find((member) => member.character === "you");
-  const yours = you?.worn ?? null;
-  const taken =
-    yours && company.some((m) => m !== you && m.worn && isSame(m.worn, yours))
-      ? masks.find((mask) => mask.mask_id === yours.mask_id)
-      : null;
+  const yours = company.find((member) => member.character === "you")?.worn ?? null;
+  const others = company.filter((member) => member.character !== "you");
   return inCastOrder([
-    ...company.filter((member) => member !== you),
-    { character: "you", worn: taken ? afterHandoff(taken) : yours },
+    ...others,
+    { character: "you", worn: yoursBeside(yours, others, masks) },
   ]);
 }
 
