@@ -49,14 +49,17 @@ export function packLesson(
   masks: DrawResultItem[],
   waiting: readonly LessonId[],
 ): { index: number; id: "colors" | "leveling" } | null {
-  // A companion's color teaches nothing: its lessons would be about someone else wearing it.
-  const teaches = (m: DrawResultItem) => !companionOf(m.mask_id, m.color);
-  // Neither gray nor a Mythic's color brings a friend.
+  // Neither gray nor a Mythic's color brings a friend. A companion's color does, but no Toa or
+  // Turaga wears it, which is what the colors lesson is about.
   const colored = masks.findIndex(
-    (m) => teaches(m) && m.was_color_new && m.color !== "standard" && m.rarity !== "MYTHIC",
+    (m) =>
+      m.was_color_new &&
+      m.color !== "standard" &&
+      m.rarity !== "MYTHIC" &&
+      !companionOf(m.mask_id, m.color),
   );
   if (waiting.includes("colors") && colored >= 0) return { index: colored, id: "colors" };
-  const again = masks.findIndex((m) => teaches(m) && m.essence_awarded > 0);
+  const again = masks.findIndex((m) => m.essence_awarded > 0);
   if (waiting.includes("leveling") && again >= 0) return { index: again, id: "leveling" };
   return null;
 }

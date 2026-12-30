@@ -159,7 +159,7 @@ export function Company(props: CompanyProps) {
                   ),
                 )}
                 {/* Centered under the two, at the same size. */}
-                {companion && head(companion, "col-span-2 w-1/2 justify-self-center")}
+                {companion && head(companion, "col-span-2 w-[calc(50%-2px)] justify-self-center")}
               </div>
               <p role="status" className={`${VILLAGE_LINE} text-slate-500`}>
                 {noticed === region && missing
