@@ -11,6 +11,7 @@ export function CharacterHead({
   size,
   motion,
   bare,
+  answers,
 }: {
   character: CharacterId;
   worn: Worn | null;
@@ -18,6 +19,8 @@ export function CharacterHead({
   motion?: EquipMotion;
   /** What they wear isn't on yet: `motion` will bring it. */
   bare?: boolean;
+  /** For the picture in a FaceButton. */
+  answers?: boolean;
 }) {
   const { mask_id, color } = worn ?? OLD_MASK;
   const def = masks.find((m) => m.mask_id === mask_id);
@@ -34,6 +37,7 @@ export function CharacterHead({
       wearer={character}
       motion={motion}
       bare={bare}
+      answers={answers}
     />
   );
 }

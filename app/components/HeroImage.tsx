@@ -33,6 +33,7 @@ export function HeroImage({
   wearer,
   motion,
   bare = false,
+  answers = false,
   priority,
 }: {
   maskId: string;
@@ -48,6 +49,8 @@ export function HeroImage({
   motion?: EquipMotion;
   /** The mask isn't on yet: `motion` will bring it. */
   bare?: boolean;
+  /** Its eyes can flash, for a face that answers a tap. */
+  answers?: boolean;
   priority?: boolean;
 }) {
   const maskReady = useMaskReady(maskId, color);
@@ -101,6 +104,7 @@ export function HeroImage({
           wearer={wearer}
           raise={raise}
           cover={transparent || bare ? undefined : { maskId, offsetY: maskOffsetY, scale }}
+          answers={answers}
         />
       )}
     </div>

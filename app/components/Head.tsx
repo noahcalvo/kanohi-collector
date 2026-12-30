@@ -155,18 +155,21 @@ export interface EyeCover {
  *
  * It's drawn over the mask, so pass a solid mask as `cover`: then only the parts of the
  * eyes that its holes leave open give light. Leave it out for one that's see-through.
- * `raise` is the head's own.
+ * `raise` is the head's own. `answers` adds a third layer, out of sight: the eyes at their
+ * brightest, for a tap on the face to bring in (see useFaceTap).
  */
 export function EyeLight({
   hidden = false,
   wearer = "tahu",
   raise = 0,
   cover,
+  answers = false,
 }: {
   hidden?: boolean;
   wearer?: CharacterId;
   raise?: number;
   cover?: EyeCover;
+  answers?: boolean;
 }) {
   // Until its picture is here, a cover hides nothing. Every color has the same shape, so
   // the gray one is used throughout, and a change of color doesn't load it again.
@@ -219,6 +222,17 @@ export function EyeLight({
       >
         {eyes(plain)}
       </div>
+      {/* Not blended, so that it shows on a pale mask as well as on a dark one. */}
+      {answers && (
+        <div
+          data-part="eye-flash"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 drop-shadow-eyes-flash"
+          style={{ ...glow, ...raised(raise), opacity: 0 }}
+        >
+          {eyes({ background: "white" })}
+        </div>
+      )}
     </>
   );
 }
