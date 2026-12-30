@@ -10,6 +10,7 @@ import { elementOf } from "../lib/labels";
 import { masks } from "../lib/staticData";
 import { entryText } from "../lib/story/chronicleText";
 import { ENTRIES } from "../lib/story/entries";
+import { MEMORIES } from "../lib/story/memories";
 import { pictureFor } from "../lib/story/pictures";
 
 const keys = ENTRIES.map(({ key }) => key).filter((key) => key !== "light" && !/^golden:/.test(key));
@@ -53,6 +54,13 @@ describe("the pictures next to an entry", () => {
     expect(named("rahi-in-a-mask").map(entryText)[0]).toContain("rusted mask");
     expect(named("crab").every((key) => /\bcrab\b/.test(entryText(key)))).toBe(true);
     expect(named("old-mask").map(entryText)[0]).toContain("your old mask");
+  });
+
+  it("include the ball of the one memory that needs a picture", () => {
+    expect(pictureFor("memory:new-move")?.name).toBe("koli-ball");
+    MEMORIES.filter((key) => key !== "memory:new-move").forEach((key) =>
+      expect([key, pictureFor(key)]).toEqual([key, null]),
+    );
   });
 
   it("all exist, and say nothing to a screen reader", () => {

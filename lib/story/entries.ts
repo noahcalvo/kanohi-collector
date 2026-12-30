@@ -4,6 +4,7 @@ import { favor, fullPowerAt } from "../company/rules";
 import { masks as maskDefs } from "../staticData";
 import type { GiftKind, OwnedMask, Rarity, UserMask } from "../types";
 import { FERRY, NOKAMA_JOINED } from "./ferry";
+import { MEMORIES } from "./memories";
 import { ACCOUNT, ALLIES, FIRST_LEVEL } from "./milestones";
 
 export type Chapter = "arrivals" | "favor" | "discoveries" | "colors" | "mastery";
@@ -130,6 +131,7 @@ export const MOMENTS: readonly Pick<Entry, "key" | "gift">[] = [
   ...ENTRIES,
   ...ALLIES.map(({ key }) => ({ key, gift: "region" as const })),
   ...[FIRST_LEVEL, ACCOUNT, ...FERRY].map((key) => ({ key, gift: "pack" as const })),
+  ...MEMORIES.map((key) => ({ key, gift: null })),
 ];
 
 /** What the crab brings for a moment. Null if it brings nothing, or there's no such moment. */

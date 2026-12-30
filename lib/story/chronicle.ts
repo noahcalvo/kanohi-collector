@@ -1,6 +1,7 @@
 import { unmet, type CompanyView } from "../company/choices";
 import type { Gift, GiftKind, StoryEntry, WrittenEntry } from "../types";
 import { ENTRIES, MOMENTS, isReached, type Entry, type Progress, type StoryMask } from "./entries";
+import { isMemory } from "./memories";
 import { ACCOUNT, FIRST_LEVEL } from "./milestones";
 import { pendingScenes } from "./scenes";
 
@@ -31,6 +32,8 @@ export function writtenEntries(entries: StoryEntry[]): WrittenEntry[] {
     ...scenes.reduce<string[]>((keys, scene) => [...keys, ...scene.keys], []),
     // Someone found long ago can have full power before the player has met them.
     ...unmet(scenes).map((id) => `full:${id}`),
+    // Only one memory has a scene at a time, and the others wait just as unread.
+    ...entries.filter(({ key, seen_at }) => isMemory(key) && !seen_at).map(({ key }) => key),
   ];
   return saved(entries)
     .filter(({ entry }) => isTold(entry) && !untold.includes(entry.key))

@@ -241,6 +241,23 @@ describe("a scene", () => {
     expect(entryText(key)).toBe(title);
   });
 
+  it("tells a memory in a dialog named after it, with you in your old mask", () => {
+    const html = renderToStaticMarkup(
+      createElement(SceneQueue, {
+        scene: { kind: "memory", keys: ["memory:starfish"], characters: [] },
+        more: false,
+        company: [{ character: "you", worn: { mask_id: "13", color: "gold" } }],
+        onDone: () => {},
+        onSkip: () => {},
+      }),
+    );
+    expect(html).toMatch(/role="dialog"[^>]*aria-label="The starfish"/);
+    const paragraphs = entryText("memory:starfish").split("\n\n");
+    expect(words(html)).toBe([...paragraphs, "The starfish", "Continue"].join(" "));
+    expect(html).toContain("/masks/6/perriwinkle.png");
+    expect(html).not.toContain("/masks/13/");
+  });
+
   describe("at the ferry", () => {
     const card = (key: string, appoints: boolean) =>
       renderToStaticMarkup(

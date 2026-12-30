@@ -61,6 +61,12 @@ describe("the story during the tutorial", () => {
     );
   });
 
+  it("leaves a waiting memory for Home", async () => {
+    const store = await playerWith([]);
+    await store.addStoryEntries(PLAYER, ["memory:starfish"], new Date());
+    expect((await tutorialStory(PLAYER, false, store)).scenes).toEqual([]);
+  });
+
   it("shows no scenes when a finished tutorial is played again", async () => {
     const store = await playerWith([]);
     await grantStarterMask(PLAYER, RED_HAU, store);

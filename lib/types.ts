@@ -127,9 +127,12 @@ export type Appointment = "ferry" | "earlier";
 /** Something the game explains once, see lib/story/lessons.ts. */
 export type LessonId = "packs" | "powers" | "wearer" | "colors" | "leveling" | "trust";
 
-/** Something to show a player: who arrived, who now gives full power, or what came of the ferry. */
+/**
+ * Something to show a player: who arrived, who now gives full power, what came of the ferry,
+ * or what they remember.
+ */
 export interface Scene {
-  kind: "gathering" | "arrival" | "ally" | "full-power" | "ferry";
+  kind: "gathering" | "arrival" | "ally" | "full-power" | "ferry" | "memory";
   // The moments it covers, to be marked as seen.
   keys: string[];
   characters: CharacterId[];
