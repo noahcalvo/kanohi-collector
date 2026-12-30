@@ -326,6 +326,26 @@ export function createPrismaStore(
     return count === 1;
   },
 
+  async getFriendPacks(userId: string) {
+    const [waiting, opened] = await Promise.all([
+      client.friendPack.findMany({
+        where: { receiverId: userId, openedAt: null },
+        orderBy: [{ sentAt: "asc" }, { id: "asc" }],
+        select: { id: true, senderName: true },
+      }),
+      client.friendPack.count({ where: { receiverId: userId, openedAt: { not: null } } }),
+    ]);
+    return { waiting: waiting.map(({ id, senderName }) => ({ id, from: senderName })), opened };
+  },
+
+  async markFriendPackOpened(userId: string, id: string, at: Date): Promise<boolean> {
+    const { count } = await client.friendPack.updateMany({
+      where: { id, receiverId: userId, openedAt: null },
+      data: { openedAt: at },
+    });
+    return count === 1;
+  },
+
   async atomically<T>(work: (store: GameStore) => Promise<T>): Promise<T> {
     // A client that's already inside a transaction has no $transaction.
     const { $transaction } = client as Partial<PrismaLike>;

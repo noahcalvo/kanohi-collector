@@ -15,6 +15,8 @@ import type { GameStore } from "./gameStore";
 export function createMemoryStore(opts?: {
   seedUserId?: string;
   seedPackId?: string;
+  /** Oldest first. */
+  seedFriendPacks?: { id: string; from: string; to: string }[];
 }): GameStore {
   const userId = opts?.seedUserId ?? "user-1";
   const packId = opts?.seedPackId ?? "free_daily_v1";
@@ -61,6 +63,7 @@ export function createMemoryStore(opts?: {
   const looks = new Map<string, string[]>();
   const favorites = new Map<string, string[]>();
   const companies = new Map<string, CompanyMember[]>();
+  const friendPacks = (opts?.seedFriendPacks ?? []).map((pack) => ({ ...pack, opened: false }));
   const stories = new Map<string, StoryEntry[]>();
   const copy = (member: CompanyMember): CompanyMember => ({
     ...member,
@@ -198,6 +201,21 @@ export function createMemoryStore(opts?: {
       const entry = (stories.get(uid) ?? []).find((e) => e.key === key);
       if (!entry || entry.gift_opened_at) return false;
       entry.gift_opened_at = at;
+      return true;
+    },
+
+    async getFriendPacks(uid) {
+      const yours = friendPacks.filter(({ to }) => to === uid);
+      return {
+        waiting: yours.filter(({ opened }) => !opened).map(({ id, from }) => ({ id, from })),
+        opened: yours.filter(({ opened }) => opened).length,
+      };
+    },
+
+    async markFriendPackOpened(uid, id) {
+      const pack = friendPacks.find((p) => p.id === id && p.to === uid && !p.opened);
+      if (!pack) return false;
+      pack.opened = true;
       return true;
     },
 

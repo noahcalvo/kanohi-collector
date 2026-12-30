@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
-import { GIFT_PACK_IDS, TIME_PACK_ID } from "@/lib/constants";
-import { openGiftForUser, openPackForUser, openTimePackForUser } from "@/lib/engine";
+import { TIME_PACK_ID } from "@/lib/constants";
+import { giftPackId, openGiftForUser, openPackForUser, openTimePackForUser } from "@/lib/engine";
 import { log } from "@/lib/logger";
 import { isLook } from "@/lib/packs/look";
 import {
@@ -10,7 +10,6 @@ import {
   savePulls,
 } from "@/lib/packs/reserve";
 import { createPrismaStore } from "@/lib/store/prismaStore";
-import { giftOf } from "@/lib/story/entries";
 import type { LookChoice, OpenResult, PackAnswer } from "@/lib/types";
 
 export type PackActor = {
@@ -82,7 +81,7 @@ export async function openPackPayload(
 }
 
 /**
- * Opens a gift. Its key is also its request id, so asking again always gives the
+ * Opens a gift, or a pack a friend sent. Its key is also its request id, so asking again always gives the
  * same pack. The other route only takes UUIDs, so the two can't mix.
  */
 export async function openGiftPayload(
@@ -93,13 +92,13 @@ export async function openGiftPayload(
   const store = createPrismaStore(tx);
   const user = await store.getOrCreateUser(actor.isGuest, actor.userId);
 
-  const kind = giftOf(args.key);
+  const packId = giftPackId(args.key);
   const seed = `${user.id}-${Date.now()}-${process.env.GLOBAL_SEED_SALT ?? "kanohi-server-salt"}-${args.key}`;
   // Nothing to claim without a gift. The draw below says so.
-  if (!kind) return openGiftForUser(user, args.key, { seed }, store);
+  if (!packId) return openGiftForUser(user, args.key, { seed }, store);
 
   const key = { userId: user.id, clientRequestId: `gift:${args.key}` };
-  const packOpenId = await reservePackOpen(tx, { ...key, packId: GIFT_PACK_IDS[kind], seed });
+  const packOpenId = await reservePackOpen(tx, { ...key, packId, seed });
   if (!packOpenId) {
     log.info("[packOpen] replaying an opened gift", { requestId: args.requestId });
     return replayPackOpen(tx, key);

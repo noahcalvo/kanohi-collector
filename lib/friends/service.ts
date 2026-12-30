@@ -4,8 +4,10 @@ import { prisma } from "@/lib/db/prisma";
 import { readCode } from "@/lib/friends/code";
 import { cleanName } from "@/lib/friends/name";
 import { newCode } from "@/lib/friends/newCode";
+import { sendStates } from "@/lib/friends/sending";
 import type { PackActor } from "@/lib/packs/service";
 import { createPrismaStore, prismaStore } from "@/lib/store/prismaStore";
+import { NAMING_DAY } from "@/lib/story/memories";
 import { FIRST_FRIEND } from "@/lib/story/milestones";
 
 // A guest's player id is also their login. Nothing here returns one, or puts it in an error.
@@ -113,15 +115,60 @@ export async function addFriend(
 /** Takes two players off each other's lists. Nobody is told, not even that it was over already. */
 export async function removeFriend(actor: PackActor, friendshipId: string): Promise<void> {
   const { id: yourId } = await playerOf(actor);
-  const friendship = await prisma.friendship.findUnique({ where: { id: friendshipId } });
-  if (!friendship || ![friendship.userAId, friendship.userBId].includes(yourId)) {
-    throw refuse(404, "NO_FRIEND", "No such friend");
-  }
+  const friendId = await otherOf(friendshipId, yourId);
   await prisma.$transaction(async (tx) => {
-    await lockBoth(tx, friendship.userAId, friendship.userBId);
+    await lockBoth(tx, yourId, friendId);
     await tx.friendship.updateMany({
       where: { id: friendshipId, endedAt: null },
       data: { endedAt: new Date(), endedById: yourId },
+    });
+  });
+}
+
+/**
+ * Sends a friend a pack, which waits with the crab until they open it. Asking again with the
+ * same request id changes nothing. The packs that are saved decide whether one can be sent, so
+ * they're counted under the friend's lock: two friends can't both take the last place.
+ */
+export async function sendFriendPack(
+  actor: PackActor,
+  friendshipId: string,
+  clientRequestId: string,
+): Promise<void> {
+  const { id: yourId } = await playerOf(actor);
+  const friendId = await otherOf(friendshipId, yourId);
+  await prisma.$transaction(async (tx) => {
+    await lockBoth(tx, yourId, friendId);
+    const request = { senderId: yourId, clientRequestId };
+    const sent = await tx.friendPack.findUnique({
+      where: { senderId_clientRequestId: request },
+      select: { id: true },
+    });
+    if (sent) return;
+
+    const friendship = await friendshipOf(tx, yourId, friendId);
+    const you = await tx.user.findUniqueOrThrow({
+      where: { id: yourId },
+      select: {
+        clerkId: true,
+        friendName: true,
+        story: { where: { key: NAMING_DAY, seenAt: { not: null } }, select: { key: true } },
+      },
+    });
+    const sender = {
+      id: yourId,
+      hasAccount: you.clerkId !== null,
+      seenNamingDay: you.story.length > 0,
+    };
+    // Taken after the lock, so packs are saved in the order they were sent.
+    const now = new Date();
+    const stateOf = await sendStates(tx, sender, [friendId], now);
+    // A friend always has a name, so one without isn't a friend.
+    if (!you.friendName || friendship?.endedAt !== null || stateOf(friendId).kind !== "ready") {
+      throw refuse(409, "CANT_SEND", "Can't send this friend a pack now");
+    }
+    await tx.friendPack.create({
+      data: { ...request, receiverId: friendId, senderName: you.friendName, sentAt: now },
     });
   });
 }
@@ -186,6 +233,14 @@ async function lockBoth(tx: Prisma.TransactionClient, a: string, b: string): Pro
   const { userAId, userBId } = pairOf(a, b);
   await store.lockUserPackProgress(userAId, DAILY_PACK_ID);
   await store.lockUserPackProgress(userBId, DAILY_PACK_ID);
+}
+
+/** The other player of a friendship, also after it ended. Fails if you were never in it. */
+async function otherOf(friendshipId: string, yourId: string): Promise<string> {
+  const friendship = await prisma.friendship.findUnique({ where: { id: friendshipId } });
+  if (friendship?.userAId === yourId) return friendship.userBId;
+  if (friendship?.userBId === yourId) return friendship.userAId;
+  throw refuse(404, "NO_FRIEND", "No such friend");
 }
 
 function friendshipOf(client: Client, a: string, b: string) {

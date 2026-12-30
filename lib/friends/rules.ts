@@ -3,6 +3,7 @@ import type { SendState } from "../types";
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
+export const WEEK_MS = 7 * DAY_MS;
 
 /** The levels of every mask someone owns, added up. */
 export function totalLevel(masks: { owned_count: number; level: number }[]): number {
@@ -35,6 +36,6 @@ export function sendState({
   if (!hasAccount) return { kind: "account" };
   const until = lastSentAt && new Date(lastSentAt.getTime() + FRIEND_PACK_REST_HOURS * HOUR_MS);
   if (until && until > now) return { kind: "resting", until: until.toISOString() };
-  const thisWeek = received.filter((at) => now.getTime() - at.getTime() < 7 * DAY_MS);
+  const thisWeek = received.filter((at) => now.getTime() - at.getTime() < WEEK_MS);
   return thisWeek.length >= FRIEND_PACKS_PER_WEEK ? { kind: "full" } : { kind: "ready" };
 }

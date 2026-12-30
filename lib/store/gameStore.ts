@@ -61,6 +61,13 @@ export type GameStore = {
   /** False if the player never reached that moment, or its gift is already open. */
   markGiftOpened: (userId: string, key: string, at: Date) => Promise<boolean>;
 
+  /** The packs friends sent this player: those still waiting, oldest first, and how many were opened. */
+  getFriendPacks: (
+    userId: string,
+  ) => Promise<{ waiting: { id: string; from: string }[]; opened: number }>;
+  /** False if nobody sent this player that pack, or it's already open. */
+  markFriendPackOpened: (userId: string, id: string, at: Date) => Promise<boolean>;
+
   /** Runs the work in one transaction, or in the one this store is already part of. */
   atomically: <T>(work: (store: GameStore) => Promise<T>) => Promise<T>;
 

@@ -3,6 +3,7 @@ import { companyPowers, noBuffs } from "./buffs";
 import { yourColors } from "./company/rules";
 import {
   DAILY_PACK_ID,
+  FRIEND_PACK_ID,
   GIFT_PACK_IDS,
   GLOBAL_SEED_SALT,
   LOOK_GONE,
@@ -25,6 +26,7 @@ import {
   type Search,
 } from "./draw";
 import { LITTLE_SHOP, favoriteLift, readFavorites } from "./favorites";
+import { friendPackId, friendPackKey } from "./friends/packs";
 import { log } from "./logger";
 import { compareMaskIds } from "./maskOrder";
 import { describeLook, isLook } from "./packs/look";
@@ -390,12 +392,16 @@ export async function openGiftForUser(
   opts?: { seed?: string },
   store: GameStore = prismaStore,
 ): Promise<OpenResult> {
-  const kind = giftOf(key);
-  if (!kind) throw noGift();
+  const packId = giftPackId(key);
+  if (!packId) throw noGift();
 
   await syncStory(user.id, store, [], Boolean(user.clerk_id));
   const progress = await store.lockUserPackProgress(user.id, DAILY_PACK_ID);
-  if (!(await store.markGiftOpened(user.id, key, new Date()))) throw noGift();
+  const friends = friendPackId(key);
+  const isYours = friends
+    ? await store.markFriendPackOpened(user.id, friends, new Date())
+    : await store.markGiftOpened(user.id, key, new Date());
+  if (!isYours) throw noGift();
 
   const masks = await store.getUserMasks(user.id);
   const company = await store.getCompany(user.id);
@@ -405,7 +411,7 @@ export async function openGiftForUser(
   const allies = allyFor(key);
   const odds: Odds[] = allies
     ? ["common", "rare"]
-    : ["normal", kind === "better" ? "rare-or-better" : "normal"];
+    : ["normal", giftOf(key) === "better" ? "rare-or-better" : "normal"];
   // A region's pack has its own promise to keep.
   const search = allies ? undefined : await searchOf(user.id, company, masks, store);
   const results = await openMasks(store, {
@@ -428,11 +434,18 @@ export async function openGiftForUser(
     event_id: randomUUID(),
     user_id: user.id,
     type: "pack_open",
-    payload: { pack_id: GIFT_PACK_IDS[kind], gift: key, results },
+    payload: { pack_id: packId, gift: key, results },
     timestamp: new Date(),
   });
 
   return { masks: results, pity_counter: progress?.pity_counter ?? 0 };
+}
+
+/** Which pack a gift's key is for, one a friend sent included, or null if it's for none. */
+export function giftPackId(key: string): string | null {
+  if (friendPackId(key)) return FRIEND_PACK_ID;
+  const kind = giftOf(key);
+  return kind && GIFT_PACK_IDS[kind];
 }
 
 function noGift(): Error {
@@ -549,6 +562,8 @@ export async function mePayload(
   const buffs = companyPowers(company, userMasks);
   const status = await packStatus(kanohiId, userId, DAILY_PACK_ID, store, { buffs });
 
+  const friendPacks = await store.getFriendPacks(user.id);
+
   const knowsShop = entries.some(({ key, seen_at }) => key === LITTLE_SHOP && seen_at !== null);
   const favorites = knowsShop
     ? readFavorites(await store.getFavoriteMasks(user.id, DAILY_PACK_ID))
@@ -605,6 +620,14 @@ export async function mePayload(
     gifts: {
       waiting: waitingGifts(entries),
       opened: crabPacksOpened(entries),
+    },
+    friend_packs: {
+      waiting: friendPacks.waiting.map(({ id, from }) => ({
+        key: friendPackKey(id),
+        kind: "pack",
+        from,
+      })),
+      opened: friendPacks.opened,
     },
     favorites,
     // A page opened before the company arrived still reads this.

@@ -24,9 +24,17 @@ export function owned(mask_id: string, more: Partial<UserMask> = {}): UserMask {
 }
 
 /** A store with one player who has never visited since the company arrived. */
-export async function playerWith(masks: UserMask[], packs = 1): Promise<GameStore> {
+export async function playerWith(
+  masks: UserMask[],
+  packs = 1,
+  friendPacks: { id: string; from: string }[] = [],
+): Promise<GameStore> {
   // The memory store seeds a mask for its first player, so this one is another.
-  const store = createMemoryStore({ seedUserId: "someone-else", seedPackId: PACK });
+  const store = createMemoryStore({
+    seedUserId: "someone-else",
+    seedPackId: PACK,
+    seedFriendPacks: friendPacks.map((pack) => ({ ...pack, to: PLAYER })),
+  });
   await store.getOrCreateUser(true, PLAYER);
   for (const mask of masks) await store.upsertUserMask(mask);
   await setPacks(store, packs);

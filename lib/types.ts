@@ -114,6 +114,8 @@ export interface Gift {
   // The moment it's for.
   key: string;
   kind: GiftKind;
+  // Who sent it, if a friend did: the name they had then.
+  from?: string;
 }
 
 /** A moment as the Chronicle shows it. */
@@ -280,6 +282,8 @@ export interface MePayload {
   lessons: LessonId[];
   // All waiting gifts, next one first. Only the crab's own packs count toward its visits.
   gifts: { waiting: Gift[]; opened: number };
+  // Apart from the crab's own, oldest first. A page from before friends doesn't look here.
+  friend_packs: { waiting: Gift[]; opened: number };
   // Null until the memory of the little shop has been seen.
   favorites: Favorites | null;
   // Always empty. Pages opened before the company arrived still read it.
