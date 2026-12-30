@@ -36,7 +36,7 @@ export type GameStore = {
   getWaitingLook: (userId: string, packId: string) => Promise<string[]>;
   /**
    * Only a look or an open may call this. No masks: nothing is waiting. It isn't part of
-   * UserPackProgress, as the status check saves that without a lock and could undo a look.
+   * UserPackProgress, so saving the timer can't undo a look.
    */
   saveWaitingLook: (userId: string, packId: string, maskIds: string[]) => Promise<void>;
 

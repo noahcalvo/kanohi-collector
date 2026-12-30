@@ -237,7 +237,7 @@ export async function openPackForUser(
   return { masks: results, pity_counter: nextPity };
 }
 
-/** The lock every open of this player waits for, and the timer behind it. */
+/** The lock every open of this player waits for, and the timer behind it, made if it's missing. */
 async function lockProgress(
   userId: string,
   packId: string,
@@ -245,7 +245,7 @@ async function lockProgress(
 ): Promise<UserPackProgress> {
   const locked = await store.lockUserPackProgress(userId, packId);
   if (locked) return locked;
-  log.warn(`[openPack] missing progress row; initializing userId=${userId} packId=${packId}`);
+  log.warn(`[lockProgress] missing progress row; initializing userId=${userId} packId=${packId}`);
   const progress = {
     user_id: userId,
     pack_id: packId,
@@ -404,34 +404,21 @@ export async function packStatus(
 ) {
   const user = await store.getOrCreateUser(guest, userId);
   // Before the timer is read, as a first visit settles it.
-  const buffs = opts?.buffs ?? (await powersOf(user.id, store));
-  let progress = await store.getUserPackProgress(user.id, packId);
-  if (!progress) {
-    log.warn(
-      `[packStatus] missing progress row; initializing userId=${user.id} packId=${packId}`,
-    );
-    progress = {
-      user_id: user.id,
-      pack_id: packId,
-      fractional_units: PACK_UNITS_PER_PACK,
-      last_unit_ts: new Date(),
-      pity_counter: 0,
-      last_pack_claim_ts: null,
-    };
-    await store.upsertUserPackProgress(progress);
-  }
-  const cap = packCap(buffs);
-  const refreshed = settleTimer(progress, buffs);
+  let buffs = opts?.buffs ?? (await powersOf(user.id, store));
+  const progress = await store.getUserPackProgress(user.id, packId);
+  let refreshed = progress && settleTimer(progress, buffs);
 
   // Persist progress if we realized time-based earnings or if we paused at cap.
   // This is required so users can't accrue a backlog while capped.
   if (
+    !progress ||
+    !refreshed ||
     refreshed.fractional_units !== progress.fractional_units ||
     refreshed.last_unit_ts.getTime() !== progress.last_unit_ts.getTime()
   ) {
-    await store.upsertUserPackProgress({ ...progress, ...refreshed });
-    progress = { ...progress, ...refreshed };
+    ({ progress: refreshed, buffs } = await saveSettled(user.id, packId, store));
   }
+  const cap = packCap(buffs);
 
   const units = refreshed.fractional_units;
   const storedPacks = Math.floor(units / PACK_UNITS_PER_PACK);
@@ -454,6 +441,24 @@ export async function packStatus(
     earning_paused: earningPaused,
     time_calls: await timeCallsOf(user.id, buffs, store),
   };
+}
+
+/**
+ * Saves everything the timer has earned, and gives the powers that counted. A save writes the
+ * whole timer, so a copy read before the lock would undo a pack opened or a mask changed since.
+ */
+async function saveSettled(
+  userId: string,
+  packId: string,
+  store: GameStore,
+): Promise<{ progress: UserPackProgress; buffs: BuffTotals }> {
+  return store.atomically(async (tx) => {
+    const locked = await lockProgress(userId, packId, tx);
+    const buffs = companyPowers(await tx.getCompany(userId), await tx.getUserMasks(userId));
+    const progress = settleTimer(locked, buffs);
+    await tx.upsertUserPackProgress(progress);
+    return { progress, buffs };
+  });
 }
 
 async function powersOf(userId: string, store: GameStore): Promise<BuffTotals> {
