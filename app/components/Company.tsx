@@ -14,7 +14,6 @@ import {
   VILLAGE,
   VILLAGES,
   VILLAGE_ELEMENT,
-  VILLAGE_HEADS,
   VILLAGE_LINE,
   VILLAGE_NAME,
   YOUR_POWERS,
@@ -30,6 +29,7 @@ import { PowersSheet } from "./PowersSheet";
 import { Reflection } from "./Reflection";
 import { RegionSign } from "./RegionSign";
 import { ShapeInTheMist } from "./ShapeInTheMist";
+import { VillageRow } from "./VillageRow";
 
 const REGIONS = CAST.filter((c) => c.kind === "toa").map((c) => c.region!);
 const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60";
@@ -73,13 +73,13 @@ export function Company(props: CompanyProps) {
     openerRef.current = event.currentTarget;
     setOpen(id);
   };
-  const head = (member: CompanyMember, place = "") => (
+  const head = (member: CompanyMember) => (
     <button
       key={member.character}
       type="button"
       aria-label={memberLabel(member, view)}
       onClick={show(member.character)}
-      className={["rounded-2xl", PRESS, place].filter(Boolean).join(" ")}
+      className={`rounded-2xl ${PRESS}`}
     >
       <CharacterHead character={member.character} worn={member.worn} size="fill" />
     </button>
@@ -142,8 +142,8 @@ export function Company(props: CompanyProps) {
                 {region}
               </h3>
               <p className={VILLAGE_ELEMENT}>{elementOf(region)}</p>
-              <div className={VILLAGE_HEADS}>
-                {people.map((member, index) =>
+              <VillageRow
+                people={people.map((member, index) =>
                   member ? (
                     head(member)
                   ) : (
@@ -158,11 +158,8 @@ export function Company(props: CompanyProps) {
                     </button>
                   ),
                 )}
-                {/* Centered under the two, at the same size. The tip of a Huna reaches below a
-                    head's square, so there's room under it before the names. */}
-                {companion &&
-                  head(companion, "col-span-2 mb-2 w-[calc(50%-2px)] justify-self-center")}
-              </div>
+                companion={companion && head(companion)}
+              />
               <p role="status" className={`${VILLAGE_LINE} text-slate-500`}>
                 {noticed === region && missing
                   ? someoneIn(region)
