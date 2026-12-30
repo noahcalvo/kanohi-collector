@@ -222,6 +222,21 @@ This must be implemented server-side.
 - P(standard_color) = 0.8
 - P(each_alt_color) ≈ 0.04
 
+### Hidden colors
+
+Once a memory has been seen, one companion's color can turn up on their mask (`lib/story/memories.ts`):
+
+| Companion | Mask | Color | After | Chance each time the mask is drawn |
+|---|---|---|---|---|
+| Onepu | Pakari | Purple | The wrong size | 20% |
+| Jaller | Hau | Yellow | The first morning | 20% |
+| Maku | Huna | Blue | Seven sets of footprints | 1.5% |
+
+- It's only tried on a mask you already have, in a color you haven't found. A mask found earlier in the same pack counts. If it misses, the color is drawn as usual.
+- Ordinary packs, packs called forward and the crab's packs can hold one. The starter pack and a region's pack can't.
+- Neither the count toward a certain Rare nor new color power changes the chance.
+- Nothing tells the browser that one is possible: not `/api/me`, and not a look into a pack.
+
 ### For 2 masks per pack
 
 1. Draw mask1 using the distribution above.

@@ -27,6 +27,7 @@ import { waitingGifts, writtenEntries } from "./story/chronicle";
 import { giftOf } from "./story/entries";
 import { RESTING_MS, advanceFerry, appointment } from "./story/ferry";
 import { waitingLessons } from "./story/lessons";
+import { hiddenColors } from "./story/memories";
 import { allyFor } from "./story/milestones";
 import { pendingScenes } from "./story/scenes";
 import { syncStory } from "./story/sync";
@@ -213,6 +214,8 @@ export async function openPackForUser(
     powers: buffs,
     inside,
     rand,
+    // Read under the lock, like the masks.
+    hidden: hiddenColors(await store.getStoryEntries(user.id)),
   });
 
   const nextPity = pityAfter(results, refreshed.pity_counter);
@@ -300,6 +303,7 @@ export async function openTimePackForUser(
     inside: pickMasks(odds, powers, masks, rand),
     rand,
     source: "time",
+    hidden: hiddenColors(await store.getStoryEntries(user.id)),
   });
 
   const nextPity = pityAfter(results, progress.pity_counter);
@@ -374,6 +378,8 @@ export async function openGiftForUser(
     rand,
     source: "gift",
     allies,
+    // A region's pack has fixed colors.
+    hidden: allies ? undefined : hiddenColors(await store.getStoryEntries(user.id)),
   });
   await syncStory(user.id, store, results.map(asWorn));
 

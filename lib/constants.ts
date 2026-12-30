@@ -33,6 +33,13 @@ export const GLOBAL_SEED_SALT = "kanohi-server-salt";
 
 export const DUPLICATE_ESSENCE = 100
 
+/** The chance that a companion's mask comes in their color, each time it's drawn once it can. */
+export const HIDDEN_COLOR_CHANCE: Record<CompanionId, number> = {
+  onepu: 0.2,
+  jaller: 0.2,
+  maku: 0.015,
+};
+
 export const LEVEL_BASE = 500;
 
 export const MAX_LEVEL_BY_RARITY = {
