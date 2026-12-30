@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { noBuffs } from "../lib/buffs";
-import { PACK_UNIT_SECONDS } from "../lib/constants";
+import { addPowers, noBuffs } from "../lib/buffs";
+import { PACK_UNITS_PER_PACK, PACK_UNIT_SECONDS } from "../lib/constants";
 import { packCap, packsLost, settleTimer, unitsAfterSwap } from "../lib/packTimer";
 
 const NOW = new Date("2026-12-28T12:00:00.000Z");
@@ -50,6 +50,18 @@ describe("pack timer", () => {
       { ...noBuffs(), cd_reduction: 0.5 },
     );
     expect(settled.fractional_units).toBe(3);
+  });
+
+  it("caps stacked Kakama and Mahiki at one third of the normal pack time", () => {
+    const powers = addPowers([
+      ...Array(3).fill({ mask_id: "4", value: 0.5 }),
+      ...Array(2).fill({ mask_id: "9", value: 0.4 }),
+    ]);
+    const seconds = PACK_UNIT_SECONDS * PACK_UNITS_PER_PACK / 3;
+    const units = (elapsed: number) =>
+      settleTimer({ fractional_units: 0, last_unit_ts: ago(elapsed) }, powers).fractional_units;
+    expect(units(seconds - 1)).toBe(PACK_UNITS_PER_PACK - 1);
+    expect(units(seconds)).toBe(PACK_UNITS_PER_PACK);
   });
 
   it("returns a copy with everything else in place", () => {

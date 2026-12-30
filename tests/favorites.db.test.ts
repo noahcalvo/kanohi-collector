@@ -100,7 +100,7 @@ describe.skipIf(!TEST_DATABASE_URL)("favorites in the database", () => {
       await saveFavorites(isGuest, userId, { rare: HAU });
       await prisma.userMask.updateMany({ where: { userId, maskId: HAU }, data: { level: 5 } });
       await prisma.userMask.create({
-        data: { userId, maskId: MIRU, ownedCount: 1, essence: 450, unlockedColors: ["standard"] },
+        data: { userId, maskId: MIRU, ownedCount: 1, essence: 250, unlockedColors: ["standard"] },
       });
       const clientRequestId = randomUUID();
       const open = () =>

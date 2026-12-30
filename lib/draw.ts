@@ -4,10 +4,10 @@ import {
   DISCOVERY_ATTEMPTS_LIMIT,
   DISCOVERY_REROLL_CAP,
   DUPLICATE_ESSENCE,
-  LEVEL_BASE,
   RARITY_BASE_PROBS,
 } from "./constants";
 import { favoriteChance, favoriteOf, type Favorites } from "./favorites";
+import { applyLeveling } from "./levelGain";
 import { getAvailableColors } from "./maskColors";
 import { compareMaskIds } from "./maskOrder";
 import { masks as maskDefs } from "./staticData";
@@ -104,7 +104,8 @@ export async function openMasks(
       sampleColor(def, before.unlocked_colors, rand, powers.color_variants);
     const isNew = before.owned_count === 0;
     const wasColorNew = !before.unlocked_colors.includes(color);
-    const worth = isNew ? 0 : Math.round(DUPLICATE_ESSENCE * (1 + powers.protodermis));
+    // Half-power Miru and Rau can sum to 127.49999999999999 instead of 127.5.
+    const worth = isNew ? 0 : Math.round(DUPLICATE_ESSENCE * (1 + powers.protodermis) + 1e-9);
     const isFullFavorite =
       favorites !== undefined &&
       favoriteOf(favorites, rarity) === def.mask_id &&
@@ -122,12 +123,12 @@ export async function openMasks(
         unlocked_colors: rarity === "MYTHIC" ? [color] : addColor(before.unlocked_colors, color),
         equipped_color: isNew || rarity === "MYTHIC" ? color : before.equipped_color,
       },
-      def,
+      rarity,
     );
     byId.set(def.mask_id, after);
     await store.upsertUserMask(after);
     if (heir) {
-      const helped = applyLeveling({ ...heir.mask, essence: heir.mask.essence + worth }, heir.def);
+      const helped = applyLeveling({ ...heir.mask, essence: heir.mask.essence + worth }, heir.def.base_rarity);
       byId.set(heir.def.mask_id, helped);
       await store.upsertUserMask(helped);
     }
@@ -236,18 +237,6 @@ export function addColor(unlocked: string[], color: string): string[] {
   return unlocked.includes(color) ? unlocked : [...unlocked, color];
 }
 
-function applyLeveling(mask: UserMask, def: Mask): UserMask {
-  const base = LEVEL_BASE;
-  const maxLevel = def.max_level;
-  while (mask.level < maxLevel) {
-    const cost = base * mask.level;
-    if (mask.essence < cost) break;
-    mask.essence -= cost;
-    mask.level += 1;
-  }
-  return mask;
-}
-
 export function seededRandom(seed: string): () => number {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < seed.length; i += 1) {
@@ -319,18 +308,14 @@ function sampleColor(
     return "standard";
   }
 
-  // Build weights for the unlock mechanic:
-  // - Original color gets 20%
-  // - Remaining colors split the other 20%
-  // - Standard gets 60%
-  // Color variant bonus increases chance to get non-standard colors
-  // Max bonus is 100% increase (i.e., double the chance)
+  // Normalize only the colors still available. At +150% gray has no weight.
   const colorWeights: Record<string, number> = {};
   const numRemaining = remainingColors.length;
   const colorBuffMultiplier = 1 + colorVariantBonus;
   const otherColorProb = 0.2 * colorBuffMultiplier / numRemaining;
 
-  colorWeights["standard"] = 0.6 - (0.4 * colorVariantBonus);
+  const gray = 0.6 - 0.4 * colorVariantBonus;
+  if (gray > 0) colorWeights["standard"] = gray;
   for (const color of remainingColors) {
     colorWeights[color] = color === def.original_color ? 0.2 * colorBuffMultiplier : otherColorProb;
   }

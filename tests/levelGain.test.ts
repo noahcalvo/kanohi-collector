@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { beforeGain } from "../lib/levelGain";
 
 const pull = (over: Partial<Parameters<typeof beforeGain>[0]> = {}) => ({
+  rarity: "COMMON" as const,
   essence_awarded: 100,
   essence_remaining: 300,
   level_before: 1,
@@ -28,6 +29,15 @@ describe("beforeGain", () => {
       beforeGain(pull({ essence_awarded: 1200, essence_remaining: 100, level_after: 3 })),
     ).toEqual({ level: 1, protodermis: 400 });
   });
+
+  it.each([["RARE", 300], ["MYTHIC", 400]] as const)(
+    "reconstructs the %s progress bar before leveling",
+    (rarity, cost) => {
+      expect(beforeGain(pull({ rarity, essence_remaining: 25, level_after: 2 }))).toEqual({
+        level: 1, protodermis: cost - 75,
+      });
+    },
+  );
 
   it("is null when the pull gave no protodermis", () => {
     expect(beforeGain(pull({ essence_awarded: 0 }))).toBeNull();

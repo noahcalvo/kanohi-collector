@@ -3,8 +3,6 @@
 
 import {
   COLOR_BUFF_CAP,
-  LEVEL_BASE,
-  MAX_LEVEL_BY_RARITY,
   PACK_CD_CAP,
   PACK_LUCK_CAP,
   PACK_UNITS_PER_PACK,
@@ -13,7 +11,7 @@ import {
   TIME_RETURNS_HOURS,
 } from "./constants";
 import { FAVORITE_POWER } from "./favoriteWords";
-import type { BuffType, Rarity } from "./types";
+import type { BuffType } from "./types";
 
 export {
   LOOK_GONE,
@@ -27,10 +25,7 @@ export {
 // Pack cooldown constants (client-safe subset)
 export const TOTAL_PACK_COOLDOWN_SECONDS = PACK_UNIT_SECONDS * PACK_UNITS_PER_PACK;
 
-// Protodermis a mask needs for its next level, or null once it can't go higher
-export function protodermisToNextLevel(level: number, rarity: Rarity): number | null {
-  return level < MAX_LEVEL_BY_RARITY[rarity] ? LEVEL_BASE * level : null;
-}
+export { protodermisToNextLevel } from "./levelGain";
 
 // What a mask gives. Without a share it's at full power.
 export function computeMaskBuffValue(
@@ -64,7 +59,7 @@ export function formatBuffValue(buffType: BuffType, value: number, hasFavorites 
       return `-${(secondsSaved / 60).toFixed(0)}m cooldown`;
     }
     case "PROTODERMIS":
-      return `+${(value * 100).toFixed(1)}% protodermis`;
+      return `+${(Math.min(value, POWER_LIMITS.PROTODERMIS!) * 100).toFixed(1)}% protodermis`;
     case "DISCOVERY":
       if (hasFavorites) return `+${Math.round(value * 100)}% favorites`;
       return `+${(value * 100).toFixed(1)}% discovery`;

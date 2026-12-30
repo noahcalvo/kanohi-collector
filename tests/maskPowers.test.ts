@@ -8,7 +8,6 @@ import {
 } from "../lib/clientConstants";
 import {
   COLOR_BUFF_CAP,
-  LEVEL_BASE,
   MAX_LEVEL_BY_RARITY,
   PACK_CD_CAP,
   PACK_LUCK_CAP,
@@ -73,12 +72,22 @@ describe("buff values match the engine", () => {
     expect(computeMaskBuffValue(0.02, 3)).toBeCloseTo(0.06);
   });
 
+  it("shows the actual full and half power of the two Protodermis masks", () => {
+    const miru = maskById("3").buff_base_value;
+    const rau = maskById("8").buff_base_value;
+    expect(computeMaskBuffValue(miru, 1)).toBe(0.25);
+    expect(computeMaskBuffValue(rau, 1)).toBe(0.1);
+    expect(formatBuffValue("PROTODERMIS", computeMaskBuffValue(miru, 1, 0.5))).toBe("+12.5% protodermis");
+    expect(formatBuffValue("PROTODERMIS", computeMaskBuffValue(miru, 5))).toBe("+125.0% protodermis");
+  });
+
   it("computes cooldown saved as the engine divides pack time", () => {
     expect(formatBuffValue("CD_REDUCTION", 0.5)).toBe("-2.0h cooldown");
   });
 
   it("stops at the engine's caps", () => {
-    expect(formatBuffValue("RARITY_ODDS", 0.5)).toBe(
+    expect(formatBuffValue("PROTODERMIS", 4)).toBe("+300.0% protodermis");
+    expect(formatBuffValue("RARITY_ODDS", 5)).toBe(
       `+${(PACK_LUCK_CAP * 100).toFixed(1)}% rare rarity boost`,
     );
     expect(formatBuffValue("CD_REDUCTION", 5)).toBe(
@@ -100,8 +109,9 @@ describe("buff values match the engine", () => {
 
 describe("protodermisToNextLevel", () => {
   it("grows with the level", () => {
-    expect(protodermisToNextLevel(1, "COMMON")).toBe(LEVEL_BASE);
-    expect(protodermisToNextLevel(3, "RARE")).toBe(3 * LEVEL_BASE);
+    expect(protodermisToNextLevel(1, "COMMON")).toBe(500);
+    expect(protodermisToNextLevel(3, "RARE")).toBe(900);
+    expect(protodermisToNextLevel(2, "MYTHIC")).toBe(800);
   });
 
   it.each(["COMMON", "RARE", "MYTHIC"] as const)("is null at the %s level cap", (rarity) => {

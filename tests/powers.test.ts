@@ -58,8 +58,8 @@ describe("powerRows", () => {
       ["Pack timer", "1h sooner", "How much earlier each pack is ready."],
       ["Rarity odds", "+20%", "Rares and Mythics turn up more often."],
       ["Discovery", "+5%", "How often a mask you have gets another chance to be a new one."],
-      ["Color variants", "+2.5%", "New colors turn up more often."],
-      ["Protodermis", "+3%", "More from every mask you find again."],
+      ["Color variants", "+12.5%", "New colors turn up more often."],
+      ["Protodermis", "+15%", "More from every mask you find again."],
       ["X-ray", "Sees into 10% of packs", "Shows the masks before you open the pack."],
     ]);
     expect(missing).toEqual([]);
@@ -85,17 +85,17 @@ describe("powerRows", () => {
     const { given } = rows(everyone);
     const totals = companyPowers(everyone.company!, everyone.masks!);
     expect(given[0].filled).toBeCloseTo(totals.pack_stacking / 10);
-    expect(given[1].filled).toBeCloseTo(totals.cd_reduction / 0.6);
-    expect(given.map((row) => row.atLimit)).toEqual([false, false, true, false, false, false, false]);
+    expect(given[1].filled).toBeCloseTo(totals.cd_reduction / 2);
+    expect(given.map((row) => row.atLimit)).toEqual([false, false, false, false, false, false, false]);
   });
 
   it("stops a total at its limit, and still shows the whole of every part", () => {
     const row = only({
-      company: [wears("you", "6", "standard"), wears("onua", "6", "black")],
-      masks: [own("6", ["black", "standard"], 5)],
+      company: [wears("you", "6", "standard"), wears("onua", "6", "black"), wears("tahu", "6", "red")],
+      masks: [own("6", ["black", "standard", "red"], 5), own("13", ["gold"])],
     });
-    expect(row).toMatchObject({ total: "+20%", filled: 1, atLimit: true });
-    expect(row.givers.map((giver) => giver.part)).toEqual(["+25%", "+50%"]);
+    expect(row).toMatchObject({ total: "+100%", filled: 1, atLimit: true });
+    expect(row.givers.map((giver) => giver.part)).toEqual(["+50%", "+50%", "+25%"]);
   });
 
   it.each([
@@ -127,8 +127,8 @@ describe("powerRows", () => {
       masks: [own("3", ["green"], 2)],
       unmet: ["lewa"],
     });
-    expect(row.total).toBe("+20%");
-    expect(row.givers).toEqual([{ who: "someone", worn: null, detail: "", part: "+20%" }]);
+    expect(row.total).toBe("+50%");
+    expect(row.givers).toEqual([{ who: "someone", worn: null, detail: "", part: "+50%" }]);
   });
 
   it("puts someone you haven't met last, as their place would say who it is", () => {
@@ -174,7 +174,7 @@ describe("powerRows", () => {
     expect([jaller.total, jaller.givers[1].part]).toEqual(["+2.01 packs", "+0.01 packs"]);
     expect(jaller.meaning).toBe("You can store 5 packs.");
     const maku = withCompanion("maku", own("7", ["orange", "blue"], 10), "blue", wears("vakama", "7", "orange"));
-    expect([maku.total, maku.givers[1].part]).toEqual(["+5.01%", "+0.01%"]);
+    expect([maku.total, maku.givers[1].part]).toEqual(["+25.01%", "+0.01%"]);
   });
 
   it("adds Jaller's hundredth to whole packs, and never past the limit", () => {
@@ -184,8 +184,11 @@ describe("powerRows", () => {
     // 2.5 from the others is 2, as today.
     expect(only({ company, masks: [hau, matatu] }).total).toBe("+2.01 packs");
     expect(withCompanion("jaller", own("1", ["yellow"]), "yellow").total).toBe("+0.01 packs");
-    const full = withCompanion("onepu", own("6", ["black", "purple"], 5), "purple", wears("onua", "6", "black"));
-    expect([full.total, full.atLimit]).toEqual(["+20.00%", true]);
+    const full = only({
+      company: [wears("you", "6", "standard"), wears("onua", "6", "black"), wears("onepu", "6", "purple")],
+      masks: [own("6", ["black", "purple", "standard"], 5), own("13", ["gold"])],
+    });
+    expect([full.total, full.atLimit]).toEqual(["+100.00%", true]);
   });
 
   it.each([
@@ -248,7 +251,7 @@ describe("powerRows", () => {
     it("still says Discovery without them", () => {
       expect(only({ company, masks })).toMatchObject({
         name: "Discovery",
-        total: "+12%",
+        total: "+18%",
         meaning: "How often a mask you have gets another chance to be a new one.",
       });
     });

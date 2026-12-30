@@ -111,7 +111,7 @@ describe("who may wear what", () => {
     await wear(store, { character: "tahu", maskId: MIRU });
     expect(await worn(store, "tahu")).toBe("3 red");
     expect(await worn(store, "you")).toBeNull();
-    expect((await powers(store)).protodermis).toBeCloseTo(0.05, 12);
+    expect((await powers(store)).protodermis).toBeCloseTo(0.125, 12);
   });
 
   it("turns yours gray when a Toa takes the one you're wearing and you have gray", async () => {
@@ -121,7 +121,7 @@ describe("who may wear what", () => {
     expect(await worn(store, "tahu")).toBe("3 red");
     expect(await worn(store, "you")).toBe("3 standard");
     // Half from each of you, whatever the color.
-    expect((await powers(store)).protodermis).toBeCloseTo(0.1, 12);
+    expect((await powers(store)).protodermis).toBeCloseTo(0.25, 12);
   });
 
   it("answers with the whole company", async () => {

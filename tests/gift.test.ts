@@ -74,7 +74,7 @@ describe("opening a gift", () => {
 
   it("uses the company's powers", async () => {
     // Lewa in his own Miru: half as much protodermis again.
-    const miru = () => owned("3", { level: 5, unlocked_colors: ["green"], equipped_color: "green" });
+    const miru = () => owned("3", { level: 2, unlocked_colors: ["green"], equipped_color: "green" });
     const { opened } = await firstWhere(
       () => [miru(), huna({ essence: 0 })],
       "level:7:5",

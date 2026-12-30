@@ -1,4 +1,4 @@
-import type { BuffType, CompanionId, GiftKind } from "./types";
+import type { BuffType, CompanionId, GiftKind, Rarity } from "./types";
 
 export const RARITY_BASE_PROBS = {
   MYTHIC: 0.005,
@@ -12,8 +12,8 @@ export const DISCOVERY_ATTEMPTS_LIMIT = 3;
 export const FAVORITE_STEP: Record<string, number> = { "2": 2 / 3, "11": 1 / 4 };
 /** The most a favorite can be of its rarity. */
 export const FAVORITE_SHARE_LIMIT = 0.8;
-export const PACK_LUCK_CAP = 0.2; // 20%
-export const PACK_CD_CAP = 0.60; // 60%
+export const PACK_LUCK_CAP = 1; // Double both Rare and Mythic odds.
+export const PACK_CD_CAP = 2; // +200% speed earns a pack in one third of the usual time.
 export const COLOR_BUFF_CAP = 1.5; // 150%
 // The most each power can add up to across the whole company.
 export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
@@ -21,7 +21,7 @@ export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
   CD_REDUCTION: PACK_CD_CAP,
   DISCOVERY: DISCOVERY_REROLL_CAP,
   COLOR_VARIANTS: COLOR_BUFF_CAP,
-  PROTODERMIS: 1,
+  PROTODERMIS: 3, // +300% awards four times the base amount.
   PACK_STACKING: 10,
   INSPECTION: 0.5,
   TIME: 3,
@@ -35,7 +35,7 @@ export const COMPANION_POWER: Record<CompanionId, number> = {
 export const PITY_THRESHOLD = 20;
 export const GLOBAL_SEED_SALT = "kanohi-server-salt";
 
-export const DUPLICATE_ESSENCE = 100
+export const DUPLICATE_ESSENCE = 100;
 
 /** The chance that a companion's mask comes in their color, each time it's drawn once it can. */
 export const HIDDEN_COLOR_CHANCE: Record<CompanionId, number> = {
@@ -48,7 +48,11 @@ export const MEMORY_REST_MS = 20 * 3_600_000;
 /** How many of the crab's packs you open before you remember Naming day. */
 export const CRAB_VISITS_BEFORE_NAMING = 8;
 
-export const LEVEL_BASE = 500;
+export const LEVEL_BASE_BY_RARITY: Record<Rarity, number> = {
+  COMMON: 500,
+  RARE: 300,
+  MYTHIC: 400,
+};
 
 export const MAX_LEVEL_BY_RARITY = {
   COMMON: 10,
