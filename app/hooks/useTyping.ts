@@ -26,7 +26,7 @@ export function useTyping(
     startMs?: number;
     /** What the letters sound like. */
     voice: TypingVoice;
-    onDone: () => void;
+    onDone?: () => void;
   },
 ): number {
   const calm = usePrefersReducedMotion();
@@ -45,7 +45,7 @@ export function useTyping(
       const name = say.current(text[count - 1], performance.now());
       if (name) sound.play(name);
     }
-    if (count === moments?.length) onDone();
+    if (count === moments?.length) onDone?.();
   });
 
   if (!typing) return text.length;

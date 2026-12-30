@@ -1,34 +1,28 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { entryTitle } from "../../lib/story/chronicleText";
 import { NAMING_DAY } from "../../lib/story/memories";
-import { NAMING, limitName, nameCrab, type Naming } from "../../lib/story/naming";
+import { NAMING, limitName, nameCrab } from "../../lib/story/naming";
 import { useMoments } from "../hooks/useMoments";
 import { useSettled } from "../hooks/useSettled";
+import { useTyping } from "../hooks/useTyping";
 import { sound } from "../lib/sound/sound";
+import { lettersOfEach, whenTyped, wholeLetters } from "../lib/typing";
 import { Button } from "./Button";
 import { Crab } from "./Crab";
 import { Passage } from "./Passage";
+import { RememberedWords, WORDS_AT, continueAfterWords, lastTyped } from "./RememberedWords";
 import { SceneFrame } from "./SceneFrame";
 import { ScenePage, type ScenePlay } from "./ScenePage";
+import { TypedText } from "./TypedText";
 
 const LABEL = entryTitle(NAMING_DAY);
 
-const TEXT_AT = 1400;
-const CONTINUE_AT = 2800;
+const CONTINUE_AFTER = 1400;
 
-/** When each line about the name comes. The end and Continue come after the last of them. */
-const LINES_AT = [1400, 3200, 5000];
-const ENDING_AFTER = 1600;
-const CONTINUE_AFTER = 3000;
-
-/** Each with the line that writes "Pewku". */
-const NAMED_MOMENT: Record<Naming, number[]> = {
-  crossed: [LINES_AT[2]],
-  blank: [LINES_AT[1]],
-  spelled: [LINES_AT[0]],
-};
+/** The words that cross out what you typed. */
+const CROSSES_OUT = "You cross it out";
 const NAMED_MOMENT_CALM = [300];
 
 /** Longer than a double click, so its second half can't answer the page that came with the first. */
@@ -67,13 +61,18 @@ export function NamingDay({
     return (
       <ScenePage
         label={LABEL}
-        continueAt={CONTINUE_AT}
+        continueAt={continueAfterWords(NAMING.remembered)}
         more={more}
         align="top"
         onDone={() => setPart("asking")}
         onSkip={onSkip}
       >
-        {({ fadeAt }) => <Remembered fadeAt={fadeAt} />}
+        {(play) => (
+          <>
+            <Crab size="lg" inFirstFrame />
+            <RememberedWords text={NAMING.remembered} title={LABEL} calm={calm} {...play} />
+          </>
+        )}
       </ScenePage>
     );
   }
@@ -81,19 +80,6 @@ export function NamingDay({
     return <Asking typed={typed} onType={setTyped} onWrite={() => setPart("written")} />;
   }
   return <NamingResult typed={limitName(typed)} calm={calm} onDone={onDone} />;
-}
-
-function Remembered({ fadeAt }: Pick<ScenePlay, "fadeAt">) {
-  const text = fadeAt(TEXT_AT);
-  return (
-    <>
-      <Crab size="lg" inFirstFrame />
-      <div className={`mt-5 ${text.className}`} style={text.style}>
-        <Passage text={NAMING.remembered} className="max-w-[36ch] text-left text-[17px]" />
-        <p className="mt-3 text-sm text-slate-500">{LABEL}</p>
-      </div>
-    </>
-  );
 }
 
 function Asking({
@@ -192,69 +178,100 @@ export function NamingResult({
   calm: boolean;
   onDone: () => void;
 }) {
-  const lastLineAt = LINES_AT[nameCrab(typed).lines.length - 1];
+  const told = useMemo(() => tellNaming(typed), [typed]);
   return (
     <ScenePage
       label={LABEL}
-      continueAt={lastLineAt + CONTINUE_AFTER}
+      continueAt={lastTyped(told.text, WORDS_AT) + CONTINUE_AFTER}
       more={false}
       align="top"
       settleMs={SETTLE_MS}
       onDone={onDone}
       onSkip={onDone}
     >
-      {(play) => (
-        <Written typed={typed} calm={calm} endingAt={lastLineAt + ENDING_AFTER} {...play} />
-      )}
+      {(play) => <Written told={told} calm={calm} {...play} />}
     </ScenePage>
   );
 }
 
+/** Everything the last page says, the text that sets its pace, and when the name in it is crossed out or "Pewku" is there. */
+function tellNaming(typed: string) {
+  const { how, name, lines } = nameCrab(typed);
+  // Split, as a name may hold signs that `replace` reads as its own.
+  const withName = (written: string) =>
+    [...lines, NAMING.ending].map((line) => line.split("{name}").join(written));
+  // Only for the pace: a name is one word, so nothing in it is the end of a sentence.
+  const pace = name.replace(/[^a-z0-9]/gi, "-");
+  const text = withName(pace).join("\n");
+  return {
+    how,
+    name,
+    paragraphs: withName(name),
+    text,
+    nameFrom: lines[0].indexOf("{name}"),
+    crossedAt: how === "crossed" ? whenTyped(text, CROSSES_OUT, WORDS_AT) : 0,
+    namedAt: whenTyped(text, how === "spelled" ? pace : "Pewku", WORDS_AT),
+  };
+}
+
 function Written({
-  typed,
+  told,
   calm,
-  endingAt,
   moving,
   fast,
   fadeAt,
-}: ScenePlay & { typed: string; calm: boolean; endingAt: number }) {
-  const { how, name, lines } = nameCrab(typed);
+}: ScenePlay & { told: ReturnType<typeof tellNaming>; calm: boolean }) {
+  const { how, name, paragraphs, text, nameFrom, crossedAt, namedAt } = told;
+  const count = useTyping(text, {
+    typing: moving && !calm,
+    fast,
+    startMs: WORDS_AT,
+    voice: "island",
+  });
+  const { counts } = lettersOfEach(paragraphs, count);
+
   const stopNamed = useRef<() => void>();
-  useMoments(moving ? (calm ? NAMED_MOMENT_CALM : NAMED_MOMENT[how]) : null, fast, () => {
+  const namedMoment = useMemo(() => (calm ? NAMED_MOMENT_CALM : [namedAt]), [calm, namedAt]);
+  useMoments(moving ? namedMoment : null, fast, () => {
     stopNamed.current = sound.play("named");
   });
   // With reduced motion the scene can be over before the notes are.
   useEffect(() => () => stopNamed.current?.(), []);
-  // As the line that says so comes. With reduced motion it's simply there.
+  // As the words say so. With reduced motion it's simply there.
   const crossing =
     how === "crossed"
       ? `${CROSSED_OUT} ${moving ? "animate-cross-out [animation-delay:var(--at)] motion-reduce:animate-none" : ""}`
       : "";
+  const nameTo = nameFrom + name.length;
   return (
     <>
       <Crab size="lg" inFirstFrame />
-      <div className="mt-5 max-w-[36ch] space-y-3 text-left text-[17px] leading-relaxed text-slate-800 text-pretty">
-        {lines.map((line, i) => {
-          const [before, after] = line.split("{name}");
+      <div
+        className={`mt-5 max-w-[36ch] space-y-3 text-left text-[17px] leading-relaxed text-slate-800 text-pretty ${fadeAt(0).className}`}
+        style={fadeAt(0).style}
+      >
+        {paragraphs.map((paragraph, i) => {
+          if (i > 0 || nameFrom < 0) {
+            return (
+              <p key={paragraph}>
+                <TypedText text={paragraph} count={counts[i]} />
+              </p>
+            );
+          }
           return (
-            <p key={line} {...fadeAt(LINES_AT[i])}>
-              {before}
-              {after !== undefined && (
-                <bdi
-                  className={`[overflow-wrap:anywhere] ${crossing}`}
-                  style={fadeAt(LINES_AT[2]).style}
-                >
-                  {name}
-                </bdi>
-              )}
-              {after !== undefined && how === "crossed" && (
-                <span className="sr-only"> (crossed out)</span>
-              )}
-              {after}
+            <p key={paragraph}>
+              <TypedText text={paragraph.slice(0, nameFrom)} count={counts[0]} />
+              <bdi
+                className={`[overflow-wrap:anywhere] ${crossing}`}
+                style={fadeAt(crossedAt).style}
+              >
+                <TypedText text={name} count={wholeLetters(name, counts[0] - nameFrom)} />
+              </bdi>
+              {how === "crossed" && <span className="sr-only"> (crossed out)</span>}
+              <TypedText text={paragraph.slice(nameTo)} count={Math.max(0, counts[0] - nameTo)} />
             </p>
           );
         })}
-        <p {...fadeAt(endingAt)}>{NAMING.ending}</p>
       </div>
     </>
   );

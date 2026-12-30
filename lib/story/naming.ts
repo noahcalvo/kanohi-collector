@@ -1,3 +1,5 @@
+import { charactersOf } from "../characters";
+
 // Word for word from docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/story-memories.md.
 export const NAMING = {
   remembered: `You remember a great celebration. Several of your friends were given new names.
@@ -39,9 +41,7 @@ const UNSEEN = /[\u200b-\u200f\u2060\ufeff]/g;
  */
 export function limitName(typed: string): string {
   const cut = Array.from(typed).slice(0, NAME_LENGTH).join("");
-  // Older browsers don't have it.
-  if (typeof Intl.Segmenter !== "function") return cut;
-  const whole = Array.from(new Intl.Segmenter().segment(typed), ({ segment }) => segment);
+  const whole = charactersOf(typed);
   let length = 0;
   const tooLong = whole.findIndex((one) => (length += Array.from(one).length) > NAME_LENGTH);
   const fits = tooLong === -1 ? typed : whole.slice(0, tooLong).join("");

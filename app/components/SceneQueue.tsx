@@ -74,7 +74,7 @@ export function SceneQueue({
   }
   if (scene.kind === "memory" && isMemory(key)) {
     if (key === NAMING_DAY) return <NamingDay key={key} calm={calm} {...page} />;
-    return <MemoryScene key={key} sceneKey={key} {...page} />;
+    return <MemoryScene key={key} sceneKey={key} calm={calm} {...page} />;
   }
   return (
     <SceneDialog
