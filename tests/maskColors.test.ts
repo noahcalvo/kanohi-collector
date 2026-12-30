@@ -52,6 +52,7 @@ describe("hidden colors", () => {
         expect(getAvailableColors(m.base_rarity, m.generation, m.original_color)).not.toContain(c),
       ),
     );
+    // Blue is what the Huna hides.
     expect(getAvailableColors("COMMON", 1, "orange")).not.toContain("blue");
   });
 });

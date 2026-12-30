@@ -2,7 +2,7 @@
 
 import { ChevronRight, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { CAST, character } from "../../lib/company/cast";
+import { CAST, character, isCompanion } from "../../lib/company/cast";
 import type { CompanyView } from "../../lib/company/choices";
 import { colorLabel, elementOf, listNames, maskName, someoneIn } from "../../lib/labels";
 import { powerRows } from "../../lib/powers";
@@ -114,7 +114,8 @@ export function Company(props: CompanyProps) {
 
       <ul className={VILLAGES}>
         {REGIONS.map((region) => {
-          const people = CAST.filter((c) => c.region === region).map((c) =>
+          // Only the Toa and Turaga have a place kept for them in the mist.
+          const people = CAST.filter((c) => c.region === region && !isCompanion(c.id)).map((c) =>
             met.find((member) => member.character === c.id),
           );
           const names = people.filter(isMember).map((member) => member.character);

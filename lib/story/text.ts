@@ -1,7 +1,8 @@
 import { character } from "../company/cast";
-import type { CharacterId } from "../types";
+import type { CharacterId, CompanionId } from "../types";
 
-// Word for word from docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/story.md.
+// Word for word from docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/story.md,
+// and the companions' arrivals from story-memories.md next to it.
 
 type Friend = Exclude<CharacterId, "you">;
 
@@ -18,9 +19,12 @@ export const ARRIVALS: Record<Friend, string> = {
   onewa: `Chisels stop as you walk in. An elder turns a lump of rock in his hands, unimpressed with it, then with you. "There's something in there," he says. You're not sure which of you he means.`,
   nuju: `An elder watches the sky through a crack in the ice. He whistles twice and clicks his tongue. You don't know the language. You're almost certain he said you're late.`,
   whenua: `Lamps burn low in the tunnels. An elder walks the shelves, touching each old thing as if it might wake. "Everything is remembered somewhere," he says, and looks at your mask a little too long.`,
+  jaller: `The guard from the gate has spread a map of the island across your path. He's short of guards for most of it. "You could take this part," he says, pointing. "You always said you'd think about it." He frowns at the map. "I don't know why I said that."`,
+  maku: `A canoe slides out of the bushes by the river, with someone already paddling. "If anyone asks, I'm practicing," she says. She hands you the other paddle, as if you'd only just put it down.`,
+  onepu: `Something very fast goes past in the tunnel, and then comes back. The rider tells you his name, and then his titles. It takes a while. "I'll give you a head start," he says. You hadn't said anything about racing.`,
 };
 
-export const FULL_POWER: Record<Friend, string> = {
+export const FULL_POWER: Record<Exclude<Friend, CompanionId>, string> = {
   tahu: `You ride a board across the lava as if you've done it a hundred times. Tahu stares. "Who taught you that?"`,
   gali: `"The sea trusts you," says Gali. "So do I."`,
   lewa: `"Enough ground-walking," says Lewa. "Tight-hold!" You don't ask to what.`,

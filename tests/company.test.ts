@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { companyPowers, noBuffs } from "../lib/buffs";
 import { maskColorKey } from "../lib/colors";
-import { CAST, OLD_MASK, character } from "../lib/company/cast";
-import { favor, fullPowerAt, powerShare, wearable } from "../lib/company/rules";
+import { CAST, OLD_MASK, character, companionOf } from "../lib/company/cast";
+import { favor, fullPowerAt, powerGiven, powerShare, wearable } from "../lib/company/rules";
 import type { CharacterId, CompanyMember, OwnedMask } from "../lib/types";
 
 const own = (mask_id: string, colors: string[] = [], level = 1): OwnedMask => ({
@@ -17,29 +17,58 @@ const wears = (id: CharacterId, mask_id: string, color: string): CompanyMember =
 });
 const TOA: CharacterId[] = ["tahu", "gali", "lewa", "pohatu", "kopaka", "onua"];
 const TURAGA: CharacterId[] = ["vakama", "nokama", "matau", "onewa", "nuju", "whenua"];
+const COMPANIONS = ["jaller", "maku", "onepu"] as const;
 const COLORS = ["red", "blue", "green", "brown", "white", "black"];
 const COMMONS = ["7", "8", "9", "10", "11", "12"];
 
 describe("cast", () => {
-  it("is you, the Toa and the Turaga, in the order of their regions", () => {
-    expect(CAST.map((c) => c.id)).toEqual(["you", ...TOA, ...TURAGA]);
+  it("is you, the Toa and the Turaga in the order of their regions, and the companions", () => {
+    expect(CAST.map((c) => c.id)).toEqual(["you", ...TOA, ...TURAGA, ...COMPANIONS]);
     TOA.forEach((id, i) => expect(character(id).region).toBe(character(TURAGA[i]).region));
   });
 
-  it("gives everyone but you a color of their own that masks come in", () => {
-    const colors = CAST.filter((c) => c.id !== "you").map((c) => c.color!);
+  it("gives the Toa and Turaga a color of their own that masks come in", () => {
+    const colors = CAST.filter((c) => c.kind === "toa" || c.kind === "turaga").map((c) => c.color!);
     expect(new Set(colors).size).toBe(12);
     colors.forEach((color) => expect(maskColorKey(color)).toBe(color));
     expect(character("you").color).toBeNull();
   });
 
   it("gives everyone eyes of their own", () => {
-    expect(new Set(CAST.map((c) => c.eyes.glow)).size).toBe(13);
+    expect(new Set(CAST.map((c) => c.eyes.glow)).size).toBe(16);
     CAST.forEach((c) => expect(c.eyes.glow).toMatch(/^\d{1,3} \d{1,3} \d{1,3}$/));
   });
 
   it("knows the old mask", () => {
     expect(OLD_MASK).toEqual({ mask_id: "6", color: "perriwinkle" });
+  });
+});
+
+describe("companions", () => {
+  it("has three companions, last, each with one mask in one color", () => {
+    expect(CAST.slice(13).map((c) => c.id)).toEqual(COMPANIONS);
+    const masks = ["1", "6", "7"].map((id) => own(id, ["standard", "yellow", "blue", "purple"], 3));
+    expect(COMPANIONS.map((id) => wearable(id, masks))).toEqual([
+      [{ mask_id: "1", color: "yellow" }],
+      [{ mask_id: "7", color: "blue" }],
+      [{ mask_id: "6", color: "purple" }],
+    ]);
+    expect(COMPANIONS.map((id) => fullPowerAt(id))).toEqual([null, null, null]);
+    expect([companionOf("6", "purple"), companionOf("6", "black"), companionOf("7", "blue")]).toEqual([
+      "onepu",
+      null,
+      "maku",
+    ]);
+  });
+
+  it("gives a companion's power whatever the level, and counts it", () => {
+    const at = (level: number) => [own("6", ["purple", "black"], level)];
+    expect([1, 5].map((l) => powerGiven("onepu", { mask_id: "6", level: l }, at(l)))).toEqual([
+      0.0001, 0.0001,
+    ]);
+    const company = [wears("onepu", "6", "purple"), wears("onua", "6", "black")];
+    expect(companyPowers(company, at(1)).rarity_odds).toBeCloseTo(0.1001, 10);
+    expect(companyPowers(company, at(5)).rarity_odds).toBe(0.2);
   });
 });
 

@@ -1,5 +1,6 @@
 import { addPowers } from "../buffs";
-import { CAST, inCastOrder } from "../company/cast";
+import { computeMaskBuffValue } from "../clientConstants";
+import { CAST, inCastOrder, isCompanion } from "../company/cast";
 import { afterHandoff, favor, powerShare, wearable } from "../company/rules";
 import { DAILY_PACK_ID } from "../constants";
 import { settleTimer } from "../packTimer";
@@ -112,7 +113,12 @@ function oldSlotPowers(masks: UserMask[]): BuffTotals {
     OLD_SLOTS.reduce<Parameters<typeof addPowers>[0]>(
       (worn, { slot, share }) => [
         ...worn,
-        ...masks.filter((m) => m.equipped_slot === slot).map((m) => ({ ...m, share })),
+        ...masks
+          .filter((m) => m.equipped_slot === slot)
+          .map(({ mask_id, level }) => {
+            const base = maskDefs.find((m) => m.mask_id === mask_id)?.buff_base_value ?? 0;
+            return { mask_id, value: computeMaskBuffValue(base, level, share) };
+          }),
       ],
       [],
     ),
@@ -156,7 +162,10 @@ function bestWearer(
     character !== "you" && worn!.color === look ? 1 : 0,
     character === "you" ? 1 : 0,
   ];
-  return CAST.filter(({ id }) => !company.some((member) => member.character === id))
+  // An old slot was never a companion's: they come with their own color.
+  return CAST.filter(
+    ({ id }) => !isCompanion(id) && !company.some((member) => member.character === id),
+  )
     .reduce<CompanyMember[]>((free, { id }) => {
       const worn =
         id === "you" ? { mask_id: mask.mask_id, color: look } : wearable(id, [mask])[0];

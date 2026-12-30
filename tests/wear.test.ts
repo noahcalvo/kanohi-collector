@@ -82,6 +82,7 @@ describe("who may wear what", () => {
 
   it("refuses a color someone else is wearing", async () => {
     const store = await visited([owned(HAU, colors("red"))]);
+    await store.markStorySeen(PLAYER, ["joined:tahu"], NOW);
     await expect(
       wear(store, { character: "you", maskId: HAU, color: "red" }),
     ).rejects.toMatchObject({ statusCode: 409, message: "Tahu is wearing the red one." });
@@ -122,6 +123,43 @@ describe("who may wear what", () => {
       { character: "you", worn: { mask_id: HAU, color: "standard" } },
       { character: "tahu", worn: { mask_id: HAU, color: "red" } },
     ]);
+  });
+});
+
+describe("a companion's mask", () => {
+  const PAKARI = "6";
+  const taken = { character: "you", maskId: PAKARI, color: "purple" } as const;
+  /** Onepu has joined, and their arrival has been shown if \`met\`. */
+  async function withOnepu(met: boolean) {
+    const store = await visited([owned(PAKARI, colors("standard")), owned("7")]);
+    await store.upsertUserMask(owned(PAKARI, colors("standard", "purple")));
+    await mePayload(true, PLAYER, store);
+    if (met) await store.markStorySeen(PLAYER, ["joined:onepu"], NOW);
+    return store;
+  }
+
+  it("can't be borrowed or changed", async () => {
+    const store = await withOnepu(true);
+    await expect(wear(store, taken)).rejects.toMatchObject({
+      statusCode: 409,
+      message: "Onepu is wearing the purple one.",
+    });
+    await expect(wear(store, { character: "onepu", maskId: "7" })).rejects.toMatchObject({
+      statusCode: 400,
+    });
+    await expect(wear(store, { character: "onepu", maskId: null })).rejects.toMatchObject({
+      statusCode: 400,
+    });
+    expect(await worn(store, "onepu")).toBe("6 purple");
+  });
+
+  it("doesn't name a companion whose arrival hasn't been shown", async () => {
+    const store = await withOnepu(false);
+    await expect(wear(store, taken)).rejects.toMatchObject({
+      statusCode: 409,
+      message: "Someone is already wearing the purple one.",
+    });
+    expect(await worn(store, "you")).toBeNull();
   });
 });
 

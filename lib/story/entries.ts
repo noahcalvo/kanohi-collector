@@ -31,7 +31,8 @@ const LEVELS: Record<Rarity, number[]> = { COMMON: [5, 6, 7, 8, 10], RARE: [2, 3
 // Just short of the next level, however much protodermis is saved.
 const ALMOST = 0.99;
 
-const friends = CAST.filter((c) => c.kind !== "you");
+const friends = CAST.filter((c) => c.kind === "toa" || c.kind === "turaga");
+const companions = CAST.filter((c) => c.kind === "matoran");
 const toa = CAST.filter((c) => c.kind === "toa");
 const collectable = maskDefs.filter((def) => def.base_rarity !== "MYTHIC");
 const mask = (masks: StoryMask[], id: string) =>
@@ -53,7 +54,8 @@ const allOf = (key: string, rarity: Rarity): Entry => {
 
 /** Every moment of the story, in the order they're told when they come together. */
 export const ENTRIES: readonly Entry[] = [
-  ...friends.map(
+  // A companion's arrival is their only moment.
+  ...[...friends, ...companions].map(
     ({ id }): Entry => ({
       key: `joined:${id}`,
       chapter: "arrivals",

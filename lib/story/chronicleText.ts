@@ -210,7 +210,7 @@ export function entryText(key: string): string {
     case "joined":
       return ARRIVALS[id];
     case "full":
-      return FULL_POWER[id];
+      return FULL_POWER[id as keyof typeof FULL_POWER];
     case "level":
       return MASKS[id][level];
     case "colors":

@@ -62,7 +62,7 @@ Next.js 14 (App Router), TypeScript, Tailwind, Clerk for accounts, Prisma with P
 |---|---|
 | `app/api/` | Thin routes: check the input, call `lib/`, answer with `lib/api/routeUtils.ts` |
 | `lib/engine.ts`, `lib/draw.ts`, `lib/packs/` | Opening packs and drawing masks |
-| `lib/company/` | The thirteen characters, and who can wear what |
+| `lib/company/` | The sixteen characters, and who can wear what |
 | `lib/story/` | The moments of the story, their words, and what the Chronicle may show |
 | `lib/staticData.ts`, `lib/constants.ts`, `lib/types.ts` | The masks, every number in the rules, and shared types |
 | `lib/labels.ts` | Names players see. Stored values never change and are never shown. |

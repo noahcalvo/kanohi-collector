@@ -1,3 +1,4 @@
+import { isCompanion } from "../../lib/company/cast";
 import { lessonText } from "../../lib/story/lessons";
 import { FULL_POWER, fullPowerLine } from "../../lib/story/text";
 import type { CompanyMember, Scene } from "../../lib/types";
@@ -16,7 +17,7 @@ export function FullPowerCard({
   onDismiss: () => void;
 }) {
   const [id] = scene.characters;
-  if (!id || id === "you") return null;
+  if (!id || id === "you" || isCompanion(id)) return null;
   const worn = company.find((member) => member.character === id)?.worn ?? null;
   return (
     <section

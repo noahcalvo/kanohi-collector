@@ -56,7 +56,10 @@ export interface UserMask {
 /** The parts of an owned mask that the company's rules look at. */
 export type OwnedMask = Pick<UserMask, "mask_id" | "level" | "owned_count" | "unlocked_colors">;
 
+export type CompanionId = "jaller" | "maku" | "onepu";
+
 export type CharacterId =
+  | CompanionId
   | "you"
   | "tahu"
   | "gali"
@@ -74,7 +77,7 @@ export type CharacterId =
 export interface Character {
   id: CharacterId;
   name: string;
-  kind: "you" | "toa" | "turaga";
+  kind: "you" | "toa" | "turaga" | "matoran";
   region: string | null;
   color: string | null;
   ownMaskId: string | null;

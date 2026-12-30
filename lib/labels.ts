@@ -92,11 +92,13 @@ export function elementOf(region: string): string {
   return ELEMENTS[region];
 }
 
+const TITLES = { toa: "Toa", turaga: "Turaga", matoran: "Matoran" };
+
 /** "Toa of Fire, Ta-Wahi". You have no title. */
 export function titleOf(id: CharacterId): string | null {
   const { kind, region } = character(id);
   if (kind === "you" || region === null) return null;
-  return `${kind === "toa" ? "Toa" : "Turaga"} of ${ELEMENTS[region]}, ${region}`;
+  return `${TITLES[kind]} of ${ELEMENTS[region]}, ${region}`;
 }
 
 /** How far someone is from giving their full power. Nothing here says there's more after it. */

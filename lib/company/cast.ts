@@ -1,4 +1,4 @@
-import type { Character, CharacterId, CompanyMember, Worn } from "../types";
+import type { Character, CharacterId, CompanionId, CompanyMember, Worn } from "../types";
 
 /** The mask you wake up in. No pack contains it, and it has no power. */
 export const OLD_MASK: Worn = { mask_id: "6", color: "perriwinkle" };
@@ -17,8 +17,12 @@ const toa = (
 ): Character => ({ id, name, kind: "toa", region, color, ownMaskId, eyes: look });
 
 const turaga = (...args: Parameters<typeof toa>): Character => ({ ...toa(...args), kind: "turaga" });
+const companion = (...args: Parameters<typeof toa>): Character => ({
+  ...toa(...args),
+  kind: "matoran",
+});
 
-/** You, then the Toa, then the Turaga, each in the order of their regions. */
+/** You, then the Toa, then the Turaga, each in the order of their regions. The companions are last. */
 export const CAST: readonly Character[] = [
   {
     id: "you",
@@ -41,10 +45,24 @@ export const CAST: readonly Character[] = [
   turaga("onewa", "Onewa", "Po-Wahi", "tan", "10", eyes("#fff0e6", "#ffc9a3", "255 160 110")),
   turaga("nuju", "Nuju", "Ko-Wahi", "light gray", "12", eyes("#f1faff", "#c3e6fb", "110 190 240")),
   turaga("whenua", "Whenua", "Onu-Wahi", "dark gray", "11", eyes("#f0fff3", "#bdf0c8", "100 215 140")),
+  companion("jaller", "Jaller", "Ta-Wahi", "yellow", "1", eyes("#ffe6c9", "#ffab66", "255 105 22")),
+  companion("maku", "Maku", "Ga-Wahi", "blue", "7", eyes("#fffce4", "#fff288", "250 213 60")),
+  companion("onepu", "Onepu", "Onu-Wahi", "purple", "6", eyes("#ebffee", "#a5f1b1", "65 208 105")),
 ];
 
 export function character(id: CharacterId): Character {
   return CAST.find((c) => c.id === id)!;
+}
+
+/** A companion wears one mask, their own, in one color. */
+export function isCompanion(id: CharacterId): id is CompanionId {
+  return character(id).kind === "matoran";
+}
+
+/** The companion whose mask this is, if it's anyone's. */
+export function companionOf(maskId: string, color: string): CompanionId | null {
+  const found = CAST.find((c) => c.ownMaskId === maskId && c.color === color);
+  return found && isCompanion(found.id) ? found.id : null;
 }
 
 /** False for a character saved by a newer version. */

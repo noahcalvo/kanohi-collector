@@ -29,8 +29,11 @@ const MATORAN: HeadArt = {
   shade: ["44%", "54%"],
 };
 
-/** Yours is a Matoran's. Everyone else has a Toa's. */
-const headOf = (wearer: CharacterId) => (wearer === "you" ? MATORAN : TOA);
+/** Yours and a companion's are a Matoran's. The Toa and Turaga have a Toa's. */
+const headOf = (wearer: CharacterId) => {
+  const { kind } = character(wearer);
+  return kind === "toa" || kind === "turaga" ? TOA : MATORAN;
+};
 
 /** The pictures of the heads, for loading them before they're needed. */
 export const HEAD_IMAGES = [TOA.base, TOA.eyes, MATORAN.base, MATORAN.eyes];

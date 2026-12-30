@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameStore } from "../lib/store/gameStore";
+import { syncStory } from "../lib/story/sync";
 import { PLAYER, owned, playerWith } from "./fakePlayer";
 
 const who = vi.hoisted(() => ({ userId: null as string | null, store: null as unknown }));
@@ -57,6 +58,9 @@ describe("company routes", () => {
   });
 
   it("says why it can't", async () => {
+    // Tahu is named once his arrival has been shown.
+    await syncStory(PLAYER, store);
+    await store.markStorySeen(PLAYER, ["joined:tahu"], new Date());
     expect(await wear("you", { mask_id: "1", color: "red" })).toMatchObject({
       status: 409,
       body: { error: "Tahu is wearing the red one." },

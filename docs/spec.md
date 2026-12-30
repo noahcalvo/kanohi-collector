@@ -54,16 +54,18 @@ For looking and reading. Nobody is equipped here.
 
 Masks are put on at Home: by opening a character there, or right after a pack with a new mask or color.
 
-Up to thirteen characters each wear one mask (`lib/company/`):
+Up to sixteen characters each wear one mask (`lib/company/`):
 
 | Who | When | Wears | Full power |
 |---|---|---|---|
 | You | From the start | Any mask, in any color you own | Once you own Vahi |
 | 6 Toa | With your first Rare in their color | Rares in their color | With 4 masks in their color, or always in their own Great Mask |
 | 6 Turaga | With your first Common in their color | Commons in their color | With all 6 masks in their color |
+| 3 companions | With one hidden color each | Only that mask, in that color | A small, fixed power at any level |
 
 - Your own sheet lets you try masks on first. What it shows is what you'd really get, in a color that's free and with your share of the power. Trying on is never sent to the server. Only **Wear mask** or **Put your old mask back on** saves it.
 - Without full power, a mask gives half of its power.
+- Nobody can take or borrow a companion's mask: it isn't offered to them, and it stays theirs.
 - Each color counts as its own mask. Two characters can wear the same mask in different colors, never in the same one.
 - Toa and Turaga always wear something. Only you can take a mask off, which puts your old one back on: a pale blue Pakari without power.
 - Gray is a color like any other: you have it once you've found the mask in gray. A mask found in red can only be worn in red, so while a friend wears it, you can't. Masks from before this rule keep the gray they always had (`legacy_gray`).
@@ -80,7 +82,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 
 | Chapter | Moments | The crab brings |
 |---|---|---|
-| Arrivals | Each Toa and Turaga who joins | A pack for Nokama, nothing for the others |
+| Arrivals | Each Toa, Turaga and companion who joins | A pack for Nokama, nothing for the others |
 | Allies | Both the Toa and the Turaga of a region have joined | A pack in their colors: one Common in the Turaga's, one Rare in the Toa's that the Toa doesn't have yet, until they have all 6 |
 | The ferry | Nokama's request; the first crossing | A pack each |
 | Favor | Each one's full power | Nothing |

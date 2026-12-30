@@ -1,4 +1,4 @@
-import type { BuffType, GiftKind } from "./types";
+import type { BuffType, CompanionId, GiftKind } from "./types";
 
 export const RARITY_BASE_PROBS = {
   MYTHIC: 0.005,
@@ -21,6 +21,12 @@ export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
   PACK_STACKING: 10,
   INSPECTION: 0.5,
   TIME: 3,
+};
+/** What each companion adds to their mask's power, at any level. */
+export const COMPANION_POWER: Record<CompanionId, number> = {
+  jaller: 0.01,
+  maku: 0.0001,
+  onepu: 0.0001,
 };
 export const PITY_THRESHOLD = 20;
 export const GLOBAL_SEED_SALT = "kanohi-server-salt";
