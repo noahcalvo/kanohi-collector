@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { noBuffs } from "../lib/buffs";
 import { BASE_PACK_STORAGE_CAP, PACK_UNIT_SECONDS, PACK_UNITS_PER_PACK } from "../lib/constants";
+import { openMasks } from "../lib/draw";
 import {
   grantStarterMask,
   mePayload,
@@ -9,6 +10,8 @@ import {
   packStatus,
   setMaskColor,
 } from "../lib/engine";
+import { wearMask } from "../lib/company/wear";
+import { masks as maskDefs } from "../lib/staticData";
 import type { GameStore } from "../lib/store/gameStore";
 import { createMemoryStore } from "../lib/store/memoryStore";
 import { PLAYER, owned, playerWith, setPacks, storedPacks, withLocks } from "./fakePlayer";
@@ -60,6 +63,45 @@ describe("engine", () => {
     await setMaskColor(true, USER_ID, "1", "red", store);
     await setMaskColor(true, USER_ID, "1", "standard", store);
     expect((await store.getUserMask(USER_ID, "1"))?.equipped_color).toBe("standard");
+  });
+
+  it.each([
+    ["a mask", "1", ["standard", "red"], "red"],
+    ["a Mythic", "13", ["gold"], "gold"],
+  ])("keeps what a pack adds to %s while its color changes", async (_, maskId, colors, color) => {
+    const base = await playerWith([owned(maskId, { unlocked_colors: colors })]);
+    const def = maskDefs.find((mask) => mask.mask_id === maskId)!;
+    const openCopy = () =>
+      locking.atomically(async (tx) => {
+        await tx.lockUserPackProgress(PLAYER, PACK_ID);
+        const masks = await tx.getUserMasks(PLAYER);
+        // The highest roll is a new color, if there is one.
+        const rand = () => 0.999;
+        return openMasks(tx, { userId: PLAYER, masks, powers: noBuffs(), inside: [def], rand });
+      });
+
+    let opening: ReturnType<typeof openCopy> | undefined;
+    const locking = withLocks({
+      ...base,
+      // The pack gets every chance to finish right after the color change reads the mask.
+      async getUserMask(userId, id) {
+        const mask = await base.getUserMask(userId, id);
+        opening = openCopy();
+        await new Promise((resolve) => setTimeout(resolve));
+        return mask;
+      },
+    });
+    await setMaskColor(true, PLAYER, maskId, color, locking);
+    const [pulled] = await opening!;
+
+    expect(pulled.essence_awarded).toBeGreaterThan(0);
+    expect(await base.getUserMask(PLAYER, maskId)).toMatchObject({
+      owned_count: 2,
+      essence: pulled.final_essence_remaining,
+      level: pulled.final_level_after,
+      unlocked_colors: maskId === "13" ? ["gold"] : [...colors, pulled.color],
+      equipped_color: color,
+    });
   });
 
   it("does not crash when discovery reroll has no alternate candidates", async () => {
@@ -200,6 +242,101 @@ describe("engine", () => {
     const answers = await Promise.allSettled([open("s1"), open("s2")]);
     expect(answers.map((answer) => answer.status).sort()).toEqual(["fulfilled", "rejected"]);
     expect((await store.getUserPackProgress(USER_ID, PACK_ID))?.fractional_units).toBe(0);
+  });
+
+  describe("a pack status that overlaps a change to the timer", () => {
+    // Some tests above leave the clock stopped.
+    beforeEach(() => {
+      vi.useRealTimers();
+    });
+
+    /** Reads the status, with `change` finishing right after the timer is first read. */
+    async function statusDuring<T>(base: GameStore, change: (store: GameStore) => Promise<T>) {
+      let changing: Promise<T> | undefined;
+      const locking = withLocks({
+        ...base,
+        async getUserPackProgress(userId, packId) {
+          const progress = await base.getUserPackProgress(userId, packId);
+          changing ??= change(locking);
+          await new Promise((resolve) => setTimeout(resolve));
+          return progress;
+        },
+      });
+      const status = await packStatus(true, PLAYER, PACK_ID, locking);
+      return { status, changed: await changing! };
+    }
+
+    const open = (store: GameStore) =>
+      store.atomically((tx) => openPack(true, PLAYER, PACK_ID, { seed: "seed" }, tx));
+
+    /** A player with that many packs, and the time for two more units. */
+    async function playerWithPacks(packs: number) {
+      const base = await playerWith([], packs);
+      // The first visit settles the timer, so it has to be over.
+      await mePayload(true, PLAYER, base);
+      const progress = (await base.getUserPackProgress(PLAYER, PACK_ID))!;
+      await base.upsertUserPackProgress({
+        ...progress,
+        pity_counter: 5,
+        last_unit_ts: new Date(Date.now() - 2 * PACK_UNIT_SECONDS * 1000),
+      });
+      return base;
+    }
+
+    it.each([
+      ["with room in storage", 1, 2],
+      ["with storage full", BASE_PACK_STORAGE_CAP, (BASE_PACK_STORAGE_CAP - 1) * PACK_UNITS_PER_PACK],
+    ])("keeps an opened pack spent %s", async (_, packs, unitsLeft) => {
+      const base = await playerWithPacks(packs);
+      const { status, changed } = await statusDuring(base, open);
+
+      const saved = (await base.getUserPackProgress(PLAYER, PACK_ID))!;
+      expect(saved.fractional_units).toBe(unitsLeft);
+      expect(saved.pity_counter).toBe(changed.pity_counter);
+      expect(saved.pity_counter).not.toBe(5);
+      expect(saved.last_pack_claim_ts).not.toBeNull();
+      expect(status).toMatchObject({
+        fractional_units: unitsLeft,
+        pity_counter: changed.pity_counter,
+        stored_packs: Math.floor(unitsLeft / PACK_UNITS_PER_PACK),
+      });
+    });
+
+    it("keeps an opened pack spent when the timer didn't exist yet", async () => {
+      // This store only makes timers for another pack.
+      const base = createMemoryStore({ seedUserId: PLAYER, seedPackId: "another-pack" });
+      const { status } = await statusDuring(base, open);
+
+      const saved = (await base.getUserPackProgress(PLAYER, PACK_ID))!;
+      expect(saved.fractional_units).toBe(0);
+      expect(saved.last_pack_claim_ts).not.toBeNull();
+      expect(status).toMatchObject({ pack_ready: false, stored_packs: 0 });
+    });
+
+    it("keeps the storage limit of a change of masks", async () => {
+      const hau = owned("1", { equipped_slot: "TOA", level: 5 });
+      const base = await playerWith([hau], 0);
+      await mePayload(true, PLAYER, base);
+      // That Hau makes room for five, and the time is old enough that there's something to save.
+      await setPacks(base, 5, new Date(Date.now() - 1_000));
+      const { status } = await statusDuring(base, (store) =>
+        wearMask(true, PLAYER, { character: "you", maskId: null, confirmPackLoss: true }, store),
+      );
+
+      expect(await storedPacks(base)).toBe(BASE_PACK_STORAGE_CAP);
+      expect(status).toMatchObject({
+        stored_packs: BASE_PACK_STORAGE_CAP,
+        pack_cap: BASE_PACK_STORAGE_CAP,
+      });
+    });
+
+    it("doesn't take the lock when there is nothing to save", async () => {
+      const base = await playerWith([], 1);
+      await packStatus(true, PLAYER, PACK_ID, base);
+      const lockUserPackProgress = vi.fn(base.lockUserPackProgress);
+      await packStatus(true, PLAYER, PACK_ID, { ...base, lockUserPackProgress });
+      expect(lockUserPackProgress).not.toHaveBeenCalled();
+    });
   });
 
   it("reports time_to_next_pack and hides it at storage cap", async () => {

@@ -243,7 +243,7 @@ export async function openPackForUser(
   return { masks: results, pity_counter: nextPity };
 }
 
-/** The lock every open of this player waits for, and the timer behind it. */
+/** The lock every open of this player waits for, and the timer behind it, made if it's missing. */
 async function lockProgress(
   userId: string,
   packId: string,
@@ -251,7 +251,7 @@ async function lockProgress(
 ): Promise<UserPackProgress> {
   const locked = await store.lockUserPackProgress(userId, packId);
   if (locked) return locked;
-  log.warn(`[openPack] missing progress row; initializing userId=${userId} packId=${packId}`);
+  log.warn(`[lockProgress] missing progress row; initializing userId=${userId} packId=${packId}`);
   const progress = {
     user_id: userId,
     pack_id: packId,
@@ -414,34 +414,21 @@ export async function packStatus(
 ) {
   const user = await store.getOrCreateUser(guest, userId);
   // Before the timer is read, as a first visit settles it.
-  const buffs = opts?.buffs ?? (await powersOf(user.id, store));
-  let progress = await store.getUserPackProgress(user.id, packId);
-  if (!progress) {
-    log.warn(
-      `[packStatus] missing progress row; initializing userId=${user.id} packId=${packId}`,
-    );
-    progress = {
-      user_id: user.id,
-      pack_id: packId,
-      fractional_units: PACK_UNITS_PER_PACK,
-      last_unit_ts: new Date(),
-      pity_counter: 0,
-      last_pack_claim_ts: null,
-    };
-    await store.upsertUserPackProgress(progress);
-  }
-  const cap = packCap(buffs);
-  const refreshed = settleTimer(progress, buffs);
+  let buffs = opts?.buffs ?? (await powersOf(user.id, store));
+  const progress = await store.getUserPackProgress(user.id, packId);
+  let refreshed = progress && settleTimer(progress, buffs);
 
   // Persist progress if we realized time-based earnings or if we paused at cap.
   // This is required so users can't accrue a backlog while capped.
   if (
+    !progress ||
+    !refreshed ||
     refreshed.fractional_units !== progress.fractional_units ||
     refreshed.last_unit_ts.getTime() !== progress.last_unit_ts.getTime()
   ) {
-    await store.upsertUserPackProgress({ ...progress, ...refreshed });
-    progress = { ...progress, ...refreshed };
+    ({ progress: refreshed, buffs } = await saveSettled(user.id, packId, store));
   }
+  const cap = packCap(buffs);
 
   const units = refreshed.fractional_units;
   const storedPacks = Math.floor(units / PACK_UNITS_PER_PACK);
@@ -464,6 +451,24 @@ export async function packStatus(
     earning_paused: earningPaused,
     time_calls: await timeCallsOf(user.id, buffs, store),
   };
+}
+
+/**
+ * Saves everything the timer has earned, and gives the powers that counted. A save writes the
+ * whole timer, so a copy read before the lock would undo a pack opened or a mask changed since.
+ */
+async function saveSettled(
+  userId: string,
+  packId: string,
+  store: GameStore,
+): Promise<{ progress: UserPackProgress; buffs: BuffTotals }> {
+  return store.atomically(async (tx) => {
+    const locked = await lockProgress(userId, packId, tx);
+    const buffs = companyPowers(await tx.getCompany(userId), await tx.getUserMasks(userId));
+    const progress = settleTimer(locked, buffs);
+    await tx.upsertUserPackProgress(progress);
+    return { progress, buffs };
+  });
 }
 
 async function powersOf(userId: string, store: GameStore): Promise<BuffTotals> {
@@ -576,45 +581,52 @@ export async function setMaskColor(
   store: GameStore = prismaStore,
 ) {
   const user = await store.getOrCreateUser(guest, userId);
-  const target = await store.getUserMask(user.id, maskId);
-  if (!target || target.owned_count <= 0) throw new Error("User does not own mask");
 
-  // Get the mask definition
-  const maskDef = db.masks.find((m) => m.mask_id === maskId);
-  if (!maskDef) throw new Error("Mask definition not found");
+  return store.atomically(async (tx) => {
+    // The same lock as a pack open. Saving a mask writes its whole row, so a copy read
+    // before the lock would undo what a pack added since. The row it locks always exists:
+    // getOrCreateUser made it above, and has already saved it.
+    await tx.lockUserPackProgress(user.id, DAILY_PACK_ID);
+    const target = await tx.getUserMask(user.id, maskId);
+    if (!target || target.owned_count <= 0) throw new Error("User does not own mask");
 
-  // Mythic masks can only use their original color
-  if (maskDef.base_rarity === "MYTHIC") {
-    if (color !== maskDef.original_color) {
-      throw new Error("Mythic masks can only be their original color");
+    // Get the mask definition
+    const maskDef = db.masks.find((m) => m.mask_id === maskId);
+    if (!maskDef) throw new Error("Mask definition not found");
+
+    // Mythic masks can only use their original color
+    if (maskDef.base_rarity === "MYTHIC") {
+      if (color !== maskDef.original_color) {
+        throw new Error("Mythic masks can only be their original color");
+      }
+
+      target.unlocked_colors = [maskDef.original_color];
+      target.equipped_color = maskDef.original_color;
+      await tx.upsertUserMask(target);
+      await tx.appendEvent({
+        event_id: randomUUID(),
+        user_id: user.id,
+        type: "color_change",
+        payload: { mask_id: maskId, color: target.equipped_color },
+        timestamp: new Date(),
+      });
+      return target;
     }
 
-    target.unlocked_colors = [maskDef.original_color];
-    target.equipped_color = maskDef.original_color;
-    await store.upsertUserMask(target);
-    await store.appendEvent({
+    // Verify the color is unlocked
+    if (!yourColors(target).includes(color)) {
+      throw new Error("Color not unlocked");
+    }
+
+    target.equipped_color = color;
+    await tx.upsertUserMask(target);
+    await tx.appendEvent({
       event_id: randomUUID(),
       user_id: user.id,
       type: "color_change",
-      payload: { mask_id: maskId, color: target.equipped_color },
+      payload: { mask_id: maskId, color },
       timestamp: new Date(),
     });
     return target;
-  }
-
-  // Verify the color is unlocked
-  if (!yourColors(target).includes(color)) {
-    throw new Error("Color not unlocked");
-  }
-
-  target.equipped_color = color;
-  await store.upsertUserMask(target);
-  await store.appendEvent({
-    event_id: randomUUID(),
-    user_id: user.id,
-    type: "color_change",
-    payload: { mask_id: maskId, color },
-    timestamp: new Date(),
   });
-  return target;
 }
