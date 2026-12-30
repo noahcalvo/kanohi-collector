@@ -20,6 +20,11 @@ describe("the bottom nav", () => {
     expect(nav(path)).toContain('aria-label="Primary"');
   });
 
+  it("has Friends between Chronicle and Settings, without a badge", () => {
+    const labels = Array.from(nav("/").matchAll(/<a [^>]*aria-label="([^"]+)"/g), ([, label]) => label);
+    expect(labels).toEqual(["Home", "Collection", "Chronicle", "Friends", "Settings"]);
+  });
+
   it.each(["/splash", "/tutorial"])("isn't on %s", (path) => {
     expect(nav(path)).toBe("");
   });

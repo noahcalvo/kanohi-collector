@@ -34,12 +34,20 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  friendName String? // What friends call this player. Never the player id.
+  friendCode String? @unique
+
   masks     UserMask[]
   packs     UserPackProgress[]
   events    EventRow[]
   packOpens PackOpen[]
   company   CompanyMember[]
   story     StoryEntry[]
+
+  friendshipsA        Friendship[] @relation("FriendshipA")
+  friendshipsB        Friendship[] @relation("FriendshipB")
+  friendPacksSent     FriendPack[] @relation("FriendPackSender")
+  friendPacksReceived FriendPack[] @relation("FriendPackReceiver")
 
   tutorialProgress TutorialProgress[]
 
@@ -140,6 +148,41 @@ model StoryEntry {
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, key])
+}
+
+// Two players who are or were friends. One row for each pair, whoever added whom.
+model Friendship {
+  id        String    @id @default(cuid())
+  userAId   String // The id that sorts first
+  userBId   String
+  createdAt DateTime  @default(now())
+  endedAt   DateTime?
+  // Whoever removed the other. Only they can add them back.
+  endedById String?
+
+  userA     User      @relation("FriendshipA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB     User      @relation("FriendshipB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
+}
+
+// A pack one friend sent another.
+model FriendPack {
+  id              String    @id @default(cuid())
+  senderId        String
+  receiverId      String
+  senderName      String // Their name when they sent it
+  clientRequestId String
+  sentAt          DateTime  @default(now())
+  openedAt        DateTime?
+
+  // A sender can't be deleted, as a pack that's waiting would go with them.
+  sender          User      @relation("FriendPackSender", fields: [senderId], references: [id], onDelete: Restrict)
+  receiver        User      @relation("FriendPackReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, clientRequestId])
+  @@index([receiverId, sentAt])
 }
 
 model EventRow {

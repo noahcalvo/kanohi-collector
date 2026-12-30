@@ -1,10 +1,13 @@
 import { isCharacter } from "../../lib/company/cast";
+import { friendPackId } from "../../lib/friends/packs";
 import { isReadable } from "../../lib/story/chronicle";
 import { MOMENTS, giftOf } from "../../lib/story/entries";
 import { LESSONS } from "../../lib/story/lessons";
 import type { MePayload, Scene } from "../../lib/types";
 
-type Told = Partial<Pick<MePayload, "company" | "scenes" | "chronicle" | "gifts" | "lessons">>;
+type Told = Partial<
+  Pick<MePayload, "company" | "scenes" | "chronicle" | "gifts" | "friend_packs" | "lessons">
+>;
 
 // Every kind of scene. One added to the type and not here fails to compile.
 const SCENE_KINDS: Record<Scene["kind"], true> = {
@@ -30,6 +33,13 @@ export function knownMe<T extends Told>(me: T): T {
     ...(me.chronicle && { chronicle: me.chronicle.filter(({ key }) => isReadable(key)) }),
     ...(me.gifts && {
       gifts: { ...me.gifts, waiting: me.gifts.waiting.filter((g) => giftOf(g.key) === g.kind) },
+    }),
+    // Nothing is lost: it waits until the page is loaded again.
+    ...(me.friend_packs && {
+      friend_packs: {
+        ...me.friend_packs,
+        waiting: me.friend_packs.waiting.filter((g) => friendPackId(g.key) && g.kind === "pack"),
+      },
     }),
     ...(me.lessons && { lessons: me.lessons.filter((id) => LESSONS.includes(id)) }),
   };

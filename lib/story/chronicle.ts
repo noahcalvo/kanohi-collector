@@ -2,7 +2,7 @@ import { unmet, type CompanyView } from "../company/choices";
 import type { Gift, GiftKind, StoryEntry, WrittenEntry } from "../types";
 import { ENTRIES, MOMENTS, isReached, type Entry, type Progress, type StoryMask } from "./entries";
 import { isMemory } from "./memories";
-import { ACCOUNT, FIRST_LEVEL, SOUND } from "./milestones";
+import { ACCOUNT, FIRST_FRIEND, FIRST_LEVEL, SOUND } from "./milestones";
 import { pendingScenes } from "./scenes";
 
 /** Something close enough to look forward to. */
@@ -18,7 +18,8 @@ type Moment = Pick<Entry, "key" | "gift">;
 
 // Gold and the light have no words yet. Their moments are saved, and shown once step 3 ships.
 const isTold = ({ key }: Moment) =>
-  ![ACCOUNT, FIRST_LEVEL, SOUND, "light"].includes(key) && !key.startsWith("golden:");
+  ![ACCOUNT, FIRST_FRIEND, FIRST_LEVEL, SOUND, "light"].includes(key) &&
+  !key.startsWith("golden:");
 
 /** A moment this version has words for. */
 export function isReadable(key: string): boolean {

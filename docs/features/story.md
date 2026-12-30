@@ -5,7 +5,7 @@ The Chronicle writes the player's story down as they go. Each moment is saved th
 | Part | Rules | Words |
 |---|---|---|
 | Arrivals, full power | `lib/story/entries.ts` | `lib/story/text.ts` |
-| Allies, first level, account | `lib/story/milestones.ts` | `lib/story/chronicleText.ts` |
+| Allies, first level, account, first friend | `lib/story/milestones.ts` | `lib/story/chronicleText.ts` |
 | Sounds of Mata Nui | [Sound](sound.md) | `app/components/SoundScene.tsx` |
 | The ferry | `lib/story/ferry.ts` | `lib/story/chronicleText.ts` |
 | Memories, Naming day, The little shop | `lib/story/memories.ts`, `memoryTurns.ts` | `memories.ts`, `naming.ts`, `littleShop.ts` |
@@ -25,6 +25,7 @@ The Chronicle writes the player's story down as they go. Each moment is saved th
 - The Chronicle never shows a moment before its scene, or names anyone the player hasn't met.
 - A memory is never announced beforehand, brings no gift, and rests 20 hours before the next. The little shop alone doesn't wait for that rest: it comes straight after the pack that completes the twelve.
 - The name typed on Naming day never leaves the page.
+- Naming day also unlocks sending packs to [friends](friends.md). Their packs don't count toward it, and neither does the one for a first friend.
 - Saved keys this version doesn't know are ignored, never deleted.
 
 ## Details

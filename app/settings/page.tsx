@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUserId } from "../../lib/auth";
 import { mePayload } from "../../lib/engine";
+import { totalLevel } from "../../lib/friends/rules";
 import { PageHeader } from "../components/PageHeader";
 import { SignOutButton } from "../components/SignOutButton";
 import { SettingsSound } from "../components/SoundControls";
@@ -49,6 +50,9 @@ export default async function SettingsPage({
         <div className="mb-2">
           <span className="font-semibold">Account age:</span>{" "}
           {createdAt ? `${ageDays} days` : "Unknown"}
+        </div>
+        <div className="mb-2">
+          <span className="font-semibold">Level:</span> {totalLevel(me.collection)}
         </div>
         {isGuest ? (
           <div className="mt-4 text-yellow-800 bg-yellow-50 border border-yellow-200 rounded p-3">

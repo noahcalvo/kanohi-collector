@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Home, Package, Settings as SettingsIcon } from "lucide-react";
+import { BookOpen, Home, Package, Settings as SettingsIcon, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition, type MouseEvent } from "react";
@@ -11,6 +11,7 @@ const items = [
   { href: "/", label: "Home", Icon: Home },
   { href: "/collection", label: "Collection", Icon: Package },
   { href: "/chronicle", label: "Chronicle", Icon: BookOpen },
+  { href: "/friends", label: "Friends", Icon: Users },
 ] as const;
 
 export function BottomNav() {
@@ -43,7 +44,8 @@ export function BottomNav() {
     "aria-current": pathname === href ? ("page" as const) : undefined,
     className: buttonClasses({
       variant: lit === href ? "primary" : "secondary",
-      className: "w-full",
+      // Five of them fit next to each other on the narrowest phone.
+      className: "w-full !px-1",
     }),
   });
 
@@ -53,7 +55,7 @@ export function BottomNav() {
       aria-label="Primary"
     >
       {items.map(({ href, label, Icon }) => (
-        <div key={href} className="relative flex-1">
+        <div key={href} className="relative min-w-0 flex-1">
           <Link {...linkProps(href)} aria-label={label}>
             <Icon aria-hidden="true" className="block md:hidden w-5 h-5" />
             <span className="hidden md:block">{label}</span>
@@ -61,7 +63,7 @@ export function BottomNav() {
         </div>
       ))}
       {/* Wrapped like the other items, so the padding doesn't widen this one. */}
-      <div className="relative flex-1">
+      <div className="relative min-w-0 flex-1">
         <Link {...linkProps("/settings")} aria-label="Settings">
           <SettingsIcon aria-hidden="true" className="w-5 h-5" />
         </Link>

@@ -114,6 +114,8 @@ export interface Gift {
   // The moment it's for.
   key: string;
   kind: GiftKind;
+  // Who sent it, if a friend did: the name they had then.
+  from?: string;
 }
 
 /** A moment as the Chronicle shows it. */
@@ -158,12 +160,50 @@ export interface UserPackProgress {
   last_pack_claim_ts?: Date | null;
 }
 
-export interface Friend {
+/** Whether a player can send this friend a pack, and why not. */
+export type SendState =
+  | { kind: "hidden" }
+  | { kind: "account" }
+  | { kind: "ready" }
+  // An ISO date.
+  | { kind: "resting"; until: string }
+  | { kind: "full" };
+
+/** `old`: the mask you wake up in. `hidden`: one the viewer hasn't found. */
+export type FriendWorn = { kind: "old" } | { kind: "hidden" } | ({ kind: "mask" } & Worn);
+
+/** What one player may see of another, see lib/friends/card.ts. */
+export interface FriendCard {
+  // Of the friendship, never of the player.
   id: string;
-  user_id: string;
-  friend_user_id: string;
-  status: "PENDING" | "ACCEPTED" | "BLOCKED";
-  created_at: Date;
+  name: string;
+  level: number;
+  days: number;
+  worn: FriendWorn;
+  joined: CharacterId[];
+  masks_found: number;
+  favorites: string[];
+  send: SendState;
+}
+
+/** Whom a friend's code belongs to. */
+export interface FriendInvite {
+  code: string;
+  name: string;
+  // Whether the player has to choose a name of their own first.
+  needs_name: boolean;
+}
+
+/** The Friends page. */
+export interface FriendsPayload {
+  // Null until they choose one, and the code comes with it.
+  name: string | null;
+  // With its dash.
+  code: string | null;
+  // Whether they have a mask, which adding a friend needs.
+  can_add: boolean;
+  // Newest first.
+  friends: FriendCard[];
 }
 
 export interface EventRow {
@@ -262,6 +302,8 @@ export interface MePayload {
   lessons: LessonId[];
   // All waiting gifts, next one first. Only the crab's own packs count toward its visits.
   gifts: { waiting: Gift[]; opened: number };
+  // Apart from the crab's own, oldest first. A page from before friends doesn't look here.
+  friend_packs: { waiting: Gift[]; opened: number };
   // Null until the memory of the little shop has been seen.
   favorites: Favorites | null;
   // Always empty. Pages opened before the company arrived still read it.

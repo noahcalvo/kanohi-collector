@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import type { UserMask as UserMaskRow } from "@prisma/client";
+import type { CompanyMember as CompanyMemberRow, UserMask as UserMaskRow } from "@prisma/client";
 import { inCastOrder, isCharacter } from "../company/cast";
 import { PACK_UNITS_PER_PACK } from "../constants";
 import { prisma } from "../db/prisma";
@@ -41,7 +41,7 @@ function toUser(u: {
   };
 }
 
-function toUserMask(row: UserMaskRow): UserMask {
+export function toUserMask(row: UserMaskRow): UserMask {
   const colors = row.unlockedColors ?? [];
   // Old rows omitted gray even when a player was wearing it. Make it explicit on the next save.
   const keepGray =
@@ -61,6 +61,18 @@ function toUserMask(row: UserMaskRow): UserMask {
     equipped_color: row.equippedColor,
     last_acquired_at: row.lastAcquiredAt,
   };
+}
+
+/** Everyone this version knows, in cast order. */
+export function toCompany(rows: CompanyMemberRow[]): CompanyMember[] {
+  return inCastOrder(
+    rows
+      .filter(({ character }) => isCharacter(character))
+      .map(({ character, maskId, color }) => ({
+        character: character as CharacterId,
+        worn: maskId !== null && color !== null ? { mask_id: maskId, color } : null,
+      })),
+  );
 }
 
 function toUserPackProgress(row: any): UserPackProgress {
@@ -261,15 +273,7 @@ export function createPrismaStore(
   },
 
   async getCompany(userId: string): Promise<CompanyMember[]> {
-    const rows = await client.companyMember.findMany({ where: { userId } });
-    return inCastOrder(
-      rows
-        .filter(({ character }) => isCharacter(character))
-        .map(({ character, maskId, color }) => ({
-          character: character as CharacterId,
-          worn: maskId !== null && color !== null ? { mask_id: maskId, color } : null,
-        })),
-    );
+    return toCompany(await client.companyMember.findMany({ where: { userId } }));
   },
 
   async getUnknownWorn(userId: string): Promise<Worn[]> {
@@ -322,6 +326,26 @@ export function createPrismaStore(
     const { count } = await client.storyEntry.updateMany({
       where: { userId, key, giftOpenedAt: null },
       data: { giftOpenedAt: at },
+    });
+    return count === 1;
+  },
+
+  async getFriendPacks(userId: string) {
+    const [waiting, opened] = await Promise.all([
+      client.friendPack.findMany({
+        where: { receiverId: userId, openedAt: null },
+        orderBy: [{ sentAt: "asc" }, { id: "asc" }],
+        select: { id: true, senderName: true },
+      }),
+      client.friendPack.count({ where: { receiverId: userId, openedAt: { not: null } } }),
+    ]);
+    return { waiting: waiting.map(({ id, senderName }) => ({ id, from: senderName })), opened };
+  },
+
+  async markFriendPackOpened(userId: string, id: string, at: Date): Promise<boolean> {
+    const { count } = await client.friendPack.updateMany({
+      where: { id, receiverId: userId, openedAt: null },
+      data: { openedAt: at },
     });
     return count === 1;
   },

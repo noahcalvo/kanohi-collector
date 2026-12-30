@@ -5,7 +5,7 @@ import { masks as maskDefs } from "../staticData";
 import type { GiftKind, OwnedMask, Rarity, UserMask } from "../types";
 import { FERRY, NOKAMA_JOINED } from "./ferry";
 import { MEMORIES } from "./memories";
-import { ACCOUNT, ALLIES, FIRST_LEVEL, SOUND } from "./milestones";
+import { ACCOUNT, ALLIES, FIRST_FRIEND, FIRST_LEVEL, SOUND } from "./milestones";
 
 export type Chapter = "arrivals" | "favor" | "discoveries" | "colors" | "mastery";
 
@@ -130,7 +130,10 @@ export function reachedEntries(masks: StoryMask[]): string[] {
 export const MOMENTS: readonly Pick<Entry, "key" | "gift">[] = [
   ...ENTRIES,
   ...ALLIES.map(({ key }) => ({ key, gift: "region" as const })),
-  ...[FIRST_LEVEL, ACCOUNT, SOUND, ...FERRY].map((key) => ({ key, gift: "pack" as const })),
+  ...[FIRST_LEVEL, ACCOUNT, FIRST_FRIEND, SOUND, ...FERRY].map((key) => ({
+    key,
+    gift: "pack" as const,
+  })),
   ...MEMORIES.map((key) => ({ key, gift: null })),
 ];
 
