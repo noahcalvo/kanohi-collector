@@ -206,7 +206,7 @@ A newer version may have saved characters, keys or colors this one doesn't know.
 - `pack_id`
 - `fractional_units` (int) — invisible units collected towards pack
 - `last_unit_ts` (timestamp)
-- `pity_counter` (int) — masks opened since last rare+
+- `pity_counter` (int) — packs opened since last rare+
 - `waiting_look` (array) — ids of the two masks a look has found, until the player keeps or swaps that pack. Only a look or an open may write it.
 
 #### `events` (telemetry)
@@ -340,7 +340,7 @@ RequiredProtodermisToLevelUp(current_level, rarity) = base_by_rarity * current_l
 
 **Examples:**
 - COMMON Level 1→2: 500 × 1 = 500 protodermis
-- COMMON Level 2→3: 500 * 2 = 10 protodermis
+- COMMON Level 2→3: 500 × 2 = 1000 protodermis
 - COMMON Level 3→4: 500 × 3 = 1500 protodermis
 - RARE Level 1→2: 500 × 1 = 500 protodermis (≈5 duplicates)
 - MYTHIC Level 1→2: 500 × 1 = 500 protodermis (≈4 duplicates)
