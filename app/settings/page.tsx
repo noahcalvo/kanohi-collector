@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUserId } from "../../lib/auth";
@@ -6,6 +7,8 @@ import { totalLevel } from "../../lib/friends/rules";
 import { PageHeader } from "../components/PageHeader";
 import { SignOutButton } from "../components/SignOutButton";
 import { SettingsSound } from "../components/SoundControls";
+import { LAST_CHANGE_COOKIE } from "../lib/savedChanges";
+import { EyeColorPicker } from "./EyeColorPicker";
 
 export default async function SettingsPage({
   searchParams,
@@ -67,6 +70,9 @@ export default async function SettingsPage({
             <SignOutButton />
           </div>
         )}
+      </div>
+      <div className="card max-w-lg mx-auto">
+        <EyeColorPicker initialMe={me} requestedAfter={cookies().get(LAST_CHANGE_COOKIE)?.value} />
       </div>
       <div className="card max-w-lg mx-auto">
         <SettingsSound awarded={me.soundAwarded} />

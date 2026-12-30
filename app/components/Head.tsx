@@ -1,10 +1,12 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import { useContext, type CSSProperties } from "react";
 import { character } from "../../lib/company/cast";
+import { EYE_COLORS } from "../../lib/company/eyeColors";
 import type { CharacterId } from "../../lib/types";
 import { useMaskReady } from "../hooks/useMaskReady";
 import { maskImageUrl } from "../lib/preloadImages";
 import { maskOffsetPercent, maskPlaced, maskUnplaced } from "./ColoredMask";
+import { PlayerEyes } from "./PlayerEyes";
 
 interface HeadArt {
   base: string;
@@ -74,8 +76,11 @@ function shapeOf(url: string): CSSProperties {
 export const headShapeStyle = shapeOf(TOA.base);
 
 /** The colors of someone's eyes: the glow for the classes to read, and the pale middle. */
-function eyesOf(wearer: CharacterId) {
-  const { center, glow } = character(wearer).eyes;
+function useEyesOf(wearer: CharacterId) {
+  const preference = useContext(PlayerEyes);
+  const { center, glow } = wearer === "you" && preference
+    ? EYE_COLORS[preference.color]
+    : character(wearer).eyes;
   const [from, to] = headOf(wearer).shade;
   return {
     glow: { "--eye-glow": glow } as CSSProperties,
@@ -97,7 +102,7 @@ export function Head({
   wearer?: CharacterId;
   raise?: number;
 }) {
-  const { glow, center } = eyesOf(wearer);
+  const { glow, center } = useEyesOf(wearer);
   const { base, eyes } = headOf(wearer);
   return (
     <div
@@ -178,7 +183,7 @@ export function EyeLight({
   // the gray one is used throughout, and a change of color doesn't load it again.
   const coverReady = useMaskReady(cover?.maskId ?? null);
   const opacity = hidden ? 0 : 1;
-  const { glow, center } = eyesOf(wearer);
+  const { glow, center } = useEyesOf(wearer);
   const { eyes: picture, onlyEyes } = headOf(wearer);
   const plain = { background: "rgb(var(--eye-glow))" };
 
