@@ -8,7 +8,6 @@ import { prismaStore } from "../../lib/store/prismaStore";
 import { TUTORIAL_KEY } from "../../lib/tutorial/constants";
 import { HomeClient } from "../components/HomeClient";
 import { PageHeader } from "../components/PageHeader";
-import { SoundButton } from "../components/SoundControls";
 import { LAST_CHANGE_COOKIE } from "../lib/savedChanges";
 import HomeLoading from "./loading";
 
@@ -18,8 +17,14 @@ export const revalidate = 60;
 export default function Home() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Kanohi Collector" action={<SoundButton />} />
-      <Suspense fallback={<HomeLoading />}>
+      <Suspense
+        fallback={
+          <>
+            <PageHeader title="Kanohi Collector" />
+            <HomeLoading />
+          </>
+        }
+      >
         <MainContent />
       </Suspense>
     </div>

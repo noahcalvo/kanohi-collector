@@ -27,6 +27,7 @@ export function ScenePage({
   continueAt,
   more,
   align,
+  fadeIn,
   settleMs = 0,
   onDone,
   onSkip,
@@ -39,6 +40,7 @@ export function ScenePage({
   /** Another scene follows. */
   more: boolean;
   align?: "center" | "top";
+  fadeIn?: boolean;
   /** For this long, presses do nothing: they were meant for the page before it. */
   settleMs?: number;
   onDone: () => void;
@@ -98,6 +100,7 @@ export function ScenePage({
       describedBy={contentId}
       onClick={advance}
       align={align}
+      fadeIn={fadeIn}
     >
       <div id={contentId} className="relative flex w-full flex-col items-center">
         {children({ moving, fast, fadeAt })}

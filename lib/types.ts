@@ -134,7 +134,7 @@ export type LessonId = "packs" | "powers" | "wearer" | "colors" | "leveling" | "
  * or what they remember.
  */
 export interface Scene {
-  kind: "gathering" | "arrival" | "ally" | "full-power" | "ferry" | "memory";
+  kind: "gathering" | "arrival" | "ally" | "full-power" | "ferry" | "memory" | "sound";
   // The moments it covers, to be marked as seen.
   keys: string[];
   characters: CharacterId[];
@@ -253,14 +253,14 @@ export interface MePayload {
   user: PublicUser;
   company: CompanyMember[];
   scenes: Scene[];
+  soundAwarded: boolean;
   // Newest first.
   chronicle: WrittenEntry[];
   // Null until they're the Chronicler.
   appointed: Appointment | null;
   // The ones they haven't seen.
   lessons: LessonId[];
-  // The packs the crab has for them, next one first, and how many it already gave. A region's
-  // pack waits here too, but counts as given by its Toa.
+  // All waiting gifts, next one first. Only the crab's own packs count toward its visits.
   gifts: { waiting: Gift[]; opened: number };
   // Null until the memory of the little shop has been seen.
   favorites: Favorites | null;

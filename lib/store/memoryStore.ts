@@ -175,7 +175,7 @@ export function createMemoryStore(opts?: {
 
     async addStoryEntries(uid, keys, reachedAt) {
       const saved = stories.get(uid) ?? [];
-      const missing = keys.filter((key) => !saved.some((entry) => entry.key === key));
+      const missing = Array.from(new Set(keys)).filter((key) => !saved.some((entry) => entry.key === key));
       stories.set(uid, [
         ...saved,
         ...missing.map((key) => ({
@@ -185,6 +185,7 @@ export function createMemoryStore(opts?: {
           gift_opened_at: null,
         })),
       ]);
+      return missing.length;
     },
 
     async markStorySeen(uid, keys, at) {

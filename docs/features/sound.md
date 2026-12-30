@@ -2,12 +2,15 @@
 
 Sound effects and island music, both generated in the browser, so there are no audio files. Effects are on by default and almost always answer something the player did. Most features should be silent.
 
+**Sounds of Mata Nui** gives one gift pack per player when music and effects are both on. Home checks the saved switches, including after the tutorial. Settings can also earn it and takes the player Home for the scene. Continue opens that pack. It never counts as a visit from the crab.
+
 ## Code
 
 - `app/lib/sound/effects.ts`: what each effect is (`tear.ts`, `typingSounds.ts` and `wave.ts` beside it). `sound.ts`: `sound.play("name")`. `player.ts`: when it may play.
 - `app/lib/ambient/`: the music. `score.ts` decides the notes, `island.ts` plays them, `player.ts` turns it on and off.
 - Switches: `app/components/SoundControls.tsx`, `app/hooks/useSoundSettings.ts`. In the tutorial: `app/tutorial/useTutorialAudio.ts`.
-- Tests: `soundEffects`, `soundPlayer`, `revealSounds`, `typingSounds`, `ambientScore`, `ambientPlayer`.
+- Award: `app/hooks/useSoundAchievement.ts`, `app/api/story/sound/route.ts`, `app/components/SoundScene.tsx`. The server saves the moment with the other [story gifts](story.md).
+- Tests: `soundAchievement`, `soundEffects`, `soundPlayer`, `revealSounds`, `typingSounds`, `ambientScore`, `ambientPlayer`.
 
 ## Watch out
 

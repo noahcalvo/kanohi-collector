@@ -38,7 +38,7 @@ import { RESTING_MS, advanceFerry, appointment } from "./story/ferry";
 import { waitingLessons } from "./story/lessons";
 import { hiddenColors } from "./story/memories";
 import { advanceMemories, advanceShop, nextMemory } from "./story/memoryTurns";
-import { allyFor, crabPacksOpened } from "./story/milestones";
+import { SOUND, allyFor, crabPacksOpened } from "./story/milestones";
 import { pendingScenes } from "./story/scenes";
 import { syncStory, type Story } from "./story/sync";
 import { heldSince, timeCalls } from "./timeCalls";
@@ -598,6 +598,7 @@ export async function mePayload(
     user: { created_at: user.created_at },
     company,
     scenes: pendingScenes(entries),
+    soundAwarded: entries.some(({ key }) => key === SOUND),
     chronicle: writtenEntries(entries),
     appointed: appointment(entries),
     lessons: waitingLessons(entries),

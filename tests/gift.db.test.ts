@@ -84,6 +84,19 @@ describe.skipIf(!TEST_DATABASE_URL)("gifts that are opened at once", () => {
       expect((await mePayload(isGuest, userId)).gifts.opened).toBe(1);
     });
 
+    it("award sound and draw its two masks once across devices", async () => {
+      const userId = await player();
+      const { prismaStore } = await import("../lib/store/prismaStore");
+      const award = () => prismaStore.addStoryEntries(userId, ["sound"], new Date());
+      expect((await Promise.all([award(), award()])).sort()).toEqual([0, 1]);
+      const open = () => openGift(userId, "sound");
+      const [first, second] = await together(prisma, userId, open, open);
+      expect(shown(second)).toEqual(shown(first));
+      expect(await saved(userId)).toMatchObject({ opens: 1, pulls: 2, masks: 4 });
+      expect(await award()).toBe(0);
+      expect((await mePayload(isGuest, userId)).gifts.opened).toBe(0);
+    });
+
     it("open one straight after the other", async () => {
       const userId = await player();
       await openGift(userId, "level:7:5");

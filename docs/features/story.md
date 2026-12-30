@@ -6,6 +6,7 @@ The Chronicle writes the player's story down as they go. Each moment is saved th
 |---|---|---|
 | Arrivals, full power | `lib/story/entries.ts` | `lib/story/text.ts` |
 | Allies, first level, account | `lib/story/milestones.ts` | `lib/story/chronicleText.ts` |
+| Sounds of Mata Nui | [Sound](sound.md) | `app/components/SoundScene.tsx` |
 | The ferry | `lib/story/ferry.ts` | `lib/story/chronicleText.ts` |
 | Memories, Naming day, The little shop | `lib/story/memories.ts`, `memoryTurns.ts` | `memories.ts`, `naming.ts`, `littleShop.ts` |
 | Lessons | `lib/story/lessons.ts` | The same file |

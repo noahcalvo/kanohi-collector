@@ -6,6 +6,7 @@ import HomeLoading from "../(home)/loading";
 import { unmet } from "../../lib/company/choices";
 import { NO_FAVORITES, knowsFavorites } from "../../lib/favorites";
 import { CROSSING } from "../../lib/story/ferry";
+import { isSceneGift } from "../../lib/story/milestones";
 import type { MePayload, StatusPayload } from "../../lib/types";
 import { buttonClasses } from "../components/Button";
 import { Company } from "../components/Company";
@@ -15,7 +16,9 @@ import { InlineNotice } from "../components/InlineNotice";
 import { LessonsContext } from "../components/Lesson";
 import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy, preloadPackDialog } from "../components/PackOpeningModalLazy";
+import { PageHeader } from "../components/PageHeader";
 import { SceneQueue } from "../components/SceneQueue";
+import { SoundButton } from "../components/SoundControls";
 import { TimeCall } from "../components/TimeCall";
 import { useFavorites } from "../hooks/useFavorites";
 import { useLessons } from "../hooks/useLessons";
@@ -23,9 +26,10 @@ import { useMe } from "../hooks/useMe";
 import { usePackOpening } from "../hooks/usePackOpening";
 import { usePackReadySound } from "../hooks/usePackReadySound";
 import { useScenes } from "../hooks/useScenes";
+import { useSoundAchievement } from "../hooks/useSoundAchievement";
 import { useStatus } from "../hooks/useStatus";
 import { useWear } from "../hooks/useWear";
-import { allyGift, crabVisits } from "../lib/crabPacks";
+import { crabVisits, sceneGift } from "../lib/crabPacks";
 import { reflectionStory } from "../lib/reflection";
 
 interface HomeClientProps {
@@ -61,6 +65,8 @@ export function HomeClient({
     error: meError,
     clearError: clearMeError,
   } = useMe({ initialMe, requestedAfter });
+
+  useSoundAchievement(currentMe.soundAwarded || meOutdated, refreshMe);
 
   const currentStatus = status ?? initialStatus;
   const packAreaRef = useRef<HTMLElement>(null);
@@ -133,8 +139,9 @@ export function HomeClient({
   const packsToOpen = Math.max(packsAvailable, packLost ? 1 : 0);
   const [gift] = crabPacks;
   const giftsOpened = crabVisits(currentMe.gifts, crabPacks);
-  // A Toa's pack doesn't lead on to the crab's before the crab has introduced itself.
-  const crabPacksNext = openedGift?.kind === "region" && giftsOpened === 0 ? 0 : crabPacks.length;
+  // Don't lead on to the crab's packs before it has introduced itself.
+  const fromScene = openedGift !== null && isSceneGift(openedGift.key);
+  const crabPacksNext = fromScene && giftsOpened === 0 ? 0 : crabPacks.length;
   const packsLikeThis = {
     crab: crabPacksNext,
     time: timeCalls?.left ?? 0,
@@ -143,8 +150,8 @@ export function HomeClient({
   const earningPaused = Boolean(currentStatus?.earning_paused);
 
   const scenes = useScenes(currentMe.scenes);
-  // An ally's scene goes straight on to its pack. The next scene waits until that's closed.
-  const nextGift = allyGift(scenes.current, crabPacks);
+  // A gift scene goes straight on to its pack. The next scene waits until that's closed.
+  const nextGift = sceneGift(scenes.current, crabPacks);
   const finishScene = () => {
     scenes.done();
     if (nextGift) void openFrom("crab", nextGift.key);
@@ -186,17 +193,20 @@ export function HomeClient({
     refreshStatus();
   }, [countdownRanOut, refreshStatus]);
 
-  if (meOutdated || statusOutdated) return <HomeLoading />;
+  // A scene takes over the whole page, including an open sound sheet.
+  const header = <PageHeader title="Kanohi Collector" action={<SoundButton key={scenes.current?.kind} />} />;
+  if (meOutdated || statusOutdated) return <>{header}<HomeLoading /></>;
 
   return (
     <LessonsContext.Provider value={lessons}>
-      {/* One child for the page, whose spacing would push a full-screen scene down. */}
+      {header}
+      {/* Keep the page spacing off full-screen scenes. */}
       <div>
         <PackOpeningModalLazy
           returnFocusFallbackRef={packAreaRef}
           {...packDialog}
           gift={openedGift}
-          awardFollows={openedGift?.kind === "region" && scenes.current !== null}
+          awardFollows={fromScene && scenes.current !== null}
           packsRemaining={packOverlayStage === "done" ? packsLikeThis : 0}
           errorMessage={packError}
           actionErrorMessage={modalActionError}
