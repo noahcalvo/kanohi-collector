@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { character } from "../../lib/company/cast";
+import { character, companionOf } from "../../lib/company/cast";
 import { wearChoices, type CompanyView, type WearChoice } from "../../lib/company/choices";
 import { newColorLabel, protodermisGain } from "../../lib/revealCopy";
 import { lessonText } from "../../lib/story/lessons";
@@ -20,8 +20,12 @@ export interface PackWear {
   wearing: Wearing;
 }
 
-/** Whether a pull is a mask to wear that the player didn't have before. Each color is its own. */
+/**
+ * Whether a pull is a mask to wear that the player didn't have before. Each color is its own,
+ * and a companion's is theirs alone.
+ */
 export function isWearNews(item: DrawResultItem): boolean {
+  if (companionOf(item.mask_id, item.color)) return false;
   return item.is_new || newColorLabel(item) !== null;
 }
 

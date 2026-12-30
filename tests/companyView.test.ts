@@ -118,6 +118,34 @@ describe("Home", () => {
   });
 });
 
+describe("a companion", () => {
+  const jaller = wears("jaller", "1", "yellow");
+
+  it("puts a companion in their village, even before its Turaga", () => {
+    const html = home({
+      company: [you(), wears("tahu", "1", "red"), jaller],
+      masks: [own("1", ["red", "yellow"])],
+    });
+    expect(names(html)).toContain("Jaller, wearing Hau, room for +0.01 packs");
+    expect(words(html)).toContain("Tahu and Jaller");
+    // Vakama is still out there, and nobody else is missing.
+    expect(names(html).filter((n) => n === "Someone is out there in Ta-Wahi.")).toHaveLength(1);
+    expect(names(html)).toHaveLength(14);
+  });
+
+  it("gives away nothing about a companion you haven't met", () => {
+    expect(home({ company: [you(), jaller], unmet: ["jaller"] })).toBe(home({}));
+  });
+
+  it("shows a companion's card without anything to choose", () => {
+    const text = words(
+      card("jaller", { company: [you(), jaller], masks: [own("1", ["yellow"], 3)] }),
+    );
+    expect(text).toContain("Jaller Matoran of Fire, Ta-Wahi Hau Room for +0.01 packs");
+    expect(text).not.toMatch(/can wear|level|of 4|of 6|full power|half power/i);
+  });
+});
+
 describe("your powers", () => {
   const list = (over: Partial<View>) =>
     renderToStaticMarkup(createElement(PowerList, { view: view(over) }));

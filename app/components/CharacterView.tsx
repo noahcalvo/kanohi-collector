@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { character as castMember } from "../../lib/company/cast";
+import { character as castMember, isCompanion } from "../../lib/company/cast";
 import { wearChoices } from "../../lib/company/choices";
 import { favor, fullPowerAt, wearable } from "../../lib/company/rules";
 import { favorLine, favorRule, maskName, titleOf } from "../../lib/labels";
@@ -107,8 +107,13 @@ function FriendCard({
         {settled && power && (
           <>
             <p>
-              <span className="font-semibold">{maskName(settled.mask_id)}</span>{" "}
-              <span className="text-sm text-slate-600">level {power.level}</span>
+              <span className="font-semibold">{maskName(settled.mask_id)}</span>
+              {power.level !== null && (
+                <>
+                  {" "}
+                  <span className="text-sm text-slate-600">level {power.level}</span>
+                </>
+              )}
             </p>
             <p className="text-sm font-semibold text-emerald-700">
               {[power.value, share].filter(Boolean).join(" · ")}
@@ -149,7 +154,8 @@ function FriendCard({
         className="mt-4 w-full"
       />
 
-      {masks.length > 0 && (
+      {/* A companion's mask is the only one they wear. */}
+      {!isCompanion(character) && masks.length > 0 && (
         <div className="mt-4 w-full">
           <h3 id={rowId} className="text-left text-sm font-semibold">
             {name} can wear

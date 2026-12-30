@@ -68,6 +68,12 @@ UI components should appear soft and touch-friendly:
 - With reduced motion the pack fades out and the mask fades in, facing the player. There is no sway, sparkle, burst or rays, only the tint, but tilting still works. The scope waits instead of drifting, "Look for me" finds both masks at once, and a swapped pack fades. Equipping only fades the head and eyes in. The big mask in the Collection stays still until it's tilted, and no light crosses it. A scene fades in whole, with no mist. The first Kanohi fades away in one piece, and fades in on its Toa. A mask in the Chronicle is stopped at the moment that says it best, and small pictures are simply there.
 - The UI should feel like it’s inviting interaction, not demanding attention.
 
+### Companions
+
+- A companion stands in their village on Home, centered under the Toa and Turaga, at the same size. Their name joins the line below.
+- Nothing shows before they're met: no shape in the mist, no gap, and nothing in the loading placeholder. That goes for one who has joined but whose arrival hasn't been shown, too.
+- Their card has their name, title, mask and power. There's no level and nothing to choose. After a pack, the card of their color has no **Equip mask** button.
+
 ### Your reflection
 
 On Home you stand above still water that gives your mask back faintly (`<Reflection>`). Only you get this.

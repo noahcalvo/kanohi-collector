@@ -135,4 +135,9 @@ describe("the lesson of a pack", () => {
     const vahi = pull({ mask_id: "13", rarity: "MYTHIC", color: "gold", was_color_new: true });
     expect(packLesson([vahi], all)).toBeNull();
   });
+
+  it("is nothing for a companion's color, which nobody else can wear", () => {
+    const blueHuna = pull({ color: "blue", is_new: false, was_color_new: true });
+    expect(packLesson([blueHuna], ["colors"])).toBeNull();
+  });
 });

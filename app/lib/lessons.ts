@@ -1,3 +1,4 @@
+import { companionOf } from "../../lib/company/cast";
 import type { DrawResultItem, LessonId } from "../../lib/types";
 
 /** Which lessons want to be on this page. The latest to ask is the only one that shows. */
@@ -48,10 +49,14 @@ export function packLesson(
   masks: DrawResultItem[],
   waiting: readonly LessonId[],
 ): { index: number; id: "colors" | "leveling" } | null {
+  // A companion's color teaches nothing: its lessons would be about someone else wearing it.
+  const teaches = (m: DrawResultItem) => !companionOf(m.mask_id, m.color);
   // Neither gray nor a Mythic's color brings a friend.
-  const colored = masks.findIndex((m) => m.was_color_new && m.color !== "standard" && m.rarity !== "MYTHIC");
+  const colored = masks.findIndex(
+    (m) => teaches(m) && m.was_color_new && m.color !== "standard" && m.rarity !== "MYTHIC",
+  );
   if (waiting.includes("colors") && colored >= 0) return { index: colored, id: "colors" };
-  const again = masks.findIndex((m) => m.essence_awarded > 0);
+  const again = masks.findIndex((m) => teaches(m) && m.essence_awarded > 0);
   if (waiting.includes("leveling") && again >= 0) return { index: again, id: "leveling" };
   return null;
 }

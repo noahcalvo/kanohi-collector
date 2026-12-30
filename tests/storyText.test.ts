@@ -158,6 +158,11 @@ describe("a scene", () => {
     expect(html).toContain("/masks/1/red.png");
   });
 
+  it("tells a companion's arrival the same way", () => {
+    const html = queue({ kind: "arrival", keys: ["joined:jaller"], characters: ["jaller"] });
+    expect(words(html)).toContain(`${ARRIVALS.jaller} Jaller has joined you. Continue`);
+  });
+
   it("offers to skip only while others wait", () => {
     expect(words(queue(arrival))).not.toContain("Skip");
     expect(words(queue(arrival, true))).toContain("Skip");
