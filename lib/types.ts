@@ -186,6 +186,18 @@ export interface FriendCard {
   send: SendState;
 }
 
+/** The Friends page. */
+export interface FriendsPayload {
+  // Null until they choose one, and the code comes with it.
+  name: string | null;
+  // With its dash.
+  code: string | null;
+  // Whether they have a mask, which adding a friend needs.
+  can_add: boolean;
+  // Newest first.
+  friends: FriendCard[];
+}
+
 export interface EventRow {
   event_id: string;
   user_id?: string;

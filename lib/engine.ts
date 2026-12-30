@@ -397,9 +397,9 @@ export async function openGiftForUser(
 
   await syncStory(user.id, store, [], Boolean(user.clerk_id));
   const progress = await store.lockUserPackProgress(user.id, DAILY_PACK_ID);
-  const friends = friendPackId(key);
-  const isYours = friends
-    ? await store.markFriendPackOpened(user.id, friends, new Date())
+  const friendsPack = friendPackId(key);
+  const isYours = friendsPack
+    ? await store.markFriendPackOpened(user.id, friendsPack, new Date())
     : await store.markGiftOpened(user.id, key, new Date());
   if (!isYours) throw noGift();
 

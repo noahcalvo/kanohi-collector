@@ -81,8 +81,8 @@ export async function openPackPayload(
 }
 
 /**
- * Opens a gift, or a pack a friend sent. Its key is also its request id, so asking again always gives the
- * same pack. The other route only takes UUIDs, so the two can't mix.
+ * Opens a gift, or a pack a friend sent. Its key is also its request id, so asking
+ * again always gives the same pack. The other route only takes UUIDs, so the two can't mix.
  */
 export async function openGiftPayload(
   tx: Prisma.TransactionClient,
