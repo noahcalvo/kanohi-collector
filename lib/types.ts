@@ -158,6 +158,32 @@ export interface UserPackProgress {
   last_pack_claim_ts?: Date | null;
 }
 
+/** Whether a player can send this friend a pack, and why not. */
+export type SendState =
+  | { kind: "hidden" }
+  | { kind: "account" }
+  | { kind: "ready" }
+  // An ISO date.
+  | { kind: "resting"; until: string }
+  | { kind: "full" };
+
+/** `old`: the mask you wake up in. `hidden`: one the viewer hasn't found. */
+export type FriendWorn = { kind: "old" } | { kind: "hidden" } | ({ kind: "mask" } & Worn);
+
+/** What one player may see of another, see lib/friends/card.ts. */
+export interface FriendCard {
+  // Of the friendship, never of the player.
+  id: string;
+  name: string;
+  level: number;
+  days: number;
+  worn: FriendWorn;
+  joined: CharacterId[];
+  masks_found: number;
+  favorites: string[];
+  send: SendState;
+}
+
 export interface EventRow {
   event_id: string;
   user_id?: string;
