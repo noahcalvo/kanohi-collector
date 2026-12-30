@@ -85,20 +85,28 @@ export function formatBuffValue(
   }
 }
 
+/** A power to two decimals, for a line with a companion in it: "+0.01 packs" or "+10.01%". */
+export function toTheHundredth(buff: BuffType, value: number): string {
+  return buff === "PACK_STACKING"
+    ? `+${value.toFixed(2)} packs`
+    : `+${(value * 100).toFixed(2)}%`;
+}
+
 /**
  * What a companion's mask gives. It's next to nothing, and it's written to two decimals
  * because the game means it.
  */
 export function companionPowerLine(buff: BuffType, value: number): string {
-  if (buff === "PACK_STACKING") return `Room for +${value.toFixed(2)} packs`;
-  const share = `+${(value * 100).toFixed(2)}%`;
+  const amount = toTheHundredth(buff, value);
   switch (buff) {
+    case "PACK_STACKING":
+      return `Room for ${amount}`;
     case "RARITY_ODDS":
-      return `${share} rarity odds`;
+      return `${amount} rarity odds`;
     case "COLOR_VARIANTS":
-      return `${share} color variants`;
+      return `${amount} color variants`;
     default:
-      return share;
+      return amount;
   }
 }
 

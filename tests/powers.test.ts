@@ -187,13 +187,33 @@ describe("powerRows", () => {
     expect([full.total, full.atLimit]).toEqual(["+20.00%", true]);
   });
 
-  it("writes two decimals for a companion you haven't met, without saying who", () => {
+  it.each([
+    ["jaller", "1", "yellow", wears("tahu", "1", "red")],
+    ["maku", "7", "blue", wears("vakama", "7", "orange")],
+    ["onepu", "6", "purple", wears("onua", "6", "black")],
+  ] as const)("leaves %s out until you've met them", (id, maskId, color, other) => {
+    const masks = [own(maskId, [other.worn!.color, color])];
+    // On their own, and beside someone who gives the same power.
+    for (const company of [[oldMask], [oldMask, other]]) {
+      expect(rows({ company: [...company, wears(id, maskId, color)], masks, unmet: [id] })).toEqual(
+        rows({ company, masks }),
+      );
+    }
+  });
+
+  it("stops Jaller's hundredth at the storage limit", () => {
     const row = only({
-      company: [oldMask, wears("jaller", "1", "yellow")],
-      masks: [own("1", ["yellow"])],
-      unmet: ["jaller"],
+      company: [
+        wears("you", "1", "standard"),
+        wears("tahu", "1", "red"),
+        wears("nuju", "12", "light gray"),
+        wears("jaller", "1", "yellow"),
+      ],
+      masks: [own("1", ["standard", "red", "yellow"], 5), own("12", ["light gray"], 10)],
     });
-    expect(row.total).toBe("+0.01 packs");
-    expect(row.givers).toEqual([{ who: "someone", worn: null, detail: "", part: "+0.01 packs" }]);
+    // You and Nuju give 2½ each at half power, and Tahu gives 5.
+    const parts = row.givers.map((giver) => giver.part);
+    expect(parts).toEqual(["+2½ packs", "+5 packs", "+2½ packs", "+0.01 packs"]);
+    expect([row.total, row.atLimit]).toEqual(["+10.00 packs", true]);
   });
 });
