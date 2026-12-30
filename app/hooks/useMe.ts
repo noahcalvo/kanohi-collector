@@ -5,6 +5,7 @@ import { applySavedColor } from "../../lib/maskColors";
 import type { MePayload } from "../../lib/types";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
+import { knownMe } from "../lib/knownMe";
 import { latestMe } from "../lib/latestMe";
 import { isOutdated, trackPage } from "../lib/savedChanges";
 
@@ -15,7 +16,7 @@ export function useMe(options: {
 }) {
   const { initialMe, requestedAfter } = options;
 
-  const [me, setMe] = useState<MePayload | null>(initialMe);
+  const [me, setMe] = useState<MePayload>(() => knownMe(initialMe));
   // `me` may be from before a saved change. Show placeholders until it is fetched again.
   const [outdated, setOutdated] = useState(() => isOutdated(requestedAfter));
   const [loading, setLoading] = useState(outdated);
@@ -56,7 +57,7 @@ export function useMe(options: {
   const clearError = useCallback(() => setError(null), []);
 
   const applyColor = useCallback((maskId: string, color: string) => {
-    setMe((prev) => prev && applySavedColor(prev, maskId, color));
+    setMe((prev) => applySavedColor(prev, maskId, color));
   }, []);
 
   return { me, outdated, refreshMe, applyColor, loading, error, clearError };

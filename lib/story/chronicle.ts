@@ -19,6 +19,11 @@ type Moment = Pick<Entry, "key" | "gift">;
 const isTold = ({ key }: Moment) =>
   key !== ACCOUNT && key !== FIRST_LEVEL && key !== "light" && !key.startsWith("golden:");
 
+/** A moment this version has words for. */
+export function isReadable(key: string): boolean {
+  return MOMENTS.some((moment) => moment.key === key && isTold(moment));
+}
+
 /** What the player may read, newest first. Nothing that a scene still has to show them. */
 export function writtenEntries(entries: StoryEntry[]): WrittenEntry[] {
   const scenes = pendingScenes(entries);

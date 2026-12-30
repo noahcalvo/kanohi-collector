@@ -52,7 +52,7 @@ export function HomeClient({
     clearError: clearStatusError,
   } = useStatus({ initialStatus, requestedAfter });
   const {
-    me,
+    me: currentMe,
     outdated: meOutdated,
     refreshMe,
     loading: meLoading,
@@ -61,7 +61,6 @@ export function HomeClient({
   } = useMe({ initialMe, requestedAfter });
 
   const currentStatus = status ?? initialStatus;
-  const currentMe = me ?? initialMe;
   const packAreaRef = useRef<HTMLElement>(null);
 
   const timeCalls = currentStatus.time_calls;

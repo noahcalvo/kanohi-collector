@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import type { UserMask as UserMaskRow } from "@prisma/client";
-import { inCastOrder } from "../company/cast";
+import { inCastOrder, isCharacter } from "../company/cast";
 import { PACK_UNITS_PER_PACK } from "../constants";
 import { prisma } from "../db/prisma";
 import { masks } from "../staticData";
@@ -12,6 +12,7 @@ import type {
   User,
   UserMask,
   UserPackProgress,
+  Worn,
 } from "../types";
 import type { GameStore } from "./gameStore";
 
@@ -247,10 +248,23 @@ export function createPrismaStore(
   async getCompany(userId: string): Promise<CompanyMember[]> {
     const rows = await client.companyMember.findMany({ where: { userId } });
     return inCastOrder(
-      rows.map(({ character, maskId, color }) => ({
-        character: character as CharacterId,
-        worn: maskId !== null && color !== null ? { mask_id: maskId, color } : null,
-      })),
+      rows
+        .filter(({ character }) => isCharacter(character))
+        .map(({ character, maskId, color }) => ({
+          character: character as CharacterId,
+          worn: maskId !== null && color !== null ? { mask_id: maskId, color } : null,
+        })),
+    );
+  },
+
+  async getUnknownWorn(userId: string): Promise<Worn[]> {
+    const rows = await client.companyMember.findMany({ where: { userId } });
+    return rows.reduce<Worn[]>(
+      (list, { character, maskId, color }) =>
+        !isCharacter(character) && maskId !== null && color !== null
+          ? [...list, { mask_id: maskId, color }]
+          : list,
+      [],
     );
   },
 
