@@ -4,44 +4,38 @@ import { useEffect } from "react";
 import { entryText, entryTitle } from "../../lib/story/chronicleText";
 import type { MemoryKey } from "../../lib/story/memories";
 import { sound } from "../lib/sound/sound";
-import { Passage } from "./Passage";
 import { Reflection } from "./Reflection";
-import { ScenePage, type ScenePlay } from "./ScenePage";
+import { RememberedWords, WORDS_AT, continueAfterWords } from "./RememberedWords";
+import { ScenePage } from "./ScenePage";
 
-const TEXT_AT = 1400;
-const CONTINUE_AT = 2800;
+/** There was another beach, and it has one wave. It breaks before the words begin. */
+const WAVE_MEMORY: MemoryKey = "memory:first-morning";
+const WORDS_AFTER_WAVE_AT = 3400;
 
 /** Something you remember, with you as you were then: in your old mask. */
 export function MemoryScene({
   sceneKey,
+  calm,
   ...page
 }: {
   sceneKey: MemoryKey;
+  /** The player prefers reduced motion. */
+  calm: boolean;
   more: boolean;
   onDone: () => void;
   onSkip: () => void;
 }) {
+  const [text, title] = [entryText(sceneKey), entryTitle(sceneKey)];
+  const startMs = sceneKey === WAVE_MEMORY ? WORDS_AFTER_WAVE_AT : WORDS_AT;
+  useEffect(() => (sceneKey === WAVE_MEMORY ? sound.play("wave") : undefined), [sceneKey]);
   return (
-    <ScenePage label={entryTitle(sceneKey)} continueAt={CONTINUE_AT} {...page}>
-      {(play) => <Memory sceneKey={sceneKey} {...play} />}
+    <ScenePage label={title} continueAt={continueAfterWords(text, startMs)} {...page}>
+      {(play) => (
+        <>
+          <Reflection worn={null} />
+          <RememberedWords text={text} title={title} startMs={startMs} calm={calm} {...play} />
+        </>
+      )}
     </ScenePage>
-  );
-}
-
-function Memory({ sceneKey, fadeAt }: ScenePlay & { sceneKey: MemoryKey }) {
-  // There was another beach, and it has one wave. The other memories are silent.
-  useEffect(
-    () => (sceneKey === "memory:first-morning" ? sound.play("wave") : undefined),
-    [sceneKey],
-  );
-  const text = fadeAt(TEXT_AT);
-  return (
-    <>
-      <Reflection worn={null} />
-      <div className={`mt-5 ${text.className}`} style={text.style}>
-        <Passage text={entryText(sceneKey)} className="max-w-[36ch] text-left text-[17px]" />
-        <p className="mt-3 text-sm text-slate-500">{entryTitle(sceneKey)}</p>
-      </div>
-    </>
   );
 }

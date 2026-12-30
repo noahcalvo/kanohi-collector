@@ -5,7 +5,7 @@ import { MakutaEyes } from "./MakutaEyes";
 import { TypedText } from "@/app/components/TypedText";
 import { useTyping } from "@/app/hooks/useTyping";
 import type { TypingVoice } from "@/app/lib/sound/typingSounds";
-import { riseOf } from "@/app/lib/typing";
+import { lettersOfEach, riseOf } from "@/app/lib/typing";
 import { wordsShow, type Beat } from "@/lib/tutorial/slides";
 
 /**
@@ -40,17 +40,10 @@ export function TypedSlide({
   const count = useTyping(coming.join("\n"), { typing, fast, startMs, voice, onDone: onTyped });
 
   // How many letters of each paragraph show, and which one is being typed.
-  let left = count;
-  let current = beat.from;
+  const now = lettersOfEach(coming, count);
+  const current = beat.from + now.current;
   const shownSoFar = paragraphs.slice(0, beat.to);
-  const counts = shownSoFar.map((paragraph, i) => {
-    if (i < beat.from) return paragraph.length;
-    if (left < 0) return 0;
-    current = i;
-    const shown = Math.min(left, paragraph.length);
-    left -= paragraph.length + 1;
-    return shown;
-  });
+  const counts = [...paragraphs.slice(0, beat.from).map(({ length }) => length), ...now.counts];
 
   const blockRef = useRef<HTMLDivElement>(null);
   const edgeRef = useRef<HTMLSpanElement>(null);

@@ -102,7 +102,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 - After Nokama's arrival come two moments that no mask unlocks: she asks for a drawing (`ferry:request`), and you turn up to draw (`ferry:crossing`). When the second is over, the player is the Chronicler. Each comes as a scene over Home after the next pack, once the one before it is over, or with a visit to Home when that was three days ago.
 - Whoever met Nokama before the ferry existed was made the Chronicler then, and stays it. The rules are in `lib/story/ferry.ts`.
 - Memories (`lib/story/memories.ts`) are seven short things that come back to you: The wrong size, The first morning, Naming day, A question for Gali, The starfish, Seven sets of footprints and The new move.
-  - Each is a scene over Home once, after everyone else and after the ferry, one at a time: the first one waiting in that order plays, and the rest keep waiting. None plays in the tutorial.
+  - Each is a scene over Home once, with its words typed out, after everyone else and after the ferry, one at a time: the first one waiting in that order plays, and the rest keep waiting. None plays in the tutorial.
   - Until its scene is over, a memory is nowhere else: not in the Chronicle or among what isn't written yet. It brings no gift and no lesson, and is never announced beforehand.
   - In the Chronicle it has its title and its day, next to your head in your old mask, or the crab for Naming day.
   - On Naming day the player types a name for the crab, of up to 24 characters. Whatever it is, the crab is called Pewku. The typed name is only shown in that scene, and never leaves the page (`lib/story/naming.ts`).
