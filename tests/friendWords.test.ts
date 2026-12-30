@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageLine, favoritesLine, joinedLine, sendLine } from "../lib/friends/words";
+import { ageLine, favoritesLine, friendPackLine, joinedLine, sendLine } from "../lib/friends/words";
 
 describe("a friend in words", () => {
   it("counts the days since they woke up on the beach", () => {
@@ -39,5 +39,19 @@ describe("whether a friend can be sent a pack, in words", () => {
   it("says nothing if nothing is, or before Naming day", () => {
     expect(sendLine({ kind: "ready" }, "Lena", now)).toBeNull();
     expect(sendLine({ kind: "hidden" }, "Lena", now)).toBeNull();
+  });
+});
+
+describe("the crab with a friend's pack", () => {
+  const first =
+    "The crab has brought a parcel. The handwriting is yours. You don't remember writing it.";
+  const later = [
+    "There's sand on this pack. It isn't from your beach.",
+    "The crab comes up out of the sea with a pack. You wait a while to see if anything else does.",
+    "The crab has brought a pack from a long way off. It would like to sit down now.",
+  ];
+
+  it("has a line for the first one, and three in turn for the rest", () => {
+    expect([0, 1, 2, 3, 4, 7].map(friendPackLine)).toEqual([first, ...later, later[0], later[0]]);
   });
 });

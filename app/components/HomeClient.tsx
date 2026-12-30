@@ -11,6 +11,7 @@ import type { MePayload, StatusPayload } from "../../lib/types";
 import { buttonClasses } from "../components/Button";
 import { Company } from "../components/Company";
 import { CrabCard } from "../components/CrabCard";
+import { FriendPackCard } from "../components/FriendPackCard";
 import { FullPowerCard } from "../components/FullPowerCard";
 import { InlineNotice } from "../components/InlineNotice";
 import { LessonsContext } from "../components/Lesson";
@@ -29,8 +30,16 @@ import { useScenes } from "../hooks/useScenes";
 import { useSoundAchievement } from "../hooks/useSoundAchievement";
 import { useStatus } from "../hooks/useStatus";
 import { useWear } from "../hooks/useWear";
-import { crabVisits, sceneGift } from "../lib/crabPacks";
+import {
+  crabVisits,
+  friendPacksOpened,
+  isFriends,
+  packsInARow,
+  sceneGift,
+} from "../lib/crabPacks";
 import { reflectionStory } from "../lib/reflection";
+
+const NO_FRIEND_PACKS: MePayload["friend_packs"] = { waiting: [], opened: 0 };
 
 interface HomeClientProps {
   initialStatus: StatusPayload;
@@ -74,6 +83,13 @@ export function HomeClient({
   const timeCalls = currentStatus.time_calls;
   const secondsFromServer = currentStatus?.time_to_next_pack ?? currentStatus?.time_to_ready ?? 0;
 
+  // An older server leaves these out.
+  const friendPacks = currentMe.friend_packs ?? NO_FRIEND_PACKS;
+  const crabsGifts = useMemo(
+    () => [...currentMe.gifts.waiting, ...friendPacks.waiting],
+    [currentMe.gifts, friendPacks],
+  );
+
   const {
     opening,
 
@@ -97,7 +113,7 @@ export function HomeClient({
     closePackOverlay,
   } = usePackOpening({
     packReady: Boolean(currentStatus?.pack_ready),
-    gifts: currentMe.gifts.waiting,
+    gifts: crabsGifts,
     timeLeft: timeCalls?.left ?? 0,
     refreshStatus,
     refreshMe,
@@ -138,10 +154,12 @@ export function HomeClient({
   // The last pack may be out of storage without the player having seen it.
   const packsToOpen = Math.max(packsAvailable, packLost ? 1 : 0);
   const [gift] = crabPacks;
+  const fromFriend = gift !== undefined && isFriends(gift);
+  const GiftCard = fromFriend ? FriendPackCard : CrabCard;
   const giftsOpened = crabVisits(currentMe.gifts, crabPacks);
   // Don't lead on to the crab's packs before it has introduced itself.
   const fromScene = openedGift !== null && isSceneGift(openedGift.key);
-  const crabPacksNext = fromScene && giftsOpened === 0 ? 0 : crabPacks.length;
+  const crabPacksNext = fromScene && giftsOpened === 0 ? 0 : packsInARow(crabPacks);
   const packsLikeThis = {
     crab: crabPacksNext,
     time: timeCalls?.left ?? 0,
@@ -319,10 +337,10 @@ export function HomeClient({
 
           {/* One thing at a time: the crab lets a friend go first. */}
           {gift && !scenes.card && (
-            <CrabCard
+            <GiftCard
               gift={gift}
               more={crabPacks.length - 1}
-              opened={giftsOpened}
+              opened={fromFriend ? friendPacksOpened(friendPacks, crabPacks) : giftsOpened}
               onOpen={() => openFrom("crab")}
               busy={opening || packOverlayOpen}
             />

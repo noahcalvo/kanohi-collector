@@ -25,7 +25,22 @@ export const FRIENDS = {
   needsAccount: "Create an account to send packs.",
   remove: "Remove",
   notNow: "Not now",
+  /** Before the name, under one of the lines below. */
+  sentBy: "Sent by",
 };
+
+const FIRST_PACK_LINE =
+  "The crab has brought a parcel. The handwriting is yours. You don't remember writing it.";
+const PACK_LINES = [
+  "There's sand on this pack. It isn't from your beach.",
+  "The crab comes up out of the sea with a pack. You wait a while to see if anything else does.",
+  "The crab has brought a pack from a long way off. It would like to sit down now.",
+];
+
+/** What the crab does with a friend's pack, by how many of those the player has opened. */
+export function friendPackLine(opened: number): string {
+  return opened === 0 ? FIRST_PACK_LINE : PACK_LINES[(opened - 1) % PACK_LINES.length];
+}
 
 /** Only on the Friends page, a friend's sheet and in Settings. See IDENTITY.md. */
 export function levelLine(level: number): string {

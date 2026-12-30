@@ -52,6 +52,14 @@ describe("the player's data from a newer server", () => {
     });
   });
 
+  it("leaves a friend's pack of a kind it doesn't know with the crab", () => {
+    const lenas = { key: "friend:1", kind: "pack", from: "Lena" };
+    const waiting = [lenas, { ...lenas, key: "friend:2", kind: "box" }, { key: "newer:1", kind: "pack" }];
+    expect(
+      knownMe(newer<Partial<MePayload>>({ friend_packs: { waiting, opened: 3 } })).friend_packs,
+    ).toEqual({ waiting: [lenas], opened: 3 });
+  });
+
   it("plays only the scenes it can, and keeps the rest of a gathering", () => {
     const { scenes } = knownMe(
       newer<Partial<MePayload>>({

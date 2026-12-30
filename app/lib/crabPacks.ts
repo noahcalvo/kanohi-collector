@@ -1,3 +1,4 @@
+import { friendPackId } from "../../lib/friends/packs";
 import { isSceneGift } from "../../lib/story/milestones";
 import type { Gift, Scene } from "../../lib/types";
 import { afterFailedOpen } from "./packRequest";
@@ -30,6 +31,28 @@ export function sceneGift(scene: Scene | null, packs: Gift[]): Gift | null {
  * gift that follows a scene leaves the crab to introduce itself with its first pack.
  */
 export function crabVisits(fetched: { waiting: Gift[]; opened: number }, left: Gift[]): number {
-  const crabs = (gifts: Gift[]) => gifts.filter(({ key }) => !isSceneGift(key)).length;
+  const crabs = (gifts: Gift[]) =>
+    gifts.filter(({ key }) => !isSceneGift(key) && !isFriends({ key })).length;
   return fetched.opened + crabs(fetched.waiting) - crabs(left);
+}
+
+/** The same for the packs that friends sent. They're no visits of the crab's own. */
+export function friendPacksOpened(
+  fetched: { waiting: Gift[]; opened: number },
+  left: Gift[],
+): number {
+  return fetched.opened + fetched.waiting.length - left.filter(isFriends).length;
+}
+
+/**
+ * How many packs can be opened one after another without going back to Home. A friend's
+ * always waits for its card, as that's where it says who sent it.
+ */
+export function packsInARow(packs: Gift[]): number {
+  const friends = packs.findIndex(isFriends);
+  return friends === -1 ? packs.length : friends;
+}
+
+export function isFriends({ key }: Pick<Gift, "key">): boolean {
+  return friendPackId(key) !== null;
 }
