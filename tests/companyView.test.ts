@@ -310,10 +310,21 @@ describe("one character up close", () => {
   it("marks the mask you wear, and always offers your old one", () => {
     const current = (html: string) =>
       (html.match(/<button[^>]*aria-current="true"[^>]*>/g) ?? []).map((tag) => names(tag)[0]);
-    expect(names(card("you", {})).filter((name) => name !== "Close")).toEqual(["Your old mask"]);
+    expect(names(card("you", {})).filter((name) => !/Close|face/.test(name))).toEqual(["Your old mask"]);
     expect(current(card("you", {}))).toEqual(["Your old mask"]);
     const wearing = { company: [wears("you", "3", "green")], masks: [own("1"), own("3", ["green"])] };
     expect(current(card("you", wearing))).toEqual(["Miru"]);
+  });
+
+  it("has a face to tap on every card, and none on Home", () => {
+    const company = [you(), wears("kopaka", "5", "white")];
+    const masks = [own("5", ["white"])];
+    expect(names(card("kopaka", { company, masks }))[0]).toBe("Kopaka&#x27;s face");
+    expect(names(card("you", { company, masks }))).toContain("Your face");
+    expect(card("kopaka", { company, masks })).toContain('data-part="eye-flash"');
+    expect(card("you", { company, masks })).toContain('data-part="eye-flash"');
+    expect(names(home({ company, masks })).join()).not.toContain("face");
+    expect(home({ company, masks })).not.toContain("eye-flash");
   });
 
   it("asks nothing until you've picked something else", () => {

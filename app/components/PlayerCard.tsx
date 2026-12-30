@@ -21,6 +21,7 @@ import { Appointed } from "./Appointed";
 import { Button } from "./Button";
 import { ColorPicker } from "./ColorPicker";
 import type { CompanyProps } from "./Company";
+import { FaceButton } from "./FaceButton";
 import { InlineNotice } from "./InlineNotice";
 import { Lesson } from "./Lesson";
 import { MaskThumb } from "./MaskThumb";
@@ -74,7 +75,7 @@ export function PlayerCard({
   const legend =
     shown && isStarterMaskId(shown.mask_id) ? getStarterMaskRenderInfo(shown.mask_id).power : null;
 
-  const { motion, play, waiting } = useEquipMotion({ onHead: true });
+  const { motion, play, waiting, equipping } = useEquipMotion({ onHead: true });
   // What the server has saved, until the sheet goes. Your old mask is a null in there.
   const [accepted, setAccepted] = useState<{ target: Worn | null } | null>(null);
   const saving = waiting || wearing !== null;
@@ -144,7 +145,9 @@ export function PlayerCard({
     <div className="flex flex-col items-center pt-1 text-center">
       <h2 className="text-xl font-semibold tracking-tight">You</h2>
       {chronicler && <p className="text-sm text-slate-600">{CHRONICLER}</p>}
-      <Reflection worn={shown} expanded motion={motion} />
+      <FaceButton character="you" motion={motion} equipping={equipping}>
+        <Reflection worn={shown} expanded motion={motion} answers />
+      </FaceButton>
 
       {/* Holds its place, so the masks don't move away from the finger that picks one. */}
       <div role="status" aria-atomic="true" className="min-h-28 text-pretty">

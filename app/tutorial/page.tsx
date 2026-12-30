@@ -355,7 +355,10 @@ export default function TutorialPage() {
   }
 
   return (
-    <main className={`${SCREEN_CLASSES} overflow-y-auto`}>
+    // Held still under a dialog. Only where scrollbars take no room, as the page would shift without one.
+    <main
+      className={`${SCREEN_CLASSES} overflow-y-auto [@media(hover:none)]:has-[[aria-modal=true]]:overflow-hidden`}
+    >
       {night}
       {kept && (
         <KeptMask {...kept} waitMs={prefersReducedMotion ? 0 : SET_OFF_MS} />
@@ -391,7 +394,7 @@ export default function TutorialPage() {
         focusAfterRef={contentRef}
       />
 
-      <div className="flex min-h-full items-center justify-center px-6 py-6 sm:py-10">
+      <div className="flex min-h-full items-center justify-center pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.5rem))] sm:pb-10 sm:pt-10">
         <div
           ref={contentRef}
           tabIndex={-1}

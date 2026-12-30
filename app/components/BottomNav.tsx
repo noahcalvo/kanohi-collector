@@ -14,13 +14,12 @@ const items = [
 export function BottomNav() {
   const pathname = usePathname();
 
-  const hideNav =
-    pathname === "/splash" ||
-    pathname.startsWith("/sign-in") ||
-    pathname.startsWith("/sign-up") ||
-    pathname.startsWith("/tutorial");
+  const hideNav = pathname === "/splash" || pathname.startsWith("/tutorial");
 
   if (hideNav) return null;
+
+  // For a visitor every link leads to /splash. Prefetched here, Home would still do so after the tutorial.
+  const signingIn = pathname.startsWith("/sign-in") || pathname.startsWith("/sign-up");
 
   return (
     <nav
@@ -36,7 +35,7 @@ export function BottomNav() {
             <Link
               href={item.href}
               // A page prefetched from itself comes with its data, not just placeholders.
-              prefetch={active ? false : undefined}
+              prefetch={active || signingIn ? false : undefined}
               aria-label={item.label}
               aria-current={active ? "page" : undefined}
               className={buttonClasses({
@@ -54,7 +53,7 @@ export function BottomNav() {
       <div className="relative flex-1">
         <Link
           href="/settings"
-          prefetch={pathname === "/settings" ? false : undefined}
+          prefetch={pathname === "/settings" || signingIn ? false : undefined}
           aria-label="Settings"
           aria-current={pathname === "/settings" ? "page" : undefined}
           className={buttonClasses({

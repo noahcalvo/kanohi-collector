@@ -165,7 +165,7 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
 
       <div
         className={
-          "flex min-h-full items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]" +
+          "flex min-h-full items-center justify-center pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]" +
           // The reveal's effects reach past the page, which must not make it scroll.
           (showBoth ? "" : " overflow-clip")
         }

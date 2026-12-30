@@ -6,7 +6,7 @@ import { useFocusTrap } from "../hooks/useFocusTrap";
 const ALIGN = {
   center: "justify-center pt-[max(1.5rem,env(safe-area-inset-top))]",
   // What's first stays where it is, however much comes under it.
-  top: "justify-start pt-[8dvh]",
+  top: "justify-start pt-[max(8dvh,env(safe-area-inset-top))]",
 };
 
 /** The whole pale page a scene plays on. It holds the focus, and whoever fills it says where that starts. */

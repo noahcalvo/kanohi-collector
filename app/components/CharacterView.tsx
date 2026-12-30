@@ -13,6 +13,7 @@ import { powerOf } from "../lib/companyPower";
 import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
 import type { CompanyProps } from "./Company";
+import { FaceButton } from "./FaceButton";
 import { InlineNotice } from "./InlineNotice";
 import { Lesson } from "./Lesson";
 import { MaskThumb } from "./MaskThumb";
@@ -56,7 +57,7 @@ function FriendCard({
   const worn = view.company.find((member) => member.character === character)?.worn ?? null;
   const wornKey = worn ? `${worn.mask_id} ${worn.color}` : "";
 
-  const { motion, play, waiting } = useEquipMotion({ onHead: true });
+  const { motion, play, waiting, equipping } = useEquipMotion({ onHead: true });
   // What was just picked, until the page knows they wear it.
   const [putOn, setPutOn] = useState<Worn | null>(null);
   useEffect(() => setPutOn(null), [wornKey]);
@@ -89,12 +90,15 @@ function FriendCard({
 
   return (
     <div className="flex flex-col items-center pt-2 text-center">
-      <CharacterHead
-        character={character}
-        worn={putOn ?? worn}
-        size="xl"
-        motion={motion}
-      />
+      <FaceButton character={character} motion={motion} equipping={equipping}>
+        <CharacterHead
+          character={character}
+          worn={putOn ?? worn}
+          size="xl"
+          motion={motion}
+          answers
+        />
+      </FaceButton>
       <h2 className="mt-3 text-xl font-semibold tracking-tight">{name}</h2>
       {title && (
         <p className="flex items-center gap-1.5 text-sm text-slate-600">
