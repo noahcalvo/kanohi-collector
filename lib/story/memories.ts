@@ -3,7 +3,7 @@ import { CRAB_VISITS_BEFORE_NAMING, HIDDEN_COLOR_CHANCE } from "../constants";
 import type { HiddenColor } from "../draw";
 import { LITTLE_SHOP } from "../favorites";
 import type { CompanionId, CompanyMember, StoryEntry } from "../types";
-import { ALLIES, crabPacksOpened } from "./milestones";
+import { ALLIES, FIRST_FRIEND, crabPacksOpened } from "./milestones";
 import type { Story } from "./sync";
 
 /** The side memories, in the order they're told. */
@@ -119,7 +119,9 @@ const READY: Record<MemoryKey, (story: Story) => boolean> = {
   "memory:wrong-size": ({ company, entries }) =>
     wearsPakari(company) || entries.some(({ key }) => key === WORE_PAKARI),
   "memory:first-morning": ({ entries }) => seen(entries, "ally:tahu"),
-  [NAMING_DAY]: ({ entries }) => crabPacksOpened(entries) >= CRAB_VISITS_BEFORE_NAMING,
+  // Having friends brings nothing in the story sooner.
+  [NAMING_DAY]: ({ entries }) =>
+    crabPacksOpened(entries.filter(({ key }) => key !== FIRST_FRIEND)) >= CRAB_VISITS_BEFORE_NAMING,
   "memory:question": ({ masks, entries }) =>
     masks.some((m) => m.mask_id === KAUKAU && m.owned_count >= KAUKAU_BEFORE_QUESTION) &&
     seen(entries, "joined:gali"),

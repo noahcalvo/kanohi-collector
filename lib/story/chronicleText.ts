@@ -4,7 +4,7 @@ import type { CharacterId } from "../types";
 import type { Goal } from "./chronicle";
 import { CROSSING, NOKAMA_JOINED, REQUEST } from "./ferry";
 import { MEMORY_TEXT, type MemoryKey } from "./memories";
-import { ACCOUNT, FIRST_LEVEL, SOUND, allyFor } from "./milestones";
+import { ACCOUNT, FIRST_FRIEND, FIRST_LEVEL, SOUND, allyFor } from "./milestones";
 import { ARRIVALS, FULL_POWER } from "./text";
 
 // Word for word from docs/superpowers/specs/2026-12-28-toa-turaga-chronicle/story-chronicle.md.
@@ -247,6 +247,7 @@ export function giftFor(key: string): string {
   if (key === SOUND) return "For turning on music and sound effects";
   if (key === ACCOUNT) return "For creating an account";
   if (key === FIRST_LEVEL) return "For leveling up your first mask";
+  if (key === FIRST_FRIEND) return "For finding a friend";
   if (key === NOKAMA_JOINED) return "For meeting Nokama";
   if (key === REQUEST) return "For Nokama's request";
   if (key === CROSSING) return "For drawing the ferry for Nokama";

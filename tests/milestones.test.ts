@@ -3,6 +3,9 @@ import { NO_GIFT } from "../lib/constants";
 import { mePayload, openGiftForUser } from "../lib/engine";
 import type { GameStore } from "../lib/store/gameStore";
 import { giftFor } from "../lib/story/chronicleText";
+import { isReadable, writtenEntries } from "../lib/story/chronicle";
+import { giftOf } from "../lib/story/entries";
+import { crabPacksOpened } from "../lib/story/milestones";
 import { finishScenes } from "../lib/story/seen";
 import { PACK, PLAYER, owned, playerWith, withLocks } from "./fakePlayer";
 
@@ -86,6 +89,17 @@ describe("regional allies", () => {
 });
 
 describe("one-time gifts", () => {
+  it("brings one of the crab's own packs for a first friend, and isn't in the Chronicle", () => {
+    const at = new Date("2027-01-01T00:00:00Z");
+    const moment = { key: "first-friend", reached_at: at, seen_at: null, gift_opened_at: at };
+    expect(giftOf("first-friend")).toBe("pack");
+    expect(giftFor("first-friend")).toBe("For finding a friend");
+    expect(crabPacksOpened([moment])).toBe(1);
+    expect(isReadable("first-friend")).toBe(false);
+    expect(writtenEntries([moment])).toEqual([]);
+  });
+
+
   it.each([["1", 300], ["7", 500], ["13", 400]] as const)("counts a first level on mask %s separately from mastery", async (id, cost) => {
     const store = await playerWith([owned(id, { essence: cost - 1 })]);
     await expect(open(store, "first-level")).rejects.toMatchObject(noGift);
