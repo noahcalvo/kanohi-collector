@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { noBuffs } from "../lib/buffs";
+import { companyPowers, noBuffs } from "../lib/buffs";
 import { wearMask } from "../lib/company/wear";
 import { openMasks } from "../lib/draw";
 import { grantStarterMask, openPack, openTutorialCommonsOnlyPack, setMaskColor } from "../lib/engine";
@@ -25,6 +25,53 @@ const powers = () => [
 
 // So a change to how packs are drawn is never an accident.
 describe("the draw", () => {
+  it.each([["7", 500], ["1", 300], ["13", 400]] as const)(
+    "charges the right cost and carries the remainder between two pulls of mask %s",
+    async (id, cost) => {
+      const masks = [owned(id, { level: 2, essence: 2 * cost - 150 })];
+      const store = await playerWith(masks);
+      const def = defs.find((m) => m.mask_id === id)!;
+      const [first, second] = await openMasks(store, {
+        userId: PLAYER, masks, powers: { ...noBuffs(), protodermis: 0.125 },
+        inside: [def, def], rand: () => 0,
+      });
+      expect(first).toMatchObject({ level_after: 2, essence_awarded: 113, essence_remaining: 2 * cost - 37 });
+      expect(second).toMatchObject({ level_after: 3, essence_remaining: 76 });
+      expect(await store.getUserMask(PLAYER, id)).toMatchObject({ level: 3, essence: 76 });
+    },
+  );
+
+  it("adds half-power Miru and Rau before rounding a duplicate once", async () => {
+    const powers = companyPowers([
+      { character: "tahu", worn: { mask_id: "3", color: "red" } },
+      { character: "nokama", worn: { mask_id: "8", color: "perriwinkle" } },
+    ], [owned("3", { unlocked_colors: ["red"] }), owned("8", { level: 3, unlocked_colors: ["perriwinkle"] })]);
+    const masks = [owned("1")];
+    const [item] = await openMasks(await playerWith(masks), {
+      userId: PLAYER, masks, powers, inside: [defs[0]], rand: () => 0,
+    });
+    expect(item.essence_awarded).toBe(128);
+  });
+
+  it("caps stacked Miru and Rau at 400 per duplicate and awards nothing on the first pull", async () => {
+    const masks = [
+      owned("3", { level: 5, unlocked_colors: ["green", "standard"] }),
+      owned("8", { level: 10, unlocked_colors: ["perriwinkle", "tan"] }),
+      owned("13", { unlocked_colors: ["gold"] }),
+    ];
+    const powers = companyPowers([
+      { character: "lewa", worn: { mask_id: "3", color: "green" } },
+      { character: "you", worn: { mask_id: "3", color: "standard" } },
+      { character: "nokama", worn: { mask_id: "8", color: "perriwinkle" } },
+      { character: "onewa", worn: { mask_id: "8", color: "tan" } },
+    ], masks);
+    const [first, again] = await openMasks(await playerWith(masks), {
+      userId: PLAYER, masks, powers, inside: [defs[0], defs[0]], rand: () => 0,
+    });
+    expect(first.essence_awarded).toBe(0);
+    expect(again).toMatchObject({ essence_awarded: 400, level_after: 2, essence_remaining: 100 });
+  });
+
   it("starts a colored Common in the color drawn, and a gray one in gray", async () => {
     const store = await playerWith([]);
     await openTutorialCommonsOnlyPack(true, PLAYER, { seed: "s0" }, store);
@@ -68,7 +115,7 @@ describe("the draw", () => {
     expect(packs).toMatchInlineSnapshot(`
       [
         "s0: 5 white RARE level 1 new, 11 standard COMMON level 1 new, pity 0",
-        "s1: 12 standard COMMON level 1 new, 9 standard COMMON level 1 new, pity 1",
+        "s1: 12 orange COMMON level 1 new, 9 standard COMMON level 1 new, pity 1",
         "s2: 6 black RARE level 1 new, 1 brown RARE level 1 +100, pity 0",
         "s3: 10 standard COMMON level 1 new, 8 standard COMMON level 1 new, pity 1",
         "s4: 6 standard RARE level 1 new, 10 standard COMMON level 1 new, pity 0",
@@ -76,11 +123,11 @@ describe("the draw", () => {
         "s6: 6 standard RARE level 1 new, 12 orange COMMON level 1 new, pity 0",
         "s7: 12 white COMMON level 1 new, 8 perriwinkle COMMON level 1 new, pity 1",
         "s8: 2 standard RARE level 1 new, 12 standard COMMON level 1 new, pity 0",
-        "s9: 1 standard RARE level 1 new, 3 standard RARE level 1 new, pity 0",
+        "s9: 1 standard RARE level 1 new, 3 blue RARE level 1 new, pity 0",
         "s10: 3 standard RARE level 1 new, 9 perriwinkle COMMON level 1 new, pity 0",
         "s11: 10 standard COMMON level 1 new, 11 standard COMMON level 1 new, pity 1",
         "s12: 2 standard RARE level 1 new, 3 standard RARE level 1 new, pity 0",
-        "s13: 11 standard COMMON level 1 new, 8 perriwinkle COMMON level 1 new, pity 1",
+        "s13: 11 standard COMMON level 1 new, 8 lime COMMON level 1 new, pity 1",
         "s14: 3 green RARE level 1 new, 12 standard COMMON level 1 new, pity 0",
         "s15: 8 standard COMMON level 1 new, 7 standard COMMON level 10 +100, pity 1",
         "s16: 6 black RARE level 1 new, 9 standard COMMON level 1 new, pity 0",

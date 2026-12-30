@@ -243,9 +243,7 @@ This must be implemented server-side.
 - P(RARE) = 0.05
 - P(COMMON) = 0.945
 
-**Color distribution executed after rarity determined:**
-- P(standard_color) = 0.8
-- P(each_alt_color) ≈ 0.04
+For ordinary colors, let `b` be the company's color bonus and `n` the number of missing nonstandard colors. Standard gray has weight `0.6 - 0.4 × b`. The original color, if missing, has weight `0.2 × (1 + b)`. Each other missing color has weight `0.2 × (1 + b) / n`. Normalize the available weights. At +150% gray drops out until all nonstandard colors have been found. Vahi is always gold, and regional packs fix the colors.
 
 ### Hidden colors
 
@@ -264,10 +262,7 @@ A companion's color can turn up on their mask once two things have been seen (`l
 
 ### For 2 masks per pack
 
-1. Draw mask1 using the distribution above.
-2. Draw mask2 independently using same distribution.
-
-(Independence is fine for MVP; later you can add no-exact-duplicate-within-pack rules.)
+Roll each position's rarity separately. For mask selection, the first result counts as owned by the second draw. Both positions use the same company powers.
 
 **Quick probabilities:**
 - Mythic per pack ≈ 1 - (1 - 0.005)^2 = 0.009975 (~0.9975%).
@@ -300,87 +295,42 @@ An Akaku sees into 10% of packs per level, at its wearer's full or half power. I
 
 Only the pack that's opened counts toward pity. The starter pack never gets a look.
 
-#### Example buff application (implementation detail)
+#### Rarity odds
 
-Compute `total_pack_luck_bonus` for user (what the whole company wears, each mask at full or half power, + friend contributions). This is an additive percentage applied to rare+ mass probability:
-
-```
-rare_plus_base = 0.055 (rare + mythic combined)
-rare_plus_new = rare_plus_base * (1 + total_pack_luck_bonus)
-```
-
-Redistribute rarity probabilities proportionally:
-
-Let `scale = rare_plus_new / rare_plus_base`
-
-- P(RARE) = base_RARE * scale 
-- P(MYTHIC) = base_MYTHIC * scale (or increase mythic slightly more if you want)
-- P(COMMON) = 1 - (P(RARE)+P(MYTHIC))
-
-Ensure probabilities remain in [0,1] and do clamping with a cap (e.g., cannot reduce RARE+ below 0.0001).
-
-*(Engineer note: exact math can vary; keep it normalized and deterministic server-side.)*
+For ordinary draws, multiply the base Rare and Mythic probabilities by `1 + company bonus`. Common takes the remainder. At +100%, each draw has a 10% chance of Rare and a 1% chance of Mythic. A guaranteed Rare-or-better position keeps the same Rare-to-Mythic ratio of 10 to 1.
 
 ## Duplicate → Protodermis → Leveling (rules & formulas)
 
 ### Protodermis from pulls
 
-When a mask is pulled and user already owns at least one copy:
+The first copy awards nothing. Each duplicate, even in a new color or in the same pack, awards `round(100 × (1 + company bonus))`. Round once, with half points rounding up. A max-level favorite can pass the full amount to another mask of the same rarity. See [Favorite masks](#favorite-masks).
 
-```
-essence_awarded = 100
-```
+### Level costs
 
-Add `essence_awarded` to `user_masks.essence` (protodermis pool).
+Each level costs the base amount for that rarity multiplied by the current level. Spend only the cost and carry forward the remainder.
 
-A favorite at its highest level is the exception: it passes this on, see [Favorite masks](#favorite-masks).
+| Rarity | Base cost | Maximum level | Total cost from level 1 |
+| --- | ---: | ---: | ---: |
+| Common | 500 | 10 | 22,500 |
+| Rare | 300 | 5 | 3,000 |
+| Mythic | 400 | 3 | 1,200 |
 
-### Level Up formula
-
-```
-RequiredProtodermisToLevelUp(current_level, rarity) = base_by_rarity * current_level
-```
-
-**base:**
-- For all rarities = 500
-
-**Examples:**
-- COMMON Level 1→2: 500 × 1 = 500 protodermis
-- COMMON Level 2→3: 500 × 2 = 1000 protodermis
-- COMMON Level 3→4: 500 × 3 = 1500 protodermis
-- RARE Level 1→2: 500 × 1 = 500 protodermis (≈5 duplicates)
-- MYTHIC Level 1→2: 500 × 1 = 500 protodermis (≈4 duplicates)
-
-Implementation: Store current_level and check if protodermis (essence field) >= base * current_level, then deduct and increment level. Repeat until not enough protodermis or max_level reached.
-
-### max_level
-
-- COMMON: 10
-- RARE: 5
-- MYTHIC: 3 (can be adjusted; mythic leveling intentionally hard)
-
-### On level up
-
-- Deduct the required protodermis (or keep cumulative semantics — choose one). MVP: consume protodermis when leveling (reduces runaway).
-- Recompute `user_masks.level` and persist.
+On the next visit, apply any levels already earned from saved Protodermis under the pack lock and grant newly reached gifts once. Existing levels stay earned. Previously spent Protodermis stays spent.
 
 ### Buff scaling by level
 
-Each mask defines `buff_type` and `buff_base_value` (per-level multiplier).
+Each wearer gives the per-level amount times the mask's shared level, halved at half power. Companions keep their fixed contributions. Add everyone's contributions before applying the company limit.
 
-**Effective buff value:**
-- At full power: `effective = buff_base_value * level`
-- Otherwise: `effective = 0.5 * buff_base_value * level`
-- Pack storage works the same, added up over all masks and then rounded down.
-
-**Example buff base values:**
-- PACK_LUCK: COMMON base=0.1% (0.001), RARE base=0.25% (0.0025), MYTHIC base=1% (0.01)
-
-So a RARE mask at level 4 gives 0.0025 * 4 = 0.01 = +1% pack luck.
-
-**Limits, for all masks together:** rare odds +20%, pack timer speed +60%, duplicate rerolls 50%, new color odds +150%, protodermis +100%, storage +10 packs, X-ray 50% of packs, 3 uses of time.
-
-*(Engineer: store `buff_base_value` in masks for direct calculation.)*
+| Power | Toa mask per level | Turaga mask per level | Company limit |
+| --- | --- | --- | --- |
+| Storage | Hau +1 | Matatu +0.5 | +10 whole packs, rounded down after adding |
+| Pack speed | Kakama +10% | Mahiki +4% | +200%, one pack every 2 hours by default |
+| Rarity odds | Pakari +10% | Komau +4% | +100% relative to base |
+| Discovery | Kaukau +10% | Ruru +4% | 50% per reroll, with separate [favorite rules](#favorite-masks) |
+| Color variants | — | Huna +5% | +150% |
+| Protodermis | Miru +25% | Rau +10% | +300%, or 400 per duplicate |
+| X-ray | Akaku +10% | — | 50% of stored packs |
+| Time | — | — | Only you can wear Vahi, with 1 use per level up to 3 |
 
 ## Discovery logic (favor new masks)
 
@@ -465,18 +415,7 @@ Friends are optional. Minimal integration:
 
 ## Timers & Pack Units (Invisible currency)
 
-**Default:** 1 free pack every 6 hours (21600 seconds). Implement as:
-
-- `user_pack_progress.fractional_units` & `pack_unit_rate_seconds` (e.g., 4320 seconds per pack unit * 5 units = 1 pack if modeled as units).
-
-**Simpler MVP:** store `last_pack_claim_ts`. When a user claims, set `last_pack_claim_ts = now` and compute `next_eligible_time = last_pack_claim_ts + 6h` (modified by TimerSpeed buffs).
-
-But to support fractional/invisible units (for future currency), use the `fractional_units` approach where:
-- `pack_unit_tick`: the system grants 1 unit per `pack_unit_seconds` (e.g., base 21600/5 = 4320s per unit if a pack = 5 units). Store fractional progress to allow masks to speed timer by % (reduce seconds per unit).
-
-**MVP implement:** single visible free pack + hidden fractional units to allow buffs like "+20% timer speed".
-
-*(Engineer: pick one — visible simplicity or fractional; I recommend fractional internally but present a single timer to user.)*
+Each pack takes five units of 4,320 seconds by default. Divide the base time by `1 + company speed bonus`. Five full-power level 10 Mahiki give +200% speed, so the default six-hour pack takes two hours. Earning pauses at the storage limit. Pack speed leaves Vahi's 20-hour recharge unchanged.
 
 ## API Endpoints (REST style; server authoritative)
 

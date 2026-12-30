@@ -1,6 +1,6 @@
-import { protodermisToNextLevel } from "../clientConstants";
 import { CAST } from "../company/cast";
 import { favor, fullPowerAt } from "../company/rules";
+import { protodermisToNextLevel } from "../levelGain";
 import { masks as maskDefs } from "../staticData";
 import type { GiftKind, OwnedMask, Rarity, UserMask } from "../types";
 import { FERRY, NOKAMA_JOINED } from "./ferry";

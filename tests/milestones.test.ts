@@ -4,7 +4,7 @@ import { mePayload, openGiftForUser } from "../lib/engine";
 import type { GameStore } from "../lib/store/gameStore";
 import { giftFor } from "../lib/story/chronicleText";
 import { finishScenes } from "../lib/story/seen";
-import { PACK, PLAYER, owned, playerWith } from "./fakePlayer";
+import { PACK, PLAYER, owned, playerWith, withLocks } from "./fakePlayer";
 
 const me = (store: GameStore) => mePayload(true, PLAYER, store);
 const open = async (store: GameStore, key: string, seed = "s0") =>
@@ -86,8 +86,8 @@ describe("regional allies", () => {
 });
 
 describe("one-time gifts", () => {
-  it.each(["1", "7", "13"])("counts a first level on mask %s separately from mastery", async (id) => {
-    const store = await playerWith([owned(id, { essence: 499 })]);
+  it.each([["1", 300], ["7", 500], ["13", 400]] as const)("counts a first level on mask %s separately from mastery", async (id, cost) => {
+    const store = await playerWith([owned(id, { essence: cost - 1 })]);
     await expect(open(store, "first-level")).rejects.toMatchObject(noGift);
     await store.upsertUserMask(owned(id, { level: 2 }));
     const { gifts } = await me(store);
@@ -96,6 +96,25 @@ describe("one-time gifts", () => {
     await open(store, "first-level");
     await store.upsertUserMask(owned("8", { level: 2 }));
     await expect(open(store, "first-level")).rejects.toMatchObject(noGift);
+  });
+
+  it("uses saved progress once on return, including gifts, without another pull", async () => {
+    const store = withLocks(await playerWith([]));
+    await me(store);
+    const rare = owned("3", { essence: 425, unlocked_colors: ["green"] });
+    await store.upsertUserMask(rare);
+    await store.upsertUserMask(owned("13", { essence: 400 }));
+    await store.upsertUserMask(owned("7", { essence: 499 }));
+    const visits = await Promise.all([me(store), me(store)]);
+    expect(await store.getUserMask(PLAYER, "3")).toEqual({ ...rare, level: 2, essence: 125 });
+    expect(await store.getUserMask(PLAYER, "13")).toMatchObject({ level: 2, essence: 0 });
+    expect(await store.getUserMask(PLAYER, "7")).toMatchObject({ level: 1, essence: 499 });
+    for (const result of visits) {
+      expect(result.total_buffs.protodermis).toBe(0.5);
+      expect(result.gifts.waiting.map((g) => g.key).sort()).toEqual(["first-level", "level:3:2"]);
+    }
+    await open(store, "level:3:2");
+    await expect(open(store, "level:3:2")).rejects.toMatchObject(noGift);
   });
 
   it("rewards linking an account once, never a guest or another login", async () => {

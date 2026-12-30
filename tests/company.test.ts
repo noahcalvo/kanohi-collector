@@ -68,7 +68,7 @@ describe("companions", () => {
     ]);
     const company = [wears("onepu", "6", "purple"), wears("onua", "6", "black")];
     expect(companyPowers(company, at(1)).rarity_odds).toBeCloseTo(0.1001, 10);
-    expect(companyPowers(company, at(5)).rarity_odds).toBe(0.2);
+    expect(companyPowers(company, at(5)).rarity_odds).toBeCloseTo(0.5001, 10);
   });
 });
 
@@ -160,16 +160,23 @@ describe("power", () => {
     expect(companyPowers([...white, ...gray], akaku(5)).inspection).toBe(0.5);
   });
 
+  it("adds Mahiki and Komau at 4% per level, halved until full power", () => {
+    const masks = COMMONS.map((id) => own(id, ["lime", "tan"], 5));
+    const company = [wears("matau", "9", "lime"), wears("onewa", "10", "tan")];
+    expect(companyPowers(company, masks.slice(0, 5))).toMatchObject({ cd_reduction: 0.1, rarity_odds: 0.1 });
+    expect(companyPowers(company, masks)).toMatchObject({ cd_reduction: 0.2, rarity_odds: 0.2 });
+  });
+
   it("stops at each power's limit", () => {
     const everyone = (maskId: string) =>
       companyPowers(
         TOA.map((id, i) => wears(id, maskId, COLORS[i])),
-        [own(maskId, COLORS, 5)],
+        ["1", "2", "3", "4", "5", "6"].map((id) => own(id, COLORS, 5)),
       );
     expect(everyone("1").pack_stacking).toBe(10);
     expect(everyone("2").discovery).toBe(0.5);
-    expect(everyone("3").protodermis).toBe(1);
-    expect(everyone("4").cd_reduction).toBe(0.6);
-    expect(everyone("6").rarity_odds).toBe(0.2);
+    expect(everyone("3").protodermis).toBe(3);
+    expect(everyone("4").cd_reduction).toBe(2);
+    expect(everyone("6").rarity_odds).toBe(1);
   });
 });

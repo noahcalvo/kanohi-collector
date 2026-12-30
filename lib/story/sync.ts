@@ -3,6 +3,7 @@ import { computeMaskBuffValue } from "../clientConstants";
 import { CAST, inCastOrder, isCompanion } from "../company/cast";
 import { afterHandoff, favor, powerShare, wearable } from "../company/rules";
 import { DAILY_PACK_ID } from "../constants";
+import { applyLeveling } from "../levelGain";
 import { settleTimer } from "../packTimer";
 import { masks as maskDefs } from "../staticData";
 import type { GameStore } from "../store/gameStore";
@@ -36,13 +37,26 @@ export async function syncStory(
   hasAccount = false,
 ): Promise<Story> {
   const story = await readStory(userId, store);
-  if (hasStarted(story) && missingMoments(story, hasAccount).length === 0) return story;
+  if (
+    hasStarted(story) &&
+    !story.masks.some((mask) => withSavedProgress(mask) !== mask) &&
+    missingMoments(story, hasAccount).length === 0
+  ) return story;
 
   return store.atomically(async (tx) => {
     // Every pack open and change of masks takes this lock too. Someone may have
     // finished this work while we waited for it, so look again.
     const timer = await tx.lockUserPackProgress(userId, DAILY_PACK_ID);
     const current = await readStory(userId, tx);
+    // A lower cost can unlock a level without a pull. Recheck under the pack lock
+    // and include those levels in this visit's gifts, even for an existing company.
+    for (let i = 0; i < current.masks.length; i++) {
+      const mask = current.masks[i];
+      const updated = withSavedProgress(mask);
+      if (updated === mask) continue;
+      await tx.upsertUserMask(updated);
+      current.masks[i] = updated;
+    }
     const missing = missingMoments(current, hasAccount);
 
     if (!hasStarted(current)) {
@@ -65,6 +79,12 @@ export async function syncStory(
     }
     return readStory(userId, tx);
   });
+}
+
+function withSavedProgress(mask: UserMask): UserMask {
+  if (mask.owned_count <= 0 || !mask.essence) return mask;
+  const def = maskDefs.find((m) => m.mask_id === mask.mask_id);
+  return def ? applyLeveling(mask, def.base_rarity) : mask;
 }
 
 /** A player's masks, company and story, as they were saved. */

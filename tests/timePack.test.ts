@@ -122,13 +122,13 @@ describe("calling time forward", () => {
   });
 
   it("is drawn with your friends' powers, as your own place is Vahi's", async () => {
-    // Lewa in his own Miru at level 5: half as much protodermis again.
+    // Lewa in his own Miru at level 5 gives +125% Protodermis.
     const miru = owned("3", { level: 5, unlocked_colors: ["green"], equipped_color: "green" });
     for (const seed of seeds(60)) {
       const store = await wearing([miru]);
       const again = (await call(store, seed)).masks.find((mask) => !mask.is_new);
       if (!again) continue;
-      expect(again.essence_awarded).toBe(150);
+      expect(again.essence_awarded).toBe(225);
       return;
     }
     throw new Error("no seed gives a duplicate");

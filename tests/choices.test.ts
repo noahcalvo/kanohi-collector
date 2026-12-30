@@ -202,10 +202,13 @@ describe("companions", () => {
   });
 
   it("doesn't thank a companion for a limit", () => {
-    const masks = [own("6", ["black", "purple"], 5), own("10", ["standard"])];
-    const company = [you(), wears("onua", "6", "black"), wears("onepu", "6", "purple")];
+    const masks = [own("6", ["black", "purple", "red", "blue"], 5), own("10", ["standard"])];
+    const company = [
+      you(), wears("onua", "6", "black"), wears("tahu", "6", "red"),
+      wears("gali", "6", "blue"), wears("onepu", "6", "purple"),
+    ];
     const [yours] = choices({ maskId: "10", company, masks });
-    expect(yours.limitThanksTo).toEqual(["onua"]);
+    expect(yours.limitThanksTo.sort()).toEqual(["gali", "onua", "tahu"]);
   });
 
   it("doesn't hold a mask's story back for a companion on the way", () => {
@@ -224,7 +227,7 @@ describe("with favorite masks", () => {
   it("a Ruru gives a part of your favorites' chance", () => {
     const [yours] = choices({ maskId: RURU, masks, company, hasFavorites: true });
     expect(yours.value).toBeCloseTo(1 / 4);
-    expect(choices({ maskId: RURU, masks, company })[0].value).toBeCloseTo(0.01);
+    expect(choices({ maskId: RURU, masks, company })[0].value).toBeCloseTo(0.04);
   });
 
   it("Discovery's limit is no reason to leave a Ruru off", () => {

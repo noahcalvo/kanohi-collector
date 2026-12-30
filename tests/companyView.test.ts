@@ -196,8 +196,11 @@ describe("your powers", () => {
   });
 
   it("says when a power is at its limit", () => {
-    const pakari = { company: [you(), wears("onua", "6", "black")], masks: [own("6", ["black"], 2)] };
-    expect(words(list(pakari))).toContain("Rarity odds +20% from Onua At its limit");
+    const pakari = {
+      company: [you({ mask_id: "6", color: "standard" }), wears("onua", "6", "black")],
+      masks: [own("6", ["black", "standard"], 5), own("13", ["gold"])],
+    };
+    expect(words(list(pakari))).toContain("Rarity odds +100% from you and Onua At its limit");
     expect(words(list(tahu))).not.toContain("At its limit");
   });
 
@@ -207,7 +210,7 @@ describe("your powers", () => {
       masks: [own("3", ["green", "standard"], 2)],
       unmet: ["lewa"],
     });
-    expect(words(html)).toContain("Protodermis +30% from you and someone");
+    expect(words(html)).toContain("Protodermis +75% from you and someone");
     expect(html).not.toMatch(/Lewa|green|150 230 20/);
   });
 });
@@ -316,8 +319,8 @@ describe("one character up close", () => {
     const html = card("you", { company, masks: [miru] });
     expect(html).toContain('data-part="reflection"');
     expect(words(html)).toContain("Great Mask of Levitation");
-    expect(words(html)).toContain("+5.0% protodermis");
-    expect(words(card("you", { company, masks: [miru, own("13")] }))).toContain("+10.0% protodermis");
+    expect(words(html)).toContain("+12.5% protodermis");
+    expect(words(card("you", { company, masks: [miru, own("13")] }))).toContain("+25.0% protodermis");
     expect(
       card("tahu", { company: [you(), wears("tahu", "1", "red")], masks: [own("1", ["red"])] }),
     ).not.toContain('data-part="reflection"');

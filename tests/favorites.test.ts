@@ -270,17 +270,17 @@ describe("a favorite at its highest level", () => {
     expect(await now(RAU)).toEqual({ level: 3, essence: 50, owned_count: 1 });
   });
 
-  it("passes on as much as a duplicate is worth with everyone's powers", async () => {
+  it.each([[0.5, 150], [3, 400]])("passes on the full award with a %s bonus", async (bonus, award) => {
     const store = await playerWith(commons());
     await openMasks(store, {
       userId: PLAYER,
       masks: await store.getUserMasks(PLAYER),
-      powers: { ...noBuffs(), protodermis: 0.5 },
+      powers: { ...noBuffs(), protodermis: bonus },
       inside: [maskDefs.find((m) => m.mask_id === HUNA)!],
       rand: () => 0,
       favorites: { common: HUNA, rare: null },
     });
-    expect((await store.getUserMask(PLAYER, RAU))?.essence).toBe(150);
+    expect((await store.getUserMask(PLAYER, RAU))?.essence).toBe(award);
   });
 
   it("keeps it all when nobody of its rarity can use it", async () => {

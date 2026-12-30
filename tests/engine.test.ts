@@ -422,8 +422,8 @@ describe("the company in the game", () => {
   });
 
   it("draws with everyone's powers", async () => {
-    // A level 5 Miru gives +50%: all of it on Lewa, half of it on you.
-    const miru = owned("3", { level: 5, unlocked_colors: ["green"], equipped_slot: "TOA" });
+    // A level 2 Miru gives +50%: all of it on Lewa, half of it on you.
+    const miru = owned("3", { level: 2, unlocked_colors: ["green", "standard"], equipped_slot: "TOA" });
     const store = await playerWith([miru]);
     await mePayload(true, PLAYER, store);
     await store.saveCompanyMember(PLAYER, {
