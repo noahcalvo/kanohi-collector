@@ -16,7 +16,6 @@ export function SceneFrame({
   describedBy,
   onClick,
   align = "center",
-  fadeIn = false,
   children,
 }: {
   /** What a screen reader calls it. */
@@ -26,7 +25,6 @@ export function SceneFrame({
   describedBy?: string;
   onClick?: () => void;
   align?: keyof typeof ALIGN;
-  fadeIn?: boolean;
   children: ReactNode;
 }) {
   useFocusTrap(dialogRef, true);
@@ -39,7 +37,7 @@ export function SceneFrame({
       aria-describedby={describedBy}
       tabIndex={-1}
       onClick={onClick}
-      className={`fixed inset-0 z-dialog h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-b from-[#e7f2fa] via-[#d8e7f1] to-[#eef5f9] text-slate-900 focus:outline-none ${fadeIn ? "animate-reveal-fade" : ""}`}
+      className="fixed inset-0 z-dialog h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-b from-[#e7f2fa] via-[#d8e7f1] to-[#eef5f9] text-slate-900 focus:outline-none"
     >
       <div
         className={`relative flex min-h-full flex-col items-center overflow-clip px-7 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center ${ALIGN[align]}`}

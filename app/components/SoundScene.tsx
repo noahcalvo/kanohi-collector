@@ -1,10 +1,9 @@
 "use client";
 
 import { sound } from "../lib/sound/sound";
-import { PackStack } from "./PackStack";
-import { ScenePage } from "./ScenePage";
 
-const TITLE = "Sounds of Mata Nui";
+export const SOUND_TITLE = "Sounds of Mata Nui";
+export const SOUND_REASON = "You earned a pack for turning on music and sound effects.";
 
 /** A pair of pixel notes in the air on either side of the pack. */
 function Note() {
@@ -15,32 +14,25 @@ function Note() {
   );
 }
 
-export function SoundScene({ onDone }: { onDone: () => void }) {
+/** Around the real pack, so the very first swipe can tear it. */
+export function SoundScene() {
   return (
-    <ScenePage label={TITLE} fadeIn continueAt={2300} more={false} onDone={onDone} onSkip={onDone}>
-      {({ fadeAt }) => (
-        <>
-          <div {...fadeAt(350)}>
-            <h2 className="font-voya-nui text-3xl leading-tight text-balance sm:text-4xl">{TITLE}</h2>
-          </div>
-          <div className="relative my-7 w-48 max-w-[70%] sm:w-64">
-            <div {...fadeAt(950)} onAnimationStart={() => sound.play("named")}>
-              <PackStack stored={1} />
-            </div>
-            <div className="absolute -left-12 top-1/3 -rotate-12 text-teal-600">
-              <div {...fadeAt(1050)}><Note /></div>
-            </div>
-            <div className="absolute -right-12 top-[8%] rotate-12 text-sky-700">
-              <div {...fadeAt(1250)}><Note /></div>
-            </div>
-          </div>
-          <div {...fadeAt(1550)}>
-            <p className="max-w-[30ch] text-[17px] leading-relaxed text-slate-800 text-balance">
-              You earned a pack for turning on music and sound effects.
-            </p>
-          </div>
-        </>
-      )}
-    </ScenePage>
+    <div className="pointer-events-none absolute inset-0 animate-reveal-fade text-center">
+      <h2 className="absolute bottom-[82%] left-1/2 w-[90vw] -translate-x-1/2 font-voya-nui text-[length:min(2.25rem,7vw)] leading-tight text-balance">
+        {SOUND_TITLE}
+      </h2>
+      <div
+        className="absolute left-[3%] top-[41%] -rotate-12 animate-reveal-fade text-teal-600 [animation-delay:350ms] motion-reduce:[animation-delay:0ms]"
+        onAnimationStart={() => sound.play("named")}
+      >
+        <Note />
+      </div>
+      <div className="absolute right-[3%] top-[29%] rotate-12 animate-reveal-fade text-sky-700 [animation-delay:500ms] motion-reduce:[animation-delay:0ms]">
+        <Note />
+      </div>
+      <p className="absolute left-1/2 top-[81%] w-[86vw] max-w-[30ch] -translate-x-1/2 animate-reveal-fade text-[17px] leading-relaxed text-slate-800 text-balance [animation-delay:600ms] motion-reduce:[animation-delay:0ms]">
+        {SOUND_REASON}
+      </p>
+    </div>
   );
 }

@@ -408,7 +408,7 @@ export function createRevealAnimator(
         lastFrameAt = null;
       }
       // It holds still while it's looked into, and once it's torn.
-      const rocks = reveal.stage === "waiting" || reveal.stage === "sealed";
+      const rocks = reveal.stage === "sealed" || (reveal.stage === "waiting" && tear.progress < 1);
       if (moved) rock.style.animationPlayState = rocks ? "running" : "paused";
       if (!rocks) tearRun = null;
       wake();

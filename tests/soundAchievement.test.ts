@@ -1,7 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { SoundScene } from "../app/components/SoundScene";
+import { describe, expect, it, vi } from "vitest";
+import { PackOpeningModal } from "../app/components/PackOpeningModal";
+import { CLOSED } from "../app/lib/packReveal";
 import { crabVisits, sceneGift } from "../app/lib/crabPacks";
 import { knownMe } from "../app/lib/knownMe";
 import { sceneOrder } from "../app/lib/sceneOrder";
@@ -12,6 +13,12 @@ import { finishScenes } from "../lib/story/seen";
 import { tutorialStory } from "../lib/tutorial/service";
 import type { Scene } from "../lib/types";
 import { PACK, PLAYER, playerWith } from "./fakePlayer";
+
+// The reveal only measures the pack in a browser.
+vi.mock("react", async (original) => {
+  const react = await original<typeof import("react")>();
+  return { ...react, useLayoutEffect: () => {} };
+});
 
 const scene: Scene = { kind: "sound", keys: ["sound"], characters: [] };
 const gift = { key: "sound", kind: "pack" } as const;
@@ -65,10 +72,24 @@ describe("the sound achievement", () => {
     expect(crabVisits({ waiting: [gift, older], opened: 0 }, [older])).toBe(0);
   });
 
-  it("shows the reward and the reason even without audio", () => {
-    const html = renderToStaticMarkup(createElement(SoundScene, { onDone() {} }));
+  it("offers the tear and its button on the achievement itself, even without audio", () => {
+    const html = renderToStaticMarkup(createElement(PackOpeningModal, {
+      reveal: { ...CLOSED, stage: "sealed" },
+      results: null,
+      gift,
+      look: null,
+      calm: true,
+      onTorn() {},
+      onSkip() {},
+      onAdvance() {},
+      onClose() {},
+    }));
+    expect(html).toContain("Sounds of Mata Nui");
     expect(html).toMatch(/music and sound effects/i);
     expect(html).toMatch(/a pack/i);
-    expect(html).toContain("Continue");
+    expect(html).toContain('data-part="pack"');
+    expect(html).toContain("Swipe across the pack");
+    expect(html).toContain("Open for me");
+    expect(html).not.toContain("Continue");
   });
 });

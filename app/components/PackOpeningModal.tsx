@@ -9,6 +9,7 @@ import {
   revealAnnouncement,
 } from "../../lib/revealCopy";
 import { giftFrom } from "../../lib/story/chronicleText";
+import { SOUND } from "../../lib/story/milestones";
 import type { DrawResultItem, Gift, LookAction, OpenResult, PackLook } from "../../lib/types";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useFullScreen } from "../hooks/useFullScreen";
@@ -19,6 +20,7 @@ import { InlineNotice } from "./InlineNotice";
 import { LessonsContext } from "./Lesson";
 import { PackRevealCard, isWearNews, type PackWear } from "./PackRevealCard";
 import { PackRevealScene } from "./PackRevealScene";
+import { SOUND_REASON, SOUND_TITLE } from "./SoundScene";
 
 const NO_MASKS: DrawResultItem[] = [];
 
@@ -74,6 +76,7 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
   } = props;
   const { stage, index, choice } = reveal;
   const open = stage !== "idle";
+  const soundReward = gift?.key === SOUND && stage === "sealed" && !results;
 
   // How many masks the player has found with the scope.
   const [found, setFound] = useState(0);
@@ -134,7 +137,7 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
   } else if (stage === "sealed") {
     const from = gift && giftFrom(gift.key);
     const before = choice === "swap" ? `${FRESH_LINE} ` : from ? `${from}. ` : "";
-    announcement = before + TEAR_ANNOUNCEMENT;
+    announcement = (soundReward ? SOUND_REASON + " " : before) + TEAR_ANNOUNCEMENT;
   }
   else if (stage === "shown" && masks[index]) {
     announcement = revealAnnouncement(masks[index], index + 1, masks.length);
@@ -156,7 +159,7 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
-      aria-label="Pack opening"
+      aria-label={soundReward ? SOUND_TITLE : "Pack opening"}
     >
       {/* Stays mounted, so each new stage is a change screen readers hear. */}
       <p className="sr-only" role="status">
@@ -221,6 +224,7 @@ export function PackOpeningModal(props: PackOpeningModalProps) {
                 reveal={reveal}
                 masks={masks}
                 gift={gift}
+                soundReward={soundReward}
                 look={look}
                 lookBy={lookBy}
                 found={found}
