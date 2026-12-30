@@ -23,14 +23,18 @@ import { TimeCall } from "../components/TimeCall";
 import { useFavorites } from "../hooks/useFavorites";
 import { useLessons } from "../hooks/useLessons";
 import { useMe } from "../hooks/useMe";
-import { usePackOpening } from "../hooks/usePackOpening";
+import { usePackOpening, type GiftOpening } from "../hooks/usePackOpening";
 import { usePackReadySound } from "../hooks/usePackReadySound";
 import { useScenes } from "../hooks/useScenes";
 import { useSoundAchievement } from "../hooks/useSoundAchievement";
 import { useStatus } from "../hooks/useStatus";
 import { useWear } from "../hooks/useWear";
 import { crabVisits, sceneGift } from "../lib/crabPacks";
+import { CLOSED, type PackReveal } from "../lib/packReveal";
 import { reflectionStory } from "../lib/reflection";
+
+// The gift is still waiting on the server until the player finishes the tear.
+const SEALED_GIFT: PackReveal = { ...CLOSED, stage: "sealed" };
 
 interface HomeClientProps {
   initialStatus: StatusPayload;
@@ -117,11 +121,11 @@ export function HomeClient({
   const modalActionError = packOverlayOpen ? wearError : null;
 
   const openFrom = useCallback(
-    async (from: typeof source, giftKey?: string) => {
+    async (from: typeof source, requested?: GiftOpening) => {
       // Preserve prior behavior: opening a pack clears any existing error.
       clearPackError();
       clearWearError();
-      if (from === "crab") await openCrabPack(giftKey);
+      if (from === "crab") await openCrabPack(requested);
       else if (from === "time") await openTimePack();
       else await openDailyPack();
     },
@@ -130,7 +134,7 @@ export function HomeClient({
   // The dialog goes on with packs from wherever its first one came from.
   const openAnother = useCallback(() => openFrom(source), [openFrom, source]);
   const openAgain = useCallback(
-    () => openFrom(source, openedGift?.key),
+    () => openFrom(source, openedGift ?? undefined),
     [openFrom, openedGift, source],
   );
 
@@ -149,14 +153,20 @@ export function HomeClient({
   }[source];
   const earningPaused = Boolean(currentStatus?.earning_paused);
 
-  const scenes = useScenes(currentMe.scenes);
-  // A gift scene goes straight on to its pack. The next scene waits until that's closed.
+  // A stale response can still list the scene after its gift has been opened here.
+  const waitingScenes = useMemo(
+    () => currentMe.scenes.filter((scene) => scene.kind !== "sound" || sceneGift(scene, crabPacks)),
+    [currentMe.scenes, crabPacks],
+  );
+  const scenes = useScenes(waitingScenes);
+  // The sound scene is the sealed pack itself. Keep the same dialog through the reveal.
   const nextGift = sceneGift(scenes.current, crabPacks);
+  const soundGift = !packOverlayOpen && scenes.current?.kind === "sound" ? nextGift : null;
   const finishScene = () => {
     scenes.done();
-    if (nextGift) void openFrom("crab", nextGift.key);
+    if (nextGift) void openFrom("crab", soundGift ? { ...soundGift, torn: true } : nextGift);
   };
-  const giftFollows = nextGift !== null;
+  const giftFollows = nextGift !== null && !soundGift;
   useEffect(() => {
     if (giftFollows) preloadPackDialog();
   }, [giftFollows]);
@@ -205,7 +215,10 @@ export function HomeClient({
         <PackOpeningModalLazy
           returnFocusFallbackRef={packAreaRef}
           {...packDialog}
-          gift={openedGift}
+          {...(soundGift && {
+            reveal: SEALED_GIFT, results: null, look: null, onTorn: finishScene,
+          })}
+          gift={soundGift ?? openedGift}
           awardFollows={fromScene && scenes.current !== null}
           packsRemaining={packOverlayStage === "done" ? packsLikeThis : 0}
           errorMessage={packError}
@@ -223,7 +236,7 @@ export function HomeClient({
 
         {/* They wait for the pack dialog, and show the moment it closes. */}
         <SceneQueue
-          scene={packOverlayOpen ? null : scenes.current}
+          scene={packOverlayOpen || soundGift ? null : scenes.current}
           more={scenes.more}
           company={currentMe.company}
           appoints={currentMe.appointed !== "earlier"}

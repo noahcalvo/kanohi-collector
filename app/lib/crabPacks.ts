@@ -19,7 +19,7 @@ export function afterLostGift(lost: Gift[], gift: Gift, err: unknown): Gift[] {
   return afterFailedOpen(kept, gift.key, err)?.lost ? [...others, gift] : others;
 }
 
-/** The pack that comes straight after a gift scene, unless it was opened before. */
+/** The pack belonging to this scene, unless it was opened before. */
 export function sceneGift(scene: Scene | null, packs: Gift[]): Gift | null {
   if (!scene) return null;
   return packs.find(({ key }) => scene.keys.includes(key) && isSceneGift(key)) ?? null;

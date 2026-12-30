@@ -39,6 +39,7 @@ import { NewBadges, PassedOn, RarityPill } from "./PackRevealParts";
 import { PackScope, type PackScopeHandle } from "./PackScope";
 import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
 import { RevealEffects } from "./RevealEffects";
+import { SoundScene } from "./SoundScene";
 
 /** A finger that has moved further than this is dragging, not tapping. */
 const TAP_PX = 10;
@@ -109,6 +110,7 @@ export function PackRevealScene({
   reveal,
   masks,
   gift,
+  soundReward,
   look,
   lookBy,
   found,
@@ -123,6 +125,7 @@ export function PackRevealScene({
   masks: DrawResultItem[];
   /** The crab's pack this is, if it's one. */
   gift?: Gift | null;
+  soundReward: boolean;
   /** What an Akaku sees in this pack, whose it is, and how many masks the player has found. */
   look: PackLook | null;
   lookBy: Known | null;
@@ -328,6 +331,7 @@ export function PackRevealScene({
         className="relative aspect-square w-[min(88vw,400px,56dvh)] shrink-0 select-none"
         style={colors}
       >
+        {soundReward && !tearing && <SoundScene />}
         {from && (stage === "waiting" || stage === "sealed") && !tearing && (
           // It grows upward from the pack, and may be wider than the box on a low screen.
           <div className="absolute bottom-[79%] left-1/2 w-[88vw] max-w-lg -translate-x-1/2">
@@ -488,8 +492,8 @@ export function PackRevealScene({
         {stage === "sealed" && (
           <div className={`animate-reveal-fade ${tearing ? "invisible" : ""}`}>
             {choice === "swap" && <p className="mb-2 text-slate-600">{FRESH_LINE}</p>}
-            {from ? (
-              <p className="text-slate-600">{TEAR_LINE}</p>
+            {soundReward || from ? (
+              <p className={soundReward ? "mt-10 text-slate-600" : "text-slate-600"}>{TEAR_LINE}</p>
             ) : (
               <h2 className="text-xl font-semibold tracking-tight text-slate-900">{TEAR_LINE}</h2>
             )}
@@ -508,10 +512,10 @@ export function PackRevealScene({
         {shown && <MaskFacts key={index} item={item} fast={fast} />}
 
         {(stage === "sealed" || shown) && (
-          <div className="mt-auto pt-4">
+          <div className={soundReward ? "mt-7" : "mt-auto pt-4"}>
             {stage === "sealed" && (
               <Button
-                variant="secondary"
+                variant={soundReward ? "primary" : "secondary"}
                 size="lg"
                 busy={tearing}
                 // Kept while it tears, so the focus on it isn't lost.

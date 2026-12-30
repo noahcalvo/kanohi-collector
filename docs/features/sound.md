@@ -2,7 +2,7 @@
 
 Sound effects and island music, both generated in the browser, so there are no audio files. Effects are on by default and almost always answer something the player did. Most features should be silent.
 
-**Sounds of Mata Nui** gives one gift pack per player when music and effects are both on. Home checks the saved switches, including after the tutorial. Settings can also earn it and takes the player Home for the scene. Continue opens that pack. It never counts as a visit from the crab.
+**Sounds of Mata Nui** gives one gift pack per player when music and effects are both on. Home checks the saved switches, including after the tutorial. Settings can also earn it and takes the player Home for the scene. The player tears the pack on the achievement screen or chooses “Open for me”. It never counts as a visit from the crab.
 
 ## Code
 
