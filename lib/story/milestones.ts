@@ -4,6 +4,8 @@ import type { OwnedMask, Rarity, StoryEntry } from "../types";
 export const SOUND = "sound";
 export const ACCOUNT = "account";
 export const FIRST_LEVEL = "first-level";
+/** Saved for both sides, whoever entered the code. See lib/friends/service.ts. */
+export const FIRST_FRIEND = "first-friend";
 
 /** One stable key per pair. Location names and color labels are display details. */
 export const ALLIES = CAST.filter((c) => c.kind === "toa").map((toa) => {

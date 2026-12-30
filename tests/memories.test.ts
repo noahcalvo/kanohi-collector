@@ -15,6 +15,8 @@ const entry = (
   reached_at: Date | null = at,
 ): StoryEntry => ({ key, reached_at, seen_at, gift_opened_at: null });
 
+const FRIEND_GIFT: StoryEntry = { ...entry("first-friend"), gift_opened_at: at };
+
 describe("a memory", () => {
   afterEach(() => void vi.useRealTimers());
 
@@ -93,6 +95,8 @@ describe("what's ready to come back", () => {
     ["every Rare alone", { entries: [entry("all-rares", at)] }, []],
     ["eight of the crab's packs", { entries: opened(8) }, ["memory:naming-day"]],
     ["seven, and a region's", { entries: [...opened(7), { ...entry("ally:lewa", at), gift_opened_at: at }] }, []],
+    ["seven, and the one for a first friend", { entries: [...opened(7), FRIEND_GIFT] }, []],
+    ["eight, and the one for a first friend", { entries: [...opened(8), FRIEND_GIFT] }, ["memory:naming-day"]],
   ] as [string, Partial<Story>, string[]][])("is ready with %s", (_, over, keys) => {
     expect(ready(over)).toEqual(keys);
   });

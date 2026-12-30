@@ -71,6 +71,11 @@ export const GIFT_PACK_IDS: Record<GiftKind, string> = {
   better: "gift_better_pack_v1",
   region: "gift_region_pack_v1",
 };
+// The pack a friend sent, and how often: by one player to one friend, and to one player by everyone.
+export const FRIEND_PACK_ID = "friend_pack_v1";
+export const FRIEND_PACK_REST_HOURS = 72;
+export const FRIEND_PACKS_PER_WEEK = 5;
+export const FRIEND_LIMIT = 100;
 // The pack Vahi calls forward, and how long each use takes to return.
 export const TIME_PACK_ID = "time_pack_v1";
 export const TIME_RETURNS_HOURS = 20;
