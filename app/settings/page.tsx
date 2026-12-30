@@ -4,7 +4,7 @@ import { getUserId } from "../../lib/auth";
 import { mePayload } from "../../lib/engine";
 import { PageHeader } from "../components/PageHeader";
 import { SignOutButton } from "../components/SignOutButton";
-import { SoundSwitches } from "../components/SoundControls";
+import { SettingsSound } from "../components/SoundControls";
 
 export default async function SettingsPage({
   searchParams,
@@ -65,7 +65,7 @@ export default async function SettingsPage({
         )}
       </div>
       <div className="card max-w-lg mx-auto">
-        <SoundSwitches />
+        <SettingsSound awarded={me.soundAwarded} />
       </div>
     </div>
   );

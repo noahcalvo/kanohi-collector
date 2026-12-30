@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CrabCard } from "../app/components/CrabCard";
-import { afterLostGift, allyGift, crabPacks, crabVisits } from "../app/lib/crabPacks";
+import { afterLostGift, sceneGift, crabPacks, crabVisits } from "../app/lib/crabPacks";
 import { ApiError } from "../app/lib/fetchJson";
 import { crabLine } from "../lib/story/chronicleText";
 import type { Gift, Scene } from "../lib/types";
@@ -48,13 +48,13 @@ describe("the pack a new ally gets", () => {
   const scene = (kind: Scene["kind"], key: string): Scene => ({ kind, keys: [key], characters: [] });
 
   it("is the one that goes with the scene, wherever it is in the row", () => {
-    expect(allyGift(scene("ally", "ally:tahu"), [huna, galis, tahus])).toEqual(tahus);
+    expect(sceneGift(scene("ally", "ally:tahu"), [huna, galis, tahus])).toEqual(tahus);
   });
 
   it("isn't there if it was opened already, or for another scene", () => {
-    expect(allyGift(scene("ally", "ally:tahu"), [huna, galis])).toBeNull();
-    expect(allyGift(scene("ferry", "ferry:request"), [{ key: "ferry:request", kind: "pack" }])).toBeNull();
-    expect(allyGift(null, waiting)).toBeNull();
+    expect(sceneGift(scene("ally", "ally:tahu"), [huna, galis])).toBeNull();
+    expect(sceneGift(scene("ferry", "ferry:request"), [{ key: "ferry:request", kind: "pack" }])).toBeNull();
+    expect(sceneGift(null, waiting)).toBeNull();
   });
 
   it("isn't a visit from the crab, which still has to introduce itself", () => {

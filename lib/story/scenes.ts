@@ -2,7 +2,7 @@ import { CAST } from "../company/cast";
 import type { CharacterId, Scene, StoryEntry } from "../types";
 import { FERRY } from "./ferry";
 import { MEMORIES } from "./memories";
-import { ALLIES } from "./milestones";
+import { ALLIES, SOUND } from "./milestones";
 
 const has = (entries: StoryEntry[], key: string) => entries.some((entry) => entry.key === key);
 
@@ -51,7 +51,11 @@ export function pendingScenes(entries: StoryEntry[]): Scene[] {
   const memories = MEMORIES.filter((key) => has(unseen, key))
     .slice(0, 1)
     .map((key): Scene => ({ kind: "memory", keys: [key], characters: [] }));
-  return [...people, ...allies, ...ferry, ...memories];
+  // An opened gift also proves the scene is over if saving Continue failed.
+  const sound: Scene[] = unseen.some(({ key, gift_opened_at }) => key === SOUND && !gift_opened_at)
+    ? [{ kind: "sound", keys: [SOUND], characters: [] }]
+    : [];
+  return [...people, ...allies, ...ferry, ...memories, ...sound];
 }
 
 function arrival(id: CharacterId): Scene {

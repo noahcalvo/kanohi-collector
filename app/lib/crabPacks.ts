@@ -1,3 +1,4 @@
+import { isSceneGift } from "../../lib/story/milestones";
 import type { Gift, Scene } from "../../lib/types";
 import { afterFailedOpen } from "./packRequest";
 
@@ -18,17 +19,17 @@ export function afterLostGift(lost: Gift[], gift: Gift, err: unknown): Gift[] {
   return afterFailedOpen(kept, gift.key, err)?.lost ? [...others, gift] : others;
 }
 
-/** The pack that comes straight after an ally's scene, unless it was opened before. */
-export function allyGift(scene: Scene | null, packs: Gift[]): Gift | null {
-  if (scene?.kind !== "ally") return null;
-  return packs.find(({ key }) => scene.keys.includes(key)) ?? null;
+/** The pack that comes straight after a gift scene, unless it was opened before. */
+export function sceneGift(scene: Scene | null, packs: Gift[]): Gift | null {
+  if (!scene) return null;
+  return packs.find(({ key }) => scene.keys.includes(key) && isSceneGift(key)) ?? null;
 }
 
 /**
  * How many packs the crab has given, though the last fetch may not know them all. A
- * region's pack comes from its Toa, so the crab still gets to introduce itself after one.
+ * gift that follows a scene leaves the crab to introduce itself with its first pack.
  */
 export function crabVisits(fetched: { waiting: Gift[]; opened: number }, left: Gift[]): number {
-  const crabs = (gifts: Gift[]) => gifts.filter(({ kind }) => kind !== "region").length;
+  const crabs = (gifts: Gift[]) => gifts.filter(({ key }) => !isSceneGift(key)).length;
   return fetched.opened + crabs(fetched.waiting) - crabs(left);
 }

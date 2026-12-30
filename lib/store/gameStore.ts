@@ -54,8 +54,8 @@ export type GameStore = {
   saveCompanyMember: (userId: string, member: CompanyMember) => Promise<void>;
 
   getStoryEntries: (userId: string) => Promise<StoryEntry[]>;
-  /** Skips moments that are already saved. */
-  addStoryEntries: (userId: string, keys: string[], reachedAt: Date | null) => Promise<void>;
+  /** Skips saved moments and returns the number of new ones. */
+  addStoryEntries: (userId: string, keys: string[], reachedAt: Date | null) => Promise<number>;
   /** Skips moments that were already seen. */
   markStorySeen: (userId: string, keys: string[], at: Date) => Promise<void>;
   /** False if the player never reached that moment, or its gift is already open. */

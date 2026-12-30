@@ -25,6 +25,7 @@ import { LittleShop, type Shop } from "./LittleShop";
 import { MemoryScene } from "./MemoryScene";
 import { NamingDay } from "./NamingDay";
 import { CALM } from "./ScenePage";
+import { SoundScene } from "./SoundScene";
 import { TypedText } from "./TypedText";
 import { WalkIn } from "./WalkIn";
 
@@ -74,6 +75,7 @@ export function SceneQueue({
   const page = { more, onDone, onSkip };
   const allies = scene.kind === "ally" ? allyFor(key) : undefined;
   if (allies) return <AllyScene key={key} allies={allies} calm={calm} {...page} />;
+  if (scene.kind === "sound") return <SoundScene onDone={onDone} />;
   if (scene.kind === "ferry") {
     return <FerryScene key={key} sceneKey={key} company={company} appoints={appoints} {...page} />;
   }

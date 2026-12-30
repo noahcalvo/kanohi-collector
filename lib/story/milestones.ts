@@ -1,6 +1,7 @@
 import { CAST } from "../company/cast";
 import type { OwnedMask, Rarity, StoryEntry } from "../types";
 
+export const SOUND = "sound";
 export const ACCOUNT = "account";
 export const FIRST_LEVEL = "first-level";
 
@@ -23,9 +24,13 @@ export function allyFor(key: string): Allies | undefined {
   return ALLIES.find((pair) => pair.key === key);
 }
 
-/** How many of the crab's packs have been opened. A region's pack comes from its Toa instead. */
+/** These gifts follow their own scene and don't count as visits from the crab. */
+export function isSceneGift(key: string): boolean {
+  return key === SOUND || Boolean(allyFor(key));
+}
+
 export function crabPacksOpened(entries: StoryEntry[]): number {
-  return entries.filter(({ key, gift_opened_at }) => gift_opened_at !== null && !allyFor(key))
+  return entries.filter(({ key, gift_opened_at }) => gift_opened_at !== null && !isSceneGift(key))
     .length;
 }
 

@@ -71,6 +71,21 @@ describe("company routes", () => {
     expect((await wear("you", { mask_id: "1" })).status).toBe(401);
   });
 
+  it("awards sound only for both switches and only once across concurrent requests", async () => {
+    const { POST } = await import("../app/api/story/sound/route");
+    const both = { music: true, effects: true };
+    for (const body of [{ music: false, effects: true }, { music: true, effects: false }, {}]) {
+      expect((await send(POST, body)).status).toBe(400);
+    }
+    who.userId = null;
+    expect((await send(POST, both)).status).toBe(401);
+    who.userId = PLAYER;
+    expect(await store.getStoryEntries(PLAYER)).toEqual([]);
+    const answers = await Promise.all([send(POST, both), send(POST, both)]);
+    expect(answers.map(({ body }) => body.awarded).sort()).toEqual([false, true]);
+    expect(await store.getStoryEntries(PLAYER)).toMatchObject([{ key: "sound", gift_opened_at: null }]);
+  });
+
   it("marks scenes as seen", async () => {
     await wear("you", { mask_id: "1" });
     expect(await seen({ keys: ["joined:tahu"] })).toEqual({ status: 200, body: { ok: true } });

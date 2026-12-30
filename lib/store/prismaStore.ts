@@ -302,12 +302,13 @@ export function createPrismaStore(
     }));
   },
 
-  async addStoryEntries(userId: string, keys: string[], reachedAt: Date | null): Promise<void> {
-    if (keys.length === 0) return;
-    await client.storyEntry.createMany({
+  async addStoryEntries(userId: string, keys: string[], reachedAt: Date | null): Promise<number> {
+    if (keys.length === 0) return 0;
+    const { count } = await client.storyEntry.createMany({
       data: keys.map((key) => ({ userId, key, reachedAt })),
       skipDuplicates: true,
     });
+    return count;
   },
 
   async markStorySeen(userId: string, keys: string[], at: Date): Promise<void> {

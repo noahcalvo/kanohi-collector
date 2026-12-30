@@ -94,8 +94,9 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 | Mastery | A Common at levels 5, 6, 7, 8 and 10; a Rare at 2, 3 and 5 | A pack for a Common, a better one for a Rare |
 
 - A gift pack holds 2 masks and doesn't touch the pack timer, the stored packs or the pity counter. A better one has at least one Rare or Mythic.
-- Two more packs come without an entry in the Chronicle: one for the first mask that reaches level 2, whichever it is, and one for having an account. A guest gets the second when they link one.
-- Players who got this far before these packs existed get them too, on their next visit.
+- The first mask to reach level 2 and having an account each bring a pack without an entry in the Chronicle. A guest gets the second when they link an account.
+- **Sounds of Mata Nui** awards one gift pack per player with both music and sound effects on. Home checks after the tutorial and on return. Enabling the last switch in Settings takes the player Home for the scene. Continue opens that specific gift. An unopened pack waits with the crab. Like a regional gift, it doesn't count as a visit from the crab and has no effect on the timer or pity counter. Like the account gift, it adds no Chronicle entry.
+- Players who qualified before these packs existed get them too on their next visit.
 - It can't be looked into: that's for stored packs.
 - Each opens once, and none expires. The crab shows them one at a time on Home, the one that has waited longest first.
 - A region's pack is a gift from its Toa, and opens straight after the scene that calls you its ally. With several in a row, each scene is followed by its own pack, and closing that goes on to the next. One that was skipped or couldn't be opened waits with the crab, like any other. It doesn't count as a visit from the crab (`app/lib/crabPacks.ts`).
@@ -443,6 +444,7 @@ Each pack takes five units of 4,320 seconds by default. Divide the base time by 
 ### Company and story
 
 - `POST /api/company/{character}/wear` {mask_id, color?, confirm_pack_trim?} -> puts a mask on someone and returns the company. `mask_id: null` takes yours off. 409 if it would cost stored packs and `confirm_pack_trim` isn't set.
+- `POST /api/story/sound` accepts `{ music: true, effects: true }` from the device and returns `{ awarded }`. Only the first request per player earns the gift.
 - `POST /api/story/seen` {keys} -> marks scenes and lessons as shown
 
 ### Friends

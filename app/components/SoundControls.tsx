@@ -1,8 +1,10 @@
 "use client";
 
 import { Volume2, VolumeX } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useId } from "react";
 import { usePopup } from "../hooks/usePopup";
+import { useSoundAchievement } from "../hooks/useSoundAchievement";
 import { useSoundSettings } from "../hooks/useSoundSettings";
 import { Button } from "./Button";
 import { Sheet } from "./Sheet";
@@ -73,8 +75,15 @@ export function SoundButton() {
   );
 }
 
+/** Home plays the scene and opens the pack, even when the last switch was here. */
+export function SettingsSound({ awarded }: { awarded: boolean }) {
+  const router = useRouter();
+  useSoundAchievement(awarded, () => router.push("/"));
+  return <SoundSwitches />;
+}
+
 /** Both settings, as labelled switches. */
-export function SoundSwitches() {
+function SoundSwitches() {
   const { supported, music, effects } = useSoundSettings();
   if (!supported) return null;
 
