@@ -30,6 +30,7 @@ describe("a company with someone from a newer version", () => {
     await openPack(true, PLAYER, PACK, { seed: "s1" }, store);
     await wearMask(true, PLAYER, { character: "you", maskId: "3", color: "standard" }, store);
     expect(await ids()).toEqual(expect.arrayContaining(["you", "tahu"]));
+    expect(await store.getUnknownWorn(PLAYER)).toEqual([{ mask_id: "3", color: "yellow" }]);
   });
 
   it("keeps their mask on them, and says so in words", async () => {
@@ -38,6 +39,22 @@ describe("a company with someone from a newer version", () => {
       wearMask(true, PLAYER, { character: "you", maskId: "3", color: "yellow" }, store),
     ).rejects.toMatchObject({ statusCode: 409, message: "Someone is already wearing the yellow one." });
     expect(await store.getUnknownWorn(PLAYER)).toEqual([{ mask_id: "3", color: "yellow" }]);
+  });
+
+  it("won't drop you into their color when you hand a friend yours", async () => {
+    const both = { unlocked_colors: ["standard", "red"] };
+    const store = await playerWith([owned("1", both), owned("3", both)]);
+    await mePayload(true, PLAYER, store);
+    await store.saveCompanyMember(PLAYER, { character: "tahu", worn: { mask_id: "3", color: "red" } });
+    await store.saveCompanyMember(PLAYER, { character: "you", worn: { mask_id: "1", color: "red" } });
+    await store.saveCompanyMember(PLAYER, { character: NEWER, worn: { mask_id: "1", color: "standard" } });
+    const worn = async () => [await store.getCompany(PLAYER), await store.getUnknownWorn(PLAYER)];
+    const before = await worn();
+
+    await expect(
+      wearMask(true, PLAYER, { character: "tahu", maskId: "1" }, store),
+    ).rejects.toMatchObject({ statusCode: 409 });
+    expect(await worn()).toEqual(before);
   });
 
   it("still has their moment, unseen, after everything else was", async () => {
