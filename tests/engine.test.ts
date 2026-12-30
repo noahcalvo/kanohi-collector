@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { noBuffs } from "../lib/buffs";
 import { BASE_PACK_STORAGE_CAP, PACK_UNIT_SECONDS, PACK_UNITS_PER_PACK } from "../lib/constants";
+import { openMasks } from "../lib/draw";
 import {
   grantStarterMask,
   mePayload,
@@ -9,6 +10,7 @@ import {
   packStatus,
   setMaskColor,
 } from "../lib/engine";
+import { masks as maskDefs } from "../lib/staticData";
 import type { GameStore } from "../lib/store/gameStore";
 import { createMemoryStore } from "../lib/store/memoryStore";
 import { PLAYER, owned, playerWith, setPacks, storedPacks, withLocks } from "./fakePlayer";
@@ -60,6 +62,45 @@ describe("engine", () => {
     await setMaskColor(true, USER_ID, "1", "red", store);
     await setMaskColor(true, USER_ID, "1", "standard", store);
     expect((await store.getUserMask(USER_ID, "1"))?.equipped_color).toBe("standard");
+  });
+
+  it.each([
+    ["a mask", "1", ["standard", "red"], "red"],
+    ["a Mythic", "13", ["gold"], "gold"],
+  ])("keeps what a pack adds to %s while its color changes", async (_, maskId, colors, color) => {
+    const base = await playerWith([owned(maskId, { unlocked_colors: colors })]);
+    const def = maskDefs.find((mask) => mask.mask_id === maskId)!;
+    const openCopy = () =>
+      locking.atomically(async (tx) => {
+        await tx.lockUserPackProgress(PLAYER, PACK_ID);
+        const masks = await tx.getUserMasks(PLAYER);
+        // The highest roll is a new color, if there is one.
+        const rand = () => 0.999;
+        return openMasks(tx, { userId: PLAYER, masks, powers: noBuffs(), inside: [def], rand });
+      });
+
+    let opening: ReturnType<typeof openCopy> | undefined;
+    const locking = withLocks({
+      ...base,
+      // The pack gets every chance to finish right after the color change reads the mask.
+      async getUserMask(userId, id) {
+        const mask = await base.getUserMask(userId, id);
+        opening = openCopy();
+        await new Promise((resolve) => setTimeout(resolve));
+        return mask;
+      },
+    });
+    await setMaskColor(true, PLAYER, maskId, color, locking);
+    const [pulled] = await opening!;
+
+    expect(pulled.essence_awarded).toBeGreaterThan(0);
+    expect(await base.getUserMask(PLAYER, maskId)).toMatchObject({
+      owned_count: 2,
+      essence: pulled.final_essence_remaining,
+      level: pulled.final_level_after,
+      unlocked_colors: maskId === "13" ? ["gold"] : [...colors, pulled.color],
+      equipped_color: color,
+    });
   });
 
   it("does not crash when discovery reroll has no alternate candidates", async () => {
