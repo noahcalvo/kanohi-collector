@@ -35,14 +35,14 @@ export async function syncStory(
   brought: Worn[] = [],
   hasAccount = false,
 ): Promise<Story> {
-  const story = await read(userId, store);
+  const story = await readStory(userId, store);
   if (hasStarted(story) && missingMoments(story, hasAccount).length === 0) return story;
 
   return store.atomically(async (tx) => {
     // Every pack open and change of masks takes this lock too. Someone may have
     // finished this work while we waited for it, so look again.
     const timer = await tx.lockUserPackProgress(userId, DAILY_PACK_ID);
-    const current = await read(userId, tx);
+    const current = await readStory(userId, tx);
     const missing = missingMoments(current, hasAccount);
 
     if (!hasStarted(current)) {
@@ -63,11 +63,12 @@ export async function syncStory(
       for (const member of joining) await tx.saveCompanyMember(userId, member);
       await tx.addStoryEntries(userId, missing, new Date());
     }
-    return read(userId, tx);
+    return readStory(userId, tx);
   });
 }
 
-async function read(userId: string, store: GameStore): Promise<Story> {
+/** A player's masks, company and story, as they were saved. */
+export async function readStory(userId: string, store: GameStore): Promise<Story> {
   const [masks, company, entries] = await Promise.all([
     store.getUserMasks(userId),
     store.getCompany(userId),

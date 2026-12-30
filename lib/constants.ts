@@ -39,6 +39,10 @@ export const HIDDEN_COLOR_CHANCE: Record<CompanionId, number> = {
   jaller: 0.2,
   maku: 0.015,
 };
+/** How long a memory rests after its scene, before the next one can come. */
+export const MEMORY_REST_MS = 20 * 3_600_000;
+/** How many of the crab's packs you open before you remember Naming day. */
+export const CRAB_VISITS_BEFORE_NAMING = 8;
 
 export const LEVEL_BASE = 500;
 

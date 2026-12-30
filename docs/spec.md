@@ -106,7 +106,21 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
   - Until its scene is over, a memory is nowhere else: not in the Chronicle or among what isn't written yet. It brings no gift and no lesson, and is never announced beforehand.
   - In the Chronicle it has its title and its day, next to your head in your old mask, or the crab for Naming day.
   - On Naming day the player types a name for the crab, of up to 24 characters. Whatever it is, the crab is called Pewku. The typed name is only shown in that scene, and never leaves the page (`lib/story/naming.ts`).
-  - Nothing saves one yet: when each one comes isn't built.
+  - Each is ready once this is true. Players who got that far before memories existed count too:
+
+    | Memory | Ready when |
+    |---|---|
+    | The wrong size | You have worn a Pakari from your collection, in any color. A friend wearing one doesn't count, and neither does your old mask. |
+    | The first morning | The scene that calls you an ally of the Ta-Matoran has been shown |
+    | Naming day | You have opened 8 of the crab's packs. A region's pack doesn't count. |
+    | A question for Gali | You have found three Kaukau, in any colors, and Gali's arrival has been shown |
+    | The starfish | The scene that calls you an ally of the Ga-Matoran has been shown |
+    | Seven sets of footprints | The arrivals of all six Toa have been shown |
+    | The new move | The scene that calls you an ally of the Po-Matoran has been shown |
+
+  - They take turns (`lib/story/memoryTurns.ts`). After an ordinary pack or one that Vahi calls forward, the first ready one in the order of this table is saved, dated that day. The crab's packs and a region's never bring one.
+  - None is saved while any scene is still to be shown, another memory included, or within 20 hours after the last memory's scene. So nobody gets several at once, however much is ready.
+  - Once no moment of the story has been reached or shown for three days, a visit to Home can bring one too. Lessons don't count as moments.
 - Your own sheet on Home links to the story of the mask you've picked. Every mask has one from its first copy, apart from the entries above and not in the Chronicle. While anyone it names hasn't joined, it's told without names (`lib/story/maskStories.ts`).
 - Your old mask links to a memory instead: the first ferry once its scene is over, and the beach before that. While the tutorial isn't finished there's no beach to go back to. Whoever was the Chronicler before the ferry existed isn't told a second time that they are. Reading changes nothing (`app/lib/reflection.ts`).
 - Which moments exist and what they need is in `lib/story/entries.ts`, those of allies, the first level and the account in `lib/story/milestones.ts`, what the page may show in `lib/story/chronicle.ts`.
@@ -173,7 +187,7 @@ A newer version may have saved characters, keys or colors this one doesn't know.
 
 - `id`
 - `user_id`
-- `key` (string) — such as `joined:tahu`; one row per player and key. Besides the moments, `ferry:asked` marks that Nokama's arrival ended without giving the title, `lessons:begin` that the player gets lessons, and `lesson:packs` and the like that one was shown.
+- `key` (string) — such as `joined:tahu`; one row per player and key. Besides the moments, `ferry:asked` marks that Nokama's arrival ended without giving the title, `wore:pakari` that you have worn a Pakari from your collection, `lessons:begin` that the player gets lessons, and `lesson:packs` and the like that one was shown.
 - `reached_at` — null if it was reached before the story was saved
 - `seen_at` — null until its scene has been shown
 - `gift_opened_at` — null until its gift pack is opened. Set once, in the same transaction that saves the masks.

@@ -5,6 +5,7 @@ import { colorTakenLine } from "../labels";
 import { packCap, packsLost, settleTimer, unitsAfterSwap } from "../packTimer";
 import type { GameStore } from "../store/gameStore";
 import { prismaStore } from "../store/prismaStore";
+import { WORE_PAKARI, wearsPakari } from "../story/memories";
 import { pendingScenes } from "../story/scenes";
 import { syncStory } from "../story/sync";
 import type { CharacterId, CompanyMember, UserMask, Worn } from "../types";
@@ -82,6 +83,10 @@ export async function wearMask(
     }
 
     for (const change of changes) await tx.saveCompanyMember(user.id, change);
+    // Before the change too: one that was put on before this was saved may be coming off now.
+    if (wearsPakari(company) || wearsPakari(next)) {
+      await tx.addStoryEntries(user.id, [WORE_PAKARI], new Date());
+    }
     await tx.appendEvent({
       event_id: randomUUID(),
       user_id: user.id,

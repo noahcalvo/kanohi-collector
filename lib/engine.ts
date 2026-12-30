@@ -28,6 +28,7 @@ import { giftOf } from "./story/entries";
 import { RESTING_MS, advanceFerry, appointment } from "./story/ferry";
 import { waitingLessons } from "./story/lessons";
 import { hiddenColors } from "./story/memories";
+import { advanceMemories } from "./story/memoryTurns";
 import { allyFor } from "./story/milestones";
 import { pendingScenes } from "./story/scenes";
 import { syncStory } from "./story/sync";
@@ -40,6 +41,7 @@ import type {
   MePayload,
   OpenResult,
   PackAnswer,
+  StoryEntry,
   TimeCalls,
   User,
   UserPackProgress,
@@ -228,6 +230,7 @@ export async function openPackForUser(
   await store.upsertUserPackProgress(updatedProgress);
   await syncStory(user.id, store, results.map(asWorn));
   await advanceFerry(user.id, store);
+  await advanceMemories(user.id, store);
 
   await store.appendEvent({
     event_id: randomUUID(),
@@ -310,6 +313,7 @@ export async function openTimePackForUser(
   await store.upsertUserPackProgress({ ...progress, pity_counter: nextPity });
   await syncStory(user.id, store, results.map(asWorn));
   await advanceFerry(user.id, store);
+  await advanceMemories(user.id, store);
 
   // This one spends the use.
   await store.appendEvent({
@@ -467,6 +471,18 @@ async function powersOf(userId: string, store: GameStore): Promise<BuffTotals> {
   return companyPowers(company, masks);
 }
 
+/** The story with the memory that this visit brought, or null if it brought none. */
+async function entriesWithMemory(userId: string, store: GameStore): Promise<StoryEntry[] | null> {
+  try {
+    const saved = await advanceMemories(userId, store, RESTING_MS);
+    return saved ? await store.getStoryEntries(userId) : null;
+  } catch (err) {
+    // It can come another time, so a visit never fails over it.
+    log.warn("[mePayload] couldn't bring a memory", err);
+    return null;
+  }
+}
+
 export async function mePayload(
   kanohiId: boolean,
   userId: string,
@@ -477,12 +493,10 @@ export async function mePayload(
   if (!user) throw new Error("User not found");
   if (opts?.visitsHome) await advanceFerry(user.id, store, RESTING_MS);
   // Ensure user exists before upserting pack progress
-  const { masks: userMasks, company, entries } = await syncStory(
-    user.id,
-    store,
-    [],
-    Boolean(user.clerk_id),
-  );
+  const story = await syncStory(user.id, store, [], Boolean(user.clerk_id));
+  const { masks: userMasks, company } = story;
+  const recalled = opts?.visitsHome ? await entriesWithMemory(user.id, store) : null;
+  const entries = recalled ?? story.entries;
   const buffs = companyPowers(company, userMasks);
   const status = await packStatus(kanohiId, userId, DAILY_PACK_ID, store, { buffs });
 

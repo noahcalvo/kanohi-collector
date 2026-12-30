@@ -1,7 +1,9 @@
-import { character } from "../company/cast";
-import { HIDDEN_COLOR_CHANCE } from "../constants";
+import { CAST, character } from "../company/cast";
+import { CRAB_VISITS_BEFORE_NAMING, HIDDEN_COLOR_CHANCE } from "../constants";
 import type { HiddenColor } from "../draw";
-import type { CompanionId, StoryEntry } from "../types";
+import type { CompanionId, CompanyMember, StoryEntry } from "../types";
+import { allyFor } from "./milestones";
+import type { Story } from "./sync";
 
 /** The side memories, in the order they're told. */
 export const MEMORIES = [
@@ -83,6 +85,46 @@ You remember the taste of sand.`,
   },
 };
 
+const KAUKAU = "2";
+const KAUKAU_BEFORE_QUESTION = 3;
+const PAKARI = "6";
+
+/** Saved when you wear a Pakari, as nothing else remembers it once it's off. Never shown. */
+export const WORE_PAKARI = "wore:pakari";
+
+/** Whether you have one on. Your old mask is a Pakari too, but it isn't from your collection. */
+export function wearsPakari(company: CompanyMember[]): boolean {
+  return company.some(({ character: id, worn }) => id === "you" && worn?.mask_id === PAKARI);
+}
+
+const seen = (entries: StoryEntry[], key: string) =>
+  entries.some((entry) => entry.key === key && entry.seen_at !== null);
+
+/** What brings each memory back. A scene counts once it has been shown. */
+const READY: Record<MemoryKey, (story: Story) => boolean> = {
+  "memory:wrong-size": ({ company, entries }) =>
+    wearsPakari(company) || entries.some(({ key }) => key === WORE_PAKARI),
+  "memory:first-morning": ({ entries }) => seen(entries, "ally:tahu"),
+  // A region's pack comes from its Toa, not from the crab.
+  [NAMING_DAY]: ({ entries }) =>
+    entries.filter(({ key, gift_opened_at }) => gift_opened_at !== null && !allyFor(key)).length >=
+    CRAB_VISITS_BEFORE_NAMING,
+  "memory:question": ({ masks, entries }) =>
+    masks.some((m) => m.mask_id === KAUKAU && m.owned_count >= KAUKAU_BEFORE_QUESTION) &&
+    seen(entries, "joined:gali"),
+  "memory:starfish": ({ entries }) => seen(entries, "ally:gali"),
+  "memory:footprints": ({ entries }) =>
+    CAST.filter((c) => c.kind === "toa").every(({ id }) => seen(entries, `joined:${id}`)),
+  "memory:new-move": ({ entries }) => seen(entries, "ally:pohatu"),
+};
+
+/** The memories that could come back now, in the order they're told. */
+export function readyMemories(story: Story): MemoryKey[] {
+  return MEMORIES.filter(
+    (memory) => !story.entries.some(({ key }) => key === memory) && READY[memory](story),
+  );
+}
+
 /** Whose hidden color each of these memories makes possible. */
 const OPENS: Partial<Record<MemoryKey, CompanionId>> = {
   "memory:wrong-size": "onepu",
@@ -94,7 +136,7 @@ const OPENS: Partial<Record<MemoryKey, CompanionId>> = {
 export function hiddenColors(entries: StoryEntry[]): HiddenColor[] {
   return MEMORIES.reduce<HiddenColor[]>((colors, memory) => {
     const id = OPENS[memory];
-    if (!id || !entries.some((entry) => entry.key === memory && entry.seen_at)) return colors;
+    if (!id || !seen(entries, memory)) return colors;
     const { ownMaskId, color } = character(id);
     return [...colors, { mask_id: ownMaskId!, color: color!, chance: HIDDEN_COLOR_CHANCE[id] }];
   }, []);
