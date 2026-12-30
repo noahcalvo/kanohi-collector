@@ -1,0 +1,7 @@
+# Read by ripgrep, so by most agents' searches. Git still tracks all of this.
+# History and large mockups: one match in a mockup can print hundreds of KB.
+# To search them anyway: rg --no-ignore <pattern> <path>
+docs/superpowers/plans/
+docs/superpowers/specs/**/*.html
+docs/design.md
+yarn.lock

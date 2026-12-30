@@ -1,9 +1,35 @@
 # What this game is
 
-This page is about using the creative direction and the seven pillars, which are in [AGENTS.md](../AGENTS.md#the-game). It gives away where the story goes.
+How the game should feel comes first, because it decides most of what comes after. This page holds the creative direction, the seven pillars, and how to use them. It gives away where the story goes.
 
 - Everything here is a lasting principle. Story decisions that are only proposed live elsewhere, such as [the emotional journey](superpowers/specs/2026-12-29-emotional-journey-proposal.md).
 - Items marked *(my call)* were decided by Claude and are Noah's to change.
+
+## The game
+
+> You have returned to an island you don't remember, but which remembers you.
+>
+> There is no hurry. The ocean is warm. The villages are alive. Somewhere in the mist, old friends are waiting.
+>
+> As you collect the masks of Mata Nui, you rediscover its legends, its people, and eventually yourself.
+
+| Pillar | What the player should feel |
+|---|---|
+| **Familiarity** | I remember this place. |
+| **Wonder** | I wonder what's over there. |
+| **Belonging** | These people know me. |
+| **Tranquility** | I could stay here awhile. |
+| **Discovery** | I never knew that about BIONICLE. |
+| **Destiny** | There's something important about who I am. |
+| **Playfulness** | I'd forgotten how much fun this world was. |
+
+These words are Noah's. Don't reword them.
+
+**The island is safe enough to call home and strange enough to spend a lifetime exploring.** Across the whole experience, though not in each passage, it is 40% peaceful sanctuary, 40% ancient mystery and 20% charming, inhabited island.
+
+The interface is the canvas for it: clean, sterile, airy and precise. The world it presents is warm, ancient and alive.
+
+The primary creative era is BIONICLE from 2001 to 2005.
 
 ## The soul of the game
 
