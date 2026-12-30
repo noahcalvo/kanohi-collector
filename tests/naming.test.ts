@@ -33,6 +33,44 @@ describe("a name for the crab", () => {
     expect(limitName("🦀".repeat(30))).toBe("🦀".repeat(24));
     expect(limitName("a".repeat(24))).toHaveLength(24);
   });
+
+  // Each looks like one character, and is made of this many.
+  const FLAG = "🇳🇿"; // 2
+  const THUMB = "👍🏽"; // 2
+  const FAMILY = "👨‍👩‍👧‍👦"; // 7
+
+  it.each([
+    ["a flag", FLAG, 2],
+    ["a skin tone", THUMB, 2],
+    ["a family", FAMILY, 7],
+  ])("keeps %s whole, or leaves it out", (_, emoji, size) => {
+    const [fits, tooLong] = ["a".repeat(24 - size), "a".repeat(25 - size)];
+    expect(limitName(fits + emoji)).toBe(fits + emoji);
+    expect(limitName(fits + emoji + "b")).toBe(fits + emoji);
+    // Nothing after it takes its place, so a name is never missing its middle.
+    expect(limitName(`${tooLong}${emoji}b`)).toBe(tooLong);
+  });
+
+  it("cuts a single character that's too long by itself, so the field never empties", () => {
+    const endless = `e${"\u0301".repeat(40)}`;
+    const cut = `e${"\u0301".repeat(23)}`;
+    expect(limitName(endless)).toBe(cut);
+    // The same again, however often it's typed on.
+    expect(limitName(limitName(endless))).toBe(cut);
+    expect(limitName(`${cut}\u0301`)).toBe(cut);
+    expect(limitName(` ${endless}`).trim()).not.toBe("");
+    expect(limitName(`Bob${endless}`)).toBe("Bob");
+  });
+
+  it("counts as before in a browser that can't tell characters apart", () => {
+    vi.stubGlobal("Intl", Object.create(Intl, { Segmenter: { value: undefined } }));
+    try {
+      expect(limitName("🦀".repeat(30))).toBe("🦀".repeat(24));
+      expect(limitName("a".repeat(23) + THUMB)).toBe(`${"a".repeat(23)}👍`);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe("the scene", () => {

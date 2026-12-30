@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { hasSettled } from "../lib/pace";
 
 /**
  * Whether a page has been there for this long. A press before that was meant for the page it
@@ -11,5 +12,5 @@ export function useSettled(ms: number): () => boolean {
   useEffect(() => {
     openedAt.current = performance.now();
   }, []);
-  return useCallback(() => performance.now() - openedAt.current >= ms, [ms]);
+  return useCallback(() => hasSettled(openedAt.current, performance.now(), ms), [ms]);
 }

@@ -1,5 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FAST_FORWARD, NOTHING_PLAYED, playMoments, playedBy, startPace, waitFor } from "../app/lib/pace";
+import {
+  FAST_FORWARD,
+  NOTHING_PLAYED,
+  hasSettled,
+  playMoments,
+  playedBy,
+  startPace,
+  waitFor,
+} from "../app/lib/pace";
+
+describe("a page that has just opened", () => {
+  it("takes a press only once it has been there for long enough", () => {
+    expect(hasSettled(1000, 1000, 600)).toBe(false);
+    expect(hasSettled(1000, 1599, 600)).toBe(false);
+    expect(hasSettled(1000, 1600, 600)).toBe(true);
+    expect(hasSettled(1000, 9000, 600)).toBe(true);
+  });
+
+  it("takes one at once if it needn't wait", () => {
+    expect(hasSettled(1000, 1000, 0)).toBe(true);
+  });
+});
 
 describe("fast forward", () => {
   it("runs with the clock until the player presses", () => {

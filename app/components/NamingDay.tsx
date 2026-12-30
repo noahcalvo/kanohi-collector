@@ -219,9 +219,12 @@ function Written({
   fadeAt,
 }: ScenePlay & { typed: string; calm: boolean; endingAt: number }) {
   const { how, name, lines } = nameCrab(typed);
-  useMoments(moving ? (calm ? NAMED_MOMENT_CALM : NAMED_MOMENT[how]) : null, fast, () =>
-    sound.play("named"),
-  );
+  const stopNamed = useRef<() => void>();
+  useMoments(moving ? (calm ? NAMED_MOMENT_CALM : NAMED_MOMENT[how]) : null, fast, () => {
+    stopNamed.current = sound.play("named");
+  });
+  // With reduced motion the scene can be over before the notes are.
+  useEffect(() => () => stopNamed.current?.(), []);
   // As the line that says so comes. With reduced motion it's simply there.
   const crossing =
     how === "crossed"

@@ -25,6 +25,11 @@ export function waitFor(pace: Pace, now: number, moment: number): number {
   return (moment - playedBy(pace, now)) / pace.rate;
 }
 
+/** Whether a page that opened at `openedAt` has been there for this long. */
+export function hasSettled(openedAt: number, now: number, ms: number): boolean {
+  return now - openedAt >= ms;
+}
+
 /** How far a list of moments has got: the time, and how many of them have been told. */
 export interface Played {
   ms: number;

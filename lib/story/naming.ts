@@ -33,9 +33,19 @@ const NAME_LENGTH = 24;
 /** Characters that take no space and show nothing. */
 const UNSEEN = /[\u200b-\u200f\u2060\ufeff]/g;
 
-/** As much of a name as fits, without cutting a character in half. */
+/**
+ * As much of a name as fits. An emoji can be made of several characters, and stays whole or is
+ * left out. Only one too long to fit by itself is cut, or the field would empty as you type.
+ */
 export function limitName(typed: string): string {
-  return Array.from(typed).slice(0, NAME_LENGTH).join("");
+  const cut = Array.from(typed).slice(0, NAME_LENGTH).join("");
+  // Older browsers don't have it.
+  if (typeof Intl.Segmenter !== "function") return cut;
+  const whole = Array.from(new Intl.Segmenter().segment(typed), ({ segment }) => segment);
+  let length = 0;
+  const tooLong = whole.findIndex((one) => (length += Array.from(one).length) > NAME_LENGTH);
+  const fits = tooLong === -1 ? typed : whole.slice(0, tooLong).join("");
+  return fits.trim() ? fits : cut;
 }
 
 export function nameCrab(typed: string): { how: Naming; name: string; lines: string[] } {
