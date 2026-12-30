@@ -36,11 +36,15 @@ const calledForward: Open = async (store, user, seed) => {
 };
 const starter: Open = (store, _, seed) => openTutorialCommonsOnlyPack(true, PLAYER, { seed }, store);
 
-/** A gray Huna and Hau, and the memory of the footprints. */
-async function player({ seen = true, hau = owned("1"), huna = owned("7"), more = [owned("13")] } = {}) {
+/** A gray Huna and Hau, the memory of the footprints, and Ga-Wahi's title. */
+async function player({ seen = true, ally = true, hau = owned("1"), huna = owned("7"), more = [owned("13")] } = {}) {
   const store = await playerWith([hau, huna, ...more]);
   await store.addStoryEntries(PLAYER, ["memory:footprints"], new Date());
   if (seen) await store.markStorySeen(PLAYER, ["memory:footprints"], new Date());
+  if (ally) {
+    await store.addStoryEntries(PLAYER, ["ally:gali"], new Date());
+    await store.markStorySeen(PLAYER, ["ally:gali"], new Date());
+  }
   return store;
 }
 
@@ -79,6 +83,12 @@ describe("a hidden color in a pack", () => {
 
   it.each(PACKS)("isn't in %s before the memory is seen", async (_, open, who) => {
     const found = await hunas(open, () => player({ ...who, seen: false }));
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.filter(({ colors }) => colors.includes("blue"))).toEqual([]);
+  });
+
+  it.each(PACKS)("isn't in %s before you're an ally of the village", async (_, open, who) => {
+    const found = await hunas(open, () => player({ ...who, ally: false }));
     expect(found.length).toBeGreaterThan(0);
     expect(found.filter(({ colors }) => colors.includes("blue"))).toEqual([]);
   });

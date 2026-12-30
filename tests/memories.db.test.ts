@@ -114,8 +114,13 @@ describe.skipIf(!TEST_DATABASE_URL)("memories in the database", () => {
         { maskId: PAKARI, ownedCount: 1, unlockedColors: ["standard"] },
       ]);
       const now = new Date();
-      await prisma.storyEntry.create({
-        data: { userId, key: "memory:wrong-size", reachedAt: now, seenAt: now },
+      await prisma.storyEntry.createMany({
+        data: ["memory:wrong-size", "ally:onua"].map((key) => ({
+          userId,
+          key,
+          reachedAt: now,
+          seenAt: now,
+        })),
       });
 
       const requestId = randomUUID();

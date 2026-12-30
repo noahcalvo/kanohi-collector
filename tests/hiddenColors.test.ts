@@ -22,7 +22,7 @@ const open = async (mine: UserMask[], ids: string[], value: number, hidden?: Hid
   });
   return { colors: results.map((r) => r.color), count: roll.count, results };
 };
-const purple = hiddenColors([seen("memory:wrong-size")]);
+const purple = hiddenColors([seen("memory:wrong-size"), seen("ally:onua")]);
 
 describe("hidden colors", () => {
   it("knows its memories by their keys", () => {
@@ -31,12 +31,26 @@ describe("hidden colors", () => {
     expect(isMemory("joined:onua")).toBe(false);
   });
 
-  it("opens one color per memory, once it has been seen", () => {
-    expect(purple).toEqual([{ mask_id: "6", color: "purple", chance: 0.2 }]);
-    expect(hiddenColors([seen("memory:first-morning"), seen("memory:footprints")])).toEqual([
-      { mask_id: "1", color: "yellow", chance: 0.2 }, { mask_id: "7", color: "blue", chance: 0.015 },
-    ]);
-    expect(hiddenColors([seen("memory:wrong-size", null), seen("memory:starfish"), seen("joined:onua")])).toEqual([]);
+  describe.each([
+    ["Onepu", "memory:wrong-size", "ally:onua", { mask_id: "6", color: "purple", chance: 0.2 }],
+    ["Jaller", "memory:first-morning", "ally:tahu", { mask_id: "1", color: "yellow", chance: 0.2 }],
+    ["Maku", "memory:footprints", "ally:gali", { mask_id: "7", color: "blue", chance: 0.015 }],
+  ])("%s's", (_, memory, ally, color) => {
+    it("needs the memory and the village's title, both seen", () => {
+      expect(hiddenColors([seen(memory), seen(ally)])).toEqual([color]);
+      expect(hiddenColors([seen(memory)])).toEqual([]);
+      expect(hiddenColors([seen(ally)])).toEqual([]);
+      expect(hiddenColors([seen(memory, null), seen(ally)])).toEqual([]);
+      expect(hiddenColors([seen(memory), seen(ally, null)])).toEqual([]);
+    });
+
+    it("isn't opened by the other villages, or by meeting only one of its two", () => {
+      const others = ["tahu", "gali", "lewa", "pohatu", "kopaka", "onua"]
+        .map((id) => `ally:${id}`)
+        .filter((key) => key !== ally);
+      expect(hiddenColors([memory, ...others].map((key) => seen(key)))).toEqual([]);
+      expect(hiddenColors([seen(memory), seen(ally.replace("ally", "joined"))])).toEqual([]);
+    });
   });
 
   it("turns up on a mask you have, once", async () => {

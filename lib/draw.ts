@@ -16,7 +16,7 @@ import type { BuffTotals, DrawResultItem, Mask, Rarity, UserMask } from "./types
 /** What one mask in a pack can turn out to be. */
 export type Odds = "normal" | "rare-or-better" | "common" | "rare";
 
-/** A color a mask can only come in once a memory has been seen. */
+/** A color a mask can only come in once you're an ally of its village and have seen a memory. */
 export interface HiddenColor {
   mask_id: string;
   color: string;

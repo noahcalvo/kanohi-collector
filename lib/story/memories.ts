@@ -2,7 +2,7 @@ import { CAST, character } from "../company/cast";
 import { CRAB_VISITS_BEFORE_NAMING, HIDDEN_COLOR_CHANCE } from "../constants";
 import type { HiddenColor } from "../draw";
 import type { CompanionId, CompanyMember, StoryEntry } from "../types";
-import { crabPacksOpened } from "./milestones";
+import { ALLIES, crabPacksOpened } from "./milestones";
 import type { Story } from "./sync";
 
 /** The side memories, in the order they're told. */
@@ -122,19 +122,24 @@ export function readyMemories(story: Story): MemoryKey[] {
   );
 }
 
-/** Whose hidden color each of these memories makes possible. */
+/** Whose hidden color each of these memories makes possible. Their village has a say too. */
 const OPENS: Partial<Record<MemoryKey, CompanionId>> = {
   "memory:wrong-size": "onepu",
   "memory:first-morning": "jaller",
   "memory:footprints": "maku",
 };
 
-/** The colors a pack may try for, one for each memory that has been seen. */
+/** Whether the scene for becoming an ally of this village has been shown. */
+const isAlly = (entries: StoryEntry[], region: string | null) =>
+  ALLIES.some((pair) => pair.region === region && seen(entries, pair.key));
+
+/** The colors a pack may try for. You've seen the memory, and are an ally of their village. */
 export function hiddenColors(entries: StoryEntry[]): HiddenColor[] {
   return MEMORIES.reduce<HiddenColor[]>((colors, memory) => {
     const id = OPENS[memory];
     if (!id || !seen(entries, memory)) return colors;
-    const { ownMaskId, color } = character(id);
+    const { ownMaskId, color, region } = character(id);
+    if (!isAlly(entries, region)) return colors;
     return [...colors, { mask_id: ownMaskId!, color: color!, chance: HIDDEN_COLOR_CHANCE[id] }];
   }, []);
 }

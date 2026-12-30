@@ -61,7 +61,7 @@ Up to sixteen characters each wear one mask (`lib/company/`):
 | You | From the start | Any mask, in any color you own | Once you own Vahi |
 | 6 Toa | With your first Rare in their color | Rares in their color | With 4 masks in their color, or always in their own Great Mask |
 | 6 Turaga | With your first Common in their color | Commons in their color | With all 6 masks in their color |
-| 3 companions | With one hidden color each | Only that mask, in that color | A small, fixed power at any level |
+| 3 companions | With one hidden color each, once you're an ally of their village | Only that mask, in that color | A small, fixed power at any level |
 
 - Your own sheet lets you try masks on first. What it shows is what you'd really get, in a color that's free and with your share of the power. Trying on is never sent to the server. Only **Wear mask** or **Put your old mask back on** saves it.
 - Without full power, a mask gives half of its power.
@@ -245,13 +245,13 @@ This must be implemented server-side.
 
 ### Hidden colors
 
-Once a memory has been seen, one companion's color can turn up on their mask (`lib/story/memories.ts`):
+A companion's color can turn up on their mask once two things have been seen (`lib/story/memories.ts`): their memory, and the scene for becoming an ally of their village, which needs both its Toa and its Turaga.
 
-| Companion | Mask | Color | After | Chance each time the mask is drawn |
-|---|---|---|---|---|
-| Onepu | Pakari | Purple | The wrong size | 20% |
-| Jaller | Hau | Yellow | The first morning | 20% |
-| Maku | Huna | Blue | Seven sets of footprints | 1.5% |
+| Companion | Mask | Color | Memory | Ally of | Chance each time the mask is drawn |
+|---|---|---|---|---|---|
+| Onepu | Pakari | Purple | The wrong size | Onu-Wahi | 20% |
+| Jaller | Hau | Yellow | The first morning | Ta-Wahi | 20% |
+| Maku | Huna | Blue | Seven sets of footprints | Ga-Wahi | 1.5% |
 
 - It's only tried on a mask you already have, in a color you haven't found. A mask found earlier in the same pack counts. If it misses, the color is drawn as usual.
 - Ordinary packs, packs called forward and the crab's packs can hold one. The starter pack and a region's pack can't.
