@@ -76,11 +76,8 @@ UI components should appear soft and touch-friendly:
 
 ### Companions
 
-- The heads in a region's box stand in one row (`<VillageRow>`). The Toa and Turaga fill it, and a companion comes after them at the same size, so the row scrolls sideways to show them. Their name is in the line below from the start. Every box is the same height, whoever is there.
-- A soft arrow beside the heads says there's more. It blinks three times, slowly, once the box is on screen, and then holds still. It never blinks again once the row has been scrolled, and it's gone at the end. With reduced motion it doesn't blink. Never let it blink for good: that asks for attention.
-- A swipe or a trackpad scrolls the row, and it always comes to rest on two whole heads. A mouse can drag it (`useMouseScroll`) or press the arrow, and gets a still one on the left to go back. Tab goes from head to head and the row follows. A drag never opens a card.
-- A head fades as it goes in or out of the row, so none is seen cut in half. The row has room inside it for the shadows and the tip of a Huna, which reaches below a head. All of it is silent.
-- Nothing shows before they're met: no shape in the mist, no gap, no arrow, nothing to scroll, and nothing in the loading placeholder. That goes for one who has joined but whose arrival hasn't been shown, too.
+- A companion stands in their village on Home, centered under the Toa and Turaga, at the same size, with 8px more under them than a village without one, as the tip of a Huna reaches below a head. Their name joins the line below.
+- Nothing shows before they're met: no shape in the mist, no gap, and nothing in the loading placeholder. That goes for one who has joined but whose arrival hasn't been shown, too.
 - Their card has their name, title, mask and power. There's no level and nothing to choose. After a pack, the card of their color has no **Equip mask** button.
 
 ### Your reflection

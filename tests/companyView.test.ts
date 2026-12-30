@@ -133,29 +133,14 @@ describe("a companion", () => {
     expect(names(html)).toHaveLength(14);
   });
 
-  it("puts a companion after the Toa and Turaga, in a row with an arrow to them", () => {
+  it("leaves room under a companion for what hangs below their head, and under nobody else", () => {
     const html = home({
-      company: [you(), wears("maku", "7", "blue"), wears("gali", "2", "blue"), wears("nokama", "8", "perriwinkle")],
-      masks: [own("7", ["blue"]), own("2", ["blue"]), own("8", ["perriwinkle"])],
+      company: [you(), wears("maku", "7", "blue"), wears("tahu", "1", "red")],
+      masks: [own("7", ["blue"]), own("1", ["red"])],
     });
-    const gaWahi = html.split("<li").find((box) => box.includes("Ga-Wahi"))!;
-    expect(names(gaWahi).map((name) => name.split(",")[0])).toEqual(["Gali", "Nokama", "Maku"]);
-    // Keys and screen readers go straight to Maku, so the arrow is only for a pointer.
-    const arrows = (html.match(/<button[^>]*data-side[^>]*>/g) ?? []);
-    expect(arrows).toHaveLength(2);
-    arrows.forEach((arrow) => {
-      expect(gaWahi).toContain(arrow);
-      expect(arrow).toContain('aria-hidden="true"');
-      expect(arrow).toContain('tabindex="-1"');
-    });
-  });
-
-  it("has nothing to scroll in a village without one", () => {
-    const html = home({
-      company: [you(), wears("tahu", "1", "red"), wears("vakama", "7", "orange")],
-      masks: [own("1", ["red"]), own("7", ["orange"])],
-    });
-    expect(html).not.toMatch(/data-side|overflow-x-auto/);
+    const spaced = (html.match(/<button[^>]*>/g) ?? []).filter((tag) => /[" ]mb-2[" ]/.test(tag));
+    expect(spaced).toHaveLength(1);
+    expect(spaced[0]).toContain('aria-label="Maku,');
   });
 
   it("gives away nothing about a companion you haven't met", () => {

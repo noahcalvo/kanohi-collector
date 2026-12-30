@@ -64,10 +64,6 @@ const config: Config = {
           "0%, 72%, 92%, 100%": { opacity: "1" },
           "79%, 83%": { opacity: "0" },
         },
-        // The arrow beside a row with someone further along.
-        "soft-blink": {
-          "50%": { opacity: "0.15" },
-        },
         // These two end at the element's own opacity and size.
         bloom: {
           "0%": { opacity: "0", transform: "scale(0.4)" },
@@ -137,8 +133,6 @@ const config: Config = {
         "eyes-on": "eyes-on 900ms ease-out 2700ms both",
         blink: "blink 5s ease-in-out infinite",
         "blink-open": "blink-open 1700ms ease-in-out both, blink 5s ease-in-out 1700ms infinite",
-        // Three times, then it holds still.
-        "soft-blink": "soft-blink 2800ms ease-in-out 3",
         "first-light": "first-light 1800ms ease-in-out 300ms both",
         "cross-out": "cross-out 500ms ease-out both",
         "roll-in": "roll-in 1600ms ease-out both",
