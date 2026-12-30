@@ -51,4 +51,14 @@ describe("mask color names", () => {
   });
 
   it("makes file names", () => expect(maskColorSlug("light gray")).toBe("light-gray"));
+
+  it("keeps yellow and purple apart from their neighbors", () => {
+    expect(MASK_COLORS).toContain("yellow");
+    expect(MASK_COLORS).toContain("purple");
+    const rgb = (color: string) =>
+      [1, 3, 5].map((i) => parseInt(colorToHex(color).slice(i, i + 2), 16));
+    const apart = (a: string, b: string) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+    ["gold", "tan", "orange", "lime"].forEach((c) => expect(apart("yellow", c)).toBeGreaterThan(60));
+    ["blue", "black", "red", "brown"].forEach((c) => expect(apart("purple", c)).toBeGreaterThan(60));
+  });
 });
