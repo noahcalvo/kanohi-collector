@@ -45,18 +45,9 @@ Everything you print stays in context and is sent again with every later step.
 - These are history or huge, so leave them out of searches (`.ignore` does it for a plain `rg`, but not in Claude Code): `docs/superpowers/plans/` (finished work), the `.html` mockups (up to 400 KB each) and `docs/design.md` (January 2026, mostly never built). Don't open them unless Noah asks.
 - Keep test output short: run the one test file while you work, and the whole suite once at the end.
 
-## When a plan is finished
+## Handing over to a new session
 
-Don't build it in the session that planned it, unless Noah asks or it's only a task or two. This goes before any skill that offers to start building.
-
-1. Put everything decided in the chat into the plan or design, and commit it. A new session sees only the files.
-2. List what Noah still has to approve, story lines above all.
-3. End with a prompt in a code block, ready to paste into a new session:
-   - the plan's path, its branch, and whether that branch is pushed
-   - which tasks to do. Split a long plan where the work changes, such as rules first and screens after, with one prompt for each part.
-   - the open decisions, each with your recommendation, for Noah to confirm or change. Never write that Noah approved something they haven't.
-   - to record Noah's answers in the plan first, work without subagents, and read only the sections it needs
-   - where to stop, and which checks have to pass
+**When you've finished a plan, or built the tasks you were given and the plan has more, stop.** Don't build it or offer to go on with the next task. Read [docs/HANDOFF.md](docs/HANDOFF.md) and end with a prompt for a new session, as it describes. This goes before any skill that offers to start or carry on. Only skip it if Noah asks, or if what's left is only a task or two and you've done little else.
 
 ## The code
 
