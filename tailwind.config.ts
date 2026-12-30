@@ -97,6 +97,11 @@ const config: Config = {
           from: { transform: "translateX(-100%)" },
           to: { transform: "translateX(100%)" },
         },
+        // A line through the name you gave the crab, from its start to its end.
+        "cross-out": {
+          from: { backgroundSize: "0% 2px" },
+          to: { backgroundSize: "100% 2px" },
+        },
         // The small pictures in the Chronicle.
         "roll-in": {
           from: { opacity: "0", transform: "translateX(-60px) rotate(-360deg)" },
@@ -129,6 +134,7 @@ const config: Config = {
         blink: "blink 5s ease-in-out infinite",
         "blink-open": "blink-open 1700ms ease-in-out both, blink 5s ease-in-out 1700ms infinite",
         "first-light": "first-light 1800ms ease-in-out 300ms both",
+        "cross-out": "cross-out 500ms ease-out both",
         "roll-in": "roll-in 1600ms ease-out both",
         "rise-in": "rise-in 1400ms ease-out both",
         // Behind a mask, once its color is nearly in. RevealEffects sets --reveal-delay.

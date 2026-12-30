@@ -2,6 +2,7 @@ import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import { entryText, entryTitle } from "../lib/story/chronicleText";
 import { MEMORIES, MEMORY_TEXT, NAMING_DAY } from "../lib/story/memories";
+import { NAMING, nameCrab } from "../lib/story/naming";
 import { ARRIVALS } from "../lib/story/text";
 
 const FILE = readFileSync(
@@ -25,6 +26,14 @@ describe("the words for the memories", () => {
       expect(text.split("\n\n")).toHaveLength(3);
       expect(FILE).toContain(`> ${text.split("\n\n").join("\n\n> ")}\n`);
     });
+  });
+
+  it("holds Naming day as approved, whatever you type", () => {
+    Object.values(NAMING).forEach(isApproved);
+    const cases = ["Fred", "", "pewku"].map(nameCrab);
+    expect(cases.map(({ how }) => how)).toEqual(["crossed", "blank", "spelled"]);
+    // All lines of a case, together and in their order.
+    cases.forEach(({ lines }) => expect(FILE).toContain(`> ${lines.join("\n\n> ")}\n`));
   });
 
   it("says who you are nowhere, and the crab's name only on Naming day", () => {

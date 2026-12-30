@@ -105,6 +105,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
   - Each is a scene over Home once, after everyone else and after the ferry, one at a time: the first one waiting in that order plays, and the rest keep waiting. None plays in the tutorial.
   - Until its scene is over, a memory is nowhere else: not in the Chronicle or among what isn't written yet. It brings no gift and no lesson, and is never announced beforehand.
   - In the Chronicle it has its title and its day, next to your head in your old mask, or the crab for Naming day.
+  - On Naming day the player types a name for the crab, of up to 24 characters. Whatever it is, the crab is called Pewku. The typed name is only shown in that scene, and never leaves the page (`lib/story/naming.ts`).
   - Nothing saves one yet: when each one comes isn't built.
 - Your own sheet on Home links to the story of the mask you've picked. Every mask has one from its first copy, apart from the entries above and not in the Chronicle. While anyone it names hasn't joined, it's told without names (`lib/story/maskStories.ts`).
 - Your old mask links to a memory instead: the first ferry once its scene is over, and the beach before that. While the tutorial isn't finished there's no beach to go back to. Whoever was the Chronicler before the ferry existed isn't told a second time that they are. Reading changes nothing (`app/lib/reflection.ts`).
