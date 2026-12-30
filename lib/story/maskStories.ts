@@ -107,16 +107,18 @@ Nobody can tell you how they got back. With the Pakari on, maybe they jumped. Yo
   "7": {
     title: "The empty seat",
     names: ["vakama"],
-    text: `Vakama is telling a story by the fire when he disappears. The story keeps going. The front row has seen this before, and watches his shadow instead.
+    text: `Vakama is telling a story by the fire when the Huna makes him disappear. It can't hide his shadow, and the fire throws that up on the wall.
 
-There was once a beast too big for anyone to fight, says the shadow. So an old man let it see him, and then he didn't. It ran at the place where he'd been standing, which was a wall.
+The shadow puts two hands to its head and grows horns. It's a beast too big for anyone to fight. An old man stood against a wall and let it see him. It charged, and then he wasn't there.
 
-Somebody asks if the old man was him. The fire pops.
+The front row asks if the old man was him.
 
-"It was a very good wall," says Vakama.`,
-    before: `There's a story they tell by the fire, about a beast too big for anyone to fight. So an old man let it see him, and then he didn't. It ran at the place where he'd been standing, which was a wall.
+"It was a very good wall," says the empty seat. The shadow's horns are still stuck in it.`,
+    before: `There's a story they tell by the fire, about a beast too big for anyone to fight. An old man stood against a wall and let it see him. It charged. Then he used the Huna, and there was only the wall.
 
-You ask who the old man was. Everyone looks at the same empty seat. The seat has a shadow.`,
+You try yours. Your hands disappear, and then your knees. Your shadow stays, on the wall behind you with everyone else's.
+
+Two of the shadows have empty seats in front of them. One of the seats is yours.`,
   },
   // Rau
   "8": {

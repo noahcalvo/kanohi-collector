@@ -125,19 +125,23 @@ It serves **Discovery** and **Familiarity** first: a mask leads to a legend or a
 
 ### Huna: The empty seat
 
-> Vakama is telling a story by the fire when he disappears. The story keeps going. The front row has seen this before, and watches his shadow instead.
+Revised on 2026-12-30 and approved by Noah, as neither version said what the mask does.
+
+> Vakama is telling a story by the fire when the Huna makes him disappear. It can't hide his shadow, and the fire throws that up on the wall.
 >
-> There was once a beast too big for anyone to fight, says the shadow. So an old man let it see him, and then he didn't. It ran at the place where he'd been standing, which was a wall.
+> The shadow puts two hands to its head and grows horns. It's a beast too big for anyone to fight. An old man stood against a wall and let it see him. It charged, and then he wasn't there.
 >
-> Somebody asks if the old man was him. The fire pops.
+> The front row asks if the old man was him.
 >
-> "It was a very good wall," says Vakama.
+> "It was a very good wall," says the empty seat. The shadow's horns are still stuck in it.
 
 **Before** (Vakama)
 
-> There's a story they tell by the fire, about a beast too big for anyone to fight. So an old man let it see him, and then he didn't. It ran at the place where he'd been standing, which was a wall.
+> There's a story they tell by the fire, about a beast too big for anyone to fight. An old man stood against a wall and let it see him. It charged. Then he used the Huna, and there was only the wall.
 >
-> You ask who the old man was. Everyone looks at the same empty seat. The seat has a shadow.
+> You try yours. Your hands disappear, and then your knees. Your shadow stays, on the wall behind you with everyone else's.
+>
+> Two of the shadows have empty seats in front of them. One of the seats is yours.
 
 ### Rau: Low tide
 
@@ -245,7 +249,7 @@ Read on 29 December 2026. *Tale of the Toa* and *Tales of the Masks* were read t
 | Kakama | Stuck in a knot near the top of a rainforest tree. Tahu burns it down, and Gali puts the fire out with rain and storms off. [The same chapter](https://wallofhistory.com/read/thetemple/) | The planting |
 | Akaku | In the deepest cavern of Onu-Wahi, over a chasm. The captain of the guard tells Tahu. Glowing red scorpion-like creatures feed on fire. With the mask on he sees minerals and water in the rock. [The same book](https://wallofhistory.com/read/whatliesbeneath/) | The river nobody has heard |
 | Pakari | On a rock in a lava lagoon. Kopaka fails to freeze the lava, then his bridge melts, then he rows over on ice. Lewa's wind catches him when he falls. [The same book](https://wallofhistory.com/read/coolasice/) | "Don't ask Lewa" |
-| Huna | Vakama talks while unseen, in [*Tales of the Masks*](https://wallofhistory.com/read/vakamastalesecrets/). He tricks a great Rahi into a wall, and a wearer still has a shadow: [BIONICLEsector01](https://biosector01.com/wiki/Huna), read only as a search summary | The evening by the fire |
+| Huna | Vakama taunts a great Rahi while unseen, stands against a wall, lets it see him, and vanishes as it charges. Its horns stick in the rock. [*Tales of the Masks*](https://wallofhistory.com/read/vakamastalesecrets/). A wearer still casts a shadow, in [*Voyage of Fear*](https://wallofhistory.com/read/bionicleadventures5voyageoffear/chapterfive/), and can't see themselves. On 30 December 2026 the tale was read directly, and the second book only searched for these lines | The evening by the fire, and the shadow that tells it |
 | Rau | The Noble version reads written language: a search summary of [this list](https://ipfs.aleph.im/ipfs/QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco/wiki/List_of_Kanohi.html). Nokama leads Gali to a sea cave with carved Toa, and denies carving them. [*Tales of the Masks*](https://wallofhistory.com/read/nokamastalebeneaththesurface/) | The fish |
 | Mahiki | The Noble version only makes illusions: the same list. Matau stops Lewa from gliding off a cliff, and teases him. [*Tales of the Masks*](https://wallofhistory.com/read/mataustalethetrap/) | Two of Matau |
 | Komau | Lets its wearer command others: the same list. Onewa is gruff and skeptical, in [the frame of *Tales of the Masks*](https://wallofhistory.com/read/bioniclechronicles4talesofthemasks/introduction/) | The carver |
