@@ -159,7 +159,7 @@ export const masks: Mask[] = [
     buff_base_value: .5,
     max_level: 10,
     description: "Noble Mask of Telekinesis allowing a larger storage of packs.",
-    original_color: "white",
+    original_color: "light gray",
     origin: "Turaga Nuju",
     maskOffsetY: -14,
   },

@@ -63,7 +63,7 @@ Noah approved the eye colors in the mockups. No reliable list of the originals w
 
 - **You** wear any mask in any unlocked color, or gray. Only you can wear Vahi.
 - **A Toa** wears any Rare you have unlocked in their color, and it always shows in that color. **A Turaga** does the same with Commons.
-- Matatu's own color is white, which no other Common has. White counts as light gray for Nuju *(my call)*.
+- Nuju wears light gray Commons. His original Matatu is light gray.
 
 ### Joining and favor
 

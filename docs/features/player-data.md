@@ -34,3 +34,9 @@ Accounts, saving, the database, the API, and keeping pages up to date.
 - [Keeping pages up to date](../CACHE_STRATEGY.md), with the code to copy for a new action or page
 - [Tables](../spec.md#core-data-model-db-tables--key-fields), [API](../spec.md#api-endpoints-rest-style-server-authoritative). The API list is partly a plan: `app/api/` is what exists.
 - [Changing the database](../../README.md#️-changing-the-database), [tests with Postgres](../../README.md#-testing)
+
+## Matatu color correction
+
+Run [matatu-light-gray.sql](../../prisma/matatu-light-gray.sql) in the usual database rollout, then repeat it once the old deployment stops writing white Matatus. It needs no schema change. Collection selections, worn copies and saved pack results move to light gray. If both colors were unlocked, they count once. Ownership, levels, protodermis, story entries and gifts stay intact.
+
+If you and Nuju were wearing the two colors at once, Nuju keeps light gray and you keep the Matatu in standard gray, unlocked if necessary. Both copies keep their storage power.
