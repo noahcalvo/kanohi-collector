@@ -276,6 +276,7 @@ const LIST: [string, string, () => void][] = [
   ["Typing on the island", "Everything typed from the beach on.", () =>
     type("island", "The first stone sinks. The second skips twice.\nThe third skips eleven times, all the way out to the reef.")],
   ["Ally of a region", "As the title shows, once you know its Toa and its Turaga.", () => play("ally")],
+  ["A name", "You write down the crab's name.", () => play("named")],
   ["Someone joins", "Mist parts, their eyes come on, then their name shows.", () => {
     play("mist");
     play("eyes", { delay: 2.97 });

@@ -11,6 +11,8 @@ const RARES = ["1", "2", "3", "4", "5", "6"];
 const COMMONS = ["7", "8", "9", "10", "11", "12"];
 const TOA_COLORS = ["red", "blue", "green", "brown", "white", "black"];
 const TURAGA_COLORS = ["orange", "perriwinkle", "lime", "tan", "light gray", "dark gray"];
+// The colors that bring the companions.
+const HIDDEN: Record<string, string[]> = { "1": ["yellow"], "6": ["purple"], "7": ["blue"] };
 const NOW = new Date("2026-12-28T12:00:00.000Z");
 const HOUR = 3_600_000;
 
@@ -29,14 +31,18 @@ afterEach(() => {
 
 describe("story moments", () => {
   const everything = [
-    ...RARES.map((id) => owned(id, { level: 5, unlocked_colors: TOA_COLORS })),
-    ...COMMONS.map((id) => owned(id, { level: 10, unlocked_colors: TURAGA_COLORS })),
+    ...RARES.map((id) =>
+      owned(id, { level: 5, unlocked_colors: [...TOA_COLORS, ...(HIDDEN[id] ?? [])] }),
+    ),
+    ...COMMONS.map((id) =>
+      owned(id, { level: 10, unlocked_colors: [...TURAGA_COLORS, ...(HIDDEN[id] ?? [])] }),
+    ),
     owned("13", { level: 3, unlocked_colors: ["gold"] }),
   ];
 
-  it("lists 93 different ones, and a complete collection reaches them all", () => {
-    expect(ALL_ENTRIES).toHaveLength(93);
-    expect(new Set(ALL_ENTRIES).size).toBe(93);
+  it("lists 96 different ones, and a complete collection reaches them all", () => {
+    expect(ALL_ENTRIES).toHaveLength(96);
+    expect(new Set(ALL_ENTRIES).size).toBe(96);
     expect(reachedEntries(everything)).toEqual(ALL_ENTRIES);
     expect(reachedEntries([])).toEqual([]);
   });
@@ -71,6 +77,25 @@ describe("story moments", () => {
     );
   });
 
+  it("lets a companion's color count for nothing else", () => {
+    const huna = [owned("7", { unlocked_colors: ["blue"] })];
+    expect(reachedEntries(huna)).toEqual(["joined:maku"]);
+    const colors = ENTRIES.find((e) => e.key === "colors:7")!.progress;
+    expect(colors([owned("7", { unlocked_colors: ["blue", "orange"] })])).toEqual({ have: 1, need: 6 });
+  });
+
+  it("brings a companion in their own mask, and never puts you in it", async () => {
+    const store = await playerWith([owned("6", { unlocked_colors: ["standard"] })]);
+    await syncStory(PLAYER, store);
+    await store.upsertUserMask(owned("6", { unlocked_colors: ["standard", "purple"] }));
+    const { company, entries } = await syncStory(PLAYER, store, [{ mask_id: "6", color: "purple" }]);
+    expect(company).toContainEqual({ character: "onepu", worn: { mask_id: "6", color: "purple" } });
+    expect(entries.map((e) => e.key)).toEqual(["joined:onepu"]);
+    expect(pendingScenes(entries)).toEqual([
+      { kind: "arrival", keys: ["joined:onepu"], characters: ["onepu"] },
+    ]);
+  });
+
   it("marks levels as they're reached", () => {
     expect(reachedEntries([owned("7", { level: 6 }), owned("1", { level: 2 })])).toEqual([
       "level:1:2",
@@ -85,7 +110,7 @@ describe("what an entry knows", () => {
   const entry = (key: string) => ENTRIES.find((e) => e.key === key)!;
 
   it("puts each one in a chapter", () => {
-    expect(count((e) => e.chapter === "arrivals")).toBe(13);
+    expect(count((e) => e.chapter === "arrivals")).toBe(16);
     expect(count((e) => e.chapter === "favor")).toBe(18);
     expect(count((e) => e.chapter === "discoveries")).toBe(2);
     expect(count((e) => e.chapter === "colors")).toBe(12);
@@ -185,6 +210,57 @@ describe("a new player", () => {
   });
 });
 
+describe("an arrival in the mask you're wearing", () => {
+  const HUNA = "7";
+  /** A started company, in which you wear a mask that nobody has arrived in yet. */
+  async function wearing(mask: UserMask, color: string, packs = 1) {
+    const store = await playerWith([owned(mask.mask_id)], packs);
+    await syncStory(PLAYER, store);
+    await store.upsertUserMask(mask);
+    await store.saveCompanyMember(PLAYER, {
+      character: "you",
+      worn: { mask_id: mask.mask_id, color },
+    });
+    return store;
+  }
+
+  it("can't be saved while you still wear it", async () => {
+    const store = await wearing(owned(HUNA, { unlocked_colors: ["blue"] }), "blue");
+    await expect(
+      store.saveCompanyMember(PLAYER, { character: "maku", worn: { mask_id: HUNA, color: "blue" } }),
+    ).rejects.toThrow("Unique constraint");
+  });
+
+  it("turns yours gray, if you have gray", async () => {
+    const huna = owned(HUNA, { unlocked_colors: ["standard", "blue"] });
+    const store = await wearing(huna, "blue");
+    const story = await syncStory(PLAYER, store);
+    expect(wornBy(story.company)).toEqual({ you: "7 standard", maku: "7 blue" });
+    expect(story.entries.map((e) => e.key)).toEqual(["joined:maku"]);
+    expect(story.masks).toEqual([huna]);
+    expect(await syncStory(PLAYER, store)).toEqual(story);
+  });
+
+  it("puts your old mask back on, if that was your only color", async () => {
+    const store = await wearing(owned(HUNA, { unlocked_colors: ["blue"] }), "blue");
+    const story = await syncStory(PLAYER, store);
+    expect(wornBy(story.company)).toEqual({ you: null, maku: "7 blue" });
+    expect(await syncStory(PLAYER, store)).toEqual(story);
+  });
+
+  it("keeps every pack, earned ones too, when storage shrinks", async () => {
+    // Your level 5 Hau has room for five packs. Jaller's part of it isn't a whole one.
+    const hau = owned("1", { level: 5, unlocked_colors: ["yellow"] });
+    const store = await wearing(hau, "yellow", 0);
+    await setPacks(store, 0, new Date(NOW.getTime() - 48 * HOUR));
+    const { company, masks } = await syncStory(PLAYER, store);
+    expect(packCap(companyPowers(company, masks))).toBe(3);
+    expect(await storedPacks(store)).toBe(5);
+    await syncStory(PLAYER, store);
+    expect(await storedPacks(store)).toBe(5);
+  });
+});
+
 describe("an existing player's first visit", () => {
   const old = (slot: "TOA" | "TURAGA", mask_id: string, more: Partial<UserMask> = {}) =>
     owned(mask_id, { equipped_slot: slot, ...more });
@@ -219,6 +295,18 @@ describe("an existing player's first visit", () => {
     const miru = (equipped_color: string) => old("TOA", "3", { ...unlocked, equipped_color });
     expect(wornBy(fromOldSlots([miru("blue")]))).toMatchObject({ you: null, gali: "3 blue" });
     expect(wornBy(fromOldSlots([miru("standard")]))).toMatchObject({ you: "3 standard" });
+  });
+
+  it("gives an old slot to a friend before a companion", () => {
+    const hau = owned("1", {
+      equipped_slot: "TOA",
+      unlocked_colors: ["red", "yellow"],
+      equipped_color: "yellow",
+    });
+    expect(fromOldSlots([hau]).find((m) => m.character === "tahu")?.worn).toEqual({
+      mask_id: "1",
+      color: "red",
+    });
   });
 
   it("dresses everyone else in their own mask, or their highest level", () => {

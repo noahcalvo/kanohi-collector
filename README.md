@@ -110,6 +110,8 @@ If you merge before running the file, the production build stops and names what'
 
 Never run `prisma db push`, `prisma migrate dev` or `prisma migrate reset` on the live database, as they can drop data. Vercel gives previews the same `DATABASE_URL` as the live site, so what you do in a preview happens to real players.
 
+Don't roll the live site back to a version from before [pull request 57](https://github.com/noahcalvo/kanohi-collector/pull/57), and don't open older previews with a real account. Those versions can't open Home for a player whose saved data is newer than they are.
+
 ---
 
 ## 🧪 Testing

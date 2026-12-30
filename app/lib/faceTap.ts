@@ -31,6 +31,9 @@ const MATAU: HeadPose = { x: 2, turn: 6 };
 const NUJU: HeadPose = { x: -2.5, y: -2, turn: -3 };
 const WHENUA: HeadPose = { y: 2, turn: 2 };
 const YOU: HeadPose = { x: 1, turn: 5 };
+const MAKU: HeadPose = { x: 2, y: 2.5, turn: 4 };
+const MAKU_BETWEEN: HeadPose = { x: 0.5, y: 0.5, turn: 1 };
+const ONEPU: HeadPose = { x: 3, turn: 3 };
 
 export const FACE_TAPS: Record<CharacterId, FaceTap> = {
   // Curious, then up to something: a tilt, and a wink.
@@ -128,6 +131,24 @@ export const FACE_TAPS: Record<CharacterId, FaceTap> = {
     ms: 1800,
     light: [[0, 1], [250, 0.5], [600, 1.7], [1500, 1.7], [1800, 1]],
     head: [[0, {}], [250, {}], [700, WHENUA], [1450, WHENUA], [1800, {}]],
+  },
+  // Stands to attention: chin up at once, a steady light, and at ease again.
+  jaller: {
+    ms: 1100,
+    light: [[0, 1], [120, 1.7, "ease-out"], [800, 1.7], [1100, 1]],
+    head: [[0, {}], [120, { y: -2 }, "ease-out"], [800, { y: -2 }], [1100, {}]],
+  },
+  // Practicing: two strokes of the paddle, and she glides out of the second.
+  maku: {
+    ms: 1500,
+    light: [[0, 1], [250, 1.6], [500, 1.1], [750, 1.9], [1500, 1]],
+    head: [[0, {}], [250, MAKU], [500, MAKU_BETWEEN], [750, MAKU], [1500, {}]],
+  },
+  // Gone before you've seen him go. Then he comes back slowly, in case you missed it.
+  onepu: {
+    ms: 1050,
+    light: [[0, 1], [70, 2, "ease-out"], [260, 1.4], [1050, 1]],
+    head: [[0, {}], [70, ONEPU, "ease-out"], [260, ONEPU], [1050, {}]],
   },
 };
 

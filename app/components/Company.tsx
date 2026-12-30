@@ -2,7 +2,7 @@
 
 import { ChevronRight, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { CAST, character } from "../../lib/company/cast";
+import { CAST, character, isCompanion } from "../../lib/company/cast";
 import type { CompanyView } from "../../lib/company/choices";
 import { colorLabel, elementOf, listNames, maskName, someoneIn } from "../../lib/labels";
 import { powerRows } from "../../lib/powers";
@@ -73,6 +73,17 @@ export function Company(props: CompanyProps) {
     openerRef.current = event.currentTarget;
     setOpen(id);
   };
+  const head = (member: CompanyMember, place = "") => (
+    <button
+      key={member.character}
+      type="button"
+      aria-label={memberLabel(member, view)}
+      onClick={show(member.character)}
+      className={["rounded-2xl", PRESS, place].filter(Boolean).join(" ")}
+    >
+      <CharacterHead character={member.character} worn={member.worn} size="fill" />
+    </button>
+  );
 
   return (
     <section aria-label="Your company">
@@ -114,10 +125,16 @@ export function Company(props: CompanyProps) {
 
       <ul className={VILLAGES}>
         {REGIONS.map((region) => {
-          const people = CAST.filter((c) => c.region === region).map((c) =>
+          // Only the Toa and Turaga have a place kept for them in the mist.
+          const people = CAST.filter((c) => c.region === region && !isCompanion(c.id)).map((c) =>
             met.find((member) => member.character === c.id),
           );
-          const names = people.filter(isMember).map((member) => member.character);
+          // A companion only has a place once you've met them.
+          const companion = met.find(
+            (m) => isCompanion(m.character) && character(m.character).region === region,
+          );
+          const missing = people.some((member) => !member);
+          const names = [...people, companion].filter(isMember).map((member) => member.character);
           return (
             <li key={region} className={`${VILLAGE} ${names.length > 0 ? "bg-white/70" : "bg-white/40"}`}>
               <h3 className={VILLAGE_NAME}>
@@ -128,15 +145,7 @@ export function Company(props: CompanyProps) {
               <div className={VILLAGE_HEADS}>
                 {people.map((member, index) =>
                   member ? (
-                    <button
-                      key={index}
-                      type="button"
-                      aria-label={memberLabel(member, view)}
-                      onClick={show(member.character)}
-                      className={`rounded-2xl ${PRESS}`}
-                    >
-                      <CharacterHead character={member.character} worn={member.worn} size="fill" />
-                    </button>
+                    head(member)
                   ) : (
                     <button
                       key={index}
@@ -149,9 +158,13 @@ export function Company(props: CompanyProps) {
                     </button>
                   ),
                 )}
+                {/* Centered under the two, at the same size. The tip of a Huna reaches below a
+                    head's square, so there's room under it before the names. */}
+                {companion &&
+                  head(companion, "col-span-2 mb-2 w-[calc(50%-2px)] justify-self-center")}
               </div>
               <p role="status" className={`${VILLAGE_LINE} text-slate-500`}>
-                {noticed === region && names.length < people.length
+                {noticed === region && missing
                   ? someoneIn(region)
                   : listNames(names) || "Someone is out there"}
               </p>

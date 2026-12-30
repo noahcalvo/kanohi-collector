@@ -188,3 +188,28 @@ describe("who you haven't met", () => {
     expect(bearerUnmet(HAU, { unmet: [] })).toBe(false);
   });
 });
+
+describe("companions", () => {
+  it("never offers a mask to a companion, and says who has the color", () => {
+    const masks = [own("6", ["standard", "purple"])];
+    const company = [you(), wears("onepu", "6", "purple")];
+    const list = choices({ maskId: "6", look: "purple", company, masks });
+    expect(who(list)).toEqual(["you"]);
+    expect(list[0]).toMatchObject({
+      colorTakenBy: "onepu",
+      next: { mask_id: "6", color: "standard" },
+    });
+  });
+
+  it("doesn't thank a companion for a limit", () => {
+    const masks = [own("6", ["black", "purple"], 5), own("10", ["standard"])];
+    const company = [you(), wears("onua", "6", "black"), wears("onepu", "6", "purple")];
+    const [yours] = choices({ maskId: "10", company, masks });
+    expect(yours.limitThanksTo).toEqual(["onua"]);
+  });
+
+  it("doesn't hold a mask's story back for a companion on the way", () => {
+    expect(bearerUnmet("6", { unmet: ["onepu"] })).toBe(false);
+    expect(bearerUnmet("6", { unmet: ["onepu", "onua"] })).toBe(true);
+  });
+});

@@ -16,6 +16,8 @@ export const MASK_COLORS = [
   "dark gray",
   "tan",
   "gold",
+  "purple",
+  "yellow",
 ] as const;
 
 export type MaskColor = (typeof MASK_COLORS)[number];
@@ -39,6 +41,8 @@ export const MASK_SHADES: Record<MaskColor, readonly string[]> = {
   "dark gray": ["#14161a", "#24272c", "#383c43", "#4c5159", "#63676f", "#8a9099", "#d3d8de"],
   tan: ["#3a2416", "#64432a", "#8f6742", "#b98f5e", "#d9b382", "#efd3a8", "#fff4dc"],
   gold: ["#3a1c05", "#64350a", "#935a0c", "#bb7a10", "#dc9f1e", "#f9cd4a", "#fff6c8"],
+  purple: ["#1d0630", "#370c4e", "#551674", "#6f2190", "#8a30ae", "#bd68dc", "#f1caff"],
+  yellow: ["#3f3000", "#705600", "#a88400", "#d9b000", "#ffd91a", "#ffec6b", "#fffbd6"],
 };
 
 /** The mask color a stored value stands for. Anything unknown is the standard gray. */

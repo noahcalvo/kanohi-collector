@@ -34,6 +34,7 @@ const NEXT_TO: Record<string, PictureName> = {
   "level:6:5": "crab",
   "level:8:10": "crab",
   "level:5:5": "old-mask",
+  "memory:new-move": "koli-ball",
 };
 
 export function pictureFor(key: string): Picture | null {

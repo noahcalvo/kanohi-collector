@@ -25,7 +25,7 @@ const keys = (list: { key: string }[]) => list.map((item) => item.key);
 describe("what the Chronicle shows", () => {
   it("keeps gold and the light to itself", () => {
     const written = keys(writtenEntries(ALL_ENTRIES.map((key) => entry(key, 0, seen))));
-    expect(written).toHaveLength(86);
+    expect(written).toHaveLength(89);
     expect(written).toEqual(ALL_ENTRIES.filter((key) => key !== "light" && !/^golden:/.test(key)));
   });
 

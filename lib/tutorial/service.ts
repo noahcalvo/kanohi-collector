@@ -44,10 +44,12 @@ export async function tutorialStory(
 ): Promise<{ company: CompanyMember[]; scenes: Scene[] }> {
   const company = await store.getCompany(userId);
   // Playing a finished tutorial again brings nobody. Anything still waiting plays on Home,
-  // and the ferry always does.
+  // and the ferry and memories always do.
   const scenes = reviewMode
     ? []
-    : pendingScenes(await store.getStoryEntries(userId)).filter(({ kind }) => kind !== "ferry");
+    : pendingScenes(await store.getStoryEntries(userId)).filter(
+        ({ kind }) => kind !== "ferry" && kind !== "memory",
+      );
   return { company, scenes };
 }
 

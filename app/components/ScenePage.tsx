@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { useFocusTrap } from "../hooks/useFocusTrap";
+import { useSettled } from "../hooks/useSettled";
 import { FAST_FORWARD } from "../lib/pace";
 import { Button } from "./Button";
+import { SceneFrame } from "./SceneFrame";
 
 /** Everything fades in with reduced motion, all at once. */
 export const CALM = "motion-reduce:animate-reveal-fade motion-reduce:[animation-delay:0ms]";
@@ -25,6 +26,8 @@ export function ScenePage({
   label,
   continueAt,
   more,
+  align,
+  settleMs = 0,
   onDone,
   onSkip,
   children,
@@ -35,6 +38,9 @@ export function ScenePage({
   continueAt: number;
   /** Another scene follows. */
   more: boolean;
+  align?: "center" | "top";
+  /** For this long, presses do nothing: they were meant for the page before it. */
+  settleMs?: number;
   onDone: () => void;
   onSkip: () => void;
   children: (play: ScenePlay) => ReactNode;
@@ -44,17 +50,19 @@ export function ScenePage({
   const contentId = useId();
   const [moving, setMoving] = useState(true);
   const [fast, setFast] = useState(false);
-  useFocusTrap(dialogRef, true);
+  const settled = useSettled(settleMs);
 
   // The button is out of sight at first, but Enter on it already works.
   useEffect(() => continueRef.current?.focus({ preventScroll: true }), []);
 
   const advance = () => {
-    if (!moving) {
-      onDone();
-      return;
+    if (settled()) {
+      if (!moving) {
+        onDone();
+        return;
+      }
+      setFast(true);
     }
-    setFast(true);
     // A press beside the button took the focus from it.
     continueRef.current?.focus({ preventScroll: true });
   };
@@ -83,47 +91,46 @@ export function ScenePage({
   const ending = fadeAt(continueAt);
 
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={label}
-      aria-describedby={contentId}
-      tabIndex={-1}
-      // Anywhere will do, and so will Enter on the button: both end up here.
+    // Anywhere will do, and so will Enter on the button: both end up here.
+    <SceneFrame
+      label={label}
+      dialogRef={dialogRef}
+      describedBy={contentId}
       onClick={advance}
-      className="fixed inset-0 z-dialog h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-b from-[#e7f2fa] via-[#d8e7f1] to-[#eef5f9] text-slate-900 focus:outline-none"
+      align={align}
     >
-      <div className="relative flex min-h-full flex-col items-center justify-center overflow-clip px-7 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-center">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(70%_45%_at_50%_34%,#fff,rgb(255_255_255/0))]"
-        />
-        <div id={contentId} className="relative flex w-full flex-col items-center">
-          {children({ moving, fast, fadeAt })}
-        </div>
-        <div
-          className={`relative mt-7 flex flex-col items-center gap-1 ${ending.className}`}
-          style={ending.style}
-          onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget) setMoving(false);
+      <div id={contentId} className="relative flex w-full flex-col items-center">
+        {children({ moving, fast, fadeAt })}
+      </div>
+      <div
+        className={`relative mt-7 flex flex-col items-center gap-1 ${ending.className}`}
+        style={ending.style}
+        onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget) setMoving(false);
+        }}
+      >
+        <Button
+          ref={continueRef}
+          // Held down, Enter presses it over and over, and would run through what comes next.
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && event.repeat) event.preventDefault();
           }}
         >
-          <Button ref={continueRef}>Continue</Button>
-          {more && (
-            <Button
-              variant="quiet"
-              size="sm"
-              onClick={(event) => {
-                event.stopPropagation();
-                onSkip();
-              }}
-            >
-              Skip
-            </Button>
-          )}
-        </div>
+          Continue
+        </Button>
+        {more && (
+          <Button
+            variant="quiet"
+            size="sm"
+            onClick={(event) => {
+              event.stopPropagation();
+              onSkip();
+            }}
+          >
+            Skip
+          </Button>
+        )}
       </div>
-    </div>
+    </SceneFrame>
   );
 }

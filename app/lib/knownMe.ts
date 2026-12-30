@@ -13,6 +13,7 @@ const SCENE_KINDS: Record<Scene["kind"], true> = {
   ally: true,
   "full-power": true,
   ferry: true,
+  memory: true,
 };
 
 /**

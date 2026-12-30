@@ -1,9 +1,11 @@
 import { masks as maskDefs } from "../../../lib/staticData";
 import { CROSSING } from "../../../lib/story/ferry";
+import { NAMING_DAY } from "../../../lib/story/memories";
 import { allyFor } from "../../../lib/story/milestones";
 import type { CharacterId, MePayload, Rarity } from "../../../lib/types";
 import { CharacterHead } from "../../components/CharacterHead";
 import { ColoredMask, maskShapeStyle } from "../../components/ColoredMask";
+import { Crab } from "../../components/Crab";
 import { MaskAct } from "../../components/MaskAct";
 
 type Owned = Pick<MePayload, "company" | "collection">;
@@ -39,6 +41,16 @@ export function EntryArt({
     case "ferry":
       // She's away in the morning.
       return <HeadNow id={entryKey === CROSSING ? "you" : "nokama"} owned={owned} />;
+    case "memory":
+      // It was before any of your masks. The crab is wider than a phone's column, which would
+      // squash it: let out, it spills over both sides evenly and keeps its pixels whole.
+      return entryKey === NAMING_DAY ? (
+        <div className="flex justify-center">
+          <Crab size="lg" className="max-w-none" />
+        </div>
+      ) : (
+        <CharacterHead character="you" worn={null} size="fill" />
+      );
     case "level":
     case "colors": {
       const mask = owned.collection.find(({ mask_id }) => mask_id === id);

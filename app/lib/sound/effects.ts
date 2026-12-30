@@ -380,6 +380,12 @@ function createRecipes(
       drum(moment, time + 0.36, 0.35);
     },
 
+    /** The crab's name, written down. */
+    named(moment: Moment) {
+      wood(moment, moment.time, 69, 0.45, -0.1);
+      wood(moment, moment.time + 0.14, 74, 0.4, 0.1);
+    },
+
     /** The mist parts as someone arrives. */
     mist(moment: Moment) {
       const { time, seconds = 3.4 } = moment;

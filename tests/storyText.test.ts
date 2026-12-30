@@ -24,18 +24,22 @@ import type { CharacterId, CompanyMember, Scene } from "../lib/types";
 
 type Friend = Exclude<CharacterId, "you">;
 const friends = CAST.map((c) => c.id).filter((id): id is Friend => id !== "you");
+const trusted = CAST.filter((c) => c.kind === "toa" || c.kind === "turaga");
 const shown = ENTRIES.map((e) => e.key).filter((key) => key !== "light" && !/^golden:/.test(key));
 const crabLines = Array.from({ length: 12 }, (_, opened) => crabLine(opened));
 const words = (html: string) =>
   html.replace(/<[^>]+>/g, " ").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
 
 describe("the story's words", () => {
-  it("has an arrival and a full power line for everyone but you", () => {
-    [ARRIVALS, FULL_POWER].forEach((texts) => {
-      expect(Object.keys(texts).sort()).toEqual([...friends].sort());
-      Object.values(texts).forEach((text) => expect(text.trim().length).toBeGreaterThan(20));
-    });
-    friends.forEach((id) => expect(FULL_POWER[id]).toContain(CAST.find((c) => c.id === id)!.name));
+  it("has an arrival for everyone but you, and a full power line for each Toa and Turaga", () => {
+    expect(Object.keys(ARRIVALS).sort()).toEqual([...friends].sort());
+    expect(Object.keys(FULL_POWER).sort()).toEqual(trusted.map((c) => c.id).sort());
+    [...Object.values(ARRIVALS), ...Object.values(FULL_POWER)].forEach((text) =>
+      expect(text.trim().length).toBeGreaterThan(20),
+    );
+    trusted.forEach(({ id, name }) =>
+      expect(FULL_POWER[id as keyof typeof FULL_POWER]).toContain(name),
+    );
   });
 
   it("never says who you might be, or what comes later", () => {
@@ -59,7 +63,7 @@ describe("the story's words", () => {
 
   it("says who joined", () => {
     expect(joinedLine(["tahu"])).toBe("Tahu has joined you.");
-    expect(joinedLine(friends)).toBe("12 friends have joined you.");
+    expect(joinedLine(friends)).toBe("15 friends have joined you.");
   });
 });
 
@@ -70,9 +74,9 @@ describe("the Chronicle's words", () => {
   };
 
   it("has a title and a text for everything the page can show, all different", () => {
-    expect(shown).toHaveLength(86);
+    expect(shown).toHaveLength(89);
     [entryTitle, entryText].forEach((of) => {
-      expect(new Set(shown.map(of)).size).toBe(86);
+      expect(new Set(shown.map(of)).size).toBe(89);
       shown.forEach((key) => expect(of(key).trim().length).toBeGreaterThan(8));
     });
   });
@@ -154,6 +158,11 @@ describe("a scene", () => {
     expect(html).toContain("/masks/1/red.png");
   });
 
+  it("tells a companion's arrival the same way", () => {
+    const html = queue({ kind: "arrival", keys: ["joined:jaller"], characters: ["jaller"] });
+    expect(words(html)).toContain(`${ARRIVALS.jaller} Jaller has joined you. Continue`);
+  });
+
   it("offers to skip only while others wait", () => {
     expect(words(queue(arrival))).not.toContain("Skip");
     expect(words(queue(arrival, true))).toContain("Skip");
@@ -230,6 +239,23 @@ describe("a scene", () => {
     expect(html).toContain("/story/signs/");
     expect(entryTitle(key)).toBe(region);
     expect(entryText(key)).toBe(title);
+  });
+
+  it("tells a memory in a dialog named after it, with you in your old mask", () => {
+    const html = renderToStaticMarkup(
+      createElement(SceneQueue, {
+        scene: { kind: "memory", keys: ["memory:starfish"], characters: [] },
+        more: false,
+        company: [{ character: "you", worn: { mask_id: "13", color: "gold" } }],
+        onDone: () => {},
+        onSkip: () => {},
+      }),
+    );
+    expect(html).toMatch(/role="dialog"[^>]*aria-label="The starfish"/);
+    const paragraphs = entryText("memory:starfish").split("\n\n");
+    expect(words(html)).toBe([...paragraphs, "The starfish", "Continue"].join(" "));
+    expect(html).toContain("/masks/6/perriwinkle.png");
+    expect(html).not.toContain("/masks/13/");
   });
 
   describe("at the ferry", () => {

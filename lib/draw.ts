@@ -16,6 +16,13 @@ import type { BuffTotals, DrawResultItem, Mask, Rarity, UserMask } from "./types
 /** What one mask in a pack can turn out to be. */
 export type Odds = "normal" | "rare-or-better" | "common" | "rare";
 
+/** A color a mask can only come in once you're an ally of its village and have seen a memory. */
+export interface HiddenColor {
+  mask_id: string;
+  color: string;
+  chance: number;
+}
+
 /**
  * Which masks a pack holds, one for each of the `odds`. Their colors come when it's opened.
  * A region's pack, from its `allies`, brings a Rare its Toa doesn't have yet.
@@ -57,6 +64,7 @@ export async function openMasks(
     rand,
     source,
     allies,
+    hidden,
   }: {
     userId: string;
     masks: UserMask[];
@@ -66,6 +74,8 @@ export async function openMasks(
     source?: string;
     /** Whose colors these masks come in, whatever the odds say. */
     allies?: Allies;
+    /** The hidden colors this player could find. */
+    hidden?: HiddenColor[];
   },
 ): Promise<DrawResultItem[]> {
   const byId = new Map(masks.map((m) => [m.mask_id, m] as const));
@@ -76,6 +86,7 @@ export async function openMasks(
     const before = byId.get(def.mask_id) ?? newUserMask(userId, def.mask_id);
     const color =
       (allies && allyColor(allies, rarity)) ??
+      tryHidden(before, rand, hidden) ??
       sampleColor(def, before.unlocked_colors, rand, powers.color_variants);
     const isNew = before.owned_count === 0;
     const wasColorNew = !before.unlocked_colors.includes(color);
@@ -135,6 +146,22 @@ export async function openMasks(
     const { essence, level } = byId.get(result.mask_id)!;
     return { ...result, final_essence_remaining: essence, final_level_after: level };
   });
+}
+
+/**
+ * A hidden color is only tried on a mask the player has, in a color they haven't found.
+ * Otherwise no number is asked for, so the draw is the same as without one.
+ */
+function tryHidden(
+  mask: UserMask,
+  rand: () => number,
+  hidden: HiddenColor[] = [],
+): string | undefined {
+  if (mask.owned_count === 0) return undefined;
+  const possible = hidden.find(
+    ({ mask_id, color }) => mask_id === mask.mask_id && !mask.unlocked_colors.includes(color),
+  );
+  return possible && rand() < possible.chance ? possible.color : undefined;
 }
 
 /** A mask the player doesn't own yet. */

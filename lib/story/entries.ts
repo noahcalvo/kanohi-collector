@@ -4,6 +4,7 @@ import { favor, fullPowerAt } from "../company/rules";
 import { masks as maskDefs } from "../staticData";
 import type { GiftKind, OwnedMask, Rarity, UserMask } from "../types";
 import { FERRY, NOKAMA_JOINED } from "./ferry";
+import { MEMORIES } from "./memories";
 import { ACCOUNT, ALLIES, FIRST_LEVEL } from "./milestones";
 
 export type Chapter = "arrivals" | "favor" | "discoveries" | "colors" | "mastery";
@@ -31,7 +32,8 @@ const LEVELS: Record<Rarity, number[]> = { COMMON: [5, 6, 7, 8, 10], RARE: [2, 3
 // Just short of the next level, however much protodermis is saved.
 const ALMOST = 0.99;
 
-const friends = CAST.filter((c) => c.kind !== "you");
+const friends = CAST.filter((c) => c.kind === "toa" || c.kind === "turaga");
+const companions = CAST.filter((c) => c.kind === "matoran");
 const toa = CAST.filter((c) => c.kind === "toa");
 const collectable = maskDefs.filter((def) => def.base_rarity !== "MYTHIC");
 const mask = (masks: StoryMask[], id: string) =>
@@ -53,7 +55,8 @@ const allOf = (key: string, rarity: Rarity): Entry => {
 
 /** Every moment of the story, in the order they're told when they come together. */
 export const ENTRIES: readonly Entry[] = [
-  ...friends.map(
+  // A companion's arrival is their only moment.
+  ...[...friends, ...companions].map(
     ({ id }): Entry => ({
       key: `joined:${id}`,
       chapter: "arrivals",
@@ -128,6 +131,7 @@ export const MOMENTS: readonly Pick<Entry, "key" | "gift">[] = [
   ...ENTRIES,
   ...ALLIES.map(({ key }) => ({ key, gift: "region" as const })),
   ...[FIRST_LEVEL, ACCOUNT, ...FERRY].map((key) => ({ key, gift: "pack" as const })),
+  ...MEMORIES.map((key) => ({ key, gift: null })),
 ];
 
 /** What the crab brings for a moment. Null if it brings nothing, or there's no such moment. */

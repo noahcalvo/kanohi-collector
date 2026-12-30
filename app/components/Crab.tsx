@@ -6,8 +6,20 @@ const SIZES = {
   lg: { px: 96, className: "h-24 w-24 shrink-0 [image-rendering:pixelated]" },
 };
 
-/** The crab. It has no name, and the words next to it say what it's up to. */
-export function Crab({ size, className = "" }: { size: keyof typeof SIZES; className?: string }) {
+/**
+ * The crab. It has no name until Naming day (`lib/story/naming.ts`), and the words next to it
+ * say what it's up to.
+ */
+export function Crab({
+  size,
+  className = "",
+  inFirstFrame = false,
+}: {
+  size: keyof typeof SIZES;
+  className?: string;
+  /** Shows a picture that's already loaded at once, with no blank before it. */
+  inFirstFrame?: boolean;
+}) {
   const { px, className: box } = SIZES[size];
   return (
     <Image
@@ -17,6 +29,7 @@ export function Crab({ size, className = "" }: { size: keyof typeof SIZES; class
       height={px}
       unoptimized
       draggable={false}
+      {...(inFirstFrame && { loading: "eager", decoding: "sync" })}
       className={`${box} ${className}`}
     />
   );

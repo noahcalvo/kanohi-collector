@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { character } from "../../lib/company/cast";
+import { NAMING_DAY, isMemory } from "../../lib/story/memories";
 import { allyFor } from "../../lib/story/milestones";
 import { ARRIVALS, GATHERING, joinedLine } from "../../lib/story/text";
 import type { CompanyMember, Scene } from "../../lib/types";
@@ -19,6 +20,8 @@ import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
 import { FerryScene } from "./FerryScene";
 import { FirstFriend } from "./FirstFriend";
+import { MemoryScene } from "./MemoryScene";
+import { NamingDay } from "./NamingDay";
 import { CALM } from "./ScenePage";
 import { TypedText } from "./TypedText";
 import { WalkIn } from "./WalkIn";
@@ -68,6 +71,10 @@ export function SceneQueue({
   if (allies) return <AllyScene key={key} allies={allies} calm={calm} {...page} />;
   if (scene.kind === "ferry") {
     return <FerryScene key={key} sceneKey={key} company={company} appoints={appoints} {...page} />;
+  }
+  if (scene.kind === "memory" && isMemory(key)) {
+    if (key === NAMING_DAY) return <NamingDay key={key} calm={calm} {...page} />;
+    return <MemoryScene key={key} sceneKey={key} calm={calm} {...page} />;
   }
   return (
     <SceneDialog

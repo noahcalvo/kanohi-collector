@@ -1,4 +1,4 @@
-import { powerShare } from "./company/rules";
+import { powerGiven } from "./company/rules";
 import { POWER_LIMITS } from "./constants";
 import { masks as maskDefs } from "./staticData";
 import type { BuffTotals, BuffType, CompanyMember, OwnedMask } from "./types";
@@ -28,15 +28,15 @@ export function noBuffs(): BuffTotals {
   };
 }
 
-/** Adds up what worn masks give, each at its share of full power, up to the limits. */
-export function addPowers(worn: { mask_id: string; level: number; share: number }[]): BuffTotals {
+/** Adds up what worn masks give, each to its own power, up to the limits. */
+export function addPowers(worn: { mask_id: string; value: number }[]): BuffTotals {
   const totals = noBuffs();
-  worn.forEach(({ mask_id, level, share }) => {
+  worn.forEach(({ mask_id, value }) => {
     const def = maskDefs.find((m) => m.mask_id === mask_id);
     const key = def && TOTAL_FOR[def.buff_type];
     if (!key) return;
     const limit = POWER_LIMITS[def.buff_type] ?? Infinity;
-    totals[key] = Math.min(totals[key] + def.buff_base_value * level * share, limit);
+    totals[key] = Math.min(totals[key] + value, limit);
   });
   return totals;
 }
@@ -47,8 +47,7 @@ export function companyPowers(company: CompanyMember[], masks: OwnedMask[]): Buf
     company.reduce<Parameters<typeof addPowers>[0]>((list, { character, worn }) => {
       const mask = worn && masks.find((m) => m.mask_id === worn.mask_id);
       if (!mask) return list;
-      const share = powerShare(character, mask.mask_id, masks);
-      return [...list, { mask_id: mask.mask_id, level: mask.level, share }];
+      return [...list, { mask_id: mask.mask_id, value: powerGiven(character, mask, masks) }];
     }, []),
   );
 }

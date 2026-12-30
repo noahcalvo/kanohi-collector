@@ -3,8 +3,8 @@ import { computeMaskBuffValue } from "../clientConstants";
 import { POWER_LIMITS } from "../constants";
 import { masks as maskDefs } from "../staticData";
 import type { CharacterId, CompanyMember, OwnedMask, Scene, Worn } from "../types";
-import { CAST, character } from "./cast";
-import { afterHandoff, powerShare, wearable, yourColors } from "./rules";
+import { CAST, character, isCompanion } from "./cast";
+import { afterHandoff, powerGiven, powerShare, wearable, yourColors } from "./rules";
 
 /** Someone in the company. It's "someone" while the player hasn't met them on screen. */
 export type Known = CharacterId | "someone";
@@ -33,7 +33,7 @@ export interface WearChoice {
   limitThanksTo: Known[];
 }
 
-/** Whoever can wear a mask: friends in the order of the cast, then you. */
+/** Whoever a mask can be offered to: friends in the order of the cast, then you. No companion. */
 export function wearChoices({
   maskId,
   look,
@@ -50,7 +50,7 @@ export function wearChoices({
   // Undefined when friends wear every color you have of it.
   const yourPick = free.includes(look) ? look : free[0];
 
-  return CAST.filter(({ id }) => !unmet.includes(id))
+  return CAST.filter(({ id }) => !unmet.includes(id) && !isCompanion(id))
     .reduce<WearChoice[]>((choices, { id }) => {
       const member = company.find((m) => m.character === id);
       const color = id === "you" ? yourPick : wearable(id, [mask])[0]?.color;
@@ -95,7 +95,8 @@ export function unmet(scenes: Scene[]): CharacterId[] {
 
 /** Whoever a mask belonged to has joined, but still has to introduce themselves. */
 export function bearerUnmet(maskId: string, { unmet: strangers }: Pick<CompanyView, "unmet">): boolean {
-  return strangers.some((id) => character(id).ownMaskId === maskId);
+  // A companion only wears a copy: the mask was never theirs.
+  return strangers.some((id) => !isCompanion(id) && character(id).ownMaskId === maskId);
 }
 
 /** Who wears a mask in any color, with you last. */
@@ -113,7 +114,7 @@ function wearerOf(worn: Worn, company: CompanyMember[]): CharacterId | null {
   );
 }
 
-/** Everyone else giving this mask's power, if they reach its limit between them. */
+/** Everyone else giving this mask's power, if they reach its limit between them. Companions aren't counted. */
 function atLimitWithout(
   id: CharacterId,
   maskId: string,
@@ -125,14 +126,18 @@ function atLimitWithout(
   const limit = type && POWER_LIMITS[type];
   if (!limit) return [];
   const givers = company.filter(
-    (m) => m.character !== id && m.worn !== null && buff(m.worn.mask_id) === type,
+    (m) =>
+      m.character !== id &&
+      !isCompanion(m.character) &&
+      m.worn !== null &&
+      buff(m.worn.mask_id) === type,
   );
   const powers = addPowers(
-    givers.map(({ character, worn }) => ({
-      mask_id: worn!.mask_id,
-      level: masks.find((m) => m.mask_id === worn!.mask_id)?.level ?? 0,
-      share: powerShare(character, worn!.mask_id, masks),
-    })),
+    givers.map(({ character, worn }) => {
+      const { mask_id } = worn!;
+      const level = masks.find((m) => m.mask_id === mask_id)?.level ?? 0;
+      return { mask_id, value: powerGiven(character, { mask_id, level }, masks) };
+    }),
   );
   // Only this power is in there. Adding up tenths can fall just short.
   const total = Object.values(powers).reduce((sum: number, value: number) => sum + value, 0);

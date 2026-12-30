@@ -5,14 +5,17 @@ import { colorTakenLine } from "../labels";
 import { packCap, packsLost, settleTimer, unitsAfterSwap } from "../packTimer";
 import type { GameStore } from "../store/gameStore";
 import { prismaStore } from "../store/prismaStore";
+import { WORE_PAKARI, wearsPakari } from "../story/memories";
+import { pendingScenes } from "../story/scenes";
 import { syncStory } from "../story/sync";
 import type { CharacterId, CompanyMember, UserMask, Worn } from "../types";
 import { character } from "./cast";
+import { unmet } from "./choices";
 import { afterHandoff, wearable, yourColors } from "./rules";
 
 /**
  * Gives someone in the company a mask, or takes yours off. The color only
- * counts for you: a Toa or Turaga always wears their own.
+ * counts for you: anyone else always wears their own.
  */
 export async function wearMask(
   guest: boolean,
@@ -35,6 +38,12 @@ export async function wearMask(
     const company = await tx.getCompany(user.id);
 
     const changes = changesFor(args.character, args.maskId, args.color, company, masks);
+    if (!Array.isArray(changes)) {
+      // Whoever hasn't been shown arriving isn't named, as in what the screens offer.
+      const strangers = unmet(pendingScenes(await tx.getStoryEntries(user.id)));
+      const by = strangers.includes(changes.takenBy) ? "someone" : changes.takenBy;
+      throw refusal(colorTakenLine(by, changes.color), 409);
+    }
     // Someone a newer version saved keeps their mask, though they aren't in the company here.
     for (const worn of await tx.getUnknownWorn(user.id)) {
       if (changes.some((c) => c.worn?.mask_id === worn.mask_id && c.worn.color === worn.color)) {
@@ -74,6 +83,10 @@ export async function wearMask(
     }
 
     for (const change of changes) await tx.saveCompanyMember(user.id, change);
+    // Before the change too: one that was put on before this was saved may be coming off now.
+    if (wearsPakari(company) || wearsPakari(next)) {
+      await tx.addStoryEntries(user.id, [WORE_PAKARI], new Date());
+    }
     await tx.appendEvent({
       event_id: randomUUID(),
       user_id: user.id,
@@ -85,14 +98,17 @@ export async function wearMask(
   });
 }
 
-/** Who ends up in something else, in the order to save them: a mask is given up before it's taken. */
+/**
+ * Who ends up in something else, in the order to save them: a mask is given up
+ * before it's taken. Or who has the color, if it isn't yours to give up.
+ */
 function changesFor(
   id: CharacterId,
   maskId: string | null,
   color: string | undefined,
   company: CompanyMember[],
   masks: UserMask[],
-): CompanyMember[] {
+): CompanyMember[] | { takenBy: CharacterId; color: string } {
   const { name } = character(id);
   if (!company.some((member) => member.character === id)) {
     throw refusal("They haven't joined you yet.");
@@ -113,9 +129,7 @@ function changesFor(
       member.worn.color === worn.color,
   );
   if (!holder) return [{ character: id, worn }];
-  if (holder.character !== "you") {
-    throw refusal(colorTakenLine(holder.character, worn.color), 409);
-  }
+  if (holder.character !== "you") return { takenBy: holder.character, color: worn.color };
   return [
     { character: "you", worn: afterHandoff(mask) },
     { character: id, worn },

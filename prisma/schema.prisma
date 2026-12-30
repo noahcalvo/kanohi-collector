@@ -125,7 +125,7 @@ model CompanyMember {
 }
 
 // The story moments a player has reached. The keys are listed in lib/story/entries.ts,
-// ferry.ts and lessons.ts.
+// milestones.ts, ferry.ts, lessons.ts and memories.ts.
 model StoryEntry {
   id           String    @id @default(cuid())
   userId       String

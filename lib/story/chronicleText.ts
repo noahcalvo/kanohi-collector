@@ -3,6 +3,7 @@ import { colorLabel, favorLine, maskName } from "../labels";
 import type { CharacterId } from "../types";
 import type { Goal } from "./chronicle";
 import { CROSSING, NOKAMA_JOINED, REQUEST } from "./ferry";
+import { MEMORY_TEXT, type MemoryKey } from "./memories";
 import { ACCOUNT, FIRST_LEVEL, allyFor } from "./milestones";
 import { ARRIVALS, FULL_POWER } from "./text";
 
@@ -196,6 +197,8 @@ export function entryTitle(key: string): string {
       return `${maskName(id)} in every color`;
     case "ferry":
       return FERRY[key].title;
+    case "memory":
+      return MEMORY_TEXT[key as MemoryKey].title;
     default:
       return key === "all-commons" ? "All six Commons" : "All six Rares";
   }
@@ -210,13 +213,15 @@ export function entryText(key: string): string {
     case "joined":
       return ARRIVALS[id];
     case "full":
-      return FULL_POWER[id];
+      return FULL_POWER[id as keyof typeof FULL_POWER];
     case "level":
       return MASKS[id][level];
     case "colors":
       return MASKS[id].colors;
     case "ferry":
       return FERRY[key].text;
+    case "memory":
+      return MEMORY_TEXT[key as MemoryKey].text;
     default:
       return DISCOVERIES[key];
   }

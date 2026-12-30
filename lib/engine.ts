@@ -27,9 +27,11 @@ import { waitingGifts, writtenEntries } from "./story/chronicle";
 import { giftOf } from "./story/entries";
 import { RESTING_MS, advanceFerry, appointment } from "./story/ferry";
 import { waitingLessons } from "./story/lessons";
-import { allyFor } from "./story/milestones";
+import { hiddenColors } from "./story/memories";
+import { advanceMemories, nextMemory } from "./story/memoryTurns";
+import { allyFor, crabPacksOpened } from "./story/milestones";
 import { pendingScenes } from "./story/scenes";
-import { syncStory } from "./story/sync";
+import { syncStory, type Story } from "./story/sync";
 import { heldSince, timeCalls } from "./timeCalls";
 import type {
   BuffTotals,
@@ -39,6 +41,7 @@ import type {
   MePayload,
   OpenResult,
   PackAnswer,
+  StoryEntry,
   TimeCalls,
   User,
   UserPackProgress,
@@ -213,6 +216,8 @@ export async function openPackForUser(
     powers: buffs,
     inside,
     rand,
+    // Read under the lock, like the masks.
+    hidden: hiddenColors(await store.getStoryEntries(user.id)),
   });
 
   const nextPity = pityAfter(results, refreshed.pity_counter);
@@ -225,6 +230,7 @@ export async function openPackForUser(
   await store.upsertUserPackProgress(updatedProgress);
   await syncStory(user.id, store, results.map(asWorn));
   await advanceFerry(user.id, store);
+  await advanceMemories(user.id, store);
 
   await store.appendEvent({
     event_id: randomUUID(),
@@ -300,12 +306,14 @@ export async function openTimePackForUser(
     inside: pickMasks(odds, powers, masks, rand),
     rand,
     source: "time",
+    hidden: hiddenColors(await store.getStoryEntries(user.id)),
   });
 
   const nextPity = pityAfter(results, progress.pity_counter);
   await store.upsertUserPackProgress({ ...progress, pity_counter: nextPity });
   await syncStory(user.id, store, results.map(asWorn));
   await advanceFerry(user.id, store);
+  await advanceMemories(user.id, store);
 
   // This one spends the use.
   await store.appendEvent({
@@ -374,6 +382,8 @@ export async function openGiftForUser(
     rand,
     source: "gift",
     allies,
+    // A region's pack has fixed colors.
+    hidden: allies ? undefined : hiddenColors(await store.getStoryEntries(user.id)),
   });
   await syncStory(user.id, store, results.map(asWorn));
 
@@ -466,6 +476,24 @@ async function powersOf(userId: string, store: GameStore): Promise<BuffTotals> {
   return companyPowers(company, masks);
 }
 
+/** The moments of the story, with the memory that this visit brings, if any. */
+async function entriesAtHome(
+  userId: string,
+  story: Story,
+  store: GameStore,
+): Promise<StoryEntry[]> {
+  // Most visits bring none, and then there's nothing more to read.
+  if (!nextMemory(story, new Date(), RESTING_MS)) return story.entries;
+  try {
+    const saved = await advanceMemories(userId, store, RESTING_MS);
+    return saved ? await store.getStoryEntries(userId) : story.entries;
+  } catch (err) {
+    // It can come another time, so a visit never fails over it.
+    log.warn("[mePayload] couldn't bring a memory", err);
+    return story.entries;
+  }
+}
+
 export async function mePayload(
   kanohiId: boolean,
   userId: string,
@@ -476,12 +504,11 @@ export async function mePayload(
   if (!user) throw new Error("User not found");
   if (opts?.visitsHome) await advanceFerry(user.id, store, RESTING_MS);
   // Ensure user exists before upserting pack progress
-  const { masks: userMasks, company, entries } = await syncStory(
-    user.id,
-    store,
-    [],
-    Boolean(user.clerk_id),
-  );
+  const story = await syncStory(user.id, store, [], Boolean(user.clerk_id));
+  const { masks: userMasks, company } = story;
+  const entries = opts?.visitsHome
+    ? await entriesAtHome(user.id, story, store)
+    : story.entries;
   const buffs = companyPowers(company, userMasks);
   const status = await packStatus(kanohiId, userId, DAILY_PACK_ID, store, { buffs });
 
@@ -534,9 +561,7 @@ export async function mePayload(
     lessons: waitingLessons(entries),
     gifts: {
       waiting: waitingGifts(entries),
-      // A region's pack comes from its Toa.
-      opened: entries.filter((entry) => entry.gift_opened_at !== null && !allyFor(entry.key))
-        .length,
+      opened: crabPacksOpened(entries),
     },
     // A page opened before the company arrived still reads this.
     equipped: [],

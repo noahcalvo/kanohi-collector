@@ -1,3 +1,5 @@
+import { charactersOf } from "../../lib/characters";
+
 /** A little faster than people read, so that nobody has to wait for the words. */
 const LETTER_MS = 28;
 const COMMA_MS = 120;
@@ -22,6 +24,41 @@ export function typingTimes(text: string, startMs = 0): number[] {
     at += LETTER_MS + pauseAfter(text, i);
     return shows;
   });
+}
+
+/** When the last letter of these words shows. Words that come more than once count the last time. */
+export function whenTyped(text: string, words: string, startMs = 0): number {
+  return typingTimes(text, startMs)[text.lastIndexOf(words) + words.length - 1];
+}
+
+/**
+ * How many letters of each paragraph show, and which paragraph is being typed. `count` is out
+ * of all of them, with a line break between two.
+ */
+export function lettersOfEach(
+  paragraphs: readonly string[],
+  count: number,
+): { counts: number[]; current: number } {
+  let left = count;
+  let current = 0;
+  const counts = paragraphs.map((paragraph, i) => {
+    if (left < 0) return 0;
+    current = i;
+    const shown = Math.min(left, paragraph.length);
+    left -= paragraph.length + 1;
+    return shown;
+  });
+  return { counts, current };
+}
+
+/** At most `count` letters, and never half a character: an emoji can be made of several. */
+export function wholeLetters(text: string, count: number): number {
+  let whole = 0;
+  for (const { length } of charactersOf(text)) {
+    if (whole + length > count) break;
+    whole += length;
+  }
+  return whole;
 }
 
 /** How many letters show by then. */

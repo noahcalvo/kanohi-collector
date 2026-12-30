@@ -12,7 +12,9 @@ import {
   type RevealEvent,
   type RevealStage,
 } from "../app/lib/packReveal";
-import type { Rarity } from "../lib/types";
+import { isWearNews } from "../app/components/PackRevealCard";
+import { newColorLabel } from "../lib/revealCopy";
+import type { DrawResultItem, Rarity } from "../lib/types";
 import tailwind from "../tailwind.config";
 
 const play = (events: RevealEvent[], from: PackReveal = CLOSED) => events.reduce(nextReveal, from);
@@ -250,5 +252,21 @@ describe("isStrayChoice", () => {
 
   it("ignores a press that began before the question, however long it was held", () => {
     expect(isStrayChoice({ downAt: 4900, upAt: 7000 }, FOUND_AT, 7001)).toBe(true);
+  });
+});
+
+describe("isWearNews", () => {
+  const colored = { mask_id: "1", color: "red", is_new: false, was_color_new: true } as DrawResultItem;
+
+  it("is a mask or a color the player didn't have", () => {
+    expect(isWearNews(colored)).toBe(true);
+    expect(isWearNews({ ...colored, was_color_new: false })).toBe(false);
+  });
+
+  it("isn't a companion's color, which only they can wear", () => {
+    const purple = { ...colored, mask_id: "6", color: "purple" };
+    expect(isWearNews(purple)).toBe(false);
+    expect(isWearNews({ ...purple, color: "black" })).toBe(true);
+    expect(newColorLabel(purple)).toBe("New color: Purple");
   });
 });

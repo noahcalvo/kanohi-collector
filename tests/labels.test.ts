@@ -74,6 +74,7 @@ describe("player-facing labels", () => {
   it("titles everyone but you by their element and region", () => {
     expect(titleOf("onua")).toBe("Toa of Earth, Onu-Wahi");
     expect(titleOf("nokama")).toBe("Turaga of Water, Ga-Wahi");
+    expect(titleOf("jaller")).toBe("Matoran of Fire, Ta-Wahi");
     expect(titleOf("you")).toBeNull();
   });
 

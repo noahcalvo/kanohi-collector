@@ -135,4 +135,14 @@ describe("the lesson of a pack", () => {
     const vahi = pull({ mask_id: "13", rarity: "MYTHIC", color: "gold", was_color_new: true });
     expect(packLesson([vahi], all)).toBeNull();
   });
+
+  it("is nothing for a companion's color, which nobody else can wear", () => {
+    const blueHuna = pull({ color: "blue", is_new: false, was_color_new: true });
+    expect(packLesson([blueHuna], ["colors"])).toBeNull();
+  });
+
+  it("is still leveling for a duplicate in a companion's color, as that's about the mask", () => {
+    const blueHuna = pull({ color: "blue", is_new: false, was_color_new: true, essence_awarded: 100 });
+    expect(packLesson([blueHuna], ["leveling"])).toEqual({ index: 0, id: "leveling" });
+  });
 });

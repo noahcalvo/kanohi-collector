@@ -1,5 +1,6 @@
-import { addPowers } from "../buffs";
-import { CAST, inCastOrder } from "../company/cast";
+import { addPowers, companyPowers } from "../buffs";
+import { computeMaskBuffValue } from "../clientConstants";
+import { CAST, inCastOrder, isCompanion } from "../company/cast";
 import { afterHandoff, favor, powerShare, wearable } from "../company/rules";
 import { DAILY_PACK_ID } from "../constants";
 import { settleTimer } from "../packTimer";
@@ -34,14 +35,14 @@ export async function syncStory(
   brought: Worn[] = [],
   hasAccount = false,
 ): Promise<Story> {
-  const story = await read(userId, store);
+  const story = await readStory(userId, store);
   if (hasStarted(story) && missingMoments(story, hasAccount).length === 0) return story;
 
   return store.atomically(async (tx) => {
     // Every pack open and change of masks takes this lock too. Someone may have
     // finished this work while we waited for it, so look again.
     const timer = await tx.lockUserPackProgress(userId, DAILY_PACK_ID);
-    const current = await read(userId, tx);
+    const current = await readStory(userId, tx);
     const missing = missingMoments(current, hasAccount);
 
     if (!hasStarted(current)) {
@@ -49,14 +50,25 @@ export async function syncStory(
       for (const member of fromOldSlots(current.masks)) await tx.saveCompanyMember(userId, member);
       await tx.addStoryEntries(userId, missing, null);
     } else if (missing.length > 0) {
-      for (const member of arrivals(current, brought)) await tx.saveCompanyMember(userId, member);
+      const joining = arrivals(current, brought);
+      const yours = current.company.find((member) => member.character === "you")!.worn;
+      const next = yoursBeside(yours, joining, current.masks);
+      if (next !== yours) {
+        // Storage can shrink with it. Settled first, as on a first visit, no pack is lost.
+        const powers = companyPowers(current.company, current.masks);
+        if (timer) await tx.upsertUserPackProgress(settleTimer(timer, powers));
+        // A mask is given up before it's taken.
+        await tx.saveCompanyMember(userId, { character: "you", worn: next });
+      }
+      for (const member of joining) await tx.saveCompanyMember(userId, member);
       await tx.addStoryEntries(userId, missing, new Date());
     }
-    return read(userId, tx);
+    return readStory(userId, tx);
   });
 }
 
-async function read(userId: string, store: GameStore): Promise<Story> {
+/** A player's masks, company and story, as they were saved. */
+export async function readStory(userId: string, store: GameStore): Promise<Story> {
   const [masks, company, entries] = await Promise.all([
     store.getUserMasks(userId),
     store.getCompany(userId),
@@ -96,6 +108,12 @@ function arrivesIn(id: CharacterId, masks: OwnedMask[], brought: Worn[]): Worn {
   );
 }
 
+/** What you wear beside the others: if one of them has yours, you step off it. */
+function yoursBeside(yours: Worn | null, others: CompanyMember[], masks: UserMask[]): Worn | null {
+  if (!yours || !others.some(({ worn }) => worn && isSame(worn, yours))) return yours;
+  return afterHandoff(masks.find((mask) => mask.mask_id === yours.mask_id)!);
+}
+
 function isSame(a: Worn, b: Worn): boolean {
   return a.mask_id === b.mask_id && a.color === b.color;
 }
@@ -112,7 +130,12 @@ function oldSlotPowers(masks: UserMask[]): BuffTotals {
     OLD_SLOTS.reduce<Parameters<typeof addPowers>[0]>(
       (worn, { slot, share }) => [
         ...worn,
-        ...masks.filter((m) => m.equipped_slot === slot).map((m) => ({ ...m, share })),
+        ...masks
+          .filter((m) => m.equipped_slot === slot)
+          .map(({ mask_id, level }) => {
+            const base = maskDefs.find((m) => m.mask_id === mask_id)?.buff_base_value ?? 0;
+            return { mask_id, value: computeMaskBuffValue(base, level, share) };
+          }),
       ],
       [],
     ),
@@ -131,15 +154,11 @@ export function fromOldSlots(masks: UserMask[]): CompanyMember[] {
     ...arrivals({ masks, company: placed, entries: [] }, []),
   ];
 
-  const you = company.find((member) => member.character === "you");
-  const yours = you?.worn ?? null;
-  const taken =
-    yours && company.some((m) => m !== you && m.worn && isSame(m.worn, yours))
-      ? masks.find((mask) => mask.mask_id === yours.mask_id)
-      : null;
+  const yours = company.find((member) => member.character === "you")?.worn ?? null;
+  const others = company.filter((member) => member.character !== "you");
   return inCastOrder([
-    ...company.filter((member) => member !== you),
-    { character: "you", worn: taken ? afterHandoff(taken) : yours },
+    ...others,
+    { character: "you", worn: yoursBeside(yours, others, masks) },
   ]);
 }
 
@@ -156,7 +175,10 @@ function bestWearer(
     character !== "you" && worn!.color === look ? 1 : 0,
     character === "you" ? 1 : 0,
   ];
-  return CAST.filter(({ id }) => !company.some((member) => member.character === id))
+  // An old slot was never a companion's: they come with their own color.
+  return CAST.filter(
+    ({ id }) => !isCompanion(id) && !company.some((member) => member.character === id),
+  )
     .reduce<CompanyMember[]>((free, { id }) => {
       const worn =
         id === "you" ? { mask_id: mask.mask_id, color: look } : wearable(id, [mask])[0];

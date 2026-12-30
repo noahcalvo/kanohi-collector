@@ -1,5 +1,5 @@
 import { CAST } from "../company/cast";
-import type { OwnedMask, Rarity } from "../types";
+import type { OwnedMask, Rarity, StoryEntry } from "../types";
 
 export const ACCOUNT = "account";
 export const FIRST_LEVEL = "first-level";
@@ -21,6 +21,12 @@ export type Allies = (typeof ALLIES)[number];
 
 export function allyFor(key: string): Allies | undefined {
   return ALLIES.find((pair) => pair.key === key);
+}
+
+/** How many of the crab's packs have been opened. A region's pack comes from its Toa instead. */
+export function crabPacksOpened(entries: StoryEntry[]): number {
+  return entries.filter(({ key, gift_opened_at }) => gift_opened_at !== null && !allyFor(key))
+    .length;
 }
 
 /** A Toa wears Rares, and a Turaga Commons. */

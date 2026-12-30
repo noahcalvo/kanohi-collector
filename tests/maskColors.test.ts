@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { applySavedColor, selectableColors } from "../lib/maskColors";
+import { applySavedColor, getAvailableColors, selectableColors } from "../lib/maskColors";
+import { masks } from "../lib/staticData";
 import type { MePayload } from "../lib/types";
 
 describe("selectableColors", () => {
@@ -41,5 +42,17 @@ describe("applySavedColor", () => {
   it("leaves the original payload untouched", () => {
     applySavedColor(me, "1", "red");
     expect(me.collection[0].equipped_color).toBe("standard");
+  });
+});
+
+describe("hidden colors", () => {
+  it("never counts a hidden color among those to find", () => {
+    masks.forEach((m) =>
+      ["purple", "yellow"].forEach((c) =>
+        expect(getAvailableColors(m.base_rarity, m.generation, m.original_color)).not.toContain(c),
+      ),
+    );
+    // Blue is what the Huna hides.
+    expect(getAvailableColors("COMMON", 1, "orange")).not.toContain("blue");
   });
 });

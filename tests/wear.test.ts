@@ -82,10 +82,18 @@ describe("who may wear what", () => {
 
   it("refuses a color someone else is wearing", async () => {
     const store = await visited([owned(HAU, colors("red"))]);
+    await store.markStorySeen(PLAYER, ["joined:tahu"], NOW);
     await expect(
       wear(store, { character: "you", maskId: HAU, color: "red" }),
     ).rejects.toMatchObject({ statusCode: 409, message: "Tahu is wearing the red one." });
     expect(await worn(store, "you")).toBeNull();
+  });
+
+  it("doesn't name a friend whose arrival hasn't been shown", async () => {
+    const store = await visited([owned(HAU, colors("red"))]);
+    await expect(
+      wear(store, { character: "you", maskId: HAU, color: "red" }),
+    ).rejects.toMatchObject({ statusCode: 409, message: "Someone is already wearing the red one." });
   });
 
   it("has Vahi in gold, on you alone", async () => {
@@ -122,6 +130,122 @@ describe("who may wear what", () => {
       { character: "you", worn: { mask_id: HAU, color: "standard" } },
       { character: "tahu", worn: { mask_id: HAU, color: "red" } },
     ]);
+  });
+});
+
+describe("a companion's mask", () => {
+  const PAKARI = "6";
+  const taken = { character: "you", maskId: PAKARI, color: "purple" } as const;
+  /** Onepu has joined, and their arrival has been shown if `met`. */
+  async function withOnepu(met: boolean) {
+    const store = await visited([owned(PAKARI, colors("standard")), owned("7")]);
+    await store.upsertUserMask(owned(PAKARI, colors("standard", "purple")));
+    await mePayload(true, PLAYER, store);
+    if (met) await store.markStorySeen(PLAYER, ["joined:onepu"], NOW);
+    return store;
+  }
+
+  it("can't be borrowed or changed", async () => {
+    const store = await withOnepu(true);
+    await expect(wear(store, taken)).rejects.toMatchObject({
+      statusCode: 409,
+      message: "Onepu is wearing the purple one.",
+    });
+    await expect(wear(store, { character: "onepu", maskId: "7" })).rejects.toMatchObject({
+      statusCode: 400,
+    });
+    await expect(wear(store, { character: "onepu", maskId: null })).rejects.toMatchObject({
+      statusCode: 400,
+    });
+    expect(await worn(store, "onepu")).toBe("6 purple");
+  });
+
+  it("doesn't name a companion whose arrival hasn't been shown", async () => {
+    const store = await withOnepu(false);
+    await expect(wear(store, taken)).rejects.toMatchObject({
+      statusCode: 409,
+      message: "Someone is already wearing the purple one.",
+    });
+    expect(await worn(store, "you")).toBeNull();
+  });
+});
+
+describe("having worn a Pakari", () => {
+  const PAKARI = "6";
+  const markers = async (store: GameStore) =>
+    (await store.getStoryEntries(PLAYER)).filter(({ key }) => key === "wore:pakari").length;
+  /** Tahu and Onua have joined, and there's a Pakari in gray and in black. */
+  const withPakari = () =>
+    visited([
+      owned(HAU, colors("red")),
+      owned("4", colors("black")),
+      owned(PAKARI, colors("standard")),
+    ]);
+  /** How someone looks who put it on before that was saved. */
+  async function alreadyIn(color: string) {
+    const store = await withPakari();
+    await store.upsertUserMask(owned(PAKARI, colors("standard", "black")));
+    await store.saveCompanyMember(PLAYER, { character: "you", worn: { mask_id: PAKARI, color } });
+    return store;
+  }
+
+  it("is saved once, and never told to the page", async () => {
+    const store = await withPakari();
+    expect(await markers(store)).toBe(0);
+    await wear(store, { character: "you", maskId: PAKARI });
+    expect(await markers(store)).toBe(1);
+    await wear(store, { character: "you", maskId: null });
+    await wear(store, { character: "you", maskId: PAKARI });
+    expect(await markers(store)).toBe(1);
+    expect(JSON.stringify(await mePayload(true, PLAYER, store))).not.toContain("wore:");
+  });
+
+  it.each([
+    ["is taken off", { character: "you", maskId: null }],
+    ["is changed for another", { character: "you", maskId: HAU, color: "standard" }],
+    ["goes to Onua", { character: "onua", maskId: PAKARI }],
+  ] as [string, Change][])("is saved when one that was already on %s", async (_, change) => {
+    const store = await alreadyIn("black");
+    await store.upsertUserMask(owned(HAU, colors("red", "standard")));
+    await wear(store, change);
+    expect(await markers(store)).toBe(1);
+  });
+
+  it("isn't saved for giving Onua one you never wore", async () => {
+    const store = await withPakari();
+    await store.upsertUserMask(owned(PAKARI, colors("standard", "black")));
+    await wear(store, { character: "onua", maskId: PAKARI });
+    expect(await worn(store, "onua")).toBe("6 black");
+    expect(await markers(store)).toBe(0);
+  });
+
+  it("isn't saved when the change is refused", async () => {
+    const store = await withPakari();
+    await store.upsertUserMask(owned(PAKARI, colors("standard", "black")));
+    await wear(store, { character: "onua", maskId: PAKARI });
+    for (const color of ["black", "red"]) {
+      await expect(wear(store, { character: "you", maskId: PAKARI, color })).rejects.toThrow();
+    }
+    expect(await markers(store)).toBe(0);
+  });
+
+  it("isn't saved until losing packs is confirmed", async () => {
+    // A level 10 Matatu makes room for more, even at half of its power.
+    const store = await visited(
+      [owned("12", { ...colors("standard"), level: 10 }), owned(PAKARI, colors("standard"))],
+      0,
+    );
+    await wear(store, { character: "you", maskId: "12" });
+    const full = 3 + Math.floor((await powers(store)).pack_stacking);
+    expect(full).toBeGreaterThan(3);
+    await setPacks(store, full, NOW);
+    const change: Change = { character: "you", maskId: PAKARI };
+    await expect(wear(store, change)).rejects.toMatchObject({
+      extra: { code: "PACK_STORAGE_TRIM_CONFIRM" },
+    });
+    expect(await markers(store)).toBe(0);
+    await wear(store, { ...change, confirmPackLoss: true });
+    expect(await markers(store)).toBe(1);
   });
 });
 

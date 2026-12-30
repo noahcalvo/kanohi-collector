@@ -22,7 +22,7 @@
 - Large center: the pack. Pressing it opens it, and it's faded while none are ready. It has no button beside it, only its name, "Open pack", for screen readers. With more than one ready it's a stack, with the number on the front pack. At most four show behind the first; after that only the number goes up.
 - Under the timer, only while you wear Vahi: **Call time forward**, or when you can next use it. See [Vahi](#vahi-calls-time-forward).
 - Below it: the crab, when it has a gift pack for you.
-- Middle: your company. You above your reflection, with **Change mask**, then six villages with their Toa and Turaga. Anyone you haven't met is a shape in the mist.
+- Middle: your company. You above your reflection, with **Change mask**, then six villages with their Toa and Turaga. A Toa or Turaga you haven't met is a shape in the mist. A village can also hold a companion, once you've met them.
 - Under **Change mask**, **Your powers** opens a sheet with everything the company's masks give, added up to their limits: each total, who gives it, and how much of it is theirs (`lib/powers.ts`). It's only for reading. The button is there once someone you've met gives a power.
 - Bottom nav: Home, Collection, Chronicle, Settings.
 
@@ -54,20 +54,23 @@ For looking and reading. Nobody is equipped here.
 
 Masks are put on at Home: by opening a character there, or right after a pack with a new mask or color.
 
-Up to thirteen characters each wear one mask (`lib/company/`):
+Up to sixteen characters each wear one mask (`lib/company/`):
 
 | Who | When | Wears | Full power |
 |---|---|---|---|
 | You | From the start | Any mask, in any color you own | Once you own Vahi |
 | 6 Toa | With your first Rare in their color | Rares in their color | With 4 masks in their color, or always in their own Great Mask |
 | 6 Turaga | With your first Common in their color | Commons in their color | With all 6 masks in their color |
+| 3 companions | With one hidden color each, once you're an ally of their village | Only that mask, in that color | A small, fixed power at any level |
 
 - Your own sheet lets you try masks on first. What it shows is what you'd really get, in a color that's free and with your share of the power. Trying on is never sent to the server. Only **Wear mask** or **Put your old mask back on** saves it.
 - Without full power, a mask gives half of its power.
+- Nobody can take or borrow a companion's mask: it isn't offered to them, and it stays theirs.
 - Each color counts as its own mask. Two characters can wear the same mask in different colors, never in the same one.
 - Toa and Turaga always wear something. Only you can take a mask off, which puts your old one back on: a pale blue Pakari without power.
 - Gray is a color like any other: you have it once you've found the mask in gray. A mask found in red can only be worn in red, so while a friend wears it, you can't. Masks from before this rule keep the gray they always had (`legacy_gray`).
 - If you give a friend the color you're wearing, yours turns gray and keeps its power, if you've found gray. Otherwise your old mask goes back on. The list says which before you choose.
+- The same goes if someone arrives in the very mask and color you're wearing. This costs no stored pack.
 - White Matatu counts as light gray for Nuju, as no other Common is white.
 - Powers add up, each to a limit: see "Buff scaling by level".
 - A change that lowers pack storage costs only the packs in the room it takes away, and only after the player confirms.
@@ -80,9 +83,10 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 
 | Chapter | Moments | The crab brings |
 |---|---|---|
-| Arrivals | Each Toa and Turaga who joins | A pack for Nokama, nothing for the others |
+| Arrivals | Each Toa, Turaga and companion who joins | A pack for Nokama, nothing for the others |
 | Allies | Both the Toa and the Turaga of a region have joined | A pack in their colors: one Common in the Turaga's, one Rare in the Toa's that the Toa doesn't have yet, until they have all 6 |
 | The ferry | Nokama's request; the first crossing | A pack each |
+| Memories | Seven side memories | Nothing |
 | Favor | Each one's full power | Nothing |
 | Discoveries | All six Commons; all six Rares | A pack; a better pack |
 | Colors | A mask in the six colors that Toa or Turaga wear | A pack for a Common, a better one for a Rare |
@@ -97,6 +101,26 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 - A moment whose scene hasn't been shown yet isn't in the Chronicle, and nothing there names anyone the player hasn't met.
 - After Nokama's arrival come two moments that no mask unlocks: she asks for a drawing (`ferry:request`), and you turn up to draw (`ferry:crossing`). When the second is over, the player is the Chronicler. Each comes as a scene over Home after the next pack, once the one before it is over, or with a visit to Home when that was three days ago.
 - Whoever met Nokama before the ferry existed was made the Chronicler then, and stays it. The rules are in `lib/story/ferry.ts`.
+- Memories (`lib/story/memories.ts`) are seven short things that come back to you: The wrong size, The first morning, Naming day, A question for Gali, The starfish, Seven sets of footprints and The new move.
+  - Each is a scene over Home once, with its words typed out, after everyone else and after the ferry, one at a time: the first one waiting in that order plays, and the rest keep waiting. None plays in the tutorial.
+  - Until its scene is over, a memory is nowhere else: not in the Chronicle or among what isn't written yet. It brings no gift and no lesson, and is never announced beforehand.
+  - In the Chronicle it has its title and its day, next to your head in your old mask, or the crab for Naming day.
+  - On Naming day the player types a name for the crab, of up to 24 characters. Whatever it is, the crab is called Pewku. The typed name is only shown in that scene, and never leaves the page (`lib/story/naming.ts`).
+  - Each is ready once this is true. Players who got that far before memories existed count too, except for The wrong size: whoever had already taken their Pakari off by then has to wear one again.
+
+    | Memory | Ready when |
+    |---|---|
+    | The wrong size | You have worn a Pakari from your collection, in any color. A friend wearing one doesn't count, and neither does your old mask. |
+    | The first morning | The scene that calls you an ally of the Ta-Matoran has been shown |
+    | Naming day | You have opened 8 of the crab's packs. A region's pack doesn't count. |
+    | A question for Gali | You have found three Kaukau, in any colors, and Gali's arrival has been shown |
+    | The starfish | The scene that calls you an ally of the Ga-Matoran has been shown |
+    | Seven sets of footprints | The arrivals of all six Toa have been shown |
+    | The new move | The scene that calls you an ally of the Po-Matoran has been shown |
+
+  - They take turns (`lib/story/memoryTurns.ts`). After an ordinary pack or one that Vahi calls forward, the first ready one in the order of this table is saved, dated that day. The crab's packs and a region's never bring one.
+  - None is saved while any scene is still to be shown, another memory included, or within 20 hours after the last memory's scene. So nobody gets several at once, however much is ready.
+  - Once no moment of the story has been reached or shown for three days, a visit to Home can bring one too. Lessons don't count as moments.
 - Your own sheet on Home links to the story of the mask you've picked. Every mask has one from its first copy, apart from the entries above and not in the Chronicle. While anyone it names hasn't joined, it's told without names (`lib/story/maskStories.ts`).
 - Your old mask links to a memory instead: the first ferry once its scene is over, and the beach before that. While the tutorial isn't finished there's no beach to go back to. Whoever was the Chronicler before the ferry existed isn't told a second time that they are. Reading changes nothing (`app/lib/reflection.ts`).
 - Which moments exist and what they need is in `lib/story/entries.ts`, those of allies, the first level and the account in `lib/story/milestones.ts`, what the page may show in `lib/story/chronicle.ts`.
@@ -163,7 +187,7 @@ A newer version may have saved characters, keys or colors this one doesn't know.
 
 - `id`
 - `user_id`
-- `key` (string) — such as `joined:tahu`; one row per player and key. Besides the moments, `ferry:asked` marks that Nokama's arrival ended without giving the title, `lessons:begin` that the player gets lessons, and `lesson:packs` and the like that one was shown.
+- `key` (string) — such as `joined:tahu`; one row per player and key. Besides the moments, `ferry:asked` marks that Nokama's arrival ended without giving the title, `wore:pakari` that you have worn a Pakari from your collection, `lessons:begin` that the player gets lessons, and `lesson:packs` and the like that one was shown.
 - `reached_at` — null if it was reached before the story was saved
 - `seen_at` — null until its scene has been shown
 - `gift_opened_at` — null until its gift pack is opened. Set once, in the same transaction that saves the masks.
@@ -218,6 +242,21 @@ This must be implemented server-side.
 **Color distribution executed after rarity determined:**
 - P(standard_color) = 0.8
 - P(each_alt_color) ≈ 0.04
+
+### Hidden colors
+
+A companion's color can turn up on their mask once two things have been seen (`lib/story/memories.ts`): their memory, and the scene for becoming an ally of their village, which needs both its Toa and its Turaga.
+
+| Companion | Mask | Color | Memory | Ally of | Chance each time the mask is drawn |
+|---|---|---|---|---|---|
+| Onepu | Pakari | Purple | The wrong size | Onu-Wahi | 20% |
+| Jaller | Hau | Yellow | The first morning | Ta-Wahi | 20% |
+| Maku | Huna | Blue | Seven sets of footprints | Ga-Wahi | 1.5% |
+
+- It's only tried on a mask you already have, in a color you haven't found. A mask found earlier in the same pack counts. If it misses, the color is drawn as usual.
+- Ordinary packs, packs called forward and the crab's packs can hold one. The starter pack and a region's pack can't.
+- Neither the count toward a certain Rare nor new color power changes the chance. Finding a hidden color doesn't change that count either: the pack counts as any other with the same masks.
+- Nothing tells the browser that one is possible: not `/api/me`, and not a look into a pack.
 
 ### For 2 masks per pack
 

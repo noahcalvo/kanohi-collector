@@ -1,6 +1,7 @@
 import { CAST } from "../company/cast";
 import type { CharacterId, Scene, StoryEntry } from "../types";
 import { FERRY } from "./ferry";
+import { MEMORIES } from "./memories";
 import { ALLIES } from "./milestones";
 
 const has = (entries: StoryEntry[], key: string) => entries.some((entry) => entry.key === key);
@@ -8,7 +9,8 @@ const has = (entries: StoryEntry[], key: string) => entries.some((entry) => entr
 /**
  * What still has to be shown, in order. Moments without a date were reached
  * before the story was saved: their friends share one scene, and the rest is
- * only for the Chronicle. The ferry lets everyone else go first.
+ * only for the Chronicle. The ferry lets everyone else go first, and a memory comes after it,
+ * one at a time.
  */
 export function pendingScenes(entries: StoryEntry[]): Scene[] {
   const unseen = entries.filter((entry) => entry.seen_at === null);
@@ -46,7 +48,10 @@ export function pendingScenes(entries: StoryEntry[]): Scene[] {
   const ferry = FERRY.filter((key) => has(unseen, key)).map(
     (key): Scene => ({ kind: "ferry", keys: [key], characters: [] }),
   );
-  return [...people, ...allies, ...ferry];
+  const memories = MEMORIES.filter((key) => has(unseen, key))
+    .slice(0, 1)
+    .map((key): Scene => ({ kind: "memory", keys: [key], characters: [] }));
+  return [...people, ...allies, ...ferry, ...memories];
 }
 
 function arrival(id: CharacterId): Scene {

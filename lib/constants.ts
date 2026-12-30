@@ -1,4 +1,4 @@
-import type { BuffType, GiftKind } from "./types";
+import type { BuffType, CompanionId, GiftKind } from "./types";
 
 export const RARITY_BASE_PROBS = {
   MYTHIC: 0.005,
@@ -22,10 +22,27 @@ export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
   INSPECTION: 0.5,
   TIME: 3,
 };
+/** What each companion adds to their mask's power, at any level. */
+export const COMPANION_POWER: Record<CompanionId, number> = {
+  jaller: 0.01,
+  maku: 0.0001,
+  onepu: 0.0001,
+};
 export const PITY_THRESHOLD = 20;
 export const GLOBAL_SEED_SALT = "kanohi-server-salt";
 
 export const DUPLICATE_ESSENCE = 100
+
+/** The chance that a companion's mask comes in their color, each time it's drawn once it can. */
+export const HIDDEN_COLOR_CHANCE: Record<CompanionId, number> = {
+  onepu: 0.2,
+  jaller: 0.2,
+  maku: 0.015,
+};
+/** How long a memory rests after its scene, before the next one can come. */
+export const MEMORY_REST_MS = 20 * 3_600_000;
+/** How many of the crab's packs you open before you remember Naming day. */
+export const CRAB_VISITS_BEFORE_NAMING = 8;
 
 export const LEVEL_BASE = 500;
 
