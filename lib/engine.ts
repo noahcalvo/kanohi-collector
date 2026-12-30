@@ -551,45 +551,52 @@ export async function setMaskColor(
   store: GameStore = prismaStore,
 ) {
   const user = await store.getOrCreateUser(guest, userId);
-  const target = await store.getUserMask(user.id, maskId);
-  if (!target || target.owned_count <= 0) throw new Error("User does not own mask");
 
-  // Get the mask definition
-  const maskDef = db.masks.find((m) => m.mask_id === maskId);
-  if (!maskDef) throw new Error("Mask definition not found");
+  return store.atomically(async (tx) => {
+    // The same lock as a pack open. Saving a mask writes its whole row, so a copy read
+    // before the lock would undo what a pack added since. The row it locks always exists:
+    // getOrCreateUser made it above, and has already saved it.
+    await tx.lockUserPackProgress(user.id, DAILY_PACK_ID);
+    const target = await tx.getUserMask(user.id, maskId);
+    if (!target || target.owned_count <= 0) throw new Error("User does not own mask");
 
-  // Mythic masks can only use their original color
-  if (maskDef.base_rarity === "MYTHIC") {
-    if (color !== maskDef.original_color) {
-      throw new Error("Mythic masks can only be their original color");
+    // Get the mask definition
+    const maskDef = db.masks.find((m) => m.mask_id === maskId);
+    if (!maskDef) throw new Error("Mask definition not found");
+
+    // Mythic masks can only use their original color
+    if (maskDef.base_rarity === "MYTHIC") {
+      if (color !== maskDef.original_color) {
+        throw new Error("Mythic masks can only be their original color");
+      }
+
+      target.unlocked_colors = [maskDef.original_color];
+      target.equipped_color = maskDef.original_color;
+      await tx.upsertUserMask(target);
+      await tx.appendEvent({
+        event_id: randomUUID(),
+        user_id: user.id,
+        type: "color_change",
+        payload: { mask_id: maskId, color: target.equipped_color },
+        timestamp: new Date(),
+      });
+      return target;
     }
 
-    target.unlocked_colors = [maskDef.original_color];
-    target.equipped_color = maskDef.original_color;
-    await store.upsertUserMask(target);
-    await store.appendEvent({
+    // Verify the color is unlocked
+    if (!yourColors(target).includes(color)) {
+      throw new Error("Color not unlocked");
+    }
+
+    target.equipped_color = color;
+    await tx.upsertUserMask(target);
+    await tx.appendEvent({
       event_id: randomUUID(),
       user_id: user.id,
       type: "color_change",
-      payload: { mask_id: maskId, color: target.equipped_color },
+      payload: { mask_id: maskId, color },
       timestamp: new Date(),
     });
     return target;
-  }
-
-  // Verify the color is unlocked
-  if (!yourColors(target).includes(color)) {
-    throw new Error("Color not unlocked");
-  }
-
-  target.equipped_color = color;
-  await store.upsertUserMask(target);
-  await store.appendEvent({
-    event_id: randomUUID(),
-    user_id: user.id,
-    type: "color_change",
-    payload: { mask_id: maskId, color },
-    timestamp: new Date(),
   });
-  return target;
 }
