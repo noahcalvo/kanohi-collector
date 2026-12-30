@@ -64,7 +64,7 @@ Searching by name was left out: it needs public, unique names, and lets stranger
 
 ## Adding a friend
 
-**Your code** is 8 characters, such as `KR7M-2XTD`, made of digits and consonants that can't be mistaken for each other or spell a word. Capitals and the dash don't matter when it's typed. It's made the first time it's needed, and has nothing to do with your player id. With about 380 billion possible codes, guessing one isn't practical.
+**Your code** is 8 characters, such as `KR7M-4XTD`, made of digits and consonants that can't be mistaken for each other or spell a word. Capitals and the dash don't matter when it's typed. It's made the first time it's needed, and has nothing to do with your player id. With about 110 billion possible codes, guessing one isn't practical.
 
 - Entering a code makes you friends at once, on both sides.
 - **Share** opens the phone's share menu with a link that contains the code. Where there's no such menu, it copies the link.
@@ -93,7 +93,7 @@ A fifth button in the bottom bar, between Chronicle and Settings. No badge, ever
 ```
 Friends
 
-  Your code   KR7M-2XTD        [Share]
+  Your code   KR7M-4XTD        [Share]
   Your name   Noah  (edit)      Change code
 
   Enter a friend's code  [________]  [Add]
@@ -171,7 +171,7 @@ Pressing twice, or sending the request again after a lost answer, sends one pack
 - It's an ordinary pack of two masks, drawn when it's opened, with the receiver's powers and favorites, just like the crab's plain pack. It doesn't touch the pack timer or the count toward a Rare.
 - The card has one of the crab's lines, and under it who sent the pack, smaller, like the author of a message: **Sent by Lena**. Noah asked for this. It's the name the friend typed for themselves.
 - It opens with the usual animation. Opening it twice gives the same masks.
-- **It doesn't count toward the 8 packs that bring Naming day,** and it doesn't use up one of the crab's usual lines. Nor does the pack for a first friend. So friends can't hurry anyone's story.
+- **It doesn't count toward the 8 packs that bring Naming day,** and it doesn't use up one of the crab's usual lines. The pack for a first friend doesn't count toward Naming day either, so friends can't hurry anyone's story. It is one of the crab's own visits, though: for a new player it's often the first, and the crab should introduce itself only once.
 - If the friend is removed, the pack stays. It shows the name they had when they sent it, so nobody you removed learns a new one.
 
 ## The first friend
