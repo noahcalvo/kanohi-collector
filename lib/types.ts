@@ -158,14 +158,6 @@ export interface UserPackProgress {
   last_pack_claim_ts?: Date | null;
 }
 
-export interface Friend {
-  id: string;
-  user_id: string;
-  friend_user_id: string;
-  status: "PENDING" | "ACCEPTED" | "BLOCKED";
-  created_at: Date;
-}
-
 export interface EventRow {
   event_id: string;
   user_id?: string;
