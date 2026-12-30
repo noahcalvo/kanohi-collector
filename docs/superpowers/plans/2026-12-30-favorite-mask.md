@@ -339,10 +339,11 @@ Noah sent these with the recommendations unchanged, on 2026-12-30:
 - [x] **Step 1:** Play it from start to end on a **local** Postgres of your own: a player with eleven masks and a saved look holding the twelfth. Open, meet whoever comes, watch the scene, keep one of each, open the crab's pack, change one in the Collection, clear one.
 - [x] **Step 2:** The same once more with **Decide later**, and once closing the page in part 3.
 - [x] **Step 3:** Open a page from the previous version against the new server: it shows nothing odd, and the scene plays after a reload.
-- [ ] **Step 4:** Open the pull request, without the story in its title or description, as the repository is public. Tell Noah that `prisma/add-favorite-masks.sql` has to be run first, following the README.
+- [x] **Step 4:** Open the pull request, without the story in its title or description, as the repository is public. Tell Noah that `prisma/add-favorite-masks.sql` has to be run first, following the README.
 
 #### Task 9 checks
 
+- Noah confirmed the production SQL before the push. [Pull request 68](https://github.com/noahcalvo/kanohi-collector/pull/68) was opened against `main`.
 - Played from eleven masks and a saved look on throwaway Postgres, with guest sign-in stubbed. Chromium covered keeping both favorites, opening the crab's pack, changing and clearing a pick, and deciding later. WebKit covered closing the page while choosing, meeting the arrivals first, and seeing the scene again with no unsaved pick.
 - A page built from `main` at `daf39d1` received the new scene without showing it or marking it seen. Reloading played it.
 - After **Decide later**, Home still showed Discovery until the next refresh. Home now counts the scene it just finished. Checked **Your powers** before a reload in both engines.
