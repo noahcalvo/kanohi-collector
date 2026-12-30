@@ -18,8 +18,12 @@ export const EYE_COLORS = {
 
 export type EyeColor = keyof typeof EYE_COLORS;
 
-export function eyeColorOf(value: string | null): EyeColor {
-  return value && Object.prototype.hasOwnProperty.call(EYE_COLORS, value)
-    ? value as EyeColor
-    : "default";
+export const EYE_COLOR_NAMES = Object.keys(EYE_COLORS) as EyeColor[];
+
+export function isEyeColor(value: unknown): value is EyeColor {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(EYE_COLORS, value);
+}
+
+export function eyeColorOf(value: unknown): EyeColor {
+  return isEyeColor(value) ? value : "default";
 }

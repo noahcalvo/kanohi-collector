@@ -12,7 +12,7 @@ import { PLAYER, playerWith } from "./fakePlayer";
 
 function wearing(color: EyeColor, child: ReactElement) {
   return renderToStaticMarkup(
-    createElement(PlayerEyes.Provider, { value: { color, choose: () => {} } }, child),
+    createElement(PlayerEyes.Provider, { value: color }, child),
   );
 }
 
@@ -41,7 +41,7 @@ describe("your eye color", () => {
 
     const gali = wearing("dark pink", createElement(CharacterHead, { character: "gali", worn: null }));
     expect(gali).toContain(`--eye-glow:${character("gali").eyes.glow}`);
-    const friend = wearing("dark pink", createElement(FriendHead, { worn: { kind: "old" }, size: "xl" }));
+    const friend = wearing("dark pink", createElement(FriendHead, { eyeColor: "default", worn: { kind: "old" }, size: "xl" }));
     expect(friend).toContain(`--eye-glow:${character("you").eyes.glow}`);
     expect(gali + friend).not.toContain(`--eye-glow:${glow}`);
   });
@@ -49,7 +49,8 @@ describe("your eye color", () => {
   it("shows your worn mask and a single named selection in Settings", async () => {
     const initialMe = await mePayload(true, PLAYER, await playerWith([]));
     initialMe.company = [{ character: "you", worn: { mask_id: "5", color: "white" } }];
-    const html = wearing("light blue", createElement(EyeColorPicker, { initialMe, requestedAfter: undefined }));
+    initialMe.eye_color = "light blue";
+    const html = renderToStaticMarkup(createElement(EyeColorPicker, { initialMe, requestedAfter: undefined }));
     expect(html).toContain("/masks/5/");
     expect(html).toContain("Light blue");
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);

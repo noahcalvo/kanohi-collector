@@ -6,7 +6,6 @@ import localFont from "next/font/local";
 import { Suspense } from "react";
 import { AppAudio } from "./components/AppAudio";
 import { BottomNav } from "./components/BottomNav";
-import { PlayerEyeSettings } from "./components/PlayerEyes";
 
 const voyanui = localFont({
   src: "../public/fonts/voya-nui.ttf",
@@ -56,7 +55,7 @@ export default function RootLayout({
           className="fixed inset-0 -z-10 bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 pointer-events-none"
         />
         <main className="flex-1 max-w-5xl mx-auto w-full space-y-8 pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(6.5rem+max(1.5rem,env(safe-area-inset-bottom)))]">
-          <PlayerEyeSettings>{children}</PlayerEyeSettings>
+          {children}
         </main>
 
         <div className="fixed inset-x-0 bottom-0 z-nav backdrop-blur">

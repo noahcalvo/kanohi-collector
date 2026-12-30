@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useContext, type CSSProperties } from "react";
 import { character } from "../../lib/company/cast";
-import { EYE_COLORS } from "../../lib/company/eyeColors";
+import { EYE_COLORS, eyeColorOf } from "../../lib/company/eyeColors";
 import type { CharacterId } from "../../lib/types";
 import { useMaskReady } from "../hooks/useMaskReady";
 import { maskImageUrl } from "../lib/preloadImages";
@@ -77,10 +77,8 @@ export const headShapeStyle = shapeOf(TOA.base);
 
 /** The colors of someone's eyes: the glow for the classes to read, and the pale middle. */
 function useEyesOf(wearer: CharacterId) {
-  const preference = useContext(PlayerEyes);
-  const { center, glow } = wearer === "you" && preference
-    ? EYE_COLORS[preference.color]
-    : character(wearer).eyes;
+  const color = eyeColorOf(useContext(PlayerEyes));
+  const { center, glow } = wearer === "you" ? EYE_COLORS[color] : character(wearer).eyes;
   const [from, to] = headOf(wearer).shade;
   return {
     glow: { "--eye-glow": glow } as CSSProperties,

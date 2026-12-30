@@ -13,6 +13,7 @@ export function createGuestUser(): User & { clerkId?: string | null } {
     created_at: new Date(),
     last_active_at: new Date(),
     settings: {},
+    eye_color: "default",
     created_from_guest: true,
     clerk_id: null,
   };
