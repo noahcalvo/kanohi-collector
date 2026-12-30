@@ -4,7 +4,9 @@ const nextConfig = {
     serverComponentsExternalPackages: [],
     // Don't reuse the data of a page visited before when a link is followed.
     // It doesn't cover back/forward or prefetched data: see docs/CACHE_STRATEGY.md.
-    staleTimes: { dynamic: 0 },
+    // Prefetched placeholders are kept for 30 days instead of 5 minutes. The nav never leaves the
+    // screen, so they aren't prefetched again, and without them a tap waits for the server.
+    staleTimes: { dynamic: 0, static: 30 * 24 * 60 * 60 },
   },
   reactStrictMode: true,
   

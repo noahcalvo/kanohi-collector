@@ -4,7 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import { BottomNav } from "../app/components/BottomNav";
 
 let pathname = "/";
-vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => pathname,
+  useRouter: () => ({ push: () => {} }),
+}));
 
 const nav = (path: string) => {
   pathname = path;
