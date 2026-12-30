@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { character } from "../../lib/company/cast";
+import { LITTLE_SHOP } from "../../lib/favorites";
 import { NAMING_DAY, isMemory } from "../../lib/story/memories";
 import { allyFor } from "../../lib/story/milestones";
 import { ARRIVALS, GATHERING, joinedLine } from "../../lib/story/text";
@@ -20,6 +21,7 @@ import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
 import { FerryScene } from "./FerryScene";
 import { FirstFriend } from "./FirstFriend";
+import { LittleShop, type Shop } from "./LittleShop";
 import { MemoryScene } from "./MemoryScene";
 import { NamingDay } from "./NamingDay";
 import { CALM } from "./ScenePage";
@@ -34,6 +36,7 @@ export function SceneQueue({
   fromTheBeach = false,
   typed = false,
   appoints = true,
+  shop,
   onDone,
   onSkip,
   focusAfterRef,
@@ -48,6 +51,8 @@ export function SceneQueue({
   typed?: boolean;
   /** The first crossing makes the player the Chronicler, unless they were already. */
   appoints?: boolean;
+  /** For choosing favorites in The little shop. Without it that's a memory like the others. */
+  shop?: Shop;
   onDone: () => void;
   /** Ends every scene that waits. */
   onSkip: () => void;
@@ -74,6 +79,7 @@ export function SceneQueue({
   }
   if (scene.kind === "memory" && isMemory(key)) {
     if (key === NAMING_DAY) return <NamingDay key={key} calm={calm} {...page} />;
+    if (key === LITTLE_SHOP && shop) return <LittleShop key={key} calm={calm} {...shop} {...page} />;
     return <MemoryScene key={key} sceneKey={key} calm={calm} {...page} />;
   }
   return (

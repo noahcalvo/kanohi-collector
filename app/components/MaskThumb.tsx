@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { colorToHex } from "../../lib/colors";
 import type { CollectionMask } from "../../lib/types";
 import { ColoredMask } from "./ColoredMask";
+import { FavoriteHeart } from "./FavoriteHeart";
 import { OLD_MASK_LOOK } from "./HeroImage";
 
 /** Too close to the page's own color to be seen without an edge. */
@@ -33,6 +34,7 @@ export function MaskThumb({
   compact = false,
   worn = false,
   old = false,
+  favorite = false,
   busy = false,
   onPick,
 }: {
@@ -48,6 +50,8 @@ export function MaskThumb({
   worn?: boolean;
   /** Your old mask, which has been through a lot. */
   old?: boolean;
+  /** Puts a heart on it. Say it in `label` too. */
+  favorite?: boolean;
   busy?: boolean;
   onPick: () => void;
 }) {
@@ -62,7 +66,7 @@ export function MaskThumb({
       onClick={() => {
         if (!busy) onPick();
       }}
-      className={`${compact ? "relative w-12" : "w-[4.75rem]"} shrink-0 rounded-2xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 aria-disabled:cursor-default`}
+      className={`relative ${compact ? "w-12" : "w-[4.75rem]"} shrink-0 rounded-2xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 aria-disabled:cursor-default`}
     >
       <span
         className={`block rounded-2xl border-2 transition-colors ease-out ${compact ? "p-1" : "p-1.5"} ${
@@ -77,6 +81,9 @@ export function MaskThumb({
           className={`aspect-square w-full ${old ? OLD_MASK_LOOK : ""}`}
         />
       </span>
+      {favorite && (
+        <FavoriteHeart className="pointer-events-none absolute left-0.5 top-0.5 w-5 drop-shadow-sm" />
+      )}
       {worn && (
         <Check
           aria-hidden="true"

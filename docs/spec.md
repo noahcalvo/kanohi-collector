@@ -49,6 +49,7 @@ For looking and reading. Nobody is equipped here.
 - The picked mask, large and in 3D. It opens on the one you wear, or else the first.
 - About that mask: rarity, who wears it, the colors you've found, level and protodermis, what it gives at full power, its description and who first wore it, once you've met them.
 - Picking a color changes how the mask is displayed, not what anyone wears.
+- Once the memory of the little shop has been seen: a button that makes the mask your favorite of its rarity, or undoes it. It says whose place the mask takes, or that nobody is looking for it while nobody wears a Kaukau or a Ruru. Never for Vahi. A heart marks the favorites in the strip.
 
 ### 5. Equip
 
@@ -86,7 +87,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 | Arrivals | Each Toa, Turaga and companion who joins | A pack for Nokama, nothing for the others |
 | Allies | Both the Toa and the Turaga of a region have joined | A pack in their colors: one Common in the Turaga's, one Rare in the Toa's that the Toa doesn't have yet, until they have all 6 |
 | The ferry | Nokama's request; the first crossing | A pack each |
-| Memories | Seven side memories | Nothing |
+| Memories | Eight side memories | Nothing |
 | Favor | Each one's full power | Nothing |
 | Discoveries | All six Commons; all six Rares | A pack; a better pack |
 | Colors | A mask in the six colors that Toa or Turaga wear | A pack for a Common, a better one for a Rare |
@@ -101,7 +102,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 - A moment whose scene hasn't been shown yet isn't in the Chronicle, and nothing there names anyone the player hasn't met.
 - After Nokama's arrival come two moments that no mask unlocks: she asks for a drawing (`ferry:request`), and you turn up to draw (`ferry:crossing`). When the second is over, the player is the Chronicler. Each comes as a scene over Home after the next pack, once the one before it is over, or with a visit to Home when that was three days ago.
 - Whoever met Nokama before the ferry existed was made the Chronicler then, and stays it. The rules are in `lib/story/ferry.ts`.
-- Memories (`lib/story/memories.ts`) are seven short things that come back to you: The wrong size, The first morning, Naming day, A question for Gali, The starfish, Seven sets of footprints and The new move.
+- Memories (`lib/story/memories.ts`) are eight short things that come back to you: The wrong size, The first morning, Naming day, A question for Gali, The starfish, Seven sets of footprints, The new move and The little shop.
   - Each is a scene over Home once, with its words typed out, after everyone else and after the ferry, one at a time: the first one waiting in that order plays, and the rest keep waiting. None plays in the tutorial.
   - Until its scene is over, a memory is nowhere else: not in the Chronicle or among what isn't written yet. It brings no gift and no lesson, and is never announced beforehand.
   - In the Chronicle it has its title and its day, next to your head in your old mask, or the crab for Naming day.
@@ -117,9 +118,11 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
     | The starfish | The scene that calls you an ally of the Ga-Matoran has been shown |
     | Seven sets of footprints | The arrivals of all six Toa have been shown |
     | The new move | The scene that calls you an ally of the Po-Matoran has been shown |
+    | The little shop | You have every Common and every Rare. Whoever arrives with the last one still goes first. |
 
-  - They take turns (`lib/story/memoryTurns.ts`). After an ordinary pack or one that Vahi calls forward, the first ready one in the order of this table is saved, dated that day. The crab's packs and a region's never bring one.
+  - They take turns (`lib/story/memoryTurns.ts`). After an ordinary pack or one that Vahi calls forward, the first ready one in the order of this table is saved, dated that day. The crab's packs and a region's never bring one, apart from The little shop.
   - None is saved while any scene is still to be shown, another memory included, or within 20 hours after the last memory's scene. So nobody gets several at once, however much is ready.
+  - The little shop has its own turn (`advanceShop`). It's saved straight after the pack that completes the twelve, whichever kind that is, even if another memory's scene was over less than 20 hours ago or the pack brings an arrival. It only waits while another memory is still to be shown, and then comes with the next pack. Whoever had all twelve before gets it with their next pack, or on a visit to Home like the others, before any that are also ready. The next memory rests 20 hours after it. It lets the player choose their favorite masks, see "Favorite masks" below.
   - Once no moment of the story has been reached or shown for three days, a visit to Home can bring one too. Lessons don't count as moments.
 - Your own sheet on Home links to the story of the mask you've picked. Every mask has one from its first copy, apart from the entries above and not in the Chronicle. While anyone it names hasn't joined, it's told without names (`lib/story/maskStories.ts`).
 - Your old mask links to a memory instead: the first ferry once its scene is over, and the beach before that. While the tutorial isn't finished there's no beach to go back to. Whoever was the Chronicler before the ferry existed isn't told a second time that they are. Reading changes nothing (`app/lib/reflection.ts`).
@@ -208,6 +211,7 @@ A newer version may have saved characters, keys or colors this one doesn't know.
 - `last_unit_ts` (timestamp)
 - `pity_counter` (int) — packs opened since last rare+
 - `waiting_look` (array) — ids of the two masks a look has found, until the player keeps or swaps that pack. Only a look or an open may write it.
+- `favorite_masks` (array) — ids of the masks the player has marked as favorites, at most one Common and one Rare. Only choosing favorites may write it.
 
 #### `events` (telemetry)
 
@@ -329,6 +333,8 @@ essence_awarded = 100
 
 Add `essence_awarded` to `user_masks.essence` (protodermis pool).
 
+A favorite at its highest level is the exception: it passes this on, see [Favorite masks](#favorite-masks).
+
 ### Level Up formula
 
 ```
@@ -402,6 +408,50 @@ So more Discovery never makes a new mask less likely. The chance that a mask is 
 | 5 | 50.0% | 52.9% | 57.8% | 67.7% |
 | 6 | 0% | 0% | 0% | 0% |
 
+## Favorite masks
+
+A player who has every Common and every Rare can mark one of each as a favorite. While someone wears a Kaukau or a Ruru, the favorites turn up more often. The design is in [the little shop](superpowers/specs/2026-12-30-favorite-mask-design.md).
+
+1. The rarity is drawn as always. The odds of a Rare or a Mythic don't change.
+2. The mask is drawn as always, and Discovery then tries for a new one.
+3. If the result is a duplicate and its rarity has a favorite, it becomes the favorite with this chance:
+
+```
+lift  = sum over worn Kaukau of (2/3 × level × power) + over worn Ruru of (1/4 × level × power)
+share = min(0.8, (1 + lift) / n)            n = the masks of that rarity, 6 today
+favorite_chance = lift > 0 ? (share − 1/n) / (1 − 1/n) : 0
+```
+
+`power` is 1 or ½, as for every mask. `share` is how much of a rarity is the favorite once the player owns all of it. The numbers are `FAVORITE_STEP` and `FAVORITE_SHARE_LIMIT` in `lib/constants.ts`.
+
+- A new mask is never replaced. A mask found earlier in the same pack counts as owned.
+- If nobody wears either mask, the favorites rest. If only one is worn, both favorites are still looked for.
+- A rarity without a favorite is drawn as always, with the same random numbers in the same order.
+- Vahi can't be a favorite.
+- **A favorite at its highest level passes its protodermis on** when it's found again, to the player's mask of the same rarity with the lowest level, then the least protodermis, then in catalogue order. That can raise its level. What the favorite had saved up stays with it. It gets `essence_awarded` 0 and the card says "Its protodermis went to your Miru." (`passed_to`). If every mask of that rarity is at its highest level, nothing is passed on. It works in every pack that looks for favorites, even while nobody wears a Kaukau or a Ruru. A pack that's sent twice shows the same masks without that line.
+- The browser gets the ids of the favorites and never a chance.
+
+| Pack | Favorites? |
+|---|---|
+| Ordinary, and called forward by Vahi | Yes. A certain Rare or better stays certain. |
+| The crab's plain and better packs | Yes, and the better one still ends on a Rare or better |
+| A region's pack | No. It promises a Rare its Toa doesn't have. |
+| The starter pack | No |
+| A pack already looked into with an Akaku | It keeps the masks it showed. Leaving it for a new one draws with the favorites of that moment. |
+
+The favorite's share of its rarity. Without either mask it's 16.7%.
+
+| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Kaukau, full power | 28% | 39% | 50% | 61% | 72% | | | | | |
+| Kaukau, half power | 22% | 28% | 33% | 39% | 44% | | | | | |
+| Ruru, full power | 21% | 25% | 29% | 33% | 38% | 42% | 46% | 50% | 54% | 58% |
+| Ruru, half power | 19% | 21% | 23% | 25% | 27% | 29% | 31% | 33% | 35% | 38% |
+
+They add up: a Kaukau at level 3 and a Ruru at level 5, both at full power, give 71%. The most is 80%.
+
+Once the memory of the little shop has been seen, every screen tells of the Kaukau's and Ruru's power as "Favorite masks" instead of "Discovery": "+67% favorites" for a Kaukau at level 1, which is `FAVORITE_STEP × level × power`. In Your powers the total is `lift`, up to 380%, where the share reaches 80%. Discovery itself stays in the rules.
+
 ## Friend System (MVP)
 
 Friends are optional. Minimal integration:
@@ -432,7 +482,7 @@ But to support fractional/invisible units (for future currency), use the `fracti
 
 ### Account
 
-- `GET /api/me` -> user payload + company + scenes still to be shown + `chronicle` (written moments, newest first) + `gifts` (`waiting`, next one first, and how many were `opened`) + `appointed` (how the player became the Chronicler, or null) + `lessons` (the ones they haven't seen) + collection summary
+- `GET /api/me` -> user payload + company + scenes still to be shown + `chronicle` (written moments, newest first) + `gifts` (`waiting`, next one first, and how many were `opened`) + `appointed` (how the player became the Chronicler, or null) + `lessons` (the ones they haven't seen) + `favorites` (`common` and `rare`, each an id or null, and null altogether until the memory of the little shop has been seen) + collection summary
 
 ### Packs
 
@@ -448,6 +498,7 @@ But to support fractional/invisible units (for future currency), use the `fracti
 - `GET /api/collection?filter=...` -> list of user_masks (paginated)
 - `GET /api/mask/{mask_id}` -> mask details + user-specific data
 - `POST /api/mask/{mask_id}/color` {color} -> sets the color shown in the collection
+- `POST /api/favorites` {common?, rare?} -> marks a favorite of that rarity, or clears it with null, and returns both. A rarity that's left out stays as it is. An error if the memory hasn't been reached, or the mask isn't owned or of that rarity.
 - `POST /api/mask/{mask_id}/equip` -> always 410, telling a page from before the company to reload
 
 ### Company and story

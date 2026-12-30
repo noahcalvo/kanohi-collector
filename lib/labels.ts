@@ -2,6 +2,7 @@ import { hasPower } from "./clientConstants";
 import { character } from "./company/cast";
 import type { Known } from "./company/choices";
 import { fullPowerAt } from "./company/rules";
+import { FAVORITE_POWER } from "./favoriteWords";
 import { masks } from "./staticData";
 import type { BuffType, CharacterId, Rarity, Worn } from "./types";
 
@@ -24,6 +25,11 @@ export const BUFF_LABELS: Record<BuffType, string> = {
   PACK_STACKING: "Pack storage",
   VISUAL: "Cosmetic",
 };
+
+/** What a power is called. Discovery changes once the player can have favorites. */
+export function buffLabel(buff: BuffType, hasFavorites = false): string {
+  return hasFavorites && buff === "DISCOVERY" ? FAVORITE_POWER.label : BUFF_LABELS[buff];
+}
 
 // Colour keys whose display name isn't just the key capitalised.
 const COLOR_NAMES: Record<string, string> = {

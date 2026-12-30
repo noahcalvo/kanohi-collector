@@ -106,6 +106,16 @@ The field's label:
 
 > Then there was a much smaller ceremony, for the crab. You gave the name a lot of thought. You wrote "Pewku".
 
+## The little shop
+
+Approved by Noah on 2026-12-30, with the rest of [its scene](../2026-12-30-favorite-mask-design.md).
+
+> You dream of a little shop in a very large city.
+
+> There are things from all over the world on the shelves. Someone has been meaning to put prices on them.
+
+> You'd rather keep most of them.
+
 ## Arrivals
 
 **Jaller**

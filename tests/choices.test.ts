@@ -213,3 +213,22 @@ describe("companions", () => {
     expect(bearerUnmet("6", { unmet: ["onepu", "onua"] })).toBe(true);
   });
 });
+
+describe("with favorite masks", () => {
+  const KAUKAU = "2";
+  const RURU = "11";
+  // On its own this Kaukau has Discovery at its limit.
+  const company = [you(), wears("gali", KAUKAU, "blue")];
+  const masks = [own(KAUKAU, ["blue"], 5), own(RURU, ["standard"], 2)];
+
+  it("a Ruru gives a part of your favorites' chance", () => {
+    const [yours] = choices({ maskId: RURU, masks, company, hasFavorites: true });
+    expect(yours.value).toBeCloseTo(1 / 4);
+    expect(choices({ maskId: RURU, masks, company })[0].value).toBeCloseTo(0.01);
+  });
+
+  it("Discovery's limit is no reason to leave a Ruru off", () => {
+    expect(choices({ maskId: RURU, masks, company })[0].limitThanksTo).toEqual(["gali"]);
+    expect(choices({ maskId: RURU, masks, company, hasFavorites: true })[0].limitThanksTo).toEqual([]);
+  });
+});

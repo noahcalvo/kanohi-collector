@@ -3,14 +3,17 @@
 import { useMemo, useState } from "react";
 import { buildAlbum, openingMask } from "../../../lib/album";
 import { bearerUnmet, unmet, wearersOf } from "../../../lib/company/choices";
+import { NO_FAVORITES, favoriteOf, someoneSearches, type Favorites } from "../../../lib/favorites";
 import { foundLine, wornByLine } from "../../../lib/labels";
 import type { CollectionMask, Mask, MePayload } from "../../../lib/types";
 import { InlineNotice } from "../../components/InlineNotice";
 import { LessonsContext } from "../../components/Lesson";
 import { UndiscoveredMasks } from "../../components/UndiscoveredMasks";
 import { useColorPicker } from "../../hooks/useColorPicker";
+import { useFavorites } from "../../hooks/useFavorites";
 import { useLessons } from "../../hooks/useLessons";
 import { useMe } from "../../hooks/useMe";
+import { sound } from "../../lib/sound/sound";
 import CollectionLoading from "../loading";
 import { MaskDetails } from "./MaskDetails";
 import { MaskStrip } from "./MaskStrip";
@@ -41,6 +44,10 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
     onSaved: applyColor,
   });
 
+  // Null until the little shop has been seen, and an older server leaves it out.
+  const favorites = useFavorites({ favorites: me.favorites ?? NO_FAVORITES, refreshMe });
+  const shownFavorites = me.favorites ? favorites.shown : null;
+
   const [pickedId, setPickedId] = useState<string | null>(null);
   const { found, toDiscover, colorsFound } = useMemo(
     () => buildAlbum(allMasks, collection),
@@ -55,6 +62,16 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
   const colorOf = ({ mask_id, equipped_color }: CollectionMask) =>
     pending?.maskId === mask_id ? pending.color : equipped_color;
 
+  const changeFavorite = async (next: Favorites, { rarity }: CollectionMask) => {
+    const favorite = favoriteOf(next, rarity);
+    // Only this rarity is sent, as another tab may have changed the other one.
+    const saved = await favorites.save(
+      rarity === "COMMON" ? { common: favorite } : { rare: favorite },
+    );
+    // Taking one off is silent.
+    if (saved && favorite) sound.play("named");
+  };
+
   return (
     <LessonsContext.Provider value={lessons}>
       <div className="space-y-6">
@@ -68,6 +85,7 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
               masks={found}
               toDiscover={toDiscover}
               pickedId={mask.mask_id}
+              favorites={shownFavorites}
               colorOf={colorOf}
               onPick={setPickedId}
             />
@@ -81,6 +99,10 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
               bearerMet={!bearerUnmet(mask.mask_id, { unmet: unmet(scenes) })}
               onChangeColor={changeColor}
               busy={changing !== null}
+              favorites={shownFavorites}
+              searching={someoneSearches(company)}
+              savingFavorite={favorites.saving}
+              onChangeFavorite={(next) => void changeFavorite(next, mask)}
             />
           </>
         ) : (
@@ -95,7 +117,7 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
         )}
 
         {/* Floats above the nav, so errors are seen from anywhere on the page. */}
-        {(meError || changeError) && (
+        {(meError || changeError || favorites.error) && (
           <div className="fixed inset-x-4 bottom-28 z-nav mx-auto max-w-md space-y-2">
             {meError && (
               <div className="rounded-2xl shadow-float">
@@ -118,6 +140,16 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
                   message={changeError}
                   actionLabel="Dismiss"
                   onAction={clearChangeError}
+                />
+              </div>
+            )}
+            {favorites.error && (
+              <div className="rounded-2xl shadow-float">
+                <InlineNotice
+                  tone="error"
+                  message={favorites.error}
+                  actionLabel="Dismiss"
+                  onAction={favorites.clearError}
                 />
               </div>
             )}

@@ -16,17 +16,18 @@ Two masks per pack, one free pack every 6 hours, three stored at most before pow
 - `lib/packs/service.ts`: the transaction's steps. `reserve.ts` and `replay.ts`: sending an open twice. `look.ts`: what a look tells.
 - `lib/packTimer.ts`, `lib/timeCalls.ts`: storage and Vahi's uses. `lib/constants.ts`: every number.
 - Page: `app/hooks/usePackOpening.ts`, `app/lib/packRequest.ts`, `app/lib/crabPacks.ts`.
-- Tests: `draw`, `engine`, `discovery`, `gift`, `packLook`, `timePack`, `hiddenColorPacks`.
+- Tests: `draw`, `engine`, `discovery`, `gift`, `packLook`, `timePack`, `hiddenColorPacks`, `favorites`, `saveFavorites`.
 
 ## Watch out
 
 - The browser never sends odds, powers or results, and never learns a result early. A look shows masks, not colors: those aren't drawn until the pack opens.
 - Nothing tells the browser that a companion's hidden color is possible.
 - Every open can be sent twice and gives the same masks. A gift opens once per moment.
+- A favorite mask can take the place of a duplicate (`lib/favorites.ts`), while someone wears a Kaukau or a Ruru. Never in a region's pack or the starter pack. At its highest level it passes its protodermis on to another mask (`openMasks`). Without favorites the same random numbers are drawn in the same order.
 - Pity counts packs, not masks: after 20 without a Rare or better, the next one has one.
 
 ## Details
 
 - Rules: [opening](../spec.md#3-pack-opening), [Vahi](../spec.md#vahi-calls-time-forward), [gifts](../spec.md#6-the-chronicle-and-the-crabs-packs)
-- Odds: [drop algorithm](../spec.md#pack-drop-algorithm-deterministic-logic), [hidden colors](../spec.md#hidden-colors), [X-ray](../spec.md#x-ray-akaku), [Discovery](../spec.md#discovery-logic-favor-new-masks)
+- Odds: [drop algorithm](../spec.md#pack-drop-algorithm-deterministic-logic), [hidden colors](../spec.md#hidden-colors), [X-ray](../spec.md#x-ray-akaku), [Discovery](../spec.md#discovery-logic-favor-new-masks), [favorite masks](../spec.md#favorite-masks)
 - Why: [X-ray](../superpowers/specs/2026-12-28-akaku-xray-design.md), [calling time forward](../superpowers/specs/2026-12-29-call-time-forward-design.md), [milestone gifts](../superpowers/specs/2026-12-29-milestones-design.md)

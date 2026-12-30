@@ -109,6 +109,21 @@ const config: Config = {
           from: { backgroundSize: "0% 2px" },
           to: { backgroundSize: "100% 2px" },
         },
+        // The little shop: a mask is set down on the shelf, and once it's full, a wave runs along
+        // it and light crosses the wood. Shelf.tsx says when.
+        "set-down": {
+          from: { opacity: "0", transform: "translateY(90px) scale(2.6)" },
+          "35%": { opacity: "1" },
+          to: { opacity: "1", transform: "none" },
+        },
+        "shelf-hop": {
+          "0%, 100%": { transform: "none" },
+          "45%": { transform: "translateY(-14px)" },
+        },
+        "shelf-light": {
+          from: { transform: "translateX(-100%)" },
+          to: { transform: "translateX(100%)" },
+        },
         // The small pictures in the Chronicle.
         "roll-in": {
           from: { opacity: "0", transform: "translateX(-60px) rotate(-360deg)" },

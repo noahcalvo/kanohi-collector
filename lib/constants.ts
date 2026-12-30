@@ -8,6 +8,10 @@ export const RARITY_BASE_PROBS = {
 
 export const DISCOVERY_REROLL_CAP = 0.5;
 export const DISCOVERY_ATTEMPTS_LIMIT = 3;
+/** What a level adds to a favorite, as a part of its normal chance. By the mask worn. */
+export const FAVORITE_STEP: Record<string, number> = { "2": 2 / 3, "11": 1 / 4 };
+/** The most a favorite can be of its rarity. */
+export const FAVORITE_SHARE_LIMIT = 0.8;
 export const PACK_LUCK_CAP = 0.2; // 20%
 export const PACK_CD_CAP = 0.60; // 60%
 export const COLOR_BUFF_CAP = 1.5; // 150%

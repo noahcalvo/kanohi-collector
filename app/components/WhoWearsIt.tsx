@@ -36,13 +36,19 @@ export function wearNotes(choice: WearChoice, look: string): string[] {
 }
 
 /** What a mask gives on someone, such as "+1 pack storage" and "Half power". */
-export function WearPower({ choice }: { choice: WearChoice }) {
+export function WearPower({
+  choice,
+  hasFavorites = false,
+}: {
+  choice: WearChoice;
+  hasFavorites?: boolean;
+}) {
   const def = maskDefs.find((m) => m.mask_id === choice.next.mask_id);
   if (!def) return null;
   return (
     <>
       <span className="block text-[13px] font-semibold text-emerald-700">
-        {formatBuffValue(def.buff_type, choice.value)}
+        {formatBuffValue(def.buff_type, choice.value, hasFavorites)}
       </span>
       <span className="block text-xs text-slate-500">
         {shareLabel(def.buff_type, choice.share)}
@@ -54,10 +60,12 @@ export function WearPower({ choice }: { choice: WearChoice }) {
 export function WearChoiceList({
   choices,
   look,
+  hasFavorites,
   onChoose,
 }: {
   choices: WearChoice[];
   look: string;
+  hasFavorites?: boolean;
   onChoose: (choice: WearChoice) => void;
 }) {
   return (
@@ -89,7 +97,7 @@ export function WearChoiceList({
                 ))}
             </span>
             <span className="max-w-[42%] shrink-0 text-right">
-              <WearPower choice={choice} />
+              <WearPower choice={choice} hasFavorites={hasFavorites} />
             </span>
           </button>
         </li>
@@ -158,6 +166,7 @@ export function WearMaskButton({
             <WearChoiceList
               choices={choices}
               look={look}
+              hasFavorites={view.hasFavorites}
               onChoose={(choice) => {
                 close();
                 onChoose(choice);

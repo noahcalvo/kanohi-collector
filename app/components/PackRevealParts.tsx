@@ -1,7 +1,7 @@
 "use client";
 
 import { RARITY_LABELS } from "../../lib/labels";
-import { newColorLabel } from "../../lib/revealCopy";
+import { newColorLabel, passedOnLine } from "../../lib/revealCopy";
 import { hasStillGlow } from "../../lib/revealEffects";
 import type { CharacterId, DrawResultItem } from "../../lib/types";
 import type { EquipMotion } from "../hooks/useEquipMotion";
@@ -52,6 +52,12 @@ export function RarityPill({ rarity }: { rarity: DrawResultItem["rarity"] }) {
       {RARITY_LABELS[rarity]}
     </span>
   );
+}
+
+/** Where a full favorite's protodermis went, if this was one. */
+export function PassedOn({ item }: { item: DrawResultItem }) {
+  const line = passedOnLine(item);
+  return line && <p className="text-sm text-slate-600 text-balance">{line}</p>;
 }
 
 export function NewBadges({ item }: { item: DrawResultItem }) {

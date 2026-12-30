@@ -84,7 +84,7 @@ function FriendCard({
 
   const found = favor(character, view.masks);
   const goal = fullPowerAt(character);
-  const power = settled && powerOf(character, settled, view.masks);
+  const power = settled && powerOf(character, settled, view.masks, view.hasFavorites);
   // Said once: below, if it comes from favor.
   const share = goal !== null && found >= goal ? null : power?.share;
 
@@ -191,7 +191,7 @@ function FriendCard({
           {choice && !choice.wearingIt ? (
             <>
               <div className="mt-1">
-                <WearPower choice={choice} />
+                <WearPower choice={choice} hasFavorites={view.hasFavorites} />
               </div>
               {wearNotes(choice, look).map((note) => (
                 <p key={note} className="mt-1 text-xs text-slate-600">

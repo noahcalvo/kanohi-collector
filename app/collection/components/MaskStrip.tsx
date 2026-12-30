@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { evenRowLength } from "../../../lib/album";
+import { favoriteOf, type Favorites } from "../../../lib/favorites";
+import { A_FAVORITE } from "../../../lib/favoriteWords";
 import { foundInLine } from "../../../lib/labels";
 import { selectableColors } from "../../../lib/maskColors";
 import { lessonText } from "../../../lib/story/lessons";
@@ -19,12 +21,14 @@ export function MaskStrip({
   masks,
   toDiscover,
   pickedId,
+  favorites = null,
   colorOf,
   onPick,
 }: {
   masks: CollectionMask[];
   toDiscover: number;
   pickedId: string;
+  favorites?: Favorites | null;
   colorOf: (mask: CollectionMask) => string;
   onPick: (maskId: string) => void;
 }) {
@@ -67,14 +71,17 @@ export function MaskStrip({
         >
           {masks.map((mask) => {
             const colors = selectableColors(mask);
+            const favorite =
+              favorites !== null && favoriteOf(favorites, mask.rarity) === mask.mask_id;
             return (
               <MaskThumb
                 key={mask.mask_id}
                 mask={mask}
                 color={colorOf(mask)}
-                label={`${mask.name}, level ${mask.level}, ${foundInLine(colors)}`}
+                label={`${mask.name}, level ${mask.level}, ${foundInLine(colors)}${favorite ? A_FAVORITE : ""}`}
                 caption={`Level ${mask.level}`}
                 colors={colors}
+                favorite={favorite}
                 picked={mask.mask_id === pickedId}
                 onPick={() => onPick(mask.mask_id)}
               />

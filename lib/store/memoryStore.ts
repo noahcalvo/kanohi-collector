@@ -59,6 +59,7 @@ export function createMemoryStore(opts?: {
 
   const events: EventRow[] = [];
   const looks = new Map<string, string[]>();
+  const favorites = new Map<string, string[]>();
   const companies = new Map<string, CompanyMember[]>();
   const stories = new Map<string, StoryEntry[]>();
   const copy = (member: CompanyMember): CompanyMember => ({
@@ -137,6 +138,14 @@ export function createMemoryStore(opts?: {
 
     async saveWaitingLook(uid, pid, maskIds) {
       looks.set(`${uid} ${pid}`, [...maskIds]);
+    },
+
+    async getFavoriteMasks(uid, pid) {
+      return [...(favorites.get(`${uid} ${pid}`) ?? [])];
+    },
+
+    async saveFavoriteMasks(uid, pid, maskIds) {
+      favorites.set(`${uid} ${pid}`, [...maskIds]);
     },
 
     async getCompany(uid) {

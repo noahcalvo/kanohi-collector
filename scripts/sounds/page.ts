@@ -277,6 +277,10 @@ const LIST: [string, string, () => void][] = [
     type("island", "The first stone sinks. The second skips twice.\nThe third skips eleven times, all the way out to the reef.")],
   ["Ally of a region", "As the title shows, once you know its Toa and its Turaga.", () => play("ally")],
   ["A name", "You write down the crab's name.", () => play("named")],
+  ["A mask on the shelf", "All twelve, one after another, as they're set down in The little shop.", () => {
+    for (let i = 0; i < 12; i++) play("shelved", { progress: i / 11, delay: i * 0.19 });
+  }],
+  ["A full shelf", "The twelfth stands there. Bigger than a new Rare, smaller than a Mythic.", () => play("fullShelf")],
   ["Someone joins", "Mist parts, their eyes come on, then their name shows.", () => {
     play("mist");
     play("eyes", { delay: 2.97 });

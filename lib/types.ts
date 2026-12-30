@@ -1,3 +1,5 @@
+import type { Favorites } from "./favorites";
+
 export type Rarity = "COMMON" | "RARE" | "MYTHIC";
 export type BuffType =
   | "RARITY_ODDS"
@@ -188,6 +190,8 @@ export interface DrawResultItem {
   final_level_after: number;
   unlocked_colors: string[];
   transparent?: boolean;
+  /** Who got its protodermis, if it was a favorite at its highest level. */
+  passed_to?: { mask_id: string; name: string };
 }
 
 export interface OpenResult {
@@ -258,6 +262,8 @@ export interface MePayload {
   // The packs the crab has for them, next one first, and how many it already gave. A region's
   // pack waits here too, but counts as given by its Toa.
   gifts: { waiting: Gift[]; opened: number };
+  // Null until the memory of the little shop has been seen.
+  favorites: Favorites | null;
   // Always empty. Pages opened before the company arrived still read it.
   equipped: never[];
   total_buffs: BuffTotals;

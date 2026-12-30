@@ -126,3 +126,34 @@ describe("a waiting look into a pack", () => {
     expect(await store.getWaitingLook(ANN, PACK)).toEqual(["7", "3"]);
   });
 });
+
+describe("favorite masks", () => {
+  const PACK = "free_daily_v1";
+  let store: GameStore;
+
+  beforeEach(async () => {
+    store = createMemoryStore({ seedUserId: ANN, seedPackId: PACK });
+    await store.getOrCreateUser(true, BEN);
+  });
+
+  it("has none at first", async () => {
+    expect(await store.getFavoriteMasks(ANN, PACK)).toEqual([]);
+  });
+
+  it("keeps them for that player only, beside a waiting look", async () => {
+    await store.saveWaitingLook(ANN, PACK, ["8", "3"]);
+    await store.saveFavoriteMasks(ANN, PACK, ["7", "1"]);
+    expect(await store.getFavoriteMasks(ANN, PACK)).toEqual(["7", "1"]);
+    expect(await store.getFavoriteMasks(BEN, PACK)).toEqual([]);
+    expect(await store.getWaitingLook(ANN, PACK)).toEqual(["8", "3"]);
+    await store.saveFavoriteMasks(ANN, PACK, []);
+    expect(await store.getFavoriteMasks(ANN, PACK)).toEqual([]);
+  });
+
+  it("survives the timer being saved with what was read before them", async () => {
+    const before = { ...(await store.getUserPackProgress(ANN, PACK))! };
+    await store.saveFavoriteMasks(ANN, PACK, ["7", "1"]);
+    await store.upsertUserPackProgress({ ...before, fractional_units: 5 });
+    expect(await store.getFavoriteMasks(ANN, PACK)).toEqual(["7", "1"]);
+  });
+});

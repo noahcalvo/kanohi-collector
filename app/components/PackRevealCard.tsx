@@ -9,7 +9,7 @@ import type { DrawResultItem } from "../../lib/types";
 import { useEquipMotion } from "../hooks/useEquipMotion";
 import type { WearHandler, Wearing } from "../hooks/useWear";
 import { Lesson } from "./Lesson";
-import { NewBadges, RarityPill, RevealArt } from "./PackRevealParts";
+import { NewBadges, PassedOn, RarityPill, RevealArt } from "./PackRevealParts";
 import { ProtodermisProgressBar } from "./ProtodermisProgressBar";
 import { WearMaskButton } from "./WhoWearsIt";
 
@@ -85,6 +85,7 @@ export function PackRevealCard(props: {
       <RarityPill rarity={item.rarity} />
       <NewBadges item={item} />
       {lesson && <Lesson id={lesson} text={lessonText[lesson]} />}
+      <PassedOn item={item} />
       {/* Pinned to the bottom, so cards of different content line up. */}
       <div className="mt-auto flex w-full flex-col items-center gap-3">
         <ProtodermisProgressBar

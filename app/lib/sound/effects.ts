@@ -27,6 +27,8 @@ interface Moment {
 }
 
 const VOLUME = 0.9;
+/** One step of the scale for each of the twelve masks on the shelf. */
+const SHELF_NOTES = [62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81];
 /** Fades a sound out when it's stopped. Too short to notice, too long to click. */
 const STOP_FADE = 0.05;
 const SILENCE = 0.0001;
@@ -384,6 +386,27 @@ function createRecipes(
     named(moment: Moment) {
       wood(moment, moment.time, 69, 0.45, -0.1);
       wood(moment, moment.time + 0.14, 74, 0.4, 0.1);
+    },
+
+    /** A mask set down on the shelf. A step higher and further right with each one. */
+    shelved(moment: Moment) {
+      const { time, progress } = moment;
+      const step = Math.round(progress * (SHELF_NOTES.length - 1));
+      wood(moment, time, SHELF_NOTES[step], 0.62, progress * 0.6 - 0.3);
+    },
+
+    /** The last one stands there. Bigger than a new Rare, smaller than a Mythic. */
+    fullShelf(moment: Moment) {
+      const { time } = moment;
+      drum(moment, time, 0.8);
+      drum(moment, time + 0.45, 0.45);
+      [62, 69, 74].forEach((pitch, i) => bowl(moment, time, pitch, 0.9, i * 0.3 - 0.3));
+      [77, 81, 86, 89].forEach((pitch, i) => {
+        const at = time + 0.18 + i * 0.12;
+        const pan = i % 2 ? 0.35 : -0.35;
+        bowl(moment, at, pitch, 1 - i * 0.1, pan);
+        wood(moment, at, pitch, 0.5, pan);
+      });
     },
 
     /** The mist parts as someone arrives. */

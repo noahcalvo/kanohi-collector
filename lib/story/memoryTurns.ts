@@ -1,8 +1,9 @@
 import { DAILY_PACK_ID, MEMORY_REST_MS } from "../constants";
+import { LITTLE_SHOP } from "../favorites";
 import type { GameStore } from "../store/gameStore";
 import type { StoryEntry } from "../types";
 import { MOMENTS } from "./entries";
-import { isMemory, readyMemories, type MemoryKey } from "./memories";
+import { hasBothSets, isMemory, readyMemories, type MemoryKey } from "./memories";
 import { pendingScenes } from "./scenes";
 import { readStory, type Story } from "./sync";
 
@@ -28,7 +29,24 @@ export function nextMemory(story: Story, now: Date, restedMs?: number): MemoryKe
       isWithin(reached_at, restedMs) || isWithin(seen_at, restedMs);
     if (moments.some(isRecent)) return null;
   }
-  return readyMemories(story)[0] ?? null;
+  const ready = readyMemories(story);
+  // It's about the pack that completed the twelve, so it doesn't queue behind older ones.
+  return ready.find((key) => key === LITTLE_SHOP) ?? ready[0] ?? null;
+}
+
+/**
+ * Saves the little shop straight after the pack that completes the twelve. It waits for no
+ * rest and no arrival, only for another memory whose scene isn't over. The caller holds the
+ * lock, and asks before any other memory gets its turn.
+ */
+export async function advanceShop(userId: string, store: GameStore): Promise<boolean> {
+  const entries = await store.getStoryEntries(userId);
+  const mustWait = entries.some(
+    ({ key, seen_at }) => key === LITTLE_SHOP || (isMemory(key) && seen_at === null),
+  );
+  if (mustWait || !hasBothSets(entries)) return false;
+  await store.addStoryEntries(userId, [LITTLE_SHOP], new Date());
+  return true;
 }
 
 /** Saves the memory whose turn it is. False if it's nobody's, which takes no lock. */

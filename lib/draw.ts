@@ -7,7 +7,9 @@ import {
   LEVEL_BASE,
   RARITY_BASE_PROBS,
 } from "./constants";
+import { favoriteChance, favoriteOf, type Favorites } from "./favorites";
 import { getAvailableColors } from "./maskColors";
+import { compareMaskIds } from "./maskOrder";
 import { masks as maskDefs } from "./staticData";
 import type { GameStore } from "./store/gameStore";
 import { allyColor, type Allies } from "./story/milestones";
@@ -23,9 +25,16 @@ export interface HiddenColor {
   chance: number;
 }
 
+/** The masks a player would never sell, and how hard everyone looks for them. */
+export interface Search {
+  favorites: Favorites;
+  lift: number;
+}
+
 /**
  * Which masks a pack holds, one for each of the `odds`. Their colors come when it's opened.
- * A region's pack, from its `allies`, brings a Rare its Toa doesn't have yet.
+ * A region's pack, from its `allies`, brings a Rare its Toa doesn't have yet, so nobody
+ * searches it for favorites.
  */
 export function pickMasks(
   odds: Odds[],
@@ -33,6 +42,7 @@ export function pickMasks(
   masks: UserMask[],
   rand: () => number,
   allies?: Allies,
+  search?: Search,
 ): Mask[] {
   const ownedIds = new Set(masks.filter((m) => m.owned_count > 0).map((m) => m.mask_id));
   const toaHas = allies ? wearable(allies.toa.id, masks).map((worn) => worn.mask_id) : [];
@@ -43,7 +53,8 @@ export function pickMasks(
     // Once the Toa has them all, it can be any of them.
     const candidates = missing.length > 0 ? missing : ofRarity;
     const first = sampleMask(candidates, rand, ownedIds);
-    const def = discoveryReroll(candidates, rand, powers.discovery, first, ownedIds);
+    const found = discoveryReroll(candidates, rand, powers.discovery, first, ownedIds);
+    const def = allies ? found : favoriteInstead(candidates, rand, found, ownedIds, search);
     // By the next one, the player has this one.
     ownedIds.add(def.mask_id);
     return def;
@@ -65,6 +76,7 @@ export async function openMasks(
     source,
     allies,
     hidden,
+    favorites,
   }: {
     userId: string;
     masks: UserMask[];
@@ -76,6 +88,8 @@ export async function openMasks(
     allies?: Allies;
     /** The hidden colors this player could find. */
     hidden?: HiddenColor[];
+    /** One at its highest level passes its protodermis on. */
+    favorites?: Favorites;
   },
 ): Promise<DrawResultItem[]> {
   const byId = new Map(masks.map((m) => [m.mask_id, m] as const));
@@ -90,7 +104,13 @@ export async function openMasks(
       sampleColor(def, before.unlocked_colors, rand, powers.color_variants);
     const isNew = before.owned_count === 0;
     const wasColorNew = !before.unlocked_colors.includes(color);
-    const essenceAwarded = isNew ? 0 : Math.round(DUPLICATE_ESSENCE * (1 + powers.protodermis));
+    const worth = isNew ? 0 : Math.round(DUPLICATE_ESSENCE * (1 + powers.protodermis));
+    const isFullFavorite =
+      favorites !== undefined &&
+      favoriteOf(favorites, rarity) === def.mask_id &&
+      before.level >= def.max_level;
+    const heir = isFullFavorite ? neediest(def, byId) : undefined;
+    const essenceAwarded = heir ? 0 : worth;
 
     const after = applyLeveling(
       {
@@ -106,6 +126,11 @@ export async function openMasks(
     );
     byId.set(def.mask_id, after);
     await store.upsertUserMask(after);
+    if (heir) {
+      const helped = applyLeveling({ ...heir.mask, essence: heir.mask.essence + worth }, heir.def);
+      byId.set(heir.def.mask_id, helped);
+      await store.upsertUserMask(helped);
+    }
 
     await store.appendEvent({
       event_id: randomUUID(),
@@ -138,14 +163,41 @@ export async function openMasks(
       unlocked_colors: after.unlocked_colors,
       transparent: def.transparent,
       offsetY: def.maskOffsetY,
+      ...(heir && { passed_to: { mask_id: heir.def.mask_id, name: heir.def.name } }),
     });
   }
 
-  // The same mask can come twice in one pack.
+  // The same mask can come twice in one pack, or be helped by a favorite.
   return results.map((result) => {
     const { essence, level } = byId.get(result.mask_id)!;
     return { ...result, final_essence_remaining: essence, final_level_after: level };
   });
+}
+
+/**
+ * Who can use a full favorite's protodermis best: the lowest level of its rarity, then the
+ * least protodermis, then the order of the catalogue. Nobody if they're all full too.
+ */
+function neediest(
+  favorite: Mask,
+  masks: ReadonlyMap<string, UserMask>,
+): { def: Mask; mask: UserMask } | undefined {
+  return maskDefs
+    .reduce<{ def: Mask; mask: UserMask }[]>((list, def) => {
+      const mask = masks.get(def.mask_id);
+      const canUseIt =
+        mask !== undefined &&
+        mask.owned_count > 0 &&
+        def.base_rarity === favorite.base_rarity &&
+        mask.level < def.max_level;
+      return canUseIt ? [...list, { def, mask }] : list;
+    }, [])
+    .sort(
+      (a, b) =>
+        a.mask.level - b.mask.level ||
+        a.mask.essence - b.mask.essence ||
+        compareMaskIds(a.def.mask_id, b.def.mask_id),
+    )[0];
 }
 
 /**
@@ -316,4 +368,23 @@ function discoveryReroll(
     selected = sampleMask(others, rand, ownedMaskIds);
   }
   return selected;
+}
+
+/**
+ * Gives a duplicate a chance to become the favorite of its rarity. A new mask is kept.
+ * Without a favorite to look for, no number is asked for, so the draw is the same as before.
+ */
+function favoriteInstead(
+  candidates: Mask[],
+  rand: () => number,
+  drawn: Mask,
+  ownedMaskIds: ReadonlySet<string>,
+  search?: Search,
+): Mask {
+  if (!search || !ownedMaskIds.has(drawn.mask_id)) return drawn;
+  const id = favoriteOf(search.favorites, drawn.base_rarity);
+  const favorite = candidates.find((m) => m.mask_id === id);
+  if (!favorite || favorite === drawn) return drawn;
+  const chance = favoriteChance(search.lift, candidates.length);
+  return chance > 0 && rand() < chance ? favorite : drawn;
 }

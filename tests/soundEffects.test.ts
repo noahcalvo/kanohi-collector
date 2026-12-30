@@ -14,12 +14,14 @@ const SOUNDS: SoundName[] = [
   "snap", "tearOff", "rise", "flood", "newCommon", "newRare", "mythic", "duplicate", "newColor",
   "protodermis", "levelUp", "packReady", "found", "packLeaves", "packArrives", "mist", "eyes", "ally",
   "wave", "typeKey", "blip", "bloop", "named",
+  "shelved", "fullShelf",
 ];
 
 /** The ones that play notes. The others are noises, or slide. */
 const MUSICAL: SoundName[] = [
   "rise", "flood", "newCommon", "newRare", "mythic", "duplicate", "newColor", "levelUp",
   "packReady", "found", "eyes", "ally", "blip", "bloop", "named",
+  "shelved", "fullShelf",
 ];
 const D_DORIAN = ["D", "E", "F", "G", "A", "B", "C"];
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -62,6 +64,16 @@ describe("every effect", () => {
       return Math.min(...oscillators.map(({ frequency }) => frequency.value));
     };
     expect(lowest(0.5)).toBeGreaterThan(lowest(0) * 1.2);
+  });
+
+  it("goes up from the first mask on the shelf to the last", () => {
+    const lowest = (progress: number) => {
+      const { effects, oscillators } = setup();
+      effects.play("shelved", { progress });
+      return Math.min(...oscillators.map(({ frequency }) => frequency.value));
+    };
+    const heights = Array.from({ length: 12 }, (_, i) => lowest(i / 11));
+    heights.slice(1).forEach((height, i) => expect(height).toBeGreaterThan(heights[i]));
   });
 
   it("is cut off by stopAll, and the next one is heard", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { companyPowers } from "../lib/buffs";
 import type { CompanyView } from "../lib/company/choices";
+import { LITTLE_SHOP, NO_FAVORITES, knowsFavorites } from "../lib/favorites";
 import { powerRows } from "../lib/powers";
 import type { CharacterId, CompanyMember, OwnedMask } from "../lib/types";
 
@@ -215,5 +216,63 @@ describe("powerRows", () => {
     const parts = row.givers.map((giver) => giver.part);
     expect(parts).toEqual(["+2½ packs", "+5 packs", "+2½ packs", "+0.01 packs"]);
     expect([row.total, row.atLimit]).toEqual(["+10.00 packs", true]);
+  });
+
+  describe("with favorite masks", () => {
+    const company = [oldMask, wears("gali", "2", "blue"), wears("whenua", "11", "dark gray")];
+    const masks = [own("2", ["blue"]), own("11", ["dark gray"], 4)];
+
+    it("changes on Home as soon as the scene ends, even after Decide later", () => {
+      const power = (favorites: typeof NO_FAVORITES | null, over: string[]) =>
+        only({ company, masks, hasFavorites: knowsFavorites(favorites, over) });
+      expect(power(null, ["ferry:request"]).name).toBe("Discovery");
+      expect(power(null, [LITTLE_SHOP])).toMatchObject({ name: "Favorite masks", total: "+117%" });
+      expect(power(NO_FAVORITES, []).name).toBe("Favorite masks");
+    });
+
+    it("says what a Kaukau and a Ruru look for now", () => {
+      const row = only({ company, masks, hasFavorites: true });
+      expect(row).toMatchObject({
+        name: "Favorite masks",
+        total: "+117%",
+        meaning: "How much more often your favorites turn up.",
+        atLimit: false,
+      });
+      expect(row.filled).toBeCloseTo((2 / 3 + 1 / 2) / 3.8);
+      expect(row.givers.map(({ who, detail, part }) => [who, detail, part])).toEqual([
+        ["gali", "Kaukau level 1 · Full power", "+67%"],
+        ["whenua", "Ruru level 4 · Half power", "+50%"],
+      ]);
+    });
+
+    it("still says Discovery without them", () => {
+      expect(only({ company, masks })).toMatchObject({
+        name: "Discovery",
+        total: "+12%",
+        meaning: "How often a mask you have gets another chance to be a new one.",
+      });
+    });
+
+    it("is full at 380%", () => {
+      const row = only({
+        company: [wears("you", "2", "standard"), wears("gali", "2", "blue")],
+        masks: [own("2", ["blue", "standard"], 5)],
+        hasFavorites: true,
+      });
+      expect(row).toMatchObject({ total: "+380%", filled: 1, atLimit: true });
+      expect(row.givers.map(({ part }) => part)).toEqual(["+167%", "+333%"]);
+    });
+
+    it("names it among what nobody gives", () => {
+      const { missing } = rows({ hasFavorites: true });
+      expect(missing).toContain("Favorite masks");
+      expect(missing).not.toContain("Discovery");
+    });
+
+    it("changes no other row", () => {
+      const others = (hasFavorites: boolean) =>
+        rows({ ...everyone, hasFavorites }).given.filter(({ power }) => power !== "DISCOVERY");
+      expect(others(true)).toEqual(others(false));
+    });
   });
 });
