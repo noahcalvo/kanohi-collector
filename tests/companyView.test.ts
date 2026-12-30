@@ -133,6 +133,16 @@ describe("a companion", () => {
     expect(names(html)).toHaveLength(14);
   });
 
+  it("leaves room under a companion for what hangs below their head, and under nobody else", () => {
+    const html = home({
+      company: [you(), wears("maku", "7", "blue"), wears("tahu", "1", "red")],
+      masks: [own("7", ["blue"]), own("1", ["red"])],
+    });
+    const spaced = (html.match(/<button[^>]*>/g) ?? []).filter((tag) => /[" ]mb-2[" ]/.test(tag));
+    expect(spaced).toHaveLength(1);
+    expect(spaced[0]).toContain('aria-label="Maku,');
+  });
+
   it("gives away nothing about a companion you haven't met", () => {
     expect(home({ company: [you(), jaller], unmet: ["jaller"] })).toBe(home({}));
   });

@@ -42,11 +42,11 @@ export function EntryArt({
       // She's away in the morning.
       return <HeadNow id={entryKey === CROSSING ? "you" : "nokama"} owned={owned} />;
     case "memory":
-      // It was before any of your masks. The crab is wider than a phone's column, so it
-      // spills over both sides evenly and keeps its pixels whole.
+      // It was before any of your masks. The crab is wider than a phone's column, which would
+      // squash it: let out, it spills over both sides evenly and keeps its pixels whole.
       return entryKey === NAMING_DAY ? (
         <div className="flex justify-center">
-          <Crab size="lg" />
+          <Crab size="lg" className="max-w-none" />
         </div>
       ) : (
         <CharacterHead character="you" worn={null} size="fill" />

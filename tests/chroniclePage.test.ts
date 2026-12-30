@@ -178,7 +178,11 @@ describe("the Chronicle's page", () => {
     const html = page({ company: [you], chronicle: [on("memory:naming-day", null)] });
     expect(words(html)).toContain(`${entryText("memory:naming-day").split("\n\n")[2]} Naming day`);
     expect(html).toContain("/crab/crab.png");
-    expect(html).toContain("h-24 w-24");
+    // Every picture is kept to its column unless told otherwise, which would squash the crab.
+    const crab = html.match(/<img[^>]*>/g)!.filter((img) => img.includes("h-24 w-24"));
+    expect(crab).toHaveLength(1);
+    expect(crab[0]).toContain("/crab/crab.png");
+    expect(crab[0]).toContain("max-w-none");
     expect(html).not.toContain("/masks/6/perriwinkle.png");
   });
 

@@ -158,8 +158,10 @@ export function Company(props: CompanyProps) {
                     </button>
                   ),
                 )}
-                {/* Centered under the two, at the same size. */}
-                {companion && head(companion, "col-span-2 w-[calc(50%-2px)] justify-self-center")}
+                {/* Centered under the two, at the same size. The tip of a Huna reaches below a
+                    head's square, so there's room under it before the names. */}
+                {companion &&
+                  head(companion, "col-span-2 mb-2 w-[calc(50%-2px)] justify-self-center")}
               </div>
               <p role="status" className={`${VILLAGE_LINE} text-slate-500`}>
                 {noticed === region && missing

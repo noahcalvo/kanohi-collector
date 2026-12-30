@@ -74,7 +74,7 @@ UI components should appear soft and touch-friendly:
 
 ### Companions
 
-- A companion stands in their village on Home, centered under the Toa and Turaga, at the same size. Their name joins the line below.
+- A companion stands in their village on Home, centered under the Toa and Turaga, at the same size, with 8px more under them than a village without one, as the tip of a Huna reaches below a head. Their name joins the line below.
 - Nothing shows before they're met: no shape in the mist, no gap, and nothing in the loading placeholder. That goes for one who has joined but whose arrival hasn't been shown, too.
 - Their card has their name, title, mask and power. There's no level and nothing to choose. After a pack, the card of their color has no **Equip mask** button.
 
