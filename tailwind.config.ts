@@ -162,6 +162,13 @@ const config: Config = {
         art: ["0 10px 18px rgba(15, 23, 42, 0.16)", "0 4px 6px rgba(15, 23, 42, 0.1)"],
         // Head sets --eye-glow to the color of the wearer's eyes.
         eyes: ["0 0 1.5px rgb(var(--eye-glow))", "0 0 3px rgb(var(--eye-glow) / 0.7)"],
+        // At their brightest, when a tap on the face is answered.
+        "eyes-flash": [
+          "0 0 2px rgb(var(--eye-glow))",
+          "0 0 3px rgb(var(--eye-glow))",
+          "0 0 6px rgb(var(--eye-glow))",
+          "0 0 14px rgb(var(--eye-glow))",
+        ],
       },
       fontFamily: {
         "voya-nui": ["var(--font-voya-nui)"],

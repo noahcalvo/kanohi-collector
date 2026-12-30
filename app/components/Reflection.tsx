@@ -16,13 +16,16 @@ export function Reflection({
   expanded = false,
   lights = false,
   motion,
+  answers,
 }: {
   /** Null is your old mask. */
   worn: Worn | null;
   expanded?: boolean;
-  /** Lights up with a pointer on the head or its bubble. For where a press does something. */
+  /** Lights up with a pointer on the head or its bubble. For where a press opens your sheet. */
   lights?: boolean;
   motion?: EquipMotion;
+  /** For the picture in a FaceButton. The water stays still, as it does for a new mask. */
+  answers?: boolean;
 }) {
   const { mask_id, color } = worn ?? OLD_MASK;
   const def = masks.find((m) => m.mask_id === mask_id);
@@ -46,7 +49,13 @@ export function Reflection({
         <i />
       </div>
       <div className={styles.face}>
-        <CharacterHead character="you" worn={worn} size={expanded ? "xl" : "lg"} motion={motion} />
+        <CharacterHead
+          character="you"
+          worn={worn}
+          size={expanded ? "xl" : "lg"}
+          motion={motion}
+          answers={answers}
+        />
       </div>
       <div data-part="reflection" className={styles.water}>
         <div className={styles.mirror}>

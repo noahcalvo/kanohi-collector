@@ -68,6 +68,8 @@ export function useEquipMotion({
   const [run, setRun] = useState<EquipRun | null>(null);
   // From the press until the snap, or until the save fails.
   const [waiting, setWaiting] = useState(false);
+  // From the press until everything is still again, whichever way it went.
+  const [equipping, setEquipping] = useState(false);
   // The run whose snap has been felt, so that drawing it again doesn't repeat it.
   const feltRef = useRef<number | null>(null);
 
@@ -96,6 +98,7 @@ export function useEquipMotion({
         calm,
       }));
       setWaiting(true);
+      setEquipping(true);
 
       const saved = await save();
       const at = clock();
@@ -145,6 +148,7 @@ export function useEquipMotion({
       }
       if (over) setRun(null);
       else if (moving) request = requestAnimationFrame(onFrame);
+      if (run.answer && (over || !moving)) setEquipping(false);
     };
 
     onFrame(performance.now());
@@ -152,5 +156,5 @@ export function useEquipMotion({
   }, [clock, run]);
 
   const motion: EquipMotion = { boxRef, active: run !== null };
-  return { motion, play, putOn, leave, waiting };
+  return { motion, play, putOn, leave, waiting, equipping };
 }
