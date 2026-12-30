@@ -1,6 +1,6 @@
 # Story text for the memories, step 1
 
-**Status:** approved by Noah on 2026-12-29. The app uses these words exactly. The design is [2026-12-29-memories-step-1-design.md](../2026-12-29-memories-step-1-design.md).
+**Status:** approved by Noah on 2026-12-29. The app uses these words exactly. The rules are in [docs/spec.md](../../../spec.md).
 
 Each is a scene once, and then an entry in the Chronicle under its title.
 
