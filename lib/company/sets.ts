@@ -22,6 +22,12 @@ export function readSets(rows: { place: number; worn: unknown }[]): (CompanyMemb
   );
 }
 
+/** The place an address names, or null if there's no such place. */
+export function placeFrom(name: string): number | null {
+  const place = Array.from({ length: SAVED_SETS }, (_, i) => String(i)).indexOf(name);
+  return place < 0 ? null : place;
+}
+
 function readMember(entry: unknown): CompanyMember | null {
   const { character, worn } = (entry ?? {}) as { character?: unknown; worn?: unknown };
   if (typeof character !== "string" || !isCharacter(character)) return null;

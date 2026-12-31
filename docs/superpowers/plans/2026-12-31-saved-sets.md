@@ -191,8 +191,8 @@ export async function saveSet(guest: boolean, userId: string, place: number, sto
 export async function wearSet(guest: boolean, userId: string, args: { place: number; confirmPackLoss?: boolean }, store?: GameStore): Promise<CompanyMember[]>;
 ```
 
-- [ ] **Step 1: Move, without changing anything.** `saveCompany` takes over from `wearMask` everything from `if (timer)` to the Pakari entry, with `packLossWarning`. It saves whoever differs between `company` and `next`, in this order: you with `worn: null` if you and someone else both change, then the others, then you. The `equip` event stays in `wearMask`. Run `yarn test tests/wear.test.ts tests/memories.test.ts`: all PASS, with no test changed. Commit: `Save a change of masks in one place`.
-- [ ] **Step 2:** Failing tests in `tests/savedSets.test.ts`, with a player set up as in `wear.test.ts` and `SHRINE` added through `addStoryEntries`:
+- [x] **Step 1: Move, without changing anything.** `saveCompany` takes over from `wearMask` everything from `if (timer)` to the Pakari entry, with `packLossWarning`. It saves whoever differs between `company` and `next`, in this order: you with `worn: null` if you and someone else both change, then the others, then you. The `equip` event stays in `wearMask`. Run `yarn test tests/wear.test.ts tests/memories.test.ts`: all PASS, with no test changed. Commit: `Save a change of masks in one place`.
+- [x] **Step 2:** Failing tests in `tests/savedSets.test.ts`, with a player set up as in `wear.test.ts` and `SHRINE` added through `addStoryEntries`:
   - "saves what everyone wears and puts it back on": save place 0, change you and Tahu with `wearMask`, `wearSet` place 0. The company is as it was.
   - "lets you and Tahu trade the red Hau": one set each way, switched there and back.
   - "asks once before packs are lost, and changes nothing until then": the numbers from the test of the same kind in `wear.test.ts`. The 409 has `extra.code` `PACK_STORAGE_TRIM_CONFIRM`; the company and stored packs are unchanged; with `confirmPackLoss` both change.
@@ -202,9 +202,9 @@ export async function wearSet(guest: boolean, userId: string, args: { place: num
   - "refuses an empty place": `wearSet` rejects with 400.
   - "isn't counted as a change of masks": `countEvents(PLAYER, "equip")` stays the same after `wearSet`.
   - "finishes twice at once": with `withLocks`, two `wearSet` calls and one `wearMask` through `Promise.all`; no two characters end up in the same mask and color.
-- [ ] **Step 3:** Run it. Expected: FAIL. Implement both functions: `getOrCreateUser`, `syncStory`, then `atomically`, with `lockUserPackProgress` first. `wearSet` passes `getUnknownWorn` to `companyIn`. Events: `save_set` and `wear_set`, each with `{ place }`. Refusals are thrown as in `wear.ts`, with status 400 and a message for developers ("The shrine hasn't been found.", "Nothing is saved here."): the page has no button that leads to either.
-- [ ] **Step 4:** Routes, as thin as the `wear` route. `POST /api/company/sets/[place]` saves and answers `{ ok: true }`. `POST /api/company/sets/[place]/wear` takes `{ confirm_pack_trim?: boolean }` and answers `{ company }`. A place other than `"0"`, `"1"` or `"2"` is 400, and no player is 401. Cover those four in `tests/companyRoutes.test.ts`, and that `/api/company/tahu/wear` still answers.
-- [ ] **Step 5:** `yarn test tests/savedSets.test.ts tests/companyRoutes.test.ts tests/wear.test.ts`. Expected: PASS. Commit: `Save a set and switch to it`.
+- [x] **Step 3:** Run it. Expected: FAIL. Implement both functions: `getOrCreateUser`, `syncStory`, then `atomically`, with `lockUserPackProgress` first. `wearSet` passes `getUnknownWorn` to `companyIn`. Events: `save_set` and `wear_set`, each with `{ place }`. Refusals are thrown as in `wear.ts`, with status 400 and a message for developers ("The shrine hasn't been found.", "Nothing is saved here."): the page has no button that leads to either.
+- [x] **Step 4:** Routes, as thin as the `wear` route. `POST /api/company/sets/[place]` saves and answers `{ ok: true }`. `POST /api/company/sets/[place]/wear` takes `{ confirm_pack_trim?: boolean }` and answers `{ company }`. A place other than `"0"`, `"1"` or `"2"` is 400, and no player is 401. Cover those four in `tests/companyRoutes.test.ts`, and that `/api/company/tahu/wear` still answers.
+- [x] **Step 5:** `yarn test tests/savedSets.test.ts tests/companyRoutes.test.ts tests/wear.test.ts`. Expected: PASS. Commit: `Save a set and switch to it`.
 
 ### Task 4: Finding the shrine
 
