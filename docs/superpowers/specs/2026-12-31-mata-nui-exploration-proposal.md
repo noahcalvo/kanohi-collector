@@ -39,7 +39,7 @@ Standard Gray is distinct from light gray and dark gray. It belongs to no region
 
 Noah favors adding 100 to the base Protodermis of the completed region's two original masks before the company multiplier. The following odds, cap interpretation and priority order are proposed for playtesting.
 
-**Find a mask, then find its color.** The first 50% roll can change which mask appears. The second determines whether it comes in the local color or Gray. A successful search can still bring a gray mask. This preserves the value of Huna and lets X-ray show the final mask without revealing its color.
+**A successful regional search guarantees the missing local color.** If a duplicate switches to a missing mask, it arrives in the region’s color. A mask drawn directly still rolls for color, even if its local color is missing. Huna improves those ordinary rolls.
 
 Use these rules only for stored packs and packs called forward by Vahi while visiting a region. The whole island, starter and every gift keep their existing rules and random sequences. While exploring, ordinary Commons and Rares come only in Gray or their local color. Hidden finds and gold Vahi keep their exceptions. Going back to the whole island restores other colors immediately.
 
@@ -54,7 +54,7 @@ Roll the current rarity odds and pity. Then take exactly one path per slot. A mi
 | Missing Commons, all Rares | Search local Commons | Repeat a Rare |
 | All twelve found | Repeat a Common | Repeat a Rare |
 
-- **Only a completed Common side enables promotion.** Try once per Common at half the current per-slot Rare probability, from 2.5% to 5% with Rarity odds. Success picks from the missing local Rares, then rolls color as usual. A miss stays Common. A failed same-rarity search never promotes. A promoted Rare resets pity when opened, even if gray.
+- **Only a completed Common side enables promotion.** Try once per Common at half the current per-slot Rare probability, from 2.5% to 5% with Rarity odds. For testing, treat a successful promotion as a search that guarantees a missing Rare in the local color. A miss stays Common. A failed same-rarity search never promotes. A promoted Rare resets pity when opened.
 - **Never promote to Mythic or demote a Rare.** A natural Vahi stays gold. Neither a missing Vahi nor a hidden color opens a new branch. Once both sides are complete, all rarity odds return to normal.
 - A literal 50% Common upgrade takes the base Rare rate from 5% to 52.25% per slot. That would make an unfinished region an unusually strong place to level Rares. Half the normal Rare chance instead gives 7.3625% overall. Before pity, the chance of at least one Rare or Mythic in a pack rises from 10.7% to 15.1%, versus 77.7% with the literal upgrade.
 
@@ -68,13 +68,13 @@ For a normal slot of an incomplete rarity, first sample the type without Favorit
 
 **Favorites break ties.** After the group is settled, use the [existing favorite calculation](../../../lib/favorites.ts) once with the number of eligible types in that group. Only apply it if the favorite belongs to the group and there are at least two choices. A lone candidate wins automatically. No wearer means no extra weighting.
 
-For example, with five blue Rares and only blue Miru missing, the first pick is Miru one time in six. Half the other five picks switch to Miru. The result is a 7/12 chance of Miru on a natural Rare before color. If blue Kaukau is the favorite, it can win among the other five on a repeat. It cannot steal Miru's successful search. With all six blue Rares owned, Kaukau can again reach its usual 80% share among all six. The design intentionally gives Favorites less control over the whole rarity while it is incomplete.
+For example, suppose you own all six Rare types and only blue Miru is missing in Ga-Wahi. A Kaukau you already have in blue has a 50% chance to switch to **blue Miru**. If the search fails, the repeat group wins and the usual color roll applies. A favorite Kaukau can win among the repeats, but cannot replace a successful find. With all six blue Rares owned, Kaukau can again reach its usual 80% share among all six.
 
-### 3. Roll color at opening
+### 3. Resolve color at opening
 
-Keep Vahi gold. For the selected mask, make the usual eligible hidden-color check first, with no extra attempts or change to its probability. A successful hidden find wins. Changing mask frequency can change how often a player gets this check. Keep its existence private.
+Keep Vahi gold. For a successful regional search, award the selected local color directly. Skip Gray, Huna and hidden-color checks on that slot. This follows the existing fixed-color alliance gift rule. On ordinary slots, keep the usual eligible hidden-color check first. A successful hidden find wins. Guaranteed slots give fewer opportunities for hidden finds, so check companion timing in playtests. Keep those finds private.
 
-Otherwise use one roll. With C equal to the company Color variants bonus expressed as a fraction, the local chance is **50% × (1 + C / 1.5)**. Gray gets the rest. This replaces the ordinary color weights and the first draft's repeat-Gray conversion while exploring. Do not apply Huna twice.
+On any remaining slot, including a direct draw, failed search or repeat after a rarity is complete, use one roll. With C equal to the company Color variants bonus expressed as a fraction, the local chance is **50% × (1 + C / 1.5)**. Gray gets the rest.
 
 | Color variants | Local color | Standard Gray |
 | ---: | ---: | ---: |
@@ -85,7 +85,7 @@ Otherwise use one roll. With C equal to the company Color variants bonus express
 
 A direct multiplier of 1 + C would reach certainty at +100%, leaving the last 50 points idle. The proposed curve uses the entire current range. Apply it whether either color is new or both are repeats. Standard Gray can still be found on the whole island after all ordinary variants of that mask have been collected, even at maximum Huna. Light gray and dark gray remain regional colors.
 
-**Example of the two rolls** — starting from a locally owned type with another type missing, the base chance of switching and actually finding a missing color is 50% × 50% = 25%, absent hidden finds. At maximum Huna it is 50% × 100% = 50%. When the initial type already lacks its local color, only the color roll is needed.
+**Direct draw example** — a naturally drawn Miru has a 50% chance to be blue without Huna, rising to 100% at maximum Huna. A Miru found through a successful regional search is always blue in Ga-Wahi.
 
 ### 4. Award Protodermis
 
@@ -110,11 +110,11 @@ One blue Rare remains. All types and local Commons are owned. No powers, gifts, 
 | Rule | Median ordinary packs | 90% finish by |
 | --- | ---: | ---: |
 | Current game, target has Gray and all five other colors | 151 | 498 |
-| Same-rarity search only | 22 | 69 |
-| Same-rarity search and 2.5% Common promotion | 13 | 42 |
-| Same-rarity search and flat 50% Common promotion | 2 | 4 |
+| Same-rarity search only | 14 | 40 |
+| Same-rarity search and 2.5% Common promotion | 7 | 22 |
+| Same-rarity search and flat 50% Common promotion | 1 | 2 |
 
-At base odds a natural Rare succeeds with probability 7/12 × 1/2. A promoted Common succeeds with probability 1/2. For promotion chance u, a normal slot misses with probability m = 1 − 0.05 × 7/24 − 0.945 × u/2. A pack advances pity with probability q = (0.945 × (1 − u))². For counters 0–19, move q of the remaining probability to the next counter and m² − q back to zero. At counter 20 return (1 − 10/11 × 7/24) × m to zero. The rest finishes. Repeated slots can target the same mask.
+A natural Rare gives the last blue Miru with probability 1/6 × 1/2 for a direct Miru plus 5/6 × 1/2 for a successful search, totaling 1/2. A promoted Common always succeeds under the proposed promotion rule. For promotion chance u, a normal slot misses with probability m = 1 − 0.05 × 1/2 − 0.945 × u. A pack advances pity with probability q = (0.945 × (1 − u))². For counters 0–19, move q of the remaining probability to the next counter and m² − q back to zero. At counter 20 return (1 − 10/11 × 1/2) × m to zero. The rest finishes. Repeated slots can target the same mask.
 
 This is already a substantial acceleration without promotion. Compare no promotion against the scaled version before deciding. If regions finish too quickly, remove promotion first. Keep the simple same-rarity search and color interaction.
 
@@ -124,16 +124,16 @@ This is already a substantial acceleration without promotion. Compare no promoti
 
 1. **Validate the pacing first.** In an isolated simulation compare current play and the proposed search with and without promotion using the same starting collections. Include fresh players and veterans, no powers and strong companies, fixed and changing favorites, gifts, Vahi and X-ray. Record the day of the sixth alliance, how many Common sides are already complete, packs to the first and sixth finished villages, time to full power and Golden Mask milestones, hidden finds and levels. Older [Chronicle estimates](2026-12-28-toa-turaga-chronicle-design.md) predate changes to powers and Favorites. Treat them as historical.
 2. **Specify server rules and test them.** Derive access from [alliances](../../../lib/story/milestones.ts) and completion from [wearable masks](../../../lib/company/rules.ts). Reuse the existing color mapping, without passing alliance gift rules to `pickMasks`. Apply the identity rules in [pickMasks and the color and reward rules in openMasks](../../../lib/draw.ts) in the two eligible [pack flows](../../../lib/engine.ts). Preserve the current behavior outside exploration. The ordinary weight formula in draw.ts supersedes the older 80% Gray example in the spec’s data model.
-3. **Save only the destination.** Use one nullable stable region key per player, validated on the server. No progress counters, travel ledger or backfill. Use the existing pack lock for switches and opens. Prevent switches while an X-ray choice is pending, including from a second tab. Leave the existing look intact. Resolve keep or swap first. Use the same regional collection snapshot for both identities at selection. Both can target the same missing mask. Keep the usual within-pack checks for new types. X-ray shows the final identities and rarities, including promotions. Keeping never reselects them even if a gift has since supplied a missing color. Swapping runs fresh selection. At opening, snapshot completion for the pair bonus before either slot, then resolve colors, hidden eligibility and duplicate awards sequentially. Persist results and replay them on retries regardless of later travel. Follow the [player data rules](../../features/player-data.md) and use a throwaway database for tests.
+3. **Save the destination and pending search guarantees.** Use one nullable stable region key per player, validated on the server. Under the existing pack lock, prevent switches during X-ray, including from another tab. Choose both identities from the same regional collection snapshot, keeping the usual within-pack checks for new types. Both slots can target the same missing mask. Store a server-only guarantee flag per slot alongside the waiting mask IDs. Existing looks default to ordinary slots. X-ray shows identities and rarities only. On keep, honor each promised color even if a gift or earlier slot has since supplied it. On swap, discard both IDs and flags and select afresh. Snapshot completion for the pair bonus before opening either slot, then award sequentially. Replay saved results on retries. Follow the [player data rules](../../features/player-data.md) and use a throwaway database for tests.
 4. **Build and playtest the map after review.** Start with the Home entry, a static six-region illustration and accessible labels. Test whether players can predict a Ga-Wahi find, explain a Gray result, identify their active favorite and return to normal draws. Check whether visits with only Commons still feel connected to the destination. Add regional details before adding any new resource or timer. Update the rules, UI and feature summaries alongside implementation.
 
 Test the five-to-six alliance boundary, old saves, both regional grays, legacy Gray, Huna at zero and cap, two copies in one pack, all gifts, pending looks, simultaneous switches, retries, Vahi, secret variants, the completion pack, capped gains and transfer to a different mask. Verify that leaving exploration restores ordinary odds immediately and that no inventory or storage changes on travel.
 
-Test a single Rare draw with all six Rare types known, blue Miru missing and no favorite Rare. With the same random seed, zero and maximum Discovery must give identical results. Repeat with only a Common favorite marked, and with all six local Rares complete.
+Test a single Rare draw with all six Rare types known, blue Miru missing and no favorite Rare. With the same random seed, zero and maximum Discovery must give identical results. Repeat with only a Common favorite marked, and with all six local Rares complete. Verify that a successful search always gives the local color even at zero Huna and after keeping an X-ray look. A direct draw of the same mask must still be able to give Gray.
 
 ### Decisions for review
 
-- Treat the 50% search as a chance to target the missing mask, with color rolled separately. Test the scaled Common upgrade against no promotion.
+- Test the proposed guaranteed-color Common upgrade against no promotion. The 50% same-rarity search already guarantees the local color on success.
 - Use Favorites within the winning group.
 - The +100 belongs in the base. Confirm whether to allow up to 800 for the completed local pair.
 - Approve the island illustration and any player-facing words separately. No new narrative is assumed.
