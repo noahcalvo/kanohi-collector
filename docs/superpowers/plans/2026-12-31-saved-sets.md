@@ -261,16 +261,18 @@ export function SavedSets(props: { view: CompanyView<CollectionMask>; sets: (Com
 export function SetList(props: Omit<Parameters<typeof SavedSets>[0], "onClose">): JSX.Element;
 ```
 
-- [ ] **Step 1:** Move the question out of `useWear`, with its words as they are. `yarn test` for the files that cover it stays green.
-- [ ] **Step 2:** Failing tests in `tests/savedSetsView.test.ts`, with `renderToStaticMarkup` as in `companyView.test.ts`:
+- [x] **Step 1:** Move the question out of `useWear`, with its words as they are. `yarn test` for the files that cover it stays green.
+- [x] **Step 2:** Failing tests in `tests/savedSetsView.test.ts`, with `renderToStaticMarkup` as in `companyView.test.ts`:
   - a worn set has "Wearing now" and no "Wear these", and no place has "Save here"
   - with something unsaved on, every place has "Save here" and the top line is the unsaved one
   - an empty place has the short line while something is unsaved, and the long one otherwise
   - someone in `unmet` isn't in the markup, in name or in a power
   - every "Wear these" has a different accessible name: "Wear these, " and then your mask as `Company` says it, and the powers. No place has a number.
-- [ ] **Step 3:** Implement from the demo, with these differences: heads, powers and "Wearing now" come from `setView`, `bestPowers` and `isWorn`. If a set gives no power, its line is your mask, or "Your old mask", in the words Home uses. The picture only repeats the button beside it, so it's `aria-hidden`. The grid is there only while its set is open. While something is saved, the buttons are `busy`, not `disabled`. An error shows in an `<InlineNotice>` in the sheet. When "Replace this set?" comes or goes, focus moves as in `AskFirst`.
-- [ ] **Step 4:** `useSavedSets` wraps each request in `saveChange`, awaits `refreshMe` before it lets go of `saving`, and refreshes after an error too, as `useWear` does. `wear` plays `sound.play("snap")` once it's saved. Saving a set is silent.
-- [ ] **Step 5:** `yarn test tests/savedSetsView.test.ts tests/companyView.test.ts`. Expected: PASS. Commit: `Show the saved sets`.
+- [x] **Step 3:** Implement from the demo, with these differences: heads, powers and "Wearing now" come from `setView`, `bestPowers` and `isWorn`. If a set gives no power, its line is your mask, or "Your old mask", in the words Home uses. The picture only repeats the button beside it, so it's `aria-hidden`. The grid is there only while its set is open. While something is saved, the buttons are `busy`, not `disabled`. An error shows in an `<InlineNotice>` in the sheet. When "Replace this set?" comes or goes, focus moves as in `AskFirst`.
+- [x] **Step 4:** `useSavedSets` wraps each request in `saveChange`, awaits `refreshMe` before it lets go of `saving`, and refreshes after an error too, as `useWear` does. `wear` plays `sound.play("snap")` once it's saved. Saving a set is silent.
+- [x] **Step 5:** `yarn test tests/savedSetsView.test.ts tests/companyView.test.ts`. Expected: PASS. Commit: `Show the saved sets`.
+
+**Decided while building:** a set with nobody but you in it has nothing to open, so it's no button. "Save here" on a full place gets the same accessible name as "Wear these" beside it, and the button that opens a set also says your mask. Once a set is on or saved, its button is gone, so focus moves to "Wearing now".
 
 ### Task 6: On Home, and in the documents
 
