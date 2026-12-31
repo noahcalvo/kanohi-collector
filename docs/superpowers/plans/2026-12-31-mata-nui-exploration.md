@@ -222,7 +222,7 @@ export function isFinished(missing: Missing): boolean;
 export function villager(key: RegionKey, without?: string[]): UserMask[];
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it("pairs each region with its colors and its two original masks", () => {
@@ -263,10 +263,10 @@ it("doesn't count Vahi, a companion's color or what anyone wears", () => {
 
 Add to `tests/milestones.test.ts`: a player whose twelve residents are found before their story was saved gets all six `ally:*` entries from `syncStory`, and `canExplore` is true for them.
 
-- [ ] **Step 2:** `yarn test tests/exploration.test.ts`. Expected: FAIL, the modules don't exist.
-- [ ] **Step 3: Implement.** The keys are a constant map from the six `region` names of `ALLIES`. Colors come from `allyColor` and pairs from `ownMaskId`, never typed again. `missingIn` is every Common or Rare id not in `wearable(turaga or toa, masks)`.
-- [ ] **Step 4:** Both files pass.
-- [ ] **Step 5:** Commit: `Add Mata Nui's regions and what's missing in each`.
+- [x] **Step 2:** `yarn test tests/exploration.test.ts`. Expected: FAIL, the modules don't exist.
+- [x] **Step 3: Implement.** The keys are a constant map from the six `region` names of `ALLIES`. Colors come from `allyColor` and pairs from `ownMaskId`, never typed again. `missingIn` is every Common or Rare id not in `wearable(turaga or toa, masks)`.
+- [x] **Step 4:** Both files pass.
+- [x] **Step 5:** Commit: `Add Mata Nui's regions and what's missing in each`.
 
 ### Task 2: The local color, and promises in `openMasks`
 
