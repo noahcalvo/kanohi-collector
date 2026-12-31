@@ -184,7 +184,7 @@ function Written({ entryKey, owned }: { entryKey: string; owned: MePayload }) {
       }`}
     >
       <div className={`p-1 ${picture ? "self-end md:self-center" : ""}`}>
-        <EntryArt entryKey={entryKey} owned={owned} acts />
+        <EntryArt entryKey={entryKey} owned={owned} written />
       </div>
       <div className={picture ? "row-span-2 md:row-span-1" : ""}>
         <Passage text={entryText(entryKey)} />
