@@ -64,13 +64,9 @@ Keep the current preference for unowned mask types and Discovery rerolls while a
 
 For a normal slot of an incomplete rarity, first sample the type without Favorites. If it lacks the regional color, keep the draw in the missing group. If it has that color, make one attempt to switch to the missing group. Success selects among the missing types with the usual ownership weights, with no second Discovery reroll. Failure keeps the repeat group. If the whole rarity is complete, skip this attempt entirely. Never run the search recursively.
 
-| Situation in this rarity | Chance to switch from owned to missing | Where the power goes |
-| --- | ---: | --- |
-| Some mask types still unseen globally | 50% | Existing Discovery protects new types |
-| All types known, no favorite selected here | 50% × (1 + Discovery), up to 75% | Kaukau and Ruru help find a missing local type |
-| Favorite selected here | 50% | Kaukau and Ruru favor that mask within the winning group |
+**The regional search chance is fixed at 50%.** Discovery never changes it. Once the player knows all six mask types of a rarity in any colors, Discovery does nothing for that rarity unless a favorite is marked. A favorite Common has no effect on Rares, and vice versa.
 
-**Favorites break ties.** After the group is settled, use the [existing favorite calculation](../../../lib/favorites.ts) once with the number of eligible types in that group. Only apply it if the favorite belongs to the group and there are at least two choices. A lone candidate wins automatically. Use the underlying Discovery bonus capped at 50% for the second row, never the larger Favorite lift. No wearer means no extra weighting. Show which effect applies for each rarity in the map details, since the current powers sheet changes its label globally after the shop.
+**Favorites break ties.** After the group is settled, use the [existing favorite calculation](../../../lib/favorites.ts) once with the number of eligible types in that group. Only apply it if the favorite belongs to the group and there are at least two choices. A lone candidate wins automatically. No wearer means no extra weighting.
 
 For example, with five blue Rares and only blue Miru missing, the first pick is Miru one time in six. Half the other five picks switch to Miru. The result is a 7/12 chance of Miru on a natural Rare before color. If blue Kaukau is the favorite, it can win among the other five on a repeat. It cannot steal Miru's successful search. With all six blue Rares owned, Kaukau can again reach its usual 80% share among all six. The design intentionally gives Favorites less control over the whole rarity while it is incomplete.
 
@@ -89,7 +85,7 @@ Otherwise use one roll. With C equal to the company Color variants bonus express
 
 A direct multiplier of 1 + C would reach certainty at +100%, leaving the last 50 points idle. The proposed curve uses the entire current range. Apply it whether either color is new or both are repeats. Standard Gray can still be found on the whole island after all ordinary variants of that mask have been collected, even at maximum Huna. Light gray and dark gray remain regional colors.
 
-**Example of the two rolls** — starting from a locally owned type with another type missing, the base chance of switching and actually finding the missing color is 50% × 50% = 25%, absent hidden finds. At maximum Discovery without a favorite and maximum Huna, it is 75%. When the initial type already lacks its local color, only the color roll is needed. A literal 50% guaranteed new color on switching would bypass Huna on the most important pulls.
+**Example of the two rolls** — starting from a locally owned type with another type missing, the base chance of switching and actually finding a missing color is 50% × 50% = 25%, absent hidden finds. At maximum Huna it is 50% × 100% = 50%. When the initial type already lacks its local color, only the color roll is needed.
 
 ### 4. Award Protodermis
 
@@ -133,9 +129,11 @@ This is already a substantial acceleration without promotion. Compare no promoti
 
 Test the five-to-six alliance boundary, old saves, both regional grays, legacy Gray, Huna at zero and cap, two copies in one pack, all gifts, pending looks, simultaneous switches, retries, Vahi, secret variants, the completion pack, capped gains and transfer to a different mask. Verify that leaving exploration restores ordinary odds immediately and that no inventory or storage changes on travel.
 
+Test a single Rare draw with all six Rare types known, blue Miru missing and no favorite Rare. With the same random seed, zero and maximum Discovery must give identical results. Repeat with only a Common favorite marked, and with all six local Rares complete.
+
 ### Decisions for review
 
 - Treat the 50% search as a chance to target the missing mask, with color rolled separately. Test the scaled Common upgrade against no promotion.
-- Use Favorites within the winning group. With no favorite of that rarity, use Discovery for regional searches once all types of that rarity are known.
+- Use Favorites within the winning group.
 - The +100 belongs in the base. Confirm whether to allow up to 800 for the completed local pair.
 - Approve the island illustration and any player-facing words separately. No new narrative is assumed.
