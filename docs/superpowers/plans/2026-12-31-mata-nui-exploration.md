@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 14, React 18, TypeScript, Tailwind, Prisma with Postgres, zod, Vitest. Nothing new.
 
-**Spec:** [2026-12-31-mata-nui-exploration-proposal.md](../specs/2026-12-31-mata-nui-exploration-proposal.md). **It is a proposal for review. Noah has not approved it, this plan, or any wording or art in it.** This plan covers steps 2 to 4 of its work order. Step 1, the pacing simulation, is separate work (`docs/superpowers/specs/2026-12-31-mata-nui-exploration/pacing.md` and `scripts/simulate-exploration.ts`): read its result before gates 1 and 2, and don't edit those files.
+**Spec:** [2026-12-31-mata-nui-exploration-proposal.md](../specs/2026-12-31-mata-nui-exploration-proposal.md). **On 31 December 2026 Noah approved its direction, without promotion and with the 800 limit (gates 0 to 2). No wording or art is approved yet.** This plan covers steps 2 to 4 of its work order. Step 1, the pacing simulation, is separate work (`docs/superpowers/specs/2026-12-31-mata-nui-exploration/pacing.md` and `scripts/simulate-exploration.ts`): read its result before gates 1 and 2, and don't edit those files.
 
 ## Global Constraints
 
@@ -42,9 +42,13 @@
 
 ## Decisions for Noah
 
-None of these is decided. Record each answer here, with its date, before building what it blocks.
+Gates 0, 1 and 2 were answered on 31 December 2026. **Gates 3 and 4 are still open.** Record each answer here, with its date, before building what it blocks.
 
-Tasks 1, 2, 3 and 6 don't depend on gates 1 to 4. They add dormant code and a column file that isn't run, so they could start before every answer is in, but only if Noah says to start. Task 9 is design work and can start now.
+- **Gate 0: yes.** The direction, with the 50% search and the color curve.
+- **Gate 1: no promotion.** Skip Task 5.
+- **Gate 2: 800.** A full favorite can pass its 800 on to another mask, so the limit reaches beyond the pair itself.
+
+Tasks 1, 2, 3 and 6 don't depend on gates 1 to 4. They add dormant code and a column file that isn't run. Task 9 is design work and can be made at any time.
 
 | Gate | Question | Blocks | Recommendation | If the answer is different |
 |---|---|---|---|---|
@@ -442,7 +446,7 @@ With `openMasks`, visiting a finished Ga-Wahi:
 
 ### Task 5: Promotion (gate 1, only if Noah says yes)
 
-**Skip this task if the answer is no.** Write the answer and its date in the gate table either way.
+**Noah said no on 31 December 2026: skip this task.** Write the answer and its date in the gate table either way.
 
 **Files:** Modify `lib/constants.ts`, `lib/exploration/pick.ts`. Test: `tests/localPick.test.ts`.
 
