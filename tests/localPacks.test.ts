@@ -3,6 +3,7 @@ import { noBuffs } from "../lib/buffs";
 import { openMasks, type HiddenColor } from "../lib/draw";
 import { regionOf } from "../lib/exploration/regions";
 import { masks as maskDefs } from "../lib/staticData";
+import { allyFor } from "../lib/story/milestones";
 import type { UserMask } from "../lib/types";
 import { PLAYER, owned, playerWith } from "./fakePlayer";
 import { tape } from "./tape";
@@ -99,4 +100,12 @@ it("keeps a promise after the player has gone back to the whole island", async (
     rand: tape().rand, promised: ["blue"],
   });
   expect(miru.color).toBe("blue");
+});
+
+it("puts an alliance's color before a promise", async () => {
+  const [miru] = await openMasks(await playerWith([]), {
+    userId: PLAYER, masks: [], powers: noBuffs(), inside: [maskDefs.find((def) => def.mask_id === MIRU)!],
+    rand: tape().rand, allies: allyFor("ally:tahu"), promised: ["blue"],
+  });
+  expect(miru.color).toBe("red");
 });

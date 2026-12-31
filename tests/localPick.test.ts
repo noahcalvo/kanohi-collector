@@ -17,10 +17,15 @@ const rare = (id: string, lift = 3.8): Search => ({ favorites: { common: null, r
 function run(
   numbers: number[],
   masks: UserMask[],
-  { odds = ["normal"], discovery = 0, search }: { odds?: Odds[]; discovery?: number; search?: Search } = {},
+  { odds = ["normal"], discovery = 0, rarity_odds = 0, search }: {
+    odds?: Odds[];
+    discovery?: number;
+    rarity_odds?: number;
+    search?: Search;
+  } = {},
 ): string[] {
   const { rand, left } = tape(...numbers);
-  const found = pickLocalMasks(odds, { ...noBuffs(), discovery }, masks, rand, ga, search);
+  const found = pickLocalMasks(odds, { ...noBuffs(), discovery, rarity_odds }, masks, rand, ga, search);
   expect(left).toEqual([]);
   return found.map(({ mask, promised }) => `${mask.name} ${promised}`);
 }
@@ -35,6 +40,8 @@ describe("the masks of a pack found in a region", () => {
     ["doesn't search a finished rarity", [], [0.03, 0.25], "Kaukau null"],
     ["lets a favorite among the repeats win", ["3"], [0.03, 0.1, 0.9, 0], "Kaukau null", rare("2")],
     ["never lets a favorite replace a find outside its group", ["3"], [0.03, 0.1, 0.4, 0.5], "Miru blue", rare("2")],
+    ["never lets a missing favorite replace a repeat after a failed search", ["3"], [0.03, 0.1, 0.9], "Hau null", rare("3")],
+    ["never lets a favorite they have replace a direct draw", ["3", "5"], [0.03, 0.45], "Miru null", rare("2")],
     ["lets a favorite among several missing win", ["3", "5"], [0.03, 0.1, 0.4, 0.1, 0], "Akaku blue", rare("5")],
     ["still rolls the color of a direct draw that becomes the favorite", ["3", "5"], [0.03, 0.45, 0], "Akaku null", rare("5")],
     ["asks for nothing more when the favorite is all that's missing", ["3"], [0.03, 0.1, 0.4, 0.5], "Miru blue", rare("3")],
@@ -66,6 +73,12 @@ describe("the masks of a pack found in a region", () => {
     expect(run([0.5, 0.1], villager("ga", ["3"]))).toEqual(["Huna null"]);
   });
 
+  it("uses the company's Rarity odds", () => {
+    // 0.08 is past the usual 5.5%, and within the doubled 11%.
+    expect(run([0.08, 0.1], villager("ga"))).toEqual(["Huna null"]);
+    expect(run([0.08, 0.1], villager("ga"), { rarity_odds: 1 })).toEqual(["Hau null"]);
+  });
+
   it("still starts with a Rare or Vahi when one is due", () => {
     for (let i = 0; i < 500; i += 1) {
       const masks = villager("ga", ["3", "8"]);
@@ -91,6 +104,13 @@ describe("Discovery in a region", () => {
     // No Miru at all. 0.05 draws Hau, Discovery hits, and Miru is found: a direct draw.
     const masks = villager("ga").filter((m) => m.mask_id !== "3");
     expect(run([0.03, 0.05, 0.4, 0.5], masks, { discovery: 0.5 })).toEqual(["Miru null"]);
+  });
+
+  it("rerolls as often as the company's Discovery says", () => {
+    const masks = villager("ga").filter((m) => m.mask_id !== "3");
+    expect(run([0.03, 0.05, 0.24, 0.5], masks, { discovery: 0.25 })).toEqual(["Miru null"]);
+    // Discovery misses, and so does the search.
+    expect(run([0.03, 0.05, 0.25, 0.9], masks, { discovery: 0.25 })).toEqual(["Hau null"]);
   });
 
   it("stops once the pack's first mask was the last unseen type, which can still be searched for", () => {
