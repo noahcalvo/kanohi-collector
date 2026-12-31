@@ -72,7 +72,7 @@ Up to sixteen characters each wear one mask (`lib/company/`):
 - Gray is a color like any other: you have it once you've found the mask in gray. A mask found in red can only be worn in red, so while a friend wears it, you can't. Masks from before this rule keep the gray they always had (`legacy_gray`).
 - If you give a friend the color you're wearing, yours turns gray and keeps its power, if you've found gray. Otherwise your old mask goes back on. The list says which before you choose.
 - The same goes if someone arrives in the very mask and color you're wearing. This costs no stored pack.
-- White Matatu counts as light gray for Nuju, as no other Common is white.
+- Nuju originally wore a light gray Matatu. Like every Common, it comes in gray, orange, periwinkle, lime, tan, light gray and dark gray.
 - Powers add up, each to a limit: see "Buff scaling by level".
 - A change that lowers pack storage costs only the packs in the room it takes away, and only after the player confirms.
 

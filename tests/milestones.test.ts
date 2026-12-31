@@ -52,10 +52,10 @@ describe("regional allies", () => {
     expect((await me(store)).gifts.waiting.map((g) => g.key)).not.toContain(key);
   });
 
-  it("honors white Matatu and gives an existing player both regional gifts", async () => {
+  it("honors light gray Matatu and gives an existing player both regional gifts", async () => {
     const store = await playerWith([
       owned("2", { unlocked_colors: ["white", "red"] }),
-      owned("12", { unlocked_colors: ["white", "orange"] }),
+      owned("12", { unlocked_colors: ["light gray", "orange"] }),
     ]);
     const { scenes, gifts } = await me(store);
     expect(scenes.map((s) => s.kind)).toEqual(["gathering", "ally", "ally"]);
