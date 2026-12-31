@@ -611,6 +611,7 @@ export async function mePayload(
 
   return {
     user: { created_at: user.created_at },
+    eye_color: user.eye_color,
     company,
     scenes: pendingScenes(entries),
     soundAwarded: entries.some(({ key }) => key === SOUND),

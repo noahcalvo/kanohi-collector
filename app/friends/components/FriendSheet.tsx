@@ -46,7 +46,7 @@ export function FriendSheet({ onClose, ...props }: Props & { onClose: () => void
 export function FriendDetails({ friend, onSend, onRemove }: Props) {
   return (
     <div className="flex flex-col items-center pt-2 text-center">
-      <FriendHead worn={friend.worn} size="xl" />
+      <FriendHead worn={friend.worn} eyeColor={friend.eye_color} size="xl" />
       <h2 className="mt-2 px-10 text-xl font-semibold tracking-tight [overflow-wrap:anywhere]">
         <bdi>{friend.name}</bdi>
       </h2>

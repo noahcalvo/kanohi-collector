@@ -134,6 +134,7 @@ The Chronicle (`/chronicle`) is the story so far, newest first, with the dates o
 
 - At the top are your own code with **Share**, your name and **Change code**, then a field for a friend's code or their whole link. Without a name there's only the field for one, as a code comes with the name. Without a mask nobody can be added yet.
 - Each friend is a row: their head in the mask they wear, their name, a dot for each character who has joined them, and their level. The newest friend is first.
+- The row and sheet show the eye color your friend chose in Settings whenever you can see their mask.
 - A row opens a sheet with their days on the island, how many different masks they've found, their favorites, **Send a pack** and **Remove**. Removing and changing the code ask first.
 - What the viewer hasn't found is left out by the server (`lib/friends/card.ts`). A mask is the gray shape with a question mark, and a hidden color is gray. There are no dots for characters they haven't met, no Vahi among the number of masks, and no favorites before the memory of the little shop.
 - A level is the levels of all masks a player owns, added up. It's shown here and, for your own, in Settings, and nowhere else. Nothing depends on it.
@@ -152,6 +153,7 @@ Use relational DB (Postgres) or document store with equivalent fields.
 - `email` (nullable)
 - `created_at`
 - `last_active_at`
+- `eyeColor` (text, initially `default`) holds the eye color chosen in Settings. Guests keep it when they link their player to an account.
 - `settings` (json) — display options, variant toggles
 - `friend_name`, `friend_code` (unique) — both null until the player chooses a name
 
@@ -444,7 +446,8 @@ Each pack takes five units of 4,320 seconds by default. Divide the base time by 
 
 ### Account
 
-- `GET /api/me` -> user payload + company + scenes still to be shown + `chronicle` (written moments, newest first) + `gifts` (`waiting`, next one first, and how many were `opened`) + `appointed` (how the player became the Chronicler, or null) + `lessons` (the ones they haven't seen) + `friend_packs` (the same for packs from friends, oldest first) + `favorites` (`common` and `rare`, each an id or null, and null altogether until the memory of the little shop has been seen) + collection summary
+- `PATCH /api/me/eye-color` {color} -> saves one of the nine classic colors or `default` for the current player and returns `eye_color`
+- `GET /api/me` -> user payload + `eye_color` + company + scenes still to be shown + `chronicle` (written moments, newest first) + `gifts` (`waiting`, next one first, and how many were `opened`) + `appointed` (how the player became the Chronicler, or null) + `lessons` (the ones they haven't seen) + `friend_packs` (the same for packs from friends, oldest first) + `favorites` (`common` and `rare`, each an id or null, and null altogether until the memory of the little shop has been seen) + collection summary
 
 ### Packs
 

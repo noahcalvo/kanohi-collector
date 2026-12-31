@@ -1,5 +1,6 @@
 import { companionOf, inCastOrder } from "../company/cast";
 import { unmet } from "../company/choices";
+import { eyeColorOf } from "../company/eyeColors";
 import { LITTLE_SHOP, favoriteIds, type Favorites } from "../favorites";
 import { pendingScenes } from "../story/scenes";
 import type { Story } from "../story/sync";
@@ -17,6 +18,7 @@ export function friendCard(
     id: string;
     name: string;
     since: Date;
+    eyeColor: string;
     masks: UserMask[];
     company: CompanyMember[];
     favorites: Favorites;
@@ -38,6 +40,7 @@ export function friendCard(
   return {
     id: friend.id,
     name: friend.name,
+    eye_color: eyeColorOf(friend.eyeColor),
     level: totalLevel(friend.masks),
     days: daysOnIsland(friend.since, now),
     worn: wornBy(friend.company, viewer),

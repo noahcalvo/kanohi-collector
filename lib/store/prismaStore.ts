@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import type { CompanyMember as CompanyMemberRow, UserMask as UserMaskRow } from "@prisma/client";
 import { inCastOrder, isCharacter } from "../company/cast";
+import { EYE_COLOR_NAMES, eyeColorOf } from "../company/eyeColors";
 import { PACK_UNITS_PER_PACK } from "../constants";
 import { prisma } from "../db/prisma";
 import { masks } from "../staticData";
@@ -27,6 +28,7 @@ type PrismaTx = Parameters<PrismaLike["$transaction"]>[0] extends (
 function toUser(u: {
   id: string;
   createdAt: Date;
+  eyeColor: string;
   updatedAt: Date;
   clerkId?: string | null;
 }): User {
@@ -36,6 +38,7 @@ function toUser(u: {
     created_at: u.createdAt,
     last_active_at: u.updatedAt,
     settings: {},
+    eye_color: eyeColorOf(u.eyeColor),
     created_from_guest: false,
     clerk_id: u.clerkId ?? null,
   };
@@ -128,6 +131,14 @@ export function createPrismaStore(
     });
 
     return toUser(user);
+  },
+
+  async saveEyeColor(userId, color) {
+    // A page from an older version must not overwrite a color it doesn't know.
+    await client.user.update({
+      where: { id: userId, eyeColor: { in: EYE_COLOR_NAMES } },
+      data: { eyeColor: color },
+    });
   },
 
   async getUserMask(

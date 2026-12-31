@@ -3,19 +3,19 @@
 import { colorToHex } from "../../lib/colors";
 import { colorLabel } from "../../lib/labels";
 
-/** A row of swatches, one for each color a mask can have. */
-export function ColorPicker({
-  maskId,
+/** A row of swatches, one for each available color. */
+export function ColorPicker<Color extends string>({
+  swatch = colorToHex,
   colors,
   currentColor,
   onSelectColor,
   busy,
 }: {
-  maskId: string;
-  colors: string[];
-  currentColor: string;
-  onSelectColor: (maskId: string, color: string) => void;
-  busy: boolean;
+  swatch?: (color: Color) => string;
+  colors: readonly Color[];
+  currentColor: Color;
+  onSelectColor: (color: Color) => void;
+  busy?: boolean;
 }) {
   return (
     <div className="flex flex-wrap justify-center gap-1">
@@ -24,7 +24,7 @@ export function ColorPicker({
           key={color}
           type="button"
           onClick={() => {
-            if (!busy) onSelectColor(maskId, color);
+            if (!busy) onSelectColor(color);
           }}
           // Not disabled: that drops the focus of the swatch just picked.
           aria-disabled={busy || undefined}
@@ -39,7 +39,7 @@ export function ColorPicker({
                 ? "border-white ring-2 ring-slate-500 shadow-soft"
                 : "border-slate-300"
             }`}
-            style={{ backgroundColor: colorToHex(color) }}
+            style={{ backgroundColor: swatch(color) }}
           />
         </button>
       ))}

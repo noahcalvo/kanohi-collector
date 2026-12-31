@@ -12,6 +12,7 @@ import { Appointed } from "../../components/Appointed";
 import { Crab } from "../../components/Crab";
 import { InlineNotice } from "../../components/InlineNotice";
 import { Passage } from "../../components/Passage";
+import { PlayerEyes } from "../../components/PlayerEyes";
 import { RegionSign } from "../../components/RegionSign";
 import { useMe } from "../../hooks/useMe";
 import { useTimeZone } from "../../hooks/useTimeZone";
@@ -49,7 +50,7 @@ export function ChronicleClient({ initialMe, requestedAfter }: ChronicleClientPr
   if (outdated) return <ChronicleLoading />;
 
   return (
-    <>
+    <PlayerEyes.Provider value={currentMe.eye_color}>
       <p className="mt-2 text-slate-600">{byline(currentMe, view)}</p>
 
       {error && (
@@ -84,7 +85,7 @@ export function ChronicleClient({ initialMe, requestedAfter }: ChronicleClientPr
           ))}
         </div>
       )}
-    </>
+    </PlayerEyes.Provider>
   );
 }
 
