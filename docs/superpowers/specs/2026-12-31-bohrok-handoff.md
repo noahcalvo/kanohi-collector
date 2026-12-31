@@ -54,7 +54,7 @@ Everything else quoted below is a draft. Noah approves every line before it ship
 
 Keep **The little shop** and favorites where they are. They follow discovery of all twelve ordinary Kanohi types. **Seven sets of footprints** belongs to meeting all six Toa. Let each scene land before **The Chronicler's Missing Pages**.
 
-For the first simulation, require the Chronicler title, both earlier memories seen, and 36 distinct original-series Kanohi type and color combinations. Count each combination once. Exclude Vahi and hidden companion variants in the first model. Use the normal 20-hour memory rest and scene queue. The number 36 and the counting rule are starting assumptions. Measure how often players have already passed 36 by the time the shop appears. If necessary, test a few ordinary packs after the shop to give players time to use favorites.
+For the first simulation, require the Chronicler title, both earlier memories seen, and 54 distinct original-series Kanohi type and color combinations. Count each combination once. Exclude Vahi and hidden companion variants in the first model. Use the normal 20-hour memory rest and scene queue. The number 54 and the counting rule are starting assumptions. Measure how often players have already passed 54 by the time the shop appears. If necessary, test a few ordinary packs after the shop to give players time to use favorites.
 
 **Draft opening**
 
