@@ -1,4 +1,4 @@
-import { companionOf, inCastOrder } from "../company/cast";
+import { companionOf, HOME_VILLAGES } from "../company/cast";
 import { unmet } from "../company/choices";
 import { eyeColorOf } from "../company/eyeColors";
 import { LITTLE_SHOP, favoriteIds, type Favorites } from "../favorites";
@@ -44,9 +44,8 @@ export function friendCard(
     level: totalLevel(friend.masks),
     days: daysOnIsland(friend.since, now),
     worn: wornBy(friend.company, viewer),
-    joined: inCastOrder(friend.company)
-      .map(({ character }) => character)
-      .filter((id) => met.includes(id)),
+    joined: HOME_VILLAGES.flatMap(({ residents }) => residents.map(({ id }) => id))
+      .filter((id) => met.includes(id) && friend.company.some((m) => m.character === id)),
     masks_found: found.length,
     favorites: seenShop ? favoriteIds(friend.favorites) : [],
     send,

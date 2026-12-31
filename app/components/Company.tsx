@@ -2,7 +2,7 @@
 
 import { ChevronRight, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { CAST, character, isCompanion } from "../../lib/company/cast";
+import { HOME_VILLAGES, character, isCompanion } from "../../lib/company/cast";
 import type { CompanyView } from "../../lib/company/choices";
 import { colorLabel, elementOf, listNames, maskName, someoneIn } from "../../lib/labels";
 import { powerRows } from "../../lib/powers";
@@ -31,7 +31,6 @@ import { RegionSign } from "./RegionSign";
 import { ShapeInTheMist } from "./ShapeInTheMist";
 import { VillageRow } from "./VillageRow";
 
-const REGIONS = CAST.filter((c) => c.kind === "toa").map((c) => c.region!);
 const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60";
 const PRESS = `press duration-300 hover:scale-[1.03] motion-reduce:transform-none ${FOCUS}`;
 
@@ -130,9 +129,9 @@ export function Company(props: CompanyProps) {
       </div>
 
       <ul className={VILLAGES}>
-        {REGIONS.map((region) => {
+        {HOME_VILLAGES.map(({ region, residents }) => {
           // Only the Toa and Turaga have a place kept for them in the mist.
-          const people = CAST.filter((c) => c.region === region && !isCompanion(c.id)).map((c) =>
+          const people = residents.filter((c) => !isCompanion(c.id)).map((c) =>
             met.find((member) => member.character === c.id),
           );
           // A companion only has a place once you've met them.

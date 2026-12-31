@@ -50,6 +50,12 @@ export const CAST: readonly Character[] = [
   companion("onepu", "Onepu", "Onu-Wahi", "purple", "6", eyes("#ebffee", "#a5f1b1", "65 208 105")),
 ];
 
+/** Home reads across villages, then down. Each village keeps its cast order. */
+export const HOME_VILLAGES = CAST.filter((c) => c.kind === "toa").map(({ region }) => ({
+  region: region!,
+  residents: CAST.filter((c) => c.region === region),
+}));
+
 export function character(id: CharacterId): Character {
   return CAST.find((c) => c.id === id)!;
 }

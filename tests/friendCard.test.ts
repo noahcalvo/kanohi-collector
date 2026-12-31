@@ -98,11 +98,11 @@ describe("what a player may see of a friend", () => {
     expect(card({ company }, waiting).joined).toEqual([]);
   });
 
-  it("has the dots in the order of the cast", () => {
+  it("groups dots by village in Home order, with companions last in each village", () => {
     const all: CharacterId[] = ["jaller", "vakama", "gali", "tahu"];
     const company = [...all.map(joined), you(null)];
     const met = { ...viewer, company, entries: all.map((id) => entry(`joined:${id}`)) };
-    expect(card({ company }, met).joined).toEqual(["tahu", "gali", "vakama", "jaller"]);
+    expect(card({ company }, met).joined).toEqual(["tahu", "vakama", "jaller", "gali"]);
   });
 
   it("counts Vahi's level, but not Vahi until the viewer has it", () => {
