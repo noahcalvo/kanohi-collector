@@ -410,13 +410,13 @@ Also: with a missing Common and a missing Rare, a Common only becomes a Common, 
 
 ### Task 4: More Protodermis for a finished village's pair (gate 2)
 
-**Files:** Modify `lib/constants.ts`, `lib/exploration/rules.ts`, `lib/draw.ts:108`. Test: `tests/localPacks.test.ts`.
+**Files:** Modify `lib/constants.ts`, `lib/exploration/rules.ts`, `lib/draw.ts`, at `const worth` in `openMasks`. Test: `tests/localPacks.test.ts`.
 
 **Interfaces**
 - Consumes: `Visit`.
 - Produces: `LOCAL_PAIR_BASE = 200` and `LOCAL_PAIR_LIMIT = 800` in `lib/constants.ts`, and `localWorth(maskId: string, bonus: number, visit?: Visit): number | null`, null if the usual amount counts.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // If Noah keeps a hard limit of 400: the last two rows become 400, and LOCAL_PAIR_LIMIT too.
@@ -443,8 +443,10 @@ With `openMasks`, visiting a finished Ga-Wahi:
 | `finished: false` with the pack that completes the village | 100 for both slots |
 | half-power Miru and Rau together at +127.49999999999999% | 455, rounded once |
 
-- [ ] **Step 2:** FAIL, then **Step 3:** implement: `Math.min(Math.round(LOCAL_PAIR_BASE * (1 + bonus) + 1e-9), LOCAL_PAIR_LIMIT)`, and `worth` in `openMasks` uses it when it isn't null. **Step 4:** PASS, with `tests/draw.test.ts` and `tests/favorites.test.ts` unchanged.
-- [ ] **Step 5:** Commit: `Give a finished village's masks more protodermis`.
+- [x] **Step 2:** FAIL, then **Step 3:** implement: `Math.min(Math.round(LOCAL_PAIR_BASE * (1 + bonus) + 1e-9), LOCAL_PAIR_LIMIT)`, and `worth` in `openMasks` uses it when it isn't null. **Step 4:** PASS, with `tests/draw.test.ts` and `tests/favorites.test.ts` unchanged.
+- [x] **Step 5:** Commit: `Give a finished village's masks more protodermis`.
+
+**As built:** nothing sets `visit.finished` yet. Task 7 works it out from the masks as they were before the first slot. `docs/spec.md` gets the rule with Task 7 too, when it first reaches a player.
 
 ### Task 5: Promotion (gate 1, only if Noah says yes)
 

@@ -6,7 +6,7 @@ import {
   DUPLICATE_ESSENCE,
   RARITY_BASE_PROBS,
 } from "./constants";
-import { localColor, type Visit } from "./exploration/rules";
+import { localColor, localWorth, type Visit } from "./exploration/rules";
 import { favoriteChance, favoriteOf, type Favorites } from "./favorites";
 import { applyLeveling } from "./levelGain";
 import { getAvailableColors } from "./maskColors";
@@ -115,7 +115,8 @@ export async function openMasks(
     const isNew = before.owned_count === 0;
     const wasColorNew = !before.unlocked_colors.includes(color);
     // Half-power Miru and Rau can sum to 127.49999999999999 instead of 127.5.
-    const worth = isNew ? 0 : Math.round(DUPLICATE_ESSENCE * (1 + powers.protodermis) + 1e-9);
+    const usual = Math.round(DUPLICATE_ESSENCE * (1 + powers.protodermis) + 1e-9);
+    const worth = isNew ? 0 : localWorth(def.mask_id, powers.protodermis, visit) ?? usual;
     const isFullFavorite =
       favorites !== undefined &&
       favoriteOf(favorites, rarity) === def.mask_id &&

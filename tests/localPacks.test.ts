@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import { noBuffs } from "../lib/buffs";
 import { openMasks, type HiddenColor } from "../lib/draw";
 import { regionOf } from "../lib/exploration/regions";
+import { localWorth } from "../lib/exploration/rules";
+import type { Favorites } from "../lib/favorites";
 import { masks as maskDefs } from "../lib/staticData";
 import { allyFor } from "../lib/story/milestones";
 import type { UserMask } from "../lib/types";
+import { villager } from "./explorers";
 import { PLAYER, owned, playerWith } from "./fakePlayer";
 import { tape } from "./tape";
 
@@ -108,4 +111,93 @@ it("puts an alliance's color before a promise", async () => {
     rand: tape().rand, allies: allyFor("ally:tahu"), promised: ["blue"],
   });
   expect(miru.color).toBe("red");
+});
+
+describe("a finished village's two original masks", () => {
+  const ga = regionOf("ga")!;
+
+  it.each([[0, 200], [0.5, 300], [1, 400], [2, 600], [3, 800]])("gives the pair %d → %d", (bonus, worth) => {
+    expect(localWorth(KAUKAU, bonus, { region: ga, finished: true })).toBe(worth);
+    expect(localWorth(RAU, bonus, { region: ga, finished: true })).toBe(worth);
+  });
+
+  it("is only for a finished village's own two", () => {
+    expect(localWorth(KAUKAU, 1, { region: ga, finished: false })).toBeNull();
+    expect(localWorth(MIRU, 1, { region: ga, finished: true })).toBeNull();
+    expect(localWorth(KAUKAU, 1)).toBeNull();
+  });
+
+  /** Opens a pack in Ga-Wahi, finished unless told otherwise. Low numbers are blue, high ones gray. */
+  async function openGa(
+    ids: string[],
+    {
+      masks = villager("ga"),
+      protodermis = 0,
+      numbers = ids.map(() => 0),
+      ...more
+    }: { masks?: UserMask[]; protodermis?: number; numbers?: number[]; favorites?: Favorites; finished?: boolean } = {},
+  ) {
+    const { finished = true, favorites } = more;
+    const store = await playerWith(masks);
+    const results = await openMasks(store, {
+      userId: PLAYER,
+      masks,
+      powers: { ...noBuffs(), protodermis },
+      inside: ids.map((id) => maskDefs.find((def) => def.mask_id === id)!),
+      rand: tape(...numbers).rand,
+      visit: { region: ga, finished },
+      favorites,
+    });
+    return {
+      results,
+      worth: results.map(({ essence_awarded }) => essence_awarded),
+      saved: async (id: string) => (await store.getUserMask(PLAYER, id))!,
+    };
+  }
+  /** Ga-Wahi finished, with one Rare at its highest level and one that needs protodermis the most. */
+  const withFull = (full: string, needy: string) =>
+    villager("ga").map((mask) => ({ ...mask, level: mask.mask_id === full ? 5 : mask.mask_id === needy ? 1 : 3 }));
+
+  it("gives each copy in a pack 200, in any color", async () => {
+    const { results, worth } = await openGa([KAUKAU, KAUKAU], { numbers: [0, 0.5] });
+    expect(results.map(({ color }) => color)).toEqual(["blue", "standard"]);
+    expect(worth).toEqual([200, 200]);
+  });
+
+  it("gives nothing for a first copy", async () => {
+    expect((await openGa([KAUKAU], { masks: [] })).worth).toEqual([0]);
+  });
+
+  it("gives any other mask the usual amount", async () => {
+    expect((await openGa([KAUKAU, HAU], { protodermis: 3 })).worth).toEqual([800, 400]);
+  });
+
+  it("passes a full favorite's larger amount on once", async () => {
+    const { results, saved } = await openGa([KAUKAU], {
+      masks: withFull(KAUKAU, MIRU),
+      favorites: { common: null, rare: KAUKAU },
+    });
+    expect(results[0]).toMatchObject({ essence_awarded: 0, passed_to: { mask_id: MIRU } });
+    expect(await saved(MIRU)).toMatchObject({ level: 1, essence: 200 });
+    expect(await saved(KAUKAU)).toMatchObject({ level: 5, essence: 0 });
+  });
+
+  it("adds nothing when one of the pair is the one helped", async () => {
+    const { results, saved } = await openGa([HAU], {
+      masks: withFull(HAU, KAUKAU),
+      favorites: { common: null, rare: HAU },
+    });
+    expect(results[0]).toMatchObject({ essence_awarded: 0, passed_to: { mask_id: KAUKAU } });
+    expect(await saved(KAUKAU)).toMatchObject({ level: 1, essence: 100 });
+  });
+
+  it("waits for the next pack when this one finishes the village", async () => {
+    const { results, worth } = await openGa([KAUKAU, RAU], { masks: villager("ga", [KAUKAU]), finished: false });
+    expect(results[0]).toMatchObject({ color: "blue", was_color_new: true });
+    expect(worth).toEqual([100, 100]);
+  });
+
+  it("rounds once with half-power Miru and Rau together", async () => {
+    expect((await openGa([KAUKAU], { protodermis: 1.2749999999999999 })).worth).toEqual([455]);
+  });
 });
