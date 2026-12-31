@@ -358,7 +358,7 @@ else:                                           group = the others, promised = n
 result  = favoriteInstead(group, drawn, owned, search)
 ```
 
-- [ ] **Step 1: Write the failing tests.** `tests/tape.ts` exports `tape(...values)` as in `tests/favorites.test.ts:35-43`, which keeps its own. `run(tape, …)` below also checks that every number was used. In this table all six Rares are owned, Ga-Wahi is chosen and only the listed ones lack blue. 0.03 is a Rare. Among six owned masks 0.1 is Hau, 0.25 Kaukau and 0.45 Miru.
+- [x] **Step 1: Write the failing tests.** `tests/tape.ts` exports `tape(...values)` as in `tests/favorites.test.ts:35-43`, which keeps its own. `run(tape, …)` below also checks that every number was used. In this table all six Rares are owned, Ga-Wahi is chosen and only the listed ones lack blue. 0.03 is a Rare. Among six owned masks 0.1 is Hau, 0.25 Kaukau and 0.45 Miru.
 
 | Test | Lacks blue | Numbers | Expect |
 |---|---|---|---|
@@ -399,10 +399,10 @@ it("still rerolls while a type has never been seen, and keeps a new one", () => 
 
 Also: with a missing Common and a missing Rare, a Common only becomes a Common, and `["rare-or-better", "normal"]` always starts with a Rare or Vahi over 500 seeds. Share check over 60,000 seeds of `["rare"]` with only Miru missing: Miru 58.3% (1/6 + 5/6 × 1/2), within 1 point, and 41.7% promised.
 
-- [ ] **Step 2:** `yarn test tests/localPick.test.ts`. Expected: FAIL.
-- [ ] **Step 3:** Implement as above. No recursion and no second Discovery.
-- [ ] **Step 4:** It passes, and so do `tests/draw.test.ts`, `tests/discovery.test.ts` and `tests/favorites.test.ts`, unchanged. Then the full check.
-- [ ] **Step 5:** Commit: `Choose masks for a region`.
+- [x] **Step 2:** `yarn test tests/localPick.test.ts`. Expected: FAIL.
+- [x] **Step 3:** Implement as above. No recursion and no second Discovery.
+- [x] **Step 4:** It passes, and so do `tests/draw.test.ts`, `tests/discovery.test.ts` and `tests/favorites.test.ts`, unchanged. Then the full check.
+- [x] **Step 5:** Commit: `Choose masks for a region`.
 
 ---
 

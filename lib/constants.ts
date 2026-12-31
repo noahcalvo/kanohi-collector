@@ -17,6 +17,8 @@ export const PACK_CD_CAP = 2; // +200% speed earns a pack in one third of the us
 export const COLOR_BUFF_CAP = 1.5; // 150%
 /** While exploring, the chance of the region's color without Color variants. COLOR_BUFF_CAP makes it certain. */
 export const LOCAL_COLOR_CHANCE = 0.5;
+/** While exploring, the chance that a repeat becomes a mask the region still misses. */
+export const LOCAL_SEARCH_CHANCE = 0.5;
 // The most each power can add up to across the whole company.
 export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
   RARITY_ODDS: PACK_LUCK_CAP,

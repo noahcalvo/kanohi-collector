@@ -278,7 +278,7 @@ function weightedSample<T>(
   return items[items.length - 1];
 }
 
-function sampleRarity(odds: Odds, bonus: number, rand: () => number): Rarity {
+export function sampleRarity(odds: Odds, bonus: number, rand: () => number): Rarity {
   if (odds === "common") return "COMMON";
   if (odds === "rare") return "RARE";
   const scale = 1 + bonus;
@@ -335,7 +335,7 @@ function sampleColor(
   return weightedSample(colors, weights, rand);
 }
 
-function sampleMask(
+export function sampleMask(
   candidates: Mask[],
   rand: () => number,
   ownedMaskIds: ReadonlySet<string>,
@@ -346,7 +346,7 @@ function sampleMask(
 }
 
 /** Gives a duplicate a few chances to become a mask the player doesn't own. A new mask is kept. */
-function discoveryReroll(
+export function discoveryReroll(
   candidates: Mask[],
   rand: () => number,
   discoveryBonus: number,
@@ -369,7 +369,7 @@ function discoveryReroll(
  * Gives a duplicate a chance to become the favorite of its rarity. A new mask is kept.
  * Without a favorite to look for, no number is asked for, so the draw is the same as before.
  */
-function favoriteInstead(
+export function favoriteInstead(
   candidates: Mask[],
   rand: () => number,
   drawn: Mask,
