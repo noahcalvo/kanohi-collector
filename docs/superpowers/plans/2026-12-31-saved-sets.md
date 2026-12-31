@@ -73,7 +73,7 @@ export function bestPowers(view: CompanyView): PowerRow[];
 
 `companyIn`, in this order: a companion always keeps what they have on. A Toa or Turaga takes the saved mask if `wearable` still offers it in that color and nobody in `unknownWorn` has it, and otherwise keeps theirs. Then you: the saved mask, or `null` for the old one, if you still own it and `yourColors` has the color, and otherwise what you have on. If anyone in the result or in `unknownWorn` has that mask in that color, you get `afterHandoff(mask)`.
 
-- [ ] **Step 1:** Write `tests/sets.test.ts`, with `owned` from `./fakePlayer`:
+- [x] **Step 1:** Write `tests/sets.test.ts`, with `owned` from `./fakePlayer`:
 
 ```ts
 const member = (character: CharacterId, mask_id?: string, color = "standard"): CompanyMember =>
@@ -134,10 +134,10 @@ it("shows only who is in it and has been met", () => {
 
 A set without "you" can't be read either: every real one has you.
 
-- [ ] **Step 2:** In `tests/powers.test.ts`, with that file's own helpers: "names the two powers closest to their limits" (a company with three powers at different `filled` gives two rows, fullest first), and "names none for a company without powers" (`[]`).
-- [ ] **Step 3:** `yarn test tests/sets.test.ts tests/powers.test.ts`. Expected: FAIL, the functions don't exist.
-- [ ] **Step 4:** Implement. `bestPowers` sorts `powerRows(view).given` by `filled`, and equal ones keep the order they're shown in.
-- [ ] **Step 5:** Run them again. Expected: PASS. Commit: `Work out what everyone wears in a saved set`.
+- [x] **Step 2:** In `tests/powers.test.ts`, with that file's own helpers: "names the two powers closest to their limits" (a company with three powers at different `filled` gives two rows, fullest first), and "names none for a company without powers" (`[]`).
+- [x] **Step 3:** `yarn test tests/sets.test.ts tests/powers.test.ts`. Expected: FAIL, the functions don't exist.
+- [x] **Step 4:** Implement. `bestPowers` sorts `powerRows(view).given` by `filled`, and equal ones keep the order they're shown in.
+- [x] **Step 5:** Run them again. Expected: PASS. Commit: `Work out what everyone wears in a saved set`.
 
 ### Task 2: Somewhere to keep them
 
