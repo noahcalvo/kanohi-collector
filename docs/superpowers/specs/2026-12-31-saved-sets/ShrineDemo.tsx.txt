@@ -1,0 +1,322 @@
+"use client";
+
+// THROWAWAY DEMO, not for shipping. Everything lives in this page's memory.
+import { Check, ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { HOME_VILLAGES, character, inCastOrder } from "../../../lib/company/cast";
+import { maskName } from "../../../lib/labels";
+import { powerRows } from "../../../lib/powers";
+import { masks as maskDefs } from "../../../lib/staticData";
+import type { CharacterId, CollectionMask, CompanyMember } from "../../../lib/types";
+import { Button } from "../../components/Button";
+import { CharacterHead } from "../../components/CharacterHead";
+import { Company } from "../../components/Company";
+import { PageHeader } from "../../components/PageHeader";
+import { Sheet, SheetClose } from "../../components/Sheet";
+
+type Set = CompanyMember[];
+
+const RARE = ["standard", "red", "blue", "green", "brown", "white", "black"];
+const COMMON = ["standard", "orange", "perriwinkle", "lime", "tan", "light gray", "dark gray"];
+const LEVELS: Record<string, number> = { "4": 3, "6": 3, "9": 4, "10": 4 };
+
+const COLLECTION: CollectionMask[] = maskDefs
+  .filter((m) => m.base_rarity === "RARE" || m.base_rarity === "COMMON")
+  .map((m) => ({
+    mask_id: m.mask_id,
+    name: m.name,
+    generation: 1,
+    rarity: m.base_rarity,
+    level: LEVELS[m.mask_id] ?? 2,
+    essence: 0,
+    owned_count: 3,
+    unlocked_colors: m.base_rarity === "RARE" ? [...RARE, "yellow", "purple"] : COMMON,
+    equipped_color: "standard",
+    transparent: m.transparent,
+    buff_type: m.buff_type,
+    buff_base_value: m.buff_base_value,
+    description: m.description,
+    origin: m.origin,
+  }));
+
+const TOA: [CharacterId, string, string][] = [
+  ["tahu", "red", "1"],
+  ["gali", "blue", "2"],
+  ["lewa", "green", "3"],
+  ["pohatu", "brown", "4"],
+  ["kopaka", "white", "5"],
+  ["onua", "black", "6"],
+];
+const TURAGA: [CharacterId, string, string][] = [
+  ["vakama", "orange", "7"],
+  ["nokama", "perriwinkle", "8"],
+  ["matau", "lime", "9"],
+  ["onewa", "tan", "10"],
+  ["whenua", "dark gray", "11"],
+];
+
+function setOf(yours: string, toaMask?: string, turagaMask?: string): Set {
+  return inCastOrder([
+    { character: "you", worn: { mask_id: yours, color: "standard" } },
+    ...TOA.map(([character, color, own]) => ({ character, worn: { mask_id: toaMask ?? own, color } })),
+    ...TURAGA.map(([character, color, own]) => ({
+      character,
+      worn: { mask_id: turagaMask ?? own, color },
+    })),
+  ]);
+}
+
+const SPEED = setOf("4", "4", "9");
+const RARITY = setOf("6", "6", "10");
+const OWN = inCastOrder([
+  ...setOf("3"),
+  { character: "jaller", worn: { mask_id: "1", color: "yellow" } },
+  { character: "onepu", worn: { mask_id: "6", color: "purple" } },
+]);
+
+const same = (a: Set, b: Set) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The two powers a set brings closest to their limits. */
+function bestPowers(company: Set) {
+  return powerRows({ company, masks: COLLECTION, unmet: [] })
+    .given.sort((a, b) => b.filled - a.filled)
+    .slice(0, 2);
+}
+
+/** Everyone but you: a column for each village as on Home, then the companions. */
+function Company16({ set }: { set: Set }) {
+  const kind = (k: string) => set.filter((m) => character(m.character).kind === k);
+  const columns = HOME_VILLAGES.map(({ region }) => region);
+  const cell = (member: CompanyMember, column?: number) => (
+    <li
+      key={member.character}
+      className="text-center"
+      style={column ? { gridColumn: column } : undefined}
+    >
+      <CharacterHead character={member.character} worn={member.worn} size="fill" />
+      <span className="mt-1 block text-[0.6875rem] leading-4 text-slate-600">
+        {character(member.character).name}
+        <span className="sr-only">, {member.worn && maskName(member.worn.mask_id)}</span>
+      </span>
+    </li>
+  );
+  return (
+    <div className="space-y-3 pb-1 pt-4">
+      {["toa", "turaga", "matoran"].map((k) => {
+        const row = kind(k);
+        return row.length === 0 ? null : (
+          <ul key={k} className="grid grid-cols-6 gap-x-2">
+            {row.map((m) =>
+              cell(m, k === "matoran" ? undefined : columns.indexOf(character(m.character).region!) + 1),
+            )}
+          </ul>
+        );
+      })}
+    </div>
+  );
+}
+
+function Actions({
+  place,
+  set,
+  current,
+  unsaved,
+  onWear,
+  onSave,
+}: {
+  place: string;
+  set: Set | null;
+  current: boolean;
+  unsaved: boolean;
+  onWear: () => void;
+  onSave: () => void;
+}) {
+  const [asking, setAsking] = useState(false);
+  if (asking && set && unsaved) {
+    return (
+      <div className="mt-1 flex flex-wrap items-center gap-1 whitespace-nowrap">
+        <p className="w-full text-sm text-slate-600">Replace this set?</p>
+        <Button size="sm" variant="secondary" onClick={() => { setAsking(false); onSave(); }}>Replace</Button>
+        <Button size="sm" variant="quiet" onClick={() => setAsking(false)}>Keep it</Button>
+      </div>
+    );
+  }
+  if (current) {
+    return (
+      <p className="mt-2 flex min-h-9 items-center gap-1.5 text-sm font-semibold text-emerald-700">
+        <Check aria-hidden="true" className="size-4" /> Wearing now
+      </p>
+    );
+  }
+  return (
+    <div className="mt-2 flex gap-1 whitespace-nowrap">
+      {set && (
+        <Button size="sm" aria-label={`Wear ${place}`} onClick={onWear}>Wear these</Button>
+      )}
+      {unsaved && (
+        <Button
+          size="sm"
+          variant={set ? "quiet" : "secondary"}
+          className={set ? "!px-2.5" : ""}
+          aria-label={`Save to ${place}`}
+          onClick={() => (set ? setAsking(true) : onSave())}
+        >
+          Save here
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function Shrine({
+  sets,
+  worn,
+  onWear,
+  onSave,
+  onClose,
+}: {
+  sets: (Set | null)[];
+  worn: Set;
+  onWear: (set: Set) => void;
+  onSave: (index: number) => void;
+  onClose: () => void;
+}) {
+  const [open, setOpen] = useState<number | null>(null);
+  const unsaved = !sets.some((set) => set && same(set, worn));
+  return (
+    <Sheet label="The shrine" placement="bottom" onClose={onClose}>
+      <div className="relative">
+        <SheetClose onClose={onClose} />
+        <h2 className="text-xl font-semibold tracking-tight">The shrine</h2>
+        <p className="mb-2 mt-0.5 pr-12 text-sm text-slate-600 text-pretty">
+          {unsaved
+            ? "What everyone wears now isn't saved here yet."
+            : "Masks rest here until you call them."}
+        </p>
+        <ul className="divide-y divide-slate-100">
+          {sets.map((set, index) => {
+            const actions = (
+              <Actions
+                place={`set ${index + 1}`}
+                set={set}
+                current={set !== null && same(set, worn)}
+                unsaved={unsaved}
+                onWear={() => set && onWear(set)}
+                onSave={() => onSave(index)}
+              />
+            );
+            if (!set) {
+              return (
+                <li key={index} className="flex items-center gap-4 py-4">
+                  <span className="block size-24 shrink-0 rounded-3xl border-2 border-dashed border-slate-200" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-slate-600 text-pretty">
+                      Nothing rests here yet.{unsaved ? "" : " Change some masks, then come back."}
+                    </p>
+                    {actions}
+                  </div>
+                </li>
+              );
+            }
+            const expanded = open === index;
+            const toggle = () => setOpen(expanded ? null : index);
+            const [best, second] = bestPowers(set);
+            return (
+              <li key={index} className="py-4">
+                <div className="flex items-center gap-4">
+                  {/* The same as the button beside it, for whoever taps the picture. */}
+                  <span className="block w-24 shrink-0 cursor-pointer" onClick={toggle}>
+                    <CharacterHead character="you" worn={set[0].worn} size="fill" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      onClick={toggle}
+                      className="press flex w-full items-center gap-3 rounded-2xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs text-slate-600">{best.name}</span>
+                        <span className="block font-semibold leading-6 text-emerald-700">{best.total}</span>
+                        {second && (
+                          <span className="block text-xs text-slate-600">
+                            {second.name} {second.total}
+                          </span>
+                        )}
+                      </span>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={`size-4 shrink-0 text-slate-400 transition-transform duration-300 ease-out motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                    {actions}
+                  </div>
+                </div>
+                {expanded && <Company16 set={set} />}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Sheet>
+  );
+}
+
+export function ShrineDemo() {
+  const [sets, setSets] = useState<(Set | null)[]>([SPEED, RARITY, null]);
+  const [worn, setWorn] = useState<Set>(SPEED);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <div className="rounded-2xl border border-dashed border-slate-300 p-3 text-center text-sm">
+        <p className="mb-2 text-slate-600">Demo. Nothing here is saved.</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button size="sm" variant="quiet" onClick={() => { setWorn(OWN); }}>
+            Put on an unsaved set
+          </Button>
+          <Button size="sm" variant="quiet" onClick={() => { setSets([SPEED, RARITY, null]); setWorn(SPEED); }}>
+            Start over
+          </Button>
+        </div>
+      </div>
+      <PageHeader title="Kanohi Collector" />
+      <Company
+        view={{ company: worn, masks: COLLECTION, unmet: [] }}
+        chronicler
+        wearing={null}
+        error={null}
+        onDismissError={() => {}}
+        onWear={async (id, maskId, color) => {
+          setWorn((now) =>
+            now.map((m) =>
+              m.character !== id
+                ? m
+                : {
+                    character: id,
+                    worn: maskId === null
+                      ? null
+                      : { mask_id: maskId, color: color ?? m.worn?.color ?? "standard" },
+                  },
+            ),
+          );
+          return true;
+        }}
+      />
+      <div className="text-center">
+        <Button variant="secondary" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          Save or switch masks
+        </Button>
+      </div>
+      {open && (
+        <Shrine
+          sets={sets}
+          worn={worn}
+          onWear={setWorn}
+          onSave={(index) => setSets((all) => all.map((set, i) => (i === index ? worn : set)))}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
