@@ -28,6 +28,7 @@ export function createMemoryStore(opts?: {
       created_at: new Date(),
       last_active_at: new Date(),
       settings: {},
+      eye_color: "default",
       created_from_guest: true,
       clerk_id: null,
     },
@@ -80,6 +81,7 @@ export function createMemoryStore(opts?: {
         created_at: new Date(),
         last_active_at: new Date(),
         settings: {},
+        eye_color: "default",
         created_from_guest: false,
         clerk_id: null,
       };
@@ -93,6 +95,12 @@ export function createMemoryStore(opts?: {
         last_pack_claim_ts: null,
       });
       return created;
+    },
+
+    async saveEyeColor(userId, color) {
+      const user = users.find((u) => u.id === userId);
+      if (!user) throw new Error("Unknown player");
+      user.eye_color = color;
     },
 
     async getUserMask(uid, maskId) {

@@ -1,3 +1,4 @@
+import type { EyeColor } from "./company/eyeColors";
 import type { Favorites } from "./favorites";
 
 export type Rarity = "COMMON" | "RARE" | "MYTHIC";
@@ -36,6 +37,7 @@ export interface User {
   username: string;
   created_at: Date;
   last_active_at: Date;
+  eye_color: EyeColor;
   settings: Record<string, unknown>;
   created_from_guest: boolean;
   clerk_id: string | null;
@@ -180,6 +182,7 @@ export interface FriendCard {
   level: number;
   days: number;
   worn: FriendWorn;
+  eye_color: EyeColor;
   joined: CharacterId[];
   masks_found: number;
   favorites: string[];
@@ -291,6 +294,7 @@ export type PublicUser = Pick<User, "created_at">;
 
 export interface MePayload {
   user: PublicUser;
+  eye_color: EyeColor;
   company: CompanyMember[];
   scenes: Scene[];
   soundAwarded: boolean;

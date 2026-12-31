@@ -19,6 +19,7 @@ import { LessonsContext } from "../components/Lesson";
 import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy, preloadPackDialog } from "../components/PackOpeningModalLazy";
 import { PageHeader } from "../components/PageHeader";
+import { PlayerEyes } from "../components/PlayerEyes";
 import { SceneQueue } from "../components/SceneQueue";
 import { SoundButton } from "../components/SoundControls";
 import { TimeCall } from "../components/TimeCall";
@@ -241,7 +242,7 @@ export function HomeClient({
   const header = <PageHeader title="Kanohi Collector" action={<SoundButton key={scenes.current?.kind} />} />;
   if (meOutdated || statusOutdated) return <>{header}<HomePlaceholder /></>;
 
-  return (
+  const page = (
     <LessonsContext.Provider value={lessons}>
       {header}
       {/* Keep the page spacing off full-screen scenes. */}
@@ -411,4 +412,5 @@ export function HomeClient({
       </div>
     </LessonsContext.Provider>
   );
+  return <PlayerEyes.Provider value={currentMe.eye_color}>{page}</PlayerEyes.Provider>;
 }

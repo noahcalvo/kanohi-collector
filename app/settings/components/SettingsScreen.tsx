@@ -12,7 +12,7 @@ export const SettingsScreen = createScreen<SettingsData>({
     holdMe(me, requestedAfter);
     holdAccount({ isGuest });
   },
-  render: ({ me, isGuest, upgrade }) => (
-    <SettingsDetails me={me} isGuest={isGuest} upgrade={upgrade} />
+  render: ({ me, isGuest, requestedAfter, upgrade }) => (
+    <SettingsDetails me={me} isGuest={isGuest} requestedAfter={requestedAfter} upgrade={upgrade} />
   ),
 });

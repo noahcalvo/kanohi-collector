@@ -3,15 +3,18 @@ import { totalLevel } from "../../../lib/friends/rules";
 import type { MePayload } from "../../../lib/types";
 import { SignOutButton } from "../../components/SignOutButton";
 import { SettingsSound } from "../../components/SoundControls";
+import { EyeColorPicker } from "../EyeColorPicker";
 
 export interface SettingsDetailsProps {
   me: MePayload;
   isGuest: boolean;
+  /** The change id that came with `me`, see savedChanges.ts. */
+  requestedAfter: string | undefined;
   /** Set by /api/upgrade-guest when a guest collection could not be added. */
   upgrade?: string | string[];
 }
 
-export function SettingsDetails({ me, isGuest, upgrade }: SettingsDetailsProps) {
+export function SettingsDetails({ me, isGuest, requestedAfter, upgrade }: SettingsDetailsProps) {
   const createdAt = me?.user?.created_at ? new Date(me.user.created_at) : null;
   const now = new Date();
   const ageDays = createdAt ? Math.floor((now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)) : null;
@@ -58,6 +61,9 @@ export function SettingsDetails({ me, isGuest, upgrade }: SettingsDetailsProps) 
             <SignOutButton />
           </div>
         )}
+      </div>
+      <div className="card max-w-lg mx-auto">
+        <EyeColorPicker initialMe={me} requestedAfter={requestedAfter} />
       </div>
       <div className="card max-w-lg mx-auto">
         <SettingsSound awarded={me.soundAwarded} />

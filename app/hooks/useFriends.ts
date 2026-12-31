@@ -72,6 +72,15 @@ export function useFriends(options: {
   }, [initialFriends, requestedAfter, refreshFriends]);
   useEffect(() => trackPage(refreshFriends), [refreshFriends]);
 
+  // A friend may have changed their appearance while this page was in the background.
+  useEffect(() => {
+    function onReturn() {
+      if (!document.hidden) void refreshFriends();
+    }
+    document.addEventListener("visibilitychange", onReturn);
+    return () => document.removeEventListener("visibilitychange", onReturn);
+  }, [refreshFriends]);
+
   const change = useChange(refreshFriends);
 
   return { friends, outdated, refreshFriends, change, loading, error };

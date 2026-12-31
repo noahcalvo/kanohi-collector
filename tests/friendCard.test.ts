@@ -34,6 +34,7 @@ const card = (friend: Partial<Friend> = {}, by: Story = viewer) =>
     {
       id: "friendship-1",
       name: "Lena",
+      eyeColor: "neon orange",
       since: new Date("2026-11-30T12:00:00.000Z"),
       masks: [],
       company: [],
@@ -51,6 +52,7 @@ describe("what a player may see of a friend", () => {
     expect(card({ masks, company: [you(RED_HAU)] })).toEqual({
       id: "friendship-1",
       name: "Lena",
+      eye_color: "neon orange",
       level: 8,
       days: 41,
       worn: { kind: "mask", ...RED_HAU },

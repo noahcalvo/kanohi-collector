@@ -250,11 +250,10 @@ export function PlayerCard({
         <div className="mt-2 flex min-h-[5.75rem] w-full flex-col items-center justify-center gap-3">
           {colors.length > 1 && choice && (
             <ColorPicker
-              maskId={choice.next.mask_id}
               colors={colors}
               currentColor={choice.next.color}
               busy={busy}
-              onSelectColor={(maskId, color) => setDraft({ maskId, look: color })}
+              onSelectColor={(color) => setDraft({ maskId: choice.next.mask_id, look: color })}
             />
           )}
           {asking ? (

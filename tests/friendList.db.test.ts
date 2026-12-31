@@ -86,6 +86,40 @@ describe.skipIf(!TEST_DATABASE_URL)("the list of friends", () => {
     }
   }
 
+  it("saves each player's eyes for them and their friends, including guests", async () => {
+    const { PATCH } = await import("../app/api/me/eye-color/route");
+    const { mePayload } = await import("../lib/engine");
+    const a = await player("Noah", { isGuest: true });
+    const b = await player("Lena");
+    await befriend(a, b);
+    const change = (data: unknown) =>
+      PATCH(new Request("https://example.org/api/me/eye-color", {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }));
+    expect((await change({ color: "red" })).status).toBe(401);
+    for (const [actor, color] of [[a.actor, "light blue"], [b.actor, "dark pink"]] as const) {
+      who.actor = actor;
+      const response = await change({ color });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ eye_color: color });
+      expect((await change({ color: "__proto__" })).ok).toBe(false);
+      expect((await change({ color: "red", userId: a.id })).ok).toBe(false);
+      expect((await mePayload(actor.isGuest, actor.userId)).eye_color).toBe(color);
+    }
+    const friends = await friendsPayload(a.actor);
+    expectNoPlayerIds(friends);
+    expect(friends.friends[0].eye_color).toBe("dark pink");
+    expect((await friendsPayload(b.actor)).friends[0].eye_color).toBe("light blue");
+    expect((await change({ color: "default" })).ok).toBe(true);
+    expect((await friendsPayload(a.actor)).friends[0].eye_color).toBe("default");
+
+    await prisma.user.update({ where: { id: b.id }, data: { eyeColor: "future-color" } });
+    expect((await friendsPayload(a.actor)).friends[0].eye_color).toBe("default");
+    expect((await change({ color: "red" })).ok).toBe(false);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: b.id } })).eyeColor).toBe("future-color");
+  });
+
   it("is empty before there's a name or a mask", async () => {
     const { actor } = await player(null, { isGuest: true, masks: 0 });
     expect(await friendsPayload(actor)).toEqual({
@@ -108,6 +142,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the list of friends", () => {
         {
           id,
           name: "Lena",
+          eye_color: "default",
           level: 3,
           days: 41,
           worn: { kind: "old" },

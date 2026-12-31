@@ -18,7 +18,7 @@ export function FriendRow({ friend, ...actions }: { friend: FriendCard } & Frien
         onClick={show}
         className="press card flex w-full items-center gap-4 p-3 pr-5 text-left hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
       >
-        <FriendHead worn={friend.worn} size="xs" />
+        <FriendHead worn={friend.worn} eyeColor={friend.eye_color} size="xs" />
         <span className="min-w-0 flex-1 space-y-1.5">
           <bdi className="block font-semibold [overflow-wrap:anywhere]">{friend.name}</bdi>
           <JoinedDots joined={friend.joined} />

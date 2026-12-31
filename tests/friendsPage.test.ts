@@ -12,6 +12,7 @@ const SAVED = { saved: true, error: null };
 const lena: FriendCard = {
   id: "friendship-1",
   name: "Lena",
+  eye_color: "dark pink",
   level: 63,
   days: 41,
   worn: { kind: "mask", mask_id: "1", color: "red" },
@@ -47,6 +48,14 @@ const details = (friend: Partial<FriendCard> = {}) =>
   );
 
 describe("the Friends page", () => {
+  it("shows the friend's own eyes on their row and sheet only when the face is visible", () => {
+    for (const render of [row, details]) {
+      expect(render()).toContain("--eye-glow:255 36 139");
+      expect(render({ worn: { kind: "old" } })).toContain("--eye-glow:255 36 139");
+      expect(render({ worn: { kind: "hidden" } })).not.toContain("--eye-glow");
+    }
+  });
+
   it("has a line for an empty list", () => {
     expect(text(page())).toContain(
       "Somewhere there's another beach like yours. Someone woke up on that one too.",

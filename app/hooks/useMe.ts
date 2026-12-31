@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { EyeColor } from "../../lib/company/eyeColors";
 import { applySavedColor } from "../../lib/maskColors";
 import type { MePayload } from "../../lib/types";
 import { formatApiErrorMessage } from "../lib/errors";
@@ -70,11 +71,29 @@ export function useMe(options: {
   }, [initialMe, requestedAfter, refreshMe]);
   useEffect(() => trackPage(refreshMe), [refreshMe]);
 
+  // Send no player data between tabs. Each tab asks the server for its own player.
+  const eyes = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("kanohi-eye-color");
+    eyes.current = channel;
+    channel.onmessage = refreshMe;
+    return () => {
+      eyes.current = null;
+      channel.close();
+    };
+  }, [refreshMe]);
+
+  function applyEyeColor(color: EyeColor) {
+    setMe((prev) => ({ ...prev, eye_color: color }));
+    eyes.current?.postMessage("saved");
+  }
+
   const clearError = useCallback(() => setError(null), []);
 
   const applyColor = useCallback((maskId: string, color: string) => {
     setMe((prev) => applySavedColor(prev, maskId, color));
   }, []);
 
-  return { me, outdated, refreshMe, applyColor, loading, error, clearError };
+  return { me, outdated, refreshMe, applyColor, applyEyeColor, loading, error, clearError };
 }

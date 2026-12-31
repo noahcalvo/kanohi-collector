@@ -21,6 +21,7 @@ Two players who enter one another's code see how the other's island is going, an
 
 - **No player id ever reaches a browser.** A guest's id is also their login. The browser gets the id of a friendship or of a pack.
 - **What the viewer hasn't found is left out on the server:** a mask, a hidden color, a character, Vahi, favorites. Nothing says that something is missing.
+- A friend's row and sheet show their saved eye color (`User.eyeColor`) unless the mask is hidden. The list also refreshes when you return to the tab.
 - Nothing says when a friend was last here, that they removed you, or that it's your turn. No badge.
 - The level is shown only on the Friends page, a friend's sheet and in Settings, and nothing in the game depends on it.
 - A link never adds anybody by itself.

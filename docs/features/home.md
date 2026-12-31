@@ -6,7 +6,7 @@ The pack is the biggest thing on the page. Around it: the timer, the crab when i
 
 - `app/(home)/page.tsx` loads the data. `app/components/HomeClient.tsx` puts the page together.
 - Pack: `PackArea`, `PackStack`, `TimeCall`, `TimeToReadyCountdown`. Crab: `CrabCard`, `FriendPackCard`, `Crab`. A friend's link: `AddFriend`.
-- You: `PlayerCard` and your own sheet, `Reflection`, `app/lib/reflection.ts`.
+- You: `PlayerCard` and your own sheet, `Reflection`, `app/lib/reflection.ts`. Your eye color comes from `PlayerEyes` and is chosen in `app/settings/EyeColorPicker.tsx`.
 - Regions: `Company`, `VillageRow`, `RegionSign`, `app/lib/sideScroll.ts`.
 - What plays first: `app/lib/sceneOrder.ts`, `app/components/SceneQueue.tsx`.
 - Tests: `packArea`, `companyView`, `sceneOrder`, `sideScroll`, `lessonPlaces`, `crab`.

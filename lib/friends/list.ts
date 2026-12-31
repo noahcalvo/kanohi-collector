@@ -37,6 +37,7 @@ export async function friendsPayload(actor: PackActor): Promise<FriendsPayload> 
     select: {
       id: true,
       friendName: true,
+      eyeColor: true,
       createdAt: true,
       masks: true,
       company: true,
@@ -59,6 +60,7 @@ export async function friendsPayload(actor: PackActor): Promise<FriendsPayload> 
           // Nobody has a friend without a name, and a name can't be taken away.
           name: friend.friendName!,
           since: friend.createdAt,
+          eyeColor: friend.eyeColor,
           masks: friend.masks.map(toUserMask),
           company: toCompany(friend.company),
           favorites: readFavorites(friend.packs[0]?.favoriteMasks ?? []),

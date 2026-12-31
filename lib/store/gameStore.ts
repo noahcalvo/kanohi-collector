@@ -1,3 +1,4 @@
+import type { EyeColor } from "../company/eyeColors";
 import type {
   CompanyMember,
   EventRow,
@@ -10,6 +11,8 @@ import type {
 
 export type GameStore = {
   getOrCreateUser: (kanohiId: boolean, userId: string) => Promise<User>;
+
+  saveEyeColor: (userId: string, color: EyeColor) => Promise<void>;
 
   getUserMask: (
     userId: string,

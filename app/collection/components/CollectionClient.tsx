@@ -8,6 +8,7 @@ import { foundLine, wornByLine } from "../../../lib/labels";
 import type { CollectionMask, Mask, MePayload } from "../../../lib/types";
 import { InlineNotice } from "../../components/InlineNotice";
 import { LessonsContext } from "../../components/Lesson";
+import { PlayerEyes } from "../../components/PlayerEyes";
 import { UndiscoveredMasks } from "../../components/UndiscoveredMasks";
 import { useColorPicker } from "../../hooks/useColorPicker";
 import { useFavorites } from "../../hooks/useFavorites";
@@ -72,7 +73,7 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
     if (saved && favorite) sound.play("named");
   };
 
-  return (
+  const page = (
     <LessonsContext.Provider value={lessons}>
       <div className="space-y-6">
         {mask ? (
@@ -158,4 +159,5 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
       </div>
     </LessonsContext.Provider>
   );
+  return <PlayerEyes.Provider value={me.eye_color}>{page}</PlayerEyes.Provider>;
 }
