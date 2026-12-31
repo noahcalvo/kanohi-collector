@@ -206,6 +206,17 @@ export async function wearSet(guest: boolean, userId: string, args: { place: num
 - [x] **Step 4:** Routes, as thin as the `wear` route. `POST /api/company/sets/[place]` saves and answers `{ ok: true }`. `POST /api/company/sets/[place]/wear` takes `{ confirm_pack_trim?: boolean }` and answers `{ company }`. A place other than `"0"`, `"1"` or `"2"` is 400, and no player is 401. Cover those four in `tests/companyRoutes.test.ts`, and that `/api/company/tahu/wear` still answers.
 - [x] **Step 5:** `yarn test tests/savedSets.test.ts tests/companyRoutes.test.ts tests/wear.test.ts`. Expected: PASS. Commit: `Save a set and switch to it`.
 
+### Learned in tasks 1 to 3
+
+- **If someone from a newer version has even your gray one,** you get your old mask. The plan didn't say, and without it the switch would fail.
+- `isWorn` doesn't know what a newer version's characters have on, as the page isn't told. A set that only they keep you from wearing never says "Wearing now". It costs nothing, so it was left.
+- `readSets` turns rows into three places, and `placeFrom` reads the place in an address. Both are in `lib/company/sets.ts`, with `isSame` for comparing two worn masks.
+- `saveSet` and `wearSet` look for `SHRINE` in what `syncStory` returns, seen or not.
+- `tests/savedSets.db.test.ts` also covers a trade, the same switch sent twice, and a pack opened beside a switch.
+- `yarn lint` failed because ESLint also read the main checkout's config. `.eslintrc.json` now says `"root": true`.
+- A new worktree can have an old `node_modules`: without `pngjs`, `tsc` fails. `yarn install --frozen-lockfile` fixes it, and then `yarn prisma generate`.
+- A throwaway Postgres: `/opt/homebrew/opt/postgresql@17/bin` has `initdb` and `pg_ctl`. Use a data folder in the scratchpad, and a free port: 54329 is taken by another Postgres, which isn't ours to touch. Give `DATABASE_URL` and `TEST_DATABASE_URL` in the command, so `.env` is never used.
+
 ### Task 4: Finding the shrine
 
 **Files:** Modify `lib/story/shrine.ts`, `lib/story/scenes.ts`, `lib/company/wear.ts`, `lib/engine.ts`, `lib/types.ts`, `app/lib/sceneOrder.ts`. Create `tests/shrine.test.ts`. Modify `tests/sceneOrder.test.ts`.
