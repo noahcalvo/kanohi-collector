@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CRAB, crabLine, giftFor } from "../../lib/story/chronicleText";
 import type { Gift } from "../../lib/types";
 import { Button } from "./Button";
-import { Crab } from "./Crab";
+import { CrabArrives } from "./CrabArrives";
 
 export interface CrabCardProps {
   gift: Gift;
@@ -12,6 +12,8 @@ export interface CrabCardProps {
   opened: number;
   onOpen: () => void;
   busy: boolean;
+  /** Something else has the whole screen, so the player can't see the card yet. */
+  hidden?: boolean;
 }
 
 /** The crab waits here with a pack until the player opens it. */
@@ -33,6 +35,7 @@ export function CrabWaiting({
   more,
   onOpen,
   busy,
+  hidden = false,
   children,
 }: Omit<CrabCardProps, "opened"> & { line: string; children: ReactNode }) {
   return (
@@ -41,7 +44,7 @@ export function CrabWaiting({
       className="card mx-auto flex max-w-xl items-center gap-4 p-4 md:p-5"
     >
       {/* A new pack is a new visit, so it walks in again. */}
-      <Crab key={gift.key} size="lg" className="animate-reveal-fade" />
+      <CrabArrives key={gift.key} pack={gift.key} hidden={hidden} />
       <div className="min-w-0 flex-1">
         <p id="crab-line" className="text-[15px] leading-relaxed text-slate-800 text-pretty">
           {line}

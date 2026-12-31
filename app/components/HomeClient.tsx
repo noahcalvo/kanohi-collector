@@ -379,6 +379,7 @@ export function HomeClient({
               opened={fromFriend ? friendPacksOpened(friendPacks, crabPacks) : giftsOpened}
               onOpen={() => openFrom("crab")}
               busy={opening || packOverlayOpen}
+              hidden={packOverlayOpen || covered || scenes.current !== null}
             />
           )}
 
