@@ -1,6 +1,6 @@
 import { PACK_UNITS_PER_PACK } from "../lib/constants";
 import type { GameStore } from "../lib/store/gameStore";
-import { createMemoryStore } from "../lib/store/memoryStore";
+import { createMemoryStore, type WaitingLook } from "../lib/store/memoryStore";
 import type { UserMask } from "../lib/types";
 
 export const PLAYER = "player";
@@ -28,12 +28,14 @@ export async function playerWith(
   masks: UserMask[],
   packs = 1,
   friendPacks: { id: string; from: string }[] = [],
+  look?: WaitingLook,
 ): Promise<GameStore> {
   // The memory store seeds a mask for its first player, so this one is another.
   const store = createMemoryStore({
     seedUserId: "someone-else",
     seedPackId: PACK,
     seedFriendPacks: friendPacks.map((pack) => ({ ...pack, to: PLAYER })),
+    seedLooks: look && [{ to: PLAYER, look }],
   });
   await store.getOrCreateUser(true, PLAYER);
   for (const mask of masks) await store.upsertUserMask(mask);

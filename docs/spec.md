@@ -286,6 +286,36 @@ A companion's color can turn up on their mask once two things have been seen (`l
 - Neither the count toward a certain Rare nor new color power changes the chance. Finding a hidden color doesn't change that count either: the pack counts as any other with the same masks.
 - Nothing tells the browser that one is possible: not `/api/me`, and not a look into a pack.
 
+### Exploring a region
+
+After the sixth village alliance a player can explore one of the six regions, until they pick another or go back to the whole island. Their packs then favor its two colors. The design is in [Mata Nui exploration](superpowers/specs/2026-12-31-mata-nui-exploration-proposal.md), and the rules are in `lib/exploration/`.
+
+| Pack | While exploring |
+|---|---|
+| Stored, and called forward by Vahi | Found in the region |
+| Starter, the crab's, a region's Toa's, Sounds of Mata Nui, a friend's | As always |
+| Already looked into with an Akaku | Keeps its masks and promised colors. Swapping it finds a new one in the region |
+
+On the whole island every pack is drawn as always, with the same random numbers in the same order. So is one for a region this version doesn't know.
+
+For each mask of a pack found in a region:
+
+1. **Rarity** is drawn as always. The Rare that's due stays certain, and the pack counts toward the next one as always. A Common is never promoted to a Rare, and a Rare never becomes a Common.
+2. **The mask** is drawn as always, and Discovery then tries for a new type. Once every type of the rarity is owned, it isn't tried.
+3. **The search.** A mask is missing if it was never found in the region's color for its rarity: the Turaga's for a Common, the Toa's for a Rare. If the drawn mask isn't missing, and another of its rarity is, it has one chance of 50% (`LOCAL_SEARCH_CHANCE`) to become one that is. That mask is promised the region's color. Discovery doesn't change the 50%.
+4. **A favorite** can only take the place of a mask in its own group, missing or not, so it never undoes a search.
+5. **The color**, unless it was promised: a [hidden color](#hidden-colors) is tried first, wherever it's from. Then the region's color has a chance of `0.5 × (1 + Color variants / 1.5)`, and gray has the rest. Nothing else can turn up, and it doesn't matter what was found before.
+
+| Color variants | +0% | +50% | +100% | +150% |
+|---|---|---|---|---|
+| Region's color | 50% | 66.7% | 83.3% | 100% |
+
+Vahi is always gold.
+
+**Promises.** A look saves its promised colors with its masks (`waiting_colors`). They're kept when that pack is opened, even if the player is somewhere else by then or has found that color since. The page is never told: not in a look, an error or `/api/me`. They only count for the look they were made for, and every stored or called pack clears any that no look is waiting for.
+
+**A finished village.** Once all twelve are found, six Commons in the Turaga's color and six Rares in the Toa's, a duplicate of the village's own two masks gives more in a pack found there, in any color: `round(200 × (1 + company bonus))`, up to 800. A first copy still gives nothing, and a full favorite passes the whole amount on. What counts is how things were just before the pack was opened, so the pack that finishes a village still gives the usual amount, and a look is settled when it opens.
+
 ### For 2 masks per pack
 
 Roll each position's rarity separately. For mask selection, the first result counts as owned by the second draw. Both positions use the same company powers.
@@ -315,7 +345,7 @@ Every power has a limit for all of a player's masks together (`POWER_LIMITS` in 
 
 An Akaku sees into 10% of packs per level, at its wearer's full or half power. It's pure chance. The server rolls it when a pack is opened:
 
-1. A look draws which masks are in the pack, saves them, and shows them to the player with their rarity, level and how many colors are left to find. The pack isn't spent, and its colors aren't drawn yet, so a look can't give them away.
+1. A look draws which masks are in the pack, saves them, and shows them to the player with their rarity, level and how many colors are left to find. The pack isn't spent, and its colors aren't drawn yet, so a look can't give them away. While [exploring](#exploring-a-region), one can already be promised, which the player isn't told.
 2. The player keeps the pack, or swaps it for a new one with the normal odds, which can't be looked into.
 3. Until then the same look comes back, whatever else happens: at most one waits per player.
 
@@ -329,7 +359,7 @@ For ordinary draws, multiply the base Rare and Mythic probabilities by `1 + comp
 
 ### Protodermis from pulls
 
-The first copy awards nothing. Each duplicate, even in a new color or in the same pack, awards `round(100 × (1 + company bonus))`. Round once, with half points rounding up. A max-level favorite can pass the full amount to another mask of the same rarity. See [Favorite masks](#favorite-masks).
+The first copy awards nothing. Each duplicate, even in a new color or in the same pack, awards `round(100 × (1 + company bonus))`. Round once, with half points rounding up. A max-level favorite can pass the full amount to another mask of the same rarity. See [Favorite masks](#favorite-masks). A finished village's own two masks give more in a pack found there. See [Exploring a region](#exploring-a-region).
 
 ### Level costs
 
@@ -354,7 +384,7 @@ Each wearer gives the per-level amount times the mask's shared level, halved at 
 | Rarity odds | Pakari +10% | Komau +4% | +100% relative to base |
 | Discovery | Kaukau +10% | Ruru +4% | 50% per reroll, with separate [favorite rules](#favorite-masks) |
 | Color variants | — | Huna +5% | +150% |
-| Protodermis | Miru +25% | Rau +10% | +300%, or 400 per duplicate |
+| Protodermis | Miru +25% | Rau +10% | +300%, or 400 per duplicate, and 800 for [a finished village's own two](#exploring-a-region) |
 | X-ray | Akaku +10% | — | 50% of stored packs |
 | Time | — | — | Only you can wear Vahi, with 1 use per level up to 3 |
 
@@ -371,6 +401,8 @@ probability_of_reroll = min(DiscoveryBonus, 0.5) — cap at 50% chance to reroll
 If reroll triggers, sample again from the same rarity, without the duplicate just drawn, but prefer masks user does not own. Stop at the first new mask, or when a reroll doesn't trigger.
 
 **Implementation note:** discovery rerolls must eventually stop after X attempts to avoid infinite loops (MVP limit 3 attempts).
+
+While [exploring a region](#exploring-a-region), Discovery isn't tried once every type of the rarity is owned, and a search for the region's color follows it.
 
 So more Discovery never makes a new mask less likely. The chance that a mask is new, in a rarity of six:
 
@@ -409,7 +441,7 @@ favorite_chance = lift > 0 ? (share − 1/n) / (1 − 1/n) : 0
 
 | Pack | Favorites? |
 |---|---|
-| Ordinary, and called forward by Vahi | Yes. A certain Rare or better stays certain. |
+| Ordinary, and called forward by Vahi | Yes. A certain Rare or better stays certain. While [exploring](#exploring-a-region), only within the group the mask is in. |
 | The crab's plain and better packs | Yes, and the better one still ends on a Rare or better |
 | A region's pack | No. It promises a Rare its Toa doesn't have. |
 | The starter pack | No |

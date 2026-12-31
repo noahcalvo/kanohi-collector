@@ -51,6 +51,12 @@ export type GameStore = {
   ) => Promise<void>;
   /** The colors promised to the waiting look, one for each of its masks. Never sent to a page. */
   getPromisedColors: (userId: string, packId: string) => Promise<(string | null)[]>;
+  /**
+   * Clears promises that no look is waiting for. A version from before exploring leaves them
+   * when it opens a pack that was looked into, and a later look at the same two masks would get
+   * them. Writes nothing if there are none, and never touches a look that waits.
+   */
+  clearStrayPromises: (userId: string, packId: string) => Promise<void>;
 
   /**
    * The key of the region a player explores, or null for the whole island. Read it under the

@@ -235,6 +235,46 @@ describe("where a player explores, and what a look promised", () => {
     ]);
   });
 
+  // The timer is saved on every visit, from a copy that knows nothing of these.
+  it("leaves the look, its promises, the destination and the favorites out of the timer", async () => {
+    const saves: { create: object; update: object }[] = [];
+    const client = {
+      userPackProgress: { upsert: async (args: (typeof saves)[number]) => void saves.push(args) },
+    } as unknown as Parameters<typeof createPrismaStore>[0];
+    const at = new Date();
+    await createPrismaStore(client).upsertUserPackProgress({
+      user_id: "ann",
+      pack_id: "daily",
+      fractional_units: 5,
+      last_unit_ts: at,
+      pity_counter: 3,
+      last_pack_claim_ts: null,
+    });
+    const timer = { fractionalUnits: 5, lastUnitTs: at, pityCounter: 3, lastPackClaimTs: null };
+    expect(saves).toEqual([
+      { where, create: { userId: "ann", packId: "daily", ...timer }, update: timer },
+    ]);
+  });
+
+  it("clears only promises that no look is waiting for", async () => {
+    const calls: unknown[] = [];
+    const client = {
+      userPackProgress: { updateMany: async (args: unknown) => void calls.push(args) },
+    } as unknown as Parameters<typeof createPrismaStore>[0];
+    await createPrismaStore(client).clearStrayPromises("ann", "daily");
+    expect(calls).toEqual([
+      {
+        where: {
+          userId: "ann",
+          packId: "daily",
+          waitingLook: { isEmpty: true },
+          waitingColors: { isEmpty: false },
+        },
+        data: { waitingColors: [] },
+      },
+    ]);
+  });
+
   it("reads the destination as it was saved, and the whole island without one", async () => {
     const read = (row: object | null) => storeWith(row).store.getExploring("ann", "daily");
     expect(await read({ exploring: "a-newer-region" })).toBe("a-newer-region");

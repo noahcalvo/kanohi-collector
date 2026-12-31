@@ -557,7 +557,7 @@ Then `npx prisma generate`, and implement the four store methods in both stores.
 - Consumes: `regionOf`, `missingIn`, `isFinished`, `pickLocalMasks`, `getExploring`, `getPromisedColors`, and `visit` and `promised` of `openMasks`.
 - Produces: no new exports. The `pack_open` event of a visit gets `exploring: <key>`, as nothing else would remember it for the playtest.
 
-- [ ] **Step 1: Write the failing tests** in `tests/localEngine.test.ts`, on the memory store with `playerWith(villager(…))`. `saveExploring` is set straight on the store. Each row runs for both flows unless it says otherwise.
+- [x] **Step 1: Write the failing tests** in `tests/localEngine.test.ts`, on the memory store with `playerWith(villager(…))`. `saveExploring` is set straight on the store. Each row runs for both flows unless it says otherwise.
 
 | Test | Expect |
 |---|---|
@@ -581,11 +581,17 @@ Then `npx prisma generate`, and implement the four store methods in both stores.
 
 `tests/exploration.db.test.ts`, skipped without `TEST_DATABASE_URL`: an open in Ga-Wahi repeated with the same `client_request_id`, after `exploring` was changed to `null`, gives the same masks and colors and spends one pack, for `openPackPayload` and `openTimePayload`. And a look written with only `waitingLook`, as old code does it, over a row with leftover `waitingColors`, opens with nothing promised.
 
-- [ ] **Step 2:** `yarn test tests/localEngine.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Read the destination after the lock, with `DAILY_PACK_ID`. `finished` comes from the masks as they were before the first slot, at the open. `pick()` returns `Found[]` in both cases, from `pickMasks` with null promises on the whole island, so nothing asks for a number there that didn't before. A look saves its promises with its ids. Keeping it reads them, and hands them to `openMasks` whether or not there is a destination.
-- [ ] **Step 4:** It passes, with every existing test of packs unchanged. Run `tests/exploration.db.test.ts` and `tests/packLook.db.test.ts` on the throwaway database.
-- [ ] **Step 5: Documents.** In `docs/spec.md` a new section "Exploring a region" after "Hidden colors": the table of paths, the search, the color curve, favorites within the group, promises, the pair bonus with its limit, promotion or that there is none, and which packs. Link it from "Discovery logic", "Favorite masks", "X-ray", "Protodermis from pulls" and the +300% row of "Buff scaling", which says 400 per duplicate. In `docs/features/packs.md`: the new files, tests, and one line in "Watch out".
-- [ ] **Step 6:** Commit: `Open stored and called packs in the region a player explores`.
+- [x] **Step 2:** `yarn test tests/localEngine.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement.** Read the destination after the lock, with `DAILY_PACK_ID`. `finished` comes from the masks as they were before the first slot, at the open. `pick()` returns `Found[]` in both cases, from `pickMasks` with null promises on the whole island, so nothing asks for a number there that didn't before. A look saves its promises with its ids. Keeping it reads them, and hands them to `openMasks` whether or not there is a destination.
+- [x] **Step 4:** It passes, with every existing test of packs unchanged. Run `tests/exploration.db.test.ts` and `tests/packLook.db.test.ts` on the throwaway database.
+- [x] **Step 5: Documents.** In `docs/spec.md` a new section "Exploring a region" after "Hidden colors": the table of paths, the search, the color curve, favorites within the group, promises, the pair bonus with its limit, promotion or that there is none, and which packs. Link it from "Discovery logic", "Favorite masks", "X-ray", "Protodermis from pulls" and the +300% row of "Buff scaling", which says 400 per duplicate. In `docs/features/packs.md`: the new files, tests, and one line in "Watch out".
+- [x] **Step 6:** Commit: `Open stored and called packs in the region a player explores`.
+
+Added while building, on 31 December 2026:
+
+- `clearStrayPromises` in the store. Before, a promise was only cleared with its look, so one left by old code could land on a later look at the same two masks. Every stored or called pack now clears promises that no look waits for, and writes nothing if there are none. A called pack leaves a waiting look alone.
+- `tests/engineSequence.test.ts`: every pack flow without a destination, and every gift, recorded from the engine as it was before this task.
+- A test in `tests/prismaStore.test.ts` that saving the timer writes none of the other columns.
 
 ### Task 8: Choosing a region (W10, W11)
 

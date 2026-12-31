@@ -25,6 +25,9 @@ import {
   type Odds,
   type Search,
 } from "./draw";
+import { pickLocalMasks, type Found } from "./exploration/pick";
+import { regionOf } from "./exploration/regions";
+import { isFinished, missingIn, type Visit } from "./exploration/rules";
 import { LITTLE_SHOP, favoriteLift, readFavorites } from "./favorites";
 import { friendPackId, friendPackKey } from "./friends/packs";
 import { log } from "./logger";
@@ -201,19 +204,22 @@ export async function openPackForUser(
   const rand = seededRandom(opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}`);
   const odds = oddsOf(pack.masks_per_pack, refreshed.pity_counter);
   const search = await searchOf(user.id, company, userMasks, store);
-  const pick = () => pickMasks(odds, buffs, userMasks, rand, undefined, search);
+  const visit = await visitOf(user.id, userMasks, store);
+  const pick = () => pickFor(visit, odds, buffs, userMasks, rand, search);
 
   if (waiting.length === 0 && opts?.canLook && rand() < buffs.inspection) {
-    const found = pick().map((mask) => mask.mask_id);
-    await store.saveWaitingLook(user.id, packId, found);
-    return { look: describeLook(found, company, userMasks) };
+    const found = pick();
+    const ids = found.map(({ mask }) => mask.mask_id);
+    await store.saveWaitingLook(user.id, packId, ids, found.map(({ promised }) => promised));
+    return { look: describeLook(ids, company, userMasks) };
   }
 
   const inside =
     waiting.length > 0 && choice?.action !== "swap"
-      ? waiting.map((id) => db.masks.find((m) => m.mask_id === id)!)
+      ? await keptLook(user.id, packId, waiting, store)
       : pick();
   if (waiting.length > 0) await store.saveWaitingLook(user.id, packId, []);
+  else await store.clearStrayPromises(user.id, packId);
   if (choice) {
     await store.appendEvent({
       event_id: randomUUID(),
@@ -228,7 +234,9 @@ export async function openPackForUser(
     userId: user.id,
     masks: userMasks,
     powers: buffs,
-    inside,
+    inside: inside.map(({ mask }) => mask),
+    promised: inside.map(({ promised }) => promised),
+    visit,
     rand,
     // Read under the lock, like the masks.
     hidden: hiddenColors(await store.getStoryEntries(user.id)),
@@ -252,7 +260,7 @@ export async function openPackForUser(
     event_id: randomUUID(),
     user_id: user.id,
     type: "pack_open",
-    payload: { pack_id: pack.pack_id, results },
+    payload: { pack_id: pack.pack_id, ...foundIn(visit), results },
     timestamp: new Date(),
   });
 
@@ -279,6 +287,55 @@ async function lockProgress(
   await store.upsertUserPackProgress(progress);
   // Now that it exists, lock it if possible.
   return (await store.lockUserPackProgress(userId, packId)) ?? progress;
+}
+
+/**
+ * The region a stored or called pack is found in, or undefined for the whole island. The caller
+ * holds the lock, and hasn't opened anything yet: a village this pack finishes counts from the next.
+ */
+async function visitOf(
+  userId: string,
+  masks: UserMask[],
+  store: GameStore,
+): Promise<Visit | undefined> {
+  // One that only a newer version knows is the whole island here, and stays saved.
+  const region = regionOf(await store.getExploring(userId, DAILY_PACK_ID));
+  return region ? { region, finished: isFinished(missingIn(region, masks)) } : undefined;
+}
+
+/** Which masks a stored or called pack holds. Nothing is ever promised on the whole island. */
+function pickFor(
+  visit: Visit | undefined,
+  odds: Odds[],
+  powers: BuffTotals,
+  masks: UserMask[],
+  rand: () => number,
+  search: Search,
+): Found[] {
+  if (visit) return pickLocalMasks(odds, powers, masks, rand, visit.region, search);
+  return pickMasks(odds, powers, masks, rand, undefined, search).map((mask) => ({
+    mask,
+    promised: null,
+  }));
+}
+
+/** The masks of a waiting look with what it promised, wherever the player is by now. */
+async function keptLook(
+  userId: string,
+  packId: string,
+  maskIds: string[],
+  store: GameStore,
+): Promise<Found[]> {
+  const promised = await store.getPromisedColors(userId, packId);
+  return maskIds.map((id, i) => ({
+    mask: db.masks.find((m) => m.mask_id === id)!,
+    promised: promised[i],
+  }));
+}
+
+/** For the log only, as nothing else remembers where a pack was found. */
+function foundIn(visit: Visit | undefined): { exploring?: string } {
+  return visit ? { exploring: visit.region.key } : {};
 }
 
 /** What everyone looks for in a pack. The caller holds the lock, and read the rest after taking it. */
@@ -330,11 +387,16 @@ export async function openTimePackForUser(
   const rand = seededRandom(opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}-time`);
   const odds = oddsOf(pack.masks_per_pack, progress.pity_counter);
   const search = await searchOf(user.id, company, masks, store);
+  const visit = await visitOf(user.id, masks, store);
+  const inside = pickFor(visit, odds, powers, masks, rand, search);
+  await store.clearStrayPromises(user.id, DAILY_PACK_ID);
   const results = await openMasks(store, {
     userId: user.id,
     masks,
     powers,
-    inside: pickMasks(odds, powers, masks, rand, undefined, search),
+    inside: inside.map(({ mask }) => mask),
+    promised: inside.map(({ promised }) => promised),
+    visit,
     rand,
     source: "time",
     hidden: hiddenColors(await store.getStoryEntries(user.id)),
@@ -360,7 +422,7 @@ export async function openTimePackForUser(
     event_id: randomUUID(),
     user_id: user.id,
     type: "pack_open",
-    payload: { pack_id: TIME_PACK_ID, results },
+    payload: { pack_id: TIME_PACK_ID, ...foundIn(visit), results },
     timestamp: new Date(),
   });
 

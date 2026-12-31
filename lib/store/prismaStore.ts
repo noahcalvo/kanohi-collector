@@ -282,6 +282,18 @@ export function createPrismaStore(
     return readPromises(row?.waitingLook ?? [], row?.waitingColors ?? []);
   },
 
+  async clearStrayPromises(userId: string, packId: string): Promise<void> {
+    await client.userPackProgress.updateMany({
+      where: {
+        userId,
+        packId,
+        waitingLook: { isEmpty: true },
+        waitingColors: { isEmpty: false },
+      },
+      data: { waitingColors: [] },
+    });
+  },
+
   async getExploring(userId: string, packId: string): Promise<string | null> {
     const row = await client.userPackProgress.findUnique({
       where: { userId_packId: { userId, packId } },
