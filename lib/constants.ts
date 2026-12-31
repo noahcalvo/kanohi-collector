@@ -40,6 +40,10 @@ export const PITY_THRESHOLD = 20;
 export const GLOBAL_SEED_SALT = "kanohi-server-salt";
 
 export const DUPLICATE_ESSENCE = 100;
+/** The same for a finished village's two original masks, for a pack found there. */
+export const LOCAL_PAIR_BASE = 200;
+/** The most one of them gives, with the company's bonus. */
+export const LOCAL_PAIR_LIMIT = 800;
 
 /** The chance that a companion's mask comes in their color, each time it's drawn once it can. */
 export const HIDDEN_COLOR_CHANCE: Record<CompanionId, number> = {

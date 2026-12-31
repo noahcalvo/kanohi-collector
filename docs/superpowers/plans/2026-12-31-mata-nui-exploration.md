@@ -413,13 +413,13 @@ Also: with a missing Common and a missing Rare, a Common only becomes a Common, 
 
 ### Task 4: More Protodermis for a finished village's pair (gate 2)
 
-**Files:** Modify `lib/constants.ts`, `lib/exploration/rules.ts`, `lib/draw.ts:108`. Test: `tests/localPacks.test.ts`.
+**Files:** Modify `lib/constants.ts`, `lib/exploration/rules.ts`, `lib/draw.ts`, at `const worth` in `openMasks`. Test: `tests/localPacks.test.ts`.
 
 **Interfaces**
 - Consumes: `Visit`.
 - Produces: `LOCAL_PAIR_BASE = 200` and `LOCAL_PAIR_LIMIT = 800` in `lib/constants.ts`, and `localWorth(maskId: string, bonus: number, visit?: Visit): number | null`, null if the usual amount counts.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // If Noah keeps a hard limit of 400: the last two rows become 400, and LOCAL_PAIR_LIMIT too.
@@ -446,8 +446,10 @@ With `openMasks`, visiting a finished Ga-Wahi:
 | `finished: false` with the pack that completes the village | 100 for both slots |
 | half-power Miru and Rau together at +127.49999999999999% | 455, rounded once |
 
-- [ ] **Step 2:** FAIL, then **Step 3:** implement: `Math.min(Math.round(LOCAL_PAIR_BASE * (1 + bonus) + 1e-9), LOCAL_PAIR_LIMIT)`, and `worth` in `openMasks` uses it when it isn't null. **Step 4:** PASS, with `tests/draw.test.ts` and `tests/favorites.test.ts` unchanged.
-- [ ] **Step 5:** Commit: `Give a finished village's masks more protodermis`.
+- [x] **Step 2:** FAIL, then **Step 3:** implement: `Math.min(Math.round(LOCAL_PAIR_BASE * (1 + bonus) + 1e-9), LOCAL_PAIR_LIMIT)`, and `worth` in `openMasks` uses it when it isn't null. **Step 4:** PASS, with `tests/draw.test.ts` and `tests/favorites.test.ts` unchanged.
+- [x] **Step 5:** Commit: `Give a finished village's masks more protodermis`.
+
+**As built:** nothing sets `visit.finished` yet. Task 7 works it out from the masks as they were before the first slot. `docs/spec.md` gets the rule with Task 7 too, when it first reaches a player.
 
 ### Task 5: Promotion (gate 1, only if Noah says yes)
 
@@ -496,7 +498,7 @@ getPromisedColors: (userId: string, packId: string) => Promise<(string | null)[]
 saveWaitingLook: (userId: string, packId: string, maskIds: string[], promised?: (string | null)[]) => Promise<void>;
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it("keeps each color with its mask", () => {
@@ -515,8 +517,8 @@ it("promises nothing to a look from before, or to another look", () => {
 
 `tests/prismaStore.test.ts`, as "favorite masks" does it: `saveExploring` writes only `exploring`; `saveWaitingLook` writes `waitingLook` and `waitingColors` in one update; a row with `waitingColors: null` or left from another look reads as all null.
 
-- [ ] **Step 2:** `yarn test tests/promises.test.ts tests/store.test.ts tests/prismaStore.test.ts`. Expected: FAIL.
-- [ ] **Step 3: The columns.** In `UserPackProgress`:
+- [x] **Step 2:** `yarn test tests/promises.test.ts tests/store.test.ts tests/prismaStore.test.ts`. Expected: FAIL.
+- [x] **Step 3: The columns.** In `UserPackProgress`:
 
 ```prisma
   // Where the player explores, see lib/exploration/regions.ts. Null: the whole island.
@@ -537,9 +539,11 @@ ALTER TABLE "UserPackProgress"
 
 Then `npx prisma generate`, and implement the four store methods in both stores.
 
-- [ ] **Step 4:** The three files pass. On a throwaway database made from **main's** schema, with one player who has a waiting look: run the file twice, then `npx prisma migrate diff --from-url "$TEST_DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code` says there is no difference, and that row still has its look, `exploring` null and `waitingColors` empty.
-- [ ] **Step 5:** Add both columns to `user_pack_progress` in `docs/spec.md`, and to `docs/features/player-data.md` that a look's promised colors are never sent to a page and that a region this version doesn't know is ignored, never changed. Full check.
-- [ ] **Step 6:** Commit: `Save where a player explores and what a look promised`.
+- [x] **Step 4:** The three files pass. On a throwaway database made from **main's** schema, with one player who has a waiting look: run the file twice, then `npx prisma migrate diff --from-url "$TEST_DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code` says there is no difference, and that row still has its look, `exploring` null and `waitingColors` empty.
+- [x] **Step 5:** Add both columns to `user_pack_progress` in `docs/spec.md`, and to `docs/features/player-data.md` that a look's promised colors are never sent to a page and that a region this version doesn't know is ignored, never changed. Full check.
+- [x] **Step 6:** Commit: `Save where a player explores and what a look promised`.
+
+**As built:** a look saved without `promised` empties `waitingColors`, and `getPromisedColors` is `[]` when no look waits. Main's own code and database tests were also run on a database that already had the two columns, and passed.
 
 ---
 
