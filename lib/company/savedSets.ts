@@ -17,6 +17,9 @@ export async function saveSet(
 ): Promise<void> {
   await atShrine(guest, userId, store, async (tx, id) => {
     await tx.saveSavedSet(id, place, await tx.getCompany(id));
+    // Whoever saves here has seen the scene, even if the page couldn't say so. Without this
+    // it would play again, with the places looking empty after it.
+    await tx.markStorySeen(id, [SHRINE], new Date());
     await record(tx, id, "save_set", place);
   });
 }

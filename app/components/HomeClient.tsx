@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { unmet } from "../../lib/company/choices";
+import { SAVED_SETS } from "../../lib/constants";
 import { NO_FAVORITES, knowsFavorites } from "../../lib/favorites";
 import { CROSSING } from "../../lib/story/ferry";
 import { isSceneGift } from "../../lib/story/milestones";
+import { SHRINE, SHRINE_WORDS } from "../../lib/story/shrine";
 import type { FriendInvite, MePayload, StatusPayload } from "../../lib/types";
 import { AddFriend } from "../components/AddFriend";
-import { buttonClasses } from "../components/Button";
+import { Button, buttonClasses } from "../components/Button";
 import { Company } from "../components/Company";
 import { CrabCard } from "../components/CrabCard";
 import { FriendPackCard } from "../components/FriendPackCard";
@@ -20,6 +22,7 @@ import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy, preloadPackDialog } from "../components/PackOpeningModalLazy";
 import { PageHeader } from "../components/PageHeader";
 import { PlayerEyes } from "../components/PlayerEyes";
+import { SavedSets } from "../components/SavedSets";
 import { SceneQueue } from "../components/SceneQueue";
 import { SoundButton } from "../components/SoundControls";
 import { TimeCall } from "../components/TimeCall";
@@ -30,6 +33,8 @@ import { useLessons } from "../hooks/useLessons";
 import { useMe } from "../hooks/useMe";
 import { usePackOpening, type GiftOpening } from "../hooks/usePackOpening";
 import { usePackReadySound } from "../hooks/usePackReadySound";
+import { usePopup } from "../hooks/usePopup";
+import { useSavedSets } from "../hooks/useSavedSets";
 import { useScenes } from "../hooks/useScenes";
 import { useSoundAchievement } from "../hooks/useSoundAchievement";
 import { useStatus } from "../hooks/useStatus";
@@ -45,6 +50,9 @@ import { CLOSED, type PackReveal } from "../lib/packReveal";
 import { reflectionStory } from "../lib/reflection";
 
 const NO_FRIEND_PACKS: MePayload["friend_packs"] = { waiting: [], opened: 0 };
+
+// What the shrine keeps before anything has been saved there.
+const NO_SETS: NonNullable<MePayload["saved_sets"]> = Array.from({ length: SAVED_SETS }, () => null);
 
 // The gift is still waiting on the server until the player finishes the tear.
 const SEALED_GIFT: PackReveal = { ...CLOSED, stage: "sealed" };
@@ -140,6 +148,8 @@ export function HomeClient({
   const { wear, wearing, wearError, clearWearError } = useWear({ refreshMe: refreshAfterWear });
   // Null until the little shop has been seen, and an older server leaves it out.
   const favorites = useFavorites({ favorites: currentMe.favorites ?? NO_FAVORITES, refreshMe });
+  const savedSets = useSavedSets({ refreshMe: refreshAfterWear });
+  const shrine = usePopup();
   const combinedError = packOverlayOpen ? null : error ?? wearError;
   const modalActionError = packOverlayOpen ? wearError : null;
 
@@ -187,7 +197,8 @@ export function HomeClient({
   // The sound scene is the sealed pack itself. Keep the same dialog through the reveal.
   const nextGift = sceneGift(scenes.current, crabPacks);
   // Newer data can bring a scene while a sheet is open. It plays once that closes.
-  const [covered, setCovered] = useState(false);
+  const [companyCovers, setCompanyCovers] = useState(false);
+  const covered = companyCovers || shrine.open;
   const soundGift = !packOverlayOpen && !covered && scenes.current?.kind === "sound" ? nextGift : null;
   const finishScene = () => {
     scenes.done();
@@ -197,6 +208,9 @@ export function HomeClient({
   useEffect(() => {
     if (giftFollows) preloadPackDialog();
   }, [giftFollows]);
+  // Null until its scene has been seen, which newer data may not know yet. An older server
+  // leaves it out.
+  const sets = currentMe.saved_sets ?? (scenes.over.includes(SHRINE) ? NO_SETS : null);
   const lessons = useLessons(currentMe.lessons);
   const view = useMemo(
     () => ({
@@ -391,8 +405,33 @@ export function HomeClient({
             error={wearError}
             refreshError={meError}
             onDismissError={clearWearError}
-            onCover={setCovered}
+            onCover={setCompanyCovers}
           />
+
+          {sets && (
+            <div className="text-center">
+              <Button
+                ref={shrine.triggerRef}
+                variant="secondary"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  savedSets.clearError();
+                  shrine.show();
+                }}
+              >
+                {SHRINE_WORDS.button}
+              </Button>
+            </div>
+          )}
+          {sets && shrine.open && (
+            <SavedSets
+              view={view}
+              sets={sets}
+              // Saved, but this page couldn't be refreshed: it says so here too.
+              state={{ ...savedSets, error: savedSets.error ?? meError }}
+              onClose={shrine.close}
+            />
+          )}
 
           {isGuest && quiet && !teaching && (
             <div className="card text-center">

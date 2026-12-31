@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SceneQueue } from "../app/components/SceneQueue";
 import { wearMask } from "../lib/company/wear";
 import { SAVED_SETS, SHRINE_AFTER } from "../lib/constants";
 import { mePayload } from "../lib/engine";
@@ -130,5 +133,22 @@ describe("finding the shrine", () => {
       scene:
         "In the middle of the village stands a small round shrine. You've passed it many times. Today, three of its shelves have been swept clean.",
     });
+  });
+});
+
+describe("the scene", () => {
+  it("has the whole text, and Continue", () => {
+    const html = renderToStaticMarkup(
+      createElement(SceneQueue, {
+        scene: { kind: "shrine", keys: [SHRINE], characters: [] },
+        more: false,
+        company: [],
+        onDone: () => {},
+        onSkip: () => {},
+      }),
+    );
+    const words = html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
+    expect(words).toBe(`${SHRINE_WORDS.scene} Continue`);
+    expect(html).toContain('aria-label="The shrine"');
   });
 });

@@ -47,6 +47,16 @@ afterEach(() => {
 describe("saving a set and switching to it", () => {
   const TWO = [owned(HAU, colors("red", "standard")), owned(MIRU, colors("red", "standard"))];
 
+  it("shows what's saved, even if the page couldn't say that the scene is over", async () => {
+    const store = await atShrine(TWO);
+    expect((await mePayload(true, PLAYER, store)).saved_sets).toBeNull();
+    await save(store, 1);
+    const { saved_sets, scenes } = await mePayload(true, PLAYER, store);
+    expect(saved_sets).toEqual([null, await store.getCompany(PLAYER), null]);
+    // It would play again, and then show these places as empty.
+    expect(scenes.map(({ kind }) => kind)).not.toContain("shrine");
+  });
+
   it("saves what everyone wears and puts it back on", async () => {
     const store = await atShrine(TWO);
     await wear(store, { character: "you", maskId: MIRU });

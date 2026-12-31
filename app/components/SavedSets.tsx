@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type MutableRefObject } from "react";
 import { HOME_VILLAGES, character } from "../../lib/company/cast";
 import type { CompanyView } from "../../lib/company/choices";
 import { isWorn, setView } from "../../lib/company/sets";
@@ -40,6 +40,8 @@ export function SetList({ view, sets, state }: SetListProps) {
   const [open, setOpen] = useState<number | null>(null);
   const worn = sets.map((set) => set !== null && isWorn(set, view.company, view.masks));
   const unsaved = !worn.includes(true);
+  // Kept here, as an empty place becomes a different element once something is saved in it.
+  const pressedRef = useRef<number | null>(null);
   return (
     <>
       <p className="mb-2 mt-0.5 pr-12 text-sm text-slate-600 text-pretty">
@@ -56,6 +58,8 @@ export function SetList({ view, sets, state }: SetListProps) {
       <ul className="divide-y divide-slate-100">
         {sets.map((set, place) => {
           const actions = {
+            place,
+            pressedRef,
             worn: worn[place],
             unsaved,
             busy: state.saving !== null,
@@ -91,6 +95,9 @@ export function SetList({ view, sets, state }: SetListProps) {
 }
 
 type ActionProps = {
+  place: number;
+  /** The place whose button was pressed last, which takes focus once its set is on. */
+  pressedRef: MutableRefObject<number | null>;
   /** What's saved here, in words that tell it from the others. Left out if nothing is. */
   saved?: string;
   worn: boolean;
@@ -179,7 +186,7 @@ function SavedSet({
   );
 }
 
-function Actions({ saved, worn, unsaved, busy, onWear, onSave }: ActionProps) {
+function Actions({ place, pressedRef, saved, worn, unsaved, busy, onWear, onSave }: ActionProps) {
   const [asking, setAsking] = useState(false);
   const saveRef = useRef<HTMLButtonElement>(null);
   const questionRef = useRef<HTMLParagraphElement>(null);
@@ -195,15 +202,15 @@ function Actions({ saved, worn, unsaved, busy, onWear, onSave }: ActionProps) {
   useEffect(() => {
     if (!unsaved) setAsking(false);
   }, [unsaved]);
-  const pressed = useRef(false);
   useEffect(() => {
-    if (worn && pressed.current) wornRef.current?.focus();
-    pressed.current = false;
-  }, [worn]);
+    if (!worn || pressedRef.current !== place) return;
+    pressedRef.current = null;
+    wornRef.current?.focus();
+  }, [worn, place, pressedRef]);
   const change = (send: () => Promise<boolean>) => async () => {
-    pressed.current = true;
+    pressedRef.current = place;
     if (await send()) setAsking(false);
-    else pressed.current = false;
+    else pressedRef.current = null;
   };
 
   if (worn) {
