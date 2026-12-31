@@ -232,12 +232,14 @@ Scene["kind"] gains "shrine"
 MePayload gains saved_sets: (CompanyMember[] | null)[] | null  // null until the scene has been seen
 ```
 
-- [ ] **Step 1:** Failing tests in `tests/shrine.test.ts`: the 29th `wearMask` leaves no `SHRINE` entry and the 30th adds it; 30 older `equip` events and a visit to Home (`mePayload` with `visitsHome: true`) add it, and a second visit adds nothing; `mePayload` without `visitsHome` doesn't; `saved_sets` is `null` before the scene is seen and `[null, null, null]` after `finishScenes(PLAYER, [SHRINE], store)`; the Chronicle never has it; the words equal the "Approved words" (compare the scene's in full).
-- [ ] **Step 2:** In `tests/sceneOrder.test.ts`: the shrine plays after the ferry and before a memory, and waits for arrivals and a full-power card.
-- [ ] **Step 3:** Run both. Expected: FAIL. Implement: `findShrine` returns at once if the entry exists, so nobody who has it is counted again. `wearMask` calls it after its `equip` event, inside the transaction. `entriesAtHome` calls it before a memory gets its turn. `pendingScenes` puts the scene between `ferry` and `memories`, and `sceneOrder` lists `"shrine"` between those two.
-- [ ] **Step 4:** `yarn test tests/shrine.test.ts tests/sceneOrder.test.ts tests/memoryTurns.test.ts tests/ferry.test.ts`. Expected: PASS. Commit: `Find the shrine after thirty changes of masks`.
+- [x] **Step 1:** Failing tests in `tests/shrine.test.ts`: the 29th `wearMask` leaves no `SHRINE` entry and the 30th adds it; 30 older `equip` events and a visit to Home (`mePayload` with `visitsHome: true`) add it, and a second visit adds nothing; `mePayload` without `visitsHome` doesn't; `saved_sets` is `null` before the scene is seen and `[null, null, null]` after `finishScenes(PLAYER, [SHRINE], store)`; the Chronicle never has it; the words equal the "Approved words" (compare the scene's in full).
+- [x] **Step 2:** In `tests/sceneOrder.test.ts`: the shrine plays after the ferry and before a memory, and waits for arrivals and a full-power card.
+- [x] **Step 3:** Run both. Expected: FAIL. Implement: `findShrine` returns at once if the entry exists, so nobody who has it is counted again. `wearMask` calls it after its `equip` event, inside the transaction. `entriesAtHome` calls it before a memory gets its turn. `pendingScenes` puts the scene between `ferry` and `memories`, and `sceneOrder` lists `"shrine"` between those two.
+- [x] **Step 4:** `yarn test tests/shrine.test.ts tests/sceneOrder.test.ts tests/memoryTurns.test.ts tests/ferry.test.ts`. Expected: PASS. Commit: `Find the shrine after thirty changes of masks`.
 
 An older page that's still open ignores a kind of scene it doesn't know, as `sceneOrder` only picks the ones it lists.
+
+**Learned while building:** the plan missed two places that list kinds of scene. `tutorialStory` leaves the shrine for Home, like the ferry. `knownMe` drops a scene whose key isn't in `MOMENTS`, so it knows the shrine by name, and it takes characters it doesn't know out of `saved_sets`.
 
 ### Task 5: The popup
 

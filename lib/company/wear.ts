@@ -4,6 +4,7 @@ import { colorTakenLine } from "../labels";
 import type { GameStore } from "../store/gameStore";
 import { prismaStore } from "../store/prismaStore";
 import { pendingScenes } from "../story/scenes";
+import { findShrine } from "../story/shrine";
 import { syncStory } from "../story/sync";
 import type { CharacterId, CompanyMember, UserMask, Worn } from "../types";
 import { character } from "./cast";
@@ -66,6 +67,7 @@ export async function wearMask(
       payload: { character: args.character, mask_id: args.maskId },
       timestamp: new Date(),
     });
+    await findShrine(user.id, await tx.getStoryEntries(user.id), tx);
     return next;
   });
 }

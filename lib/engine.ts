@@ -42,6 +42,7 @@ import { hiddenColors } from "./story/memories";
 import { advanceMemories, advanceShop, nextMemory } from "./story/memoryTurns";
 import { SOUND, allyFor, crabPacksOpened } from "./story/milestones";
 import { pendingScenes } from "./story/scenes";
+import { SHRINE, findShrine } from "./story/shrine";
 import { syncStory, type Story } from "./story/sync";
 import { heldSince, timeCalls } from "./timeCalls";
 import type {
@@ -526,12 +527,18 @@ async function powersOf(userId: string, store: GameStore): Promise<BuffTotals> {
   return companyPowers(company, masks);
 }
 
-/** The moments of the story, with the memory that this visit brings, if any. */
+/** The moments of the story, with the shrine or the memory that this visit brings, if any. */
 async function entriesAtHome(
   userId: string,
   story: Story,
   store: GameStore,
 ): Promise<StoryEntry[]> {
+  try {
+    // Before a memory gets its turn, which then waits for this scene.
+    if (await findShrine(userId, story.entries, store)) return await store.getStoryEntries(userId);
+  } catch (err) {
+    log.warn("[mePayload] couldn't look for the shrine", err);
+  }
   // Most visits bring none, and then there's nothing more to read.
   if (!nextMemory(story, new Date(), RESTING_MS)) return story.entries;
   try {
@@ -568,6 +575,8 @@ export async function mePayload(
   const favorites = knowsShop
     ? readFavorites(await store.getFavoriteMasks(user.id, DAILY_PACK_ID))
     : null;
+  const knowsShrine = entries.some(({ key, seen_at }) => key === SHRINE && seen_at !== null);
+  const savedSets = knowsShrine ? await store.getSavedSets(user.id) : null;
 
   // Ensure MYTHIC masks are never exposed in a colorless/"standard" state.
   const defById = new Map(db.masks.map((m) => [m.mask_id, m] as const));
@@ -631,6 +640,7 @@ export async function mePayload(
       opened: friendPacks.opened,
     },
     favorites,
+    saved_sets: savedSets,
     // A page opened before the company arrived still reads this.
     equipped: [],
     total_buffs: buffs,
