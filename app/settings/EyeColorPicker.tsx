@@ -46,7 +46,7 @@ export function EyeColorPicker(props: { initialMe: MePayload; requestedAfter: st
     <fieldset className="min-w-0">
       <legend className="font-semibold">Eye color</legend>
       <p className="text-sm text-slate-600">Your friends can see this color.</p>
-      <div className="flex flex-wrap items-center justify-evenly gap-x-4 gap-y-2 pt-3">
+      <div className="flex flex-wrap items-center justify-evenly gap-x-4 gap-y-2 pt-8">
         <div aria-hidden="true" className="h-32 w-32">
           <PlayerEyes.Provider value={shown}>
             {!outdated && <CharacterHead character="you" worn={worn} size="lg" />}
