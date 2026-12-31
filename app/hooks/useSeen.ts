@@ -2,13 +2,16 @@
 
 import { useEffect, useState, type RefObject } from "react";
 
-/** True from the first time half of an element is on screen. */
-export function useSeen(ref: RefObject<Element>): boolean {
+/**
+ * True from the first time half of an element is on screen. Pass `looking` as false while
+ * something covers the page, which the browser doesn't count as hiding it.
+ */
+export function useSeen(ref: RefObject<Element>, looking = true): boolean {
   const [seen, setSeen] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
-    if (!element) return;
+    if (!element || !looking) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
@@ -19,7 +22,7 @@ export function useSeen(ref: RefObject<Element>): boolean {
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref]);
+  }, [ref, looking]);
 
   return seen;
 }

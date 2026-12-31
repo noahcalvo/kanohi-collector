@@ -1,3 +1,4 @@
+import { character } from "../../../lib/company/cast";
 import { masks as maskDefs } from "../../../lib/staticData";
 import { CROSSING } from "../../../lib/story/ferry";
 import { NAMING_DAY } from "../../../lib/story/memories";
@@ -10,16 +11,19 @@ import { MaskAct } from "../../components/MaskAct";
 
 type Owned = Pick<MePayload, "company" | "collection">;
 
-/** Who or what an entry is about, as it looks now. The words next to it say the same. */
+/**
+ * Who or what an entry is about, as it looks now. The words next to it say the same.
+ * Only a Turaga whose full power is written wears the mask they first had.
+ */
 export function EntryArt({
   entryKey,
   owned,
-  acts = false,
+  written = false,
 }: {
   entryKey: string;
   owned: Owned;
-  /** A mask shows what it can do. */
-  acts?: boolean;
+  /** It has happened, so a mask shows what it can do. Otherwise it's still a goal. */
+  written?: boolean;
 }) {
   const [kind, id] = entryKey.split(":");
   switch (kind) {
@@ -35,8 +39,20 @@ export function EntryArt({
         </div>
       );
     }
+    case "full": {
+      const { kind: who, ownMaskId, color } = character(id as CharacterId);
+      // A goal keeps to what they wear now: their own mask may still be missing.
+      return written && who === "turaga" && ownMaskId && color ? (
+        <CharacterHead
+          character={id as CharacterId}
+          worn={{ mask_id: ownMaskId, color }}
+          size="fill"
+        />
+      ) : (
+        <HeadNow id={id as CharacterId} owned={owned} />
+      );
+    }
     case "joined":
-    case "full":
       return <HeadNow id={id as CharacterId} owned={owned} />;
     case "ferry":
       // She's away in the morning.
@@ -54,7 +70,7 @@ export function EntryArt({
     case "level":
     case "colors": {
       const mask = owned.collection.find(({ mask_id }) => mask_id === id);
-      return acts && mask ? (
+      return written && mask ? (
         <MaskAct maskId={id} color={mask.equipped_color} />
       ) : (
         <MaskNow maskId={id} owned={owned} />

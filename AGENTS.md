@@ -34,6 +34,7 @@ Also, only when it applies:
 
 - **Changing what a player sees, hears or reads:** the soul, pillars and voice in [docs/IDENTITY.md](docs/IDENTITY.md), and the look and motion in [docs/UI.md](docs/UI.md). Use its [shared components](docs/UI.md#shared-vocabulary) before writing new ones. Know which pillar your change serves. If it works against another one, tell Noah before you build it.
 - **Changing a rule:** its section of [docs/spec.md](docs/spec.md). The admin routes and a 3D viewer are plans, not built.
+- **Opening a pull request that adds or changes an animation:** include a GIF of it, as [docs/PULL_REQUESTS.md](docs/PULL_REQUESTS.md) describes.
 - **Setup and changing the database:** [README.md](README.md).
 
 ## Reading without waste
