@@ -13,6 +13,7 @@ export const LAST_CHANGE_COOKIE = "kanohi_last_change";
 
 const tabId = Math.random().toString(36).slice(2);
 let changes = 0;
+let saving = 0;
 const shownPages = new Set<() => void>();
 
 /** The id of the latest change this tab saved, if any since it was loaded. */
@@ -35,6 +36,11 @@ export function isOutdated(requestedAfter: string | undefined): boolean {
   return latest !== null && requestedAfter !== latest;
 }
 
+/** Whether a change is on its way, so that what this tab has may be about to change. */
+export function isSaving(): boolean {
+  return saving > 0;
+}
+
 /**
  * Sends a change to the player's data and notes that it was saved, or may have been.
  * The page that sends it refreshes itself. Any page opened since is told to refetch.
@@ -50,11 +56,14 @@ export async function saveChange<T>(send: () => Promise<T>): Promise<T> {
   };
 
   let result: T;
+  saving += 1;
   try {
     result = await send();
   } catch (err) {
     if (!wasRejected(err)) noteSaved();
     throw err;
+  } finally {
+    saving -= 1;
   }
   noteSaved();
   return result;

@@ -16,7 +16,7 @@ export function FriendRow({ friend, ...actions }: { friend: FriendCard } & Frien
         type="button"
         aria-haspopup="dialog"
         onClick={show}
-        className="card flex w-full items-center gap-4 p-3 pr-5 text-left transition ease-out hover:bg-white active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+        className="press card flex w-full items-center gap-4 p-3 pr-5 text-left hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
       >
         <FriendHead worn={friend.worn} eyeColor={friend.eye_color} size="xs" />
         <span className="min-w-0 flex-1 space-y-1.5">

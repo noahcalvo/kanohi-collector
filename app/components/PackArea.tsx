@@ -51,7 +51,7 @@ export function PackArea({
         aria-label="Open pack"
         disabled={!canOpen}
         onClick={onOpen}
-        className={`group ${PACK_BOX} select-none transition duration-500 ease-out focus:outline-none enabled:hover:scale-[1.03] enabled:active:scale-[0.99] disabled:opacity-60 motion-reduce:transform-none motion-reduce:transition-none`}
+        className={`group ${PACK_BOX} select-none transition duration-500 ease-out focus:outline-none enabled:hover:scale-[1.03] enabled:active:scale-[0.97] enabled:active:duration-0 disabled:opacity-60 motion-reduce:transform-none motion-reduce:transition-none`}
       >
         <PackStack stored={stored} />
       </button>

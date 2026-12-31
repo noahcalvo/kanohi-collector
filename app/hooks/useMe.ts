@@ -6,9 +6,10 @@ import { applySavedColor } from "../../lib/maskColors";
 import type { MePayload } from "../../lib/types";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
+import { holdMe } from "../lib/heldData";
 import { knownMe } from "../lib/knownMe";
 import { latestMe } from "../lib/latestMe";
-import { isOutdated, trackPage } from "../lib/savedChanges";
+import { isOutdated, latestChange, trackPage } from "../lib/savedChanges";
 
 export function useMe(options: {
   initialMe: MePayload;
@@ -23,11 +24,14 @@ export function useMe(options: {
   const [loading, setLoading] = useState(outdated);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const askingRef = useRef(false);
 
   const refreshMe = useCallback(async () => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    askingRef.current = true;
+    const requestedAfter = latestChange();
 
     setLoading(true);
     setError(null);
@@ -37,6 +41,7 @@ export function useMe(options: {
       });
       // A newer request or a saved change may have superseded this one.
       if (controller.signal.aborted) return;
+      holdMe(data, requestedAfter);
       setMe((before) => latestMe(before, data));
       setOutdated(false);
     } catch (err) {
@@ -45,15 +50,26 @@ export function useMe(options: {
       // Old data with a Retry beats endless placeholders.
       setOutdated(false);
     } finally {
+      if (abortRef.current === controller) askingRef.current = false;
       setLoading(false);
     }
   }, []);
 
+  // The page may have opened with what this tab had, and get the server's data later.
+  const givenRef = useRef(initialMe);
   useEffect(() => {
-    // Asked again here, as a change may have been saved since the first render.
-    if (isOutdated(requestedAfter)) refreshMe();
-    return trackPage(refreshMe);
-  }, [requestedAfter, refreshMe]);
+    const arrived = givenRef.current !== initialMe;
+    givenRef.current = initialMe;
+    if (isOutdated(requestedAfter)) {
+      // Asked again here, as a change may have been saved since the first render. Whoever
+      // saved one on this page is already asking.
+      if (!(arrived && askingRef.current)) refreshMe();
+    } else if (arrived) {
+      setMe((before) => latestMe(before, initialMe));
+      setOutdated(false);
+    }
+  }, [initialMe, requestedAfter, refreshMe]);
+  useEffect(() => trackPage(refreshMe), [refreshMe]);
 
   // Send no player data between tabs. Each tab asks the server for its own player.
   const eyes = useRef<BroadcastChannel | null>(null);

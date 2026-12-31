@@ -5,6 +5,8 @@ const ART_SHADOWS = ["0 10px 18px rgba(15, 23, 42, 0.16)", "0 4px 6px rgba(15, 2
 
 const config: Config = {
   content: ["./app/**/*.{js,ts,jsx,tsx}", "./components/**/*.{js,ts,jsx,tsx}"],
+  // A tap leaves a phone hovering over what it touched, so only a mouse gets those looks.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       keyframes: {

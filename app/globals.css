@@ -24,21 +24,58 @@ html {
   background-color: #f8fafc; /* slate-50 fallback */
 }
 
+@layer base {
+  /* Without this, a phone may wait after a tap to see whether a second one follows, to zoom in. */
+  a,
+  button,
+  input,
+  label,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+}
+
 @layer components {
+  /* What gives way under a finger. It answers at once, and only eases back. */
+  .press {
+    @apply transition ease-out;
+  }
+
+  .press:active:not(:disabled, [aria-disabled="true"]),
+  .button-primary:active:not(:disabled, [aria-disabled="true"]),
+  .button-secondary:active:not(:disabled, [aria-disabled="true"]),
+  .button-quiet:active:not(:disabled, [aria-disabled="true"]),
+  .button-night:active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(0.96);
+    opacity: 0.75;
+    transition-duration: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press:active:not(:disabled, [aria-disabled="true"]),
+    .button-primary:active:not(:disabled, [aria-disabled="true"]),
+    .button-secondary:active:not(:disabled, [aria-disabled="true"]),
+    .button-quiet:active:not(:disabled, [aria-disabled="true"]),
+    .button-night:active:not(:disabled, [aria-disabled="true"]) {
+      transform: none;
+    }
+  }
+
   .button-primary {
-    @apply px-5 py-2 rounded-full bg-slate-900/90 text-white font-semibold shadow-soft transition ease-out hover:bg-slate-900/80 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60;
+    @apply px-5 py-2 rounded-full bg-slate-900/90 text-white font-semibold shadow-soft transition ease-out hover:bg-slate-900/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60;
   }
 
   .button-secondary {
-    @apply px-5 py-2 rounded-full bg-white/70 text-slate-900 font-semibold shadow-soft border border-slate-200/70 transition ease-out hover:bg-white/80 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60;
+    @apply px-5 py-2 rounded-full bg-white/70 text-slate-900 font-semibold shadow-soft border border-slate-200/70 transition ease-out hover:bg-white/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60;
   }
 
   .button-quiet {
-    @apply px-5 py-2 rounded-full text-slate-700 font-semibold transition ease-out hover:bg-slate-900/5 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60;
+    @apply px-5 py-2 rounded-full text-slate-700 font-semibold transition ease-out hover:bg-slate-900/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60;
   }
 
   .button-night {
-    @apply px-5 py-2 rounded-full text-white/75 font-semibold transition ease-out hover:text-white active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80;
+    @apply px-5 py-2 rounded-full text-white/75 font-semibold transition ease-out hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80;
   }
 
   .card {

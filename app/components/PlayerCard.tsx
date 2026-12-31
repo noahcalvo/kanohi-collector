@@ -282,7 +282,7 @@ export function PlayerCard({
           onClick={() => {
             if (!busy) setReading(true);
           }}
-          className="mt-4 flex min-h-11 w-full items-center gap-2 border-t border-slate-200/70 pt-3 text-sm font-semibold text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 aria-disabled:cursor-default aria-disabled:opacity-60"
+          className="press mt-4 flex min-h-11 w-full items-center gap-2 border-t border-slate-200/70 pt-3 text-sm font-semibold text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 aria-disabled:cursor-default aria-disabled:opacity-60"
         >
           <BookOpen aria-hidden="true" size={16} />
           {note.title}

@@ -12,7 +12,7 @@ import { Sheet } from "./Sheet";
 const FOCUS_RING =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60";
 
-const ROUND = `flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200/70 bg-white/70 shadow-soft transition ease-out hover:bg-white/80 active:scale-[0.99] ${FOCUS_RING}`;
+const ROUND = `flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200/70 bg-white/70 shadow-soft press hover:bg-white/80 ${FOCUS_RING}`;
 
 /** Turns everything off or on at one press, for where a list of settings would distract. */
 export function MuteButton() {
@@ -116,7 +116,7 @@ function Switch({
       aria-labelledby={`${id}-name`}
       aria-describedby={`${id}-about`}
       onClick={() => setOn(!on)}
-      className={`flex min-h-11 w-full items-center justify-between gap-4 rounded-lg text-left ${FOCUS_RING}`}
+      className={`press flex min-h-11 w-full items-center justify-between gap-4 rounded-lg text-left ${FOCUS_RING}`}
     >
       <span>
         <span id={`${id}-name`} className="block font-semibold">{name}</span>

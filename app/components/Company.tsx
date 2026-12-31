@@ -33,7 +33,7 @@ import { VillageRow } from "./VillageRow";
 
 const REGIONS = CAST.filter((c) => c.kind === "toa").map((c) => c.region!);
 const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60";
-const PRESS = `transition duration-300 ease-out hover:scale-[1.03] active:scale-[0.99] motion-reduce:transform-none ${FOCUS}`;
+const PRESS = `press duration-300 hover:scale-[1.03] motion-reduce:transform-none ${FOCUS}`;
 
 export interface CompanyProps {
   view: CompanyView<CollectionMask>;
@@ -48,6 +48,8 @@ export interface CompanyProps {
   /** Why the page couldn't be refreshed, so it may be behind what was saved. */
   refreshError?: string | null;
   onDismissError: () => void;
+  /** Whether a sheet is open over the page. */
+  onCover?: (covered: boolean) => void;
 }
 
 /** You, and the six villages with whoever has joined you from each. */
@@ -64,6 +66,9 @@ export function Company(props: CompanyProps) {
 
   const close = useCallback(() => setOpen(null), []);
   const powers = usePopup();
+  const covered = open !== null || powers.open;
+  const { onCover } = props;
+  useEffect(() => onCover?.(covered), [covered, onCover]);
 
   const met = view.company.filter((member) => !view.unmet.includes(member.character));
   const you = met.find((member) => member.character === "you")!;
@@ -94,7 +99,7 @@ export function Company(props: CompanyProps) {
             .filter(Boolean)
             .join(", ")}
           onClick={show("you")}
-          className={`flex max-w-full flex-col items-center rounded-3xl ${FOCUS}`}
+          className={`group/you flex max-w-full flex-col items-center rounded-3xl ${FOCUS}`}
         >
           <Reflection worn={you.worn} lights />
           <span className="text-xl font-semibold leading-6">
@@ -104,7 +109,8 @@ export function Company(props: CompanyProps) {
             )}
           </span>
           <span className="mt-1 text-sm text-slate-600">{yourLine(you, view)}</span>
-          <span className="mt-3 rounded-full bg-white px-5 py-2 text-sm font-semibold shadow-soft">
+          {/* Only the pill gives way: the picture would lose its glow. */}
+          <span className="mt-3 rounded-full bg-white px-5 py-2 text-sm font-semibold shadow-soft transition ease-out group-active/you:scale-[0.96] group-active/you:opacity-75 group-active/you:duration-0 motion-reduce:transform-none">
             Change mask <ChevronRight aria-hidden="true" className="inline size-4" />
           </span>
         </button>

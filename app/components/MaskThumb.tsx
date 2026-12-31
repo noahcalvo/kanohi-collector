@@ -75,7 +75,7 @@ export function MaskThumb({
       onClick={() => {
         if (!busy) onPick();
       }}
-      className={`relative ${compact ? "w-12" : "w-[4.75rem]"} shrink-0 rounded-2xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 aria-disabled:cursor-default`}
+      className={`press relative ${compact ? "w-12" : "w-[4.75rem]"} shrink-0 rounded-2xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 aria-disabled:cursor-default`}
     >
       <span
         className={`block rounded-2xl border-2 transition-colors ease-out ${compact ? "p-1" : "p-1.5"} ${

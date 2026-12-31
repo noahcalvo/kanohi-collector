@@ -2,8 +2,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getUserId } from "../../lib/auth";
 import { mePayload } from "../../lib/engine";
+import { PageData } from "../components/createScreen";
+import type { HeldPlayer } from "../lib/heldData";
 import { LAST_CHANGE_COOKIE } from "../lib/savedChanges";
-import { ChronicleClient } from "./components/ChronicleClient";
 
 export default async function ChroniclePage() {
   const { userId, isGuest } = await getUserId();
@@ -11,9 +12,12 @@ export default async function ChroniclePage() {
     redirect("/splash");
   }
   return (
-    <ChronicleClient
-      initialMe={await mePayload(isGuest, userId)}
-      requestedAfter={cookies().get(LAST_CHANGE_COOKIE)?.value}
+    <PageData<HeldPlayer>
+      data={{
+        me: await mePayload(isGuest, userId),
+        isGuest,
+        requestedAfter: cookies().get(LAST_CHANGE_COOKIE)?.value,
+      }}
     />
   );
 }

@@ -23,7 +23,19 @@ Data can still be older than a change, for example when the request was sent whi
 
 This covers links, prefetches, and back/forward, which reuse the router's copy whatever `staleTimes` says. If a change is saved after the player has moved on, the page now showing refetches.
 
-With no change saved, back and forward show the page at once. Home then fetches the pack status quietly, because the countdown has gone on.
+With no change saved, back and forward show the page at once. If Home shows the router's copy, it then fetches the pack status quietly, because the countdown has gone on.
+
+## 4. A page opens at once with what this tab already has
+
+Waiting for the server made every tap on the nav feel slow, and React made it worse: once placeholders are up, it can keep them there for 300 ms, even if the data comes sooner.
+
+- `app/lib/heldData.ts` keeps the player's data as this tab last got it, from a page or from a refresh. It's in memory only, and only effects write to it, so the server never holds anyone's.
+- `createScreen` (`app/components/createScreen.tsx`) makes a page's `Screen`, which goes around the children of its `layout.tsx`. Next prefetches that together with the placeholders. If there is held data, it shows the page with that.
+- `<PageData>` is all that `page.tsx` returns. It brings the server's data into the page that's already open, so a sheet or a picked mask stays. Without held data, as on a full load, it shows the page itself. `page.tsx` imports only the *type* of its data from the page's own code: code used by both a layout and a page ends up in what every page loads.
+- **Rule 3 goes for held data too.** It's never used if a change was saved after it was requested, or while one is being saved. Then the placeholders show, as before.
+- Home also waits for the server if it has a scene to play, if the tutorial isn't over, or if a pack or a use of Vahi has come due. A scene that comes with the server's data waits for an open sheet to close.
+- Friends waits if the address has a friend's code. The first visit always waits, as no other page has that data.
+- Signing out clears it, and so do the sign-in pages, the splash page and the tutorial.
 
 ## Adding an action that changes player data
 
@@ -41,4 +53,4 @@ if (latestChange() !== before) await refreshMe();
 
 ## Adding a page that shows player data
 
-Give it a `loading.tsx`, pass `requestedAfter={cookies().get(LAST_CHANGE_COOKIE)?.value}` along with the data, read the data through `useMe`, `useStatus` or `useFriends`, and show the placeholders while they report `outdated`.
+Give it a `loading.tsx` with its placeholders inside `<WhileLoading>`. Make its `Screen` with `createScreen`, put that in its `layout.tsx`, and return only `<PageData>` from `page.tsx`. Pass `requestedAfter: cookies().get(LAST_CHANGE_COOKIE)?.value` along with the data, read the data through `useMe`, `useStatus` or `useFriends`, and show the placeholders while they report `outdated`.

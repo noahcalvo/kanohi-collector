@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { StatusPayload } from "../../lib/types";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
-import { isOutdated, trackPage } from "../lib/savedChanges";
+import { holdStatus } from "../lib/heldData";
+import { isOutdated, latestChange, trackPage } from "../lib/savedChanges";
 
 // Back and forward hand a page the very object it had before.
 const shownBefore = new WeakSet<StatusPayload>();
@@ -24,11 +25,14 @@ export function useStatus(options: {
   const [loading, setLoading] = useState(outdated);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const askingRef = useRef(false);
 
   const refreshStatus = useCallback(async () => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    askingRef.current = true;
+    const requestedAfter = latestChange();
 
     setLoading(true);
     setError(null);
@@ -38,6 +42,7 @@ export function useStatus(options: {
       });
       // A newer request may have superseded this one.
       if (controller.signal.aborted) return;
+      holdStatus(data, requestedAfter);
       setStatus(data);
       setOutdated(false);
     } catch (err) {
@@ -46,15 +51,29 @@ export function useStatus(options: {
       // Old data with a Retry beats endless placeholders.
       setOutdated(false);
     } finally {
+      if (abortRef.current === controller) askingRef.current = false;
       setLoading(false);
     }
   }, []);
 
+  // The page may have opened with what this tab had, and get the server's data later.
+  const givenRef = useRef(initialStatus);
   useEffect(() => {
-    // Asked again here, as a change may have been saved since the first render.
-    if (cameBack || isOutdated(requestedAfter)) refreshStatus();
-    return trackPage(refreshStatus);
-  }, [cameBack, requestedAfter, refreshStatus]);
+    const arrived = givenRef.current !== initialStatus;
+    givenRef.current = initialStatus;
+    if (isOutdated(requestedAfter)) {
+      // Asked again here, as a change may have been saved since the first render. Whoever
+      // saved one on this page is already asking.
+      if (!(arrived && askingRef.current)) refreshStatus();
+    } else if (arrived) {
+      setStatus(initialStatus);
+      setOutdated(false);
+    }
+  }, [initialStatus, requestedAfter, refreshStatus]);
+  useEffect(() => {
+    if (cameBack) refreshStatus();
+  }, [cameBack, refreshStatus]);
+  useEffect(() => trackPage(refreshStatus), [refreshStatus]);
 
   useEffect(() => {
     shownBefore.add(initialStatus);

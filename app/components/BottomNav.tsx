@@ -3,7 +3,8 @@
 import { BookOpen, Home, Package, Settings as SettingsIcon, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useTransition, type MouseEvent } from "react";
+import { useEffect, useState, useTransition, type MouseEvent } from "react";
+import { forgetHeld } from "../lib/heldData";
 import { isPlainClick } from "../lib/plainClick";
 import { buttonClasses } from "./Button";
 
@@ -22,10 +23,16 @@ export function BottomNav() {
 
   const hideNav = pathname === "/splash" || pathname.startsWith("/tutorial");
 
-  if (hideNav) return null;
-
   // For a visitor every link leads to /splash. Prefetched here, Home would still do so after the tutorial.
   const signingIn = pathname.startsWith("/sign-in") || pathname.startsWith("/sign-up");
+
+  // Whoever plays after this may be someone else.
+  const mayChangePlayer = hideNav || signingIn;
+  useEffect(() => {
+    if (mayChangePlayer) forgetHeld();
+  }, [mayChangePlayer]);
+
+  if (hideNav) return null;
 
   // The path only changes once the next page has something to show, which can take a slow server
   // a second. The button answers the tap at once, and goes back by itself if nothing comes of it.
