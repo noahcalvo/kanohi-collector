@@ -69,6 +69,24 @@ const config: Config = {
           "0%, 72%, 92%, 100%": { opacity: "1" },
           "79%, 83%": { opacity: "0" },
         },
+        // The crab comes with a pack: quick little steps on the spot, then it stands still.
+        scurry: {
+          "0%, 100%": { transform: "none" },
+          "10%, 34%, 58%": { transform: "translateX(-3px) rotate(-8deg)" },
+          "22%, 46%, 70%": { transform: "translateX(3px) rotate(8deg)" },
+          "82%": { transform: "translateX(-1px) rotate(-4deg)" },
+          "92%": { transform: "translateX(1px) rotate(2deg)" },
+        },
+        // And the marks over its head.
+        exclaim: {
+          "0%": { opacity: "0", transform: "translateY(6px)" },
+          "12%, 55%": { opacity: "1", transform: "none" },
+          "100%": { opacity: "0", transform: "translateY(-4px)" },
+        },
+        "exclaim-calm": {
+          "0%, 100%": { opacity: "0" },
+          "20%, 55%": { opacity: "1" },
+        },
         // The arrow beside a row with someone further along.
         "soft-blink": {
           "50%": { opacity: "0.15" },
@@ -159,6 +177,9 @@ const config: Config = {
         "blink-open": "blink-open 1700ms ease-in-out both, blink 5s ease-in-out 1700ms infinite",
         // Three times, then it holds still.
         "soft-blink": "soft-blink 2800ms ease-in-out 3",
+        scurry: "scurry 1300ms ease-in-out 300ms both",
+        exclaim: "exclaim 2000ms ease-out both",
+        "exclaim-calm": "exclaim-calm 2400ms ease-in-out both",
         "first-light": "first-light 1800ms ease-in-out 300ms both",
         "cross-out": "cross-out 500ms ease-out both",
         "roll-in": "roll-in 1600ms ease-out both",

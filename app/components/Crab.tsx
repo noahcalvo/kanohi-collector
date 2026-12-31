@@ -1,8 +1,8 @@
 import Image from "next/image";
 
-// 32 pixels across, so at three times that each of them is the same size.
+// 48 pixels across, so at twice that, or half on a sharp screen, each of them is the same size.
 const SIZES = {
-  xs: { px: 20, className: "h-5 w-5 shrink-0" },
+  xs: { px: 24, className: "h-6 w-6 shrink-0" },
   lg: { px: 96, className: "h-24 w-24 shrink-0 [image-rendering:pixelated]" },
 };
 
