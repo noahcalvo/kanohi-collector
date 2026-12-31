@@ -56,6 +56,11 @@ export type GameStore = {
   /** Fails if someone else already wears that mask in that color. */
   saveCompanyMember: (userId: string, member: CompanyMember) => Promise<void>;
 
+  /** One for each place, null where nothing readable is saved. */
+  getSavedSets: (userId: string) => Promise<(CompanyMember[] | null)[]>;
+  /** Replaces what was saved in that place. */
+  saveSavedSet: (userId: string, place: number, set: CompanyMember[]) => Promise<void>;
+
   getStoryEntries: (userId: string) => Promise<StoryEntry[]>;
   /** Skips saved moments and returns the number of new ones. */
   addStoryEntries: (userId: string, keys: string[], reachedAt: Date | null) => Promise<number>;
@@ -77,4 +82,5 @@ export type GameStore = {
   appendEvent: (evt: EventRow) => Promise<void>;
   /** When events of this type were saved, after `since`. Calling time forward counts on them. */
   getEventTimes: (userId: string, type: string, since: Date) => Promise<Date[]>;
+  countEvents: (userId: string, type: string) => Promise<number>;
 };

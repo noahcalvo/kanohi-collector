@@ -1,3 +1,4 @@
+import { SAVED_SETS } from "../constants";
 import type { CompanyMember, OwnedMask, Worn } from "../types";
 import { isCharacter, isCompanion } from "./cast";
 import type { CompanyView } from "./choices";
@@ -12,6 +13,13 @@ export function readSet(saved: unknown): CompanyMember[] | null {
   }, []);
   // Every real one has you.
   return set.some(({ character }) => character === "you") ? set : null;
+}
+
+/** One for each place, null where nothing readable is saved. A place there isn't is ignored. */
+export function readSets(rows: { place: number; worn: unknown }[]): (CompanyMember[] | null)[] {
+  return Array.from({ length: SAVED_SETS }, (_, place) =>
+    readSet(rows.find((row) => row.place === place)?.worn),
+  );
 }
 
 function readMember(entry: unknown): CompanyMember | null {

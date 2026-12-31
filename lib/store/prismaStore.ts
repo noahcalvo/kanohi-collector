@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import type { CompanyMember as CompanyMemberRow, UserMask as UserMaskRow } from "@prisma/client";
 import { inCastOrder, isCharacter } from "../company/cast";
 import { EYE_COLOR_NAMES, eyeColorOf } from "../company/eyeColors";
+import { readSets } from "../company/sets";
 import { PACK_UNITS_PER_PACK } from "../constants";
 import { prisma } from "../db/prisma";
 import { masks } from "../staticData";
@@ -307,6 +308,22 @@ export function createPrismaStore(
     });
   },
 
+  async getSavedSets(userId: string): Promise<(CompanyMember[] | null)[]> {
+    return readSets(await client.savedSet.findMany({ where: { userId } }));
+  },
+
+  async saveSavedSet(userId: string, place: number, set: CompanyMember[]): Promise<void> {
+    const worn = set.map((member) => ({
+      character: member.character,
+      worn: member.worn && { mask_id: member.worn.mask_id, color: member.worn.color },
+    }));
+    await client.savedSet.upsert({
+      where: { userId_place: { userId, place } },
+      create: { userId, place, worn },
+      update: { worn },
+    });
+  },
+
   async getStoryEntries(userId: string): Promise<StoryEntry[]> {
     const rows = await client.storyEntry.findMany({ where: { userId } });
     return rows.map((row) => ({
@@ -386,6 +403,10 @@ export function createPrismaStore(
       select: { timestamp: true },
     });
     return rows.map((row) => row.timestamp);
+  },
+
+  async countEvents(userId: string, type: string): Promise<number> {
+    return client.eventRow.count({ where: { userId, type } });
   },
   };
   return store;

@@ -151,7 +151,7 @@ saveSavedSet: (userId: string, place: number, set: CompanyMember[]) => Promise<v
 countEvents: (userId: string, type: string) => Promise<number>;
 ```
 
-- [ ] **Step 1:** Add to the schema, with `savedSets SavedSet[]` on `User`:
+- [x] **Step 1:** Add to the schema, with `savedSets SavedSet[]` on `User`:
 
 ```prisma
 // What the whole company wears, kept to put on again. See lib/company/sets.ts.
@@ -167,11 +167,11 @@ model SavedSet {
 }
 ```
 
-- [ ] **Step 2:** Write `add-saved-sets.sql` in the style of `add-company-and-story.sql`: `CREATE TABLE IF NOT EXISTS`, `"worn" JSONB NOT NULL`, the same foreign key, and the unique index `SavedSet_userId_place_key`. Its opening comment says that it only adds, and is safe to run again. Then `yarn prisma generate`.
-- [ ] **Step 3:** Failing tests in `tests/store.test.ts`: a new player has `[null, null, null]`; saving place 1 gives `[null, set, null]`; saving it again replaces it; changing the returned array doesn't change what's saved; `countEvents` counts one player's events of one type.
-- [ ] **Step 4:** Implement in both stores. Prisma: `upsert` on `userId_place`, and `eventRow.count`. Rows with a place outside 0 to 2 are ignored.
-- [ ] **Step 5:** `tests/savedSets.db.test.ts`, set up like `favorites.db.test.ts`: what's saved is read back for a guest and a signed-in player, and a row whose `worn` is `{"x": 1}` is read as `null` while `mePayload` still answers. It's skipped without a throwaway Postgres, and pull requests run it.
-- [ ] **Step 6:** `yarn test tests/store.test.ts tests/savedSets.db.test.ts`. Expected: PASS, the second one skipped here. Commit: `Keep saved sets in the database`.
+- [x] **Step 2:** Write `add-saved-sets.sql` in the style of `add-company-and-story.sql`: `CREATE TABLE IF NOT EXISTS`, `"worn" JSONB NOT NULL`, the same foreign key, and the unique index `SavedSet_userId_place_key`. Its opening comment says that it only adds, and is safe to run again. Then `yarn prisma generate`.
+- [x] **Step 3:** Failing tests in `tests/store.test.ts`: a new player has `[null, null, null]`; saving place 1 gives `[null, set, null]`; saving it again replaces it; changing the returned array doesn't change what's saved; `countEvents` counts one player's events of one type.
+- [x] **Step 4:** Implement in both stores. Prisma: `upsert` on `userId_place`, and `eventRow.count`. Rows with a place outside 0 to 2 are ignored.
+- [x] **Step 5:** `tests/savedSets.db.test.ts`, set up like `favorites.db.test.ts`: what's saved is read back for a guest and a signed-in player, and a row whose `worn` is `{"x": 1}` is read as `null` while `mePayload` still answers. It's skipped without a throwaway Postgres, and pull requests run it.
+- [x] **Step 6:** `yarn test tests/store.test.ts tests/savedSets.db.test.ts`. Expected: PASS, the second one skipped here. Commit: `Keep saved sets in the database`.
 
 ### Task 3: Saving and switching on the server
 
