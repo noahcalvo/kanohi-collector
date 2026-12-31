@@ -25,6 +25,7 @@ import { LittleShop, type Shop } from "./LittleShop";
 import { MemoryScene } from "./MemoryScene";
 import { NamingDay } from "./NamingDay";
 import { CALM } from "./ScenePage";
+import { ShrineScene } from "./ShrineScene";
 import { TypedText } from "./TypedText";
 import { WalkIn } from "./WalkIn";
 
@@ -77,6 +78,7 @@ export function SceneQueue({
   if (scene.kind === "ferry") {
     return <FerryScene key={key} sceneKey={key} company={company} appoints={appoints} {...page} />;
   }
+  if (scene.kind === "shrine") return <ShrineScene key={key} {...page} />;
   if (scene.kind === "memory" && isMemory(key)) {
     if (key === NAMING_DAY) return <NamingDay key={key} calm={calm} {...page} />;
     if (key === LITTLE_SHOP && shop) return <LittleShop key={key} calm={calm} {...shop} {...page} />;

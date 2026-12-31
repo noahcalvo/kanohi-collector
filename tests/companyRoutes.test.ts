@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameStore } from "../lib/store/gameStore";
+import { SHRINE } from "../lib/story/shrine";
 import { syncStory } from "../lib/story/sync";
-import { PLAYER, owned, playerWith } from "./fakePlayer";
+import { PLAYER, owned, playerWith, setPacks } from "./fakePlayer";
 
 const who = vi.hoisted(() => ({ userId: null as string | null, store: null as unknown }));
 vi.mock("../lib/auth", () => ({
@@ -93,6 +94,65 @@ describe("company routes", () => {
     expect((await seen({ keys: Array(101).fill("light") })).status).toBe(400);
     who.userId = null;
     expect((await seen({ keys: ["joined:tahu"] })).status).toBe(401);
+  });
+
+  describe("for saved sets", () => {
+    const save = async (place: string) => {
+      const { POST } = await import("../app/api/company/sets/[place]/route");
+      return send((req) => POST(req, { params: { place } }), undefined);
+    };
+    const wearSet = async (place: string, body: unknown = {}) => {
+      const { POST } = await import("../app/api/company/sets/[place]/wear/route");
+      return send((req) => POST(req, { params: { place } }), body);
+    };
+
+    beforeEach(async () => {
+      await syncStory(PLAYER, store);
+      await store.addStoryEntries(PLAYER, [SHRINE], new Date());
+    });
+
+    it("save one, and put it back on", async () => {
+      expect(await save("2")).toEqual({ status: 200, body: { ok: true } });
+      await wear("you", { mask_id: "1" });
+      const company = [
+        { character: "you", worn: null },
+        { character: "tahu", worn: { mask_id: "1", color: "red" } },
+      ];
+      expect(await wearSet("2")).toEqual({ status: 200, body: { company } });
+      expect(await store.getCompany(PLAYER)).toEqual(company);
+    });
+
+    it("ask before packs are lost, and do it once that's confirmed", async () => {
+      await store.upsertUserMask(owned("3", { unlocked_colors: ["red"] }));
+      await wear("tahu", { mask_id: "3" });
+      await save("0");
+      await wear("tahu", { mask_id: "1" });
+      await setPacks(store, 4);
+      expect(await wearSet("0")).toMatchObject({
+        status: 409,
+        body: { code: "PACK_STORAGE_TRIM_CONFIRM", excess_packs: 1 },
+      });
+      expect((await wearSet("0", { confirm_pack_trim: true })).status).toBe(200);
+    });
+
+    it("know only three places", async () => {
+      for (const place of ["3", "-1", "00", "1.0", "", "tahu"]) {
+        expect((await save(place)).status).toBe(400);
+        expect((await wearSet(place)).status).toBe(400);
+      }
+      // Nothing is saved here.
+      expect((await wearSet("1")).status).toBe(400);
+    });
+
+    it("need a player", async () => {
+      who.userId = null;
+      expect((await save("0")).status).toBe(401);
+      expect((await wearSet("0")).status).toBe(401);
+    });
+
+    it("leave changing one mask as it was", async () => {
+      expect((await wear("tahu", { mask_id: "1" })).status).toBe(200);
+    });
   });
 
   it("tells a page from before the switch to reload", async () => {

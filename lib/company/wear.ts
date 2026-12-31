@@ -1,17 +1,16 @@
 import { randomUUID } from "crypto";
-import { companyPowers } from "../buffs";
-import { DAILY_PACK_ID, PACK_UNITS_PER_PACK } from "../constants";
+import { DAILY_PACK_ID } from "../constants";
 import { colorTakenLine } from "../labels";
-import { packCap, packsLost, settleTimer, unitsAfterSwap } from "../packTimer";
 import type { GameStore } from "../store/gameStore";
 import { prismaStore } from "../store/prismaStore";
-import { WORE_PAKARI, wearsPakari } from "../story/memories";
 import { pendingScenes } from "../story/scenes";
+import { findShrine } from "../story/shrine";
 import { syncStory } from "../story/sync";
 import type { CharacterId, CompanyMember, UserMask, Worn } from "../types";
 import { character } from "./cast";
 import { unmet } from "./choices";
 import { afterHandoff, wearable, yourColors } from "./rules";
+import { saveCompany } from "./saveCompany";
 
 /**
  * Gives someone in the company a mask, or takes yours off. The color only
@@ -54,39 +53,13 @@ export async function wearMask(
       (member) => changes.find((change) => change.character === member.character) ?? member,
     );
 
-    if (timer) {
-      const powers = companyPowers(company, masks);
-      const cap = packCap(powers);
-      const nextCap = packCap(companyPowers(next, masks));
-      const settled = settleTimer(timer, powers);
-      const stored = Math.floor(settled.fractional_units / PACK_UNITS_PER_PACK);
-      const lost = packsLost(stored, cap, nextCap);
-      if (lost > 0 && !args.confirmPackLoss) throw packLossWarning(stored, nextCap, lost);
-
-      await tx.upsertUserPackProgress({
-        ...settled,
-        fractional_units: unitsAfterSwap(
-          settled.fractional_units,
-          cap * PACK_UNITS_PER_PACK,
-          nextCap * PACK_UNITS_PER_PACK,
-        ),
-      });
-      if (lost > 0) {
-        await tx.appendEvent({
-          event_id: randomUUID(),
-          user_id: user.id,
-          type: "pack_trim",
-          payload: { pack_id: DAILY_PACK_ID, next_pack_cap: nextCap, packs_lost: lost },
-          timestamp: new Date(),
-        });
-      }
-    }
-
-    for (const change of changes) await tx.saveCompanyMember(user.id, change);
-    // Before the change too: one that was put on before this was saved may be coming off now.
-    if (wearsPakari(company) || wearsPakari(next)) {
-      await tx.addStoryEntries(user.id, [WORE_PAKARI], new Date());
-    }
+    await saveCompany(tx, user.id, {
+      timer,
+      company,
+      next,
+      masks,
+      confirmPackLoss: args.confirmPackLoss,
+    });
     await tx.appendEvent({
       event_id: randomUUID(),
       user_id: user.id,
@@ -94,14 +67,12 @@ export async function wearMask(
       payload: { character: args.character, mask_id: args.maskId },
       timestamp: new Date(),
     });
+    await findShrine(user.id, await tx.getStoryEntries(user.id), tx);
     return next;
   });
 }
 
-/**
- * Who ends up in something else, in the order to save them: a mask is given up
- * before it's taken. Or who has the color, if it isn't yours to give up.
- */
+/** Who ends up in something else. Or who has the color, if it isn't yours to give up. */
 function changesFor(
   id: CharacterId,
   maskId: string | null,
@@ -145,21 +116,4 @@ function yourChoice(mask: UserMask, color?: string): Worn {
 
 function refusal(message: string, statusCode = 400): Error {
   return Object.assign(new Error(message), { statusCode });
-}
-
-function packLossWarning(stored: number, nextCap: number, lost: number): Error {
-  return Object.assign(
-    new Error(
-      `This change reduces your pack storage to ${nextCap}. You currently have ${stored} packs stored. Confirm to lose ${lost} pack${lost === 1 ? "" : "s"}.`,
-    ),
-    {
-      statusCode: 409,
-      extra: {
-        code: "PACK_STORAGE_TRIM_CONFIRM",
-        stored_packs: stored,
-        next_pack_cap: nextCap,
-        excess_packs: lost,
-      },
-    },
-  );
 }

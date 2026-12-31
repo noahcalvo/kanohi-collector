@@ -91,3 +91,6 @@ export const NO_GIFT = "NO_GIFT";
 // Pack stacking: maximum number of full packs a player can store without opening.
 // Additional storage comes from PACK_STACKING buffs.
 export const BASE_PACK_STORAGE_CAP = 3;
+// Places in the shrine for what the whole company wears, and how many changes of masks lead there.
+export const SAVED_SETS = 3;
+export const SHRINE_AFTER = 30;

@@ -146,6 +146,11 @@ export function maskName(maskId: string): string {
   return masks.find((m) => m.mask_id === maskId)?.name ?? maskId;
 }
 
+/** What you wear, for you: "Red Hau", or your old mask. */
+export function yourMask(worn: Worn | null): string {
+  return worn ? `${colorLabel(worn.color)} ${maskName(worn.mask_id)}` : "Your old mask";
+}
+
 /** A color in the middle of a sentence. */
 function colorName(color: string): string {
   return colorLabel(color).toLowerCase();

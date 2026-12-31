@@ -20,6 +20,7 @@ Accounts, saving, the database, the API, and keeping pages up to date.
 - `prisma/schema.prisma`, with one `.sql` file for each change. `scripts/check-database.ts` runs in every build.
 - Who's playing: `lib/auth.ts`, `lib/guestIdentity.ts`, `lib/guestCookie.ts`, `middleware.ts`. A guest who signs up: `lib/guestUpgrade.ts`. No player row is ever deleted.
 - Eye color is saved on the player, guests included. `PATCH /api/me/eye-color` changes it, and `/api/me` and friends' cards return `eye_color`.
+- Saved sets are in `SavedSet`, one row for each player and place, from `prisma/add-saved-sets.sql`.
 - The page's copy: `app/hooks/useMe.ts`, `useStatus.ts`, `app/lib/savedChanges.ts`. What the next page opens with: `app/lib/heldData.ts`, `app/components/createScreen.tsx`.
 - A friend's code waits in a cookie until it can be asked about: `lib/friends/codeCookie.ts`.
 - Tests: `store`, `prismaStore`, `savedChanges`, the `guest*` files. The `*.db.test.ts` files are skipped without a throwaway Postgres, and pull requests run them.

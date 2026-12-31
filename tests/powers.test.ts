@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { companyPowers } from "../lib/buffs";
 import type { CompanyView } from "../lib/company/choices";
 import { LITTLE_SHOP, NO_FAVORITES, knowsFavorites } from "../lib/favorites";
-import { powerRows } from "../lib/powers";
+import { bestPowers, powerRows } from "../lib/powers";
 import type { CharacterId, CompanyMember, OwnedMask } from "../lib/types";
 
 const own = (mask_id: string, colors: string[], level = 1): OwnedMask => ({
@@ -277,5 +277,37 @@ describe("powerRows", () => {
         rows({ ...everyone, hasFavorites }).given.filter(({ power }) => power !== "DISCOVERY");
       expect(others(true)).toEqual(others(false));
     });
+  });
+});
+
+describe("bestPowers", () => {
+  it("names the two powers closest to their limits", () => {
+    const view: CompanyView = {
+      company: [
+        wears("tahu", "1", "red"),
+        wears("pohatu", "4", "brown"),
+        wears("onua", "6", "black"),
+      ],
+      masks: [own("1", ["red"], 4), own("4", ["brown"]), own("6", ["black"], 5)],
+      unmet: [],
+    };
+    const { given } = powerRows(view);
+    expect(given.map(({ name }) => name)).toEqual(["Pack storage", "Pack timer", "Rarity odds"]);
+    expect(bestPowers(view)).toEqual([given[2], given[0]]);
+  });
+
+  it("keeps equal ones in the order they're shown in", () => {
+    const view: CompanyView = {
+      company: [wears("tahu", "1", "red"), wears("onua", "6", "black")],
+      masks: [own("1", ["red"], 5), own("6", ["black"], 5)],
+      unmet: [],
+    };
+    const { given } = powerRows(view);
+    expect(given.map(({ filled }) => filled)).toEqual([0.5, 0.5]);
+    expect(bestPowers(view)).toEqual(given);
+  });
+
+  it("names none for a company without powers", () => {
+    expect(bestPowers({ company: [oldMask], masks: [], unmet: [] })).toEqual([]);
   });
 });
