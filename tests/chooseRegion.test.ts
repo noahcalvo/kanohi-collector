@@ -7,9 +7,13 @@ import type { GameStore } from "../lib/store/gameStore";
 import { ALLIES } from "../lib/story/milestones";
 import { PACK, PLAYER, owned, playerWith } from "./fakePlayer";
 
-const who = vi.hoisted(() => ({ userId: null as string | null, store: null as unknown }));
+const who = vi.hoisted(() => ({
+  userId: null as string | null,
+  isGuest: true,
+  store: null as unknown,
+}));
 vi.mock("../lib/auth", () => ({
-  getUserId: async () => ({ userId: who.userId, isGuest: true }),
+  getUserId: async () => ({ userId: who.userId, isGuest: who.isGuest }),
 }));
 vi.mock("../lib/store/prismaStore", () => ({
   get prismaStore() {
@@ -41,6 +45,27 @@ async function ally(villages = 6) {
 }
 const choose = (store: GameStore, region: RegionKey | null) => chooseRegion(true, PLAYER, region, store);
 const saved = (store: GameStore) => store.getExploring(PLAYER, PACK);
+
+const CLERK = "clerk-1";
+/** The same player with an account, whose sign-in is another id than the one their data has. */
+function signedIn(base: GameStore): GameStore {
+  const theirs = <A extends unknown[], T>(use: (userId: string, ...args: A) => T) =>
+    (userId: string, ...args: A) => {
+      expect(userId).toBe(PLAYER);
+      return use(userId, ...args);
+    };
+  const store: GameStore = {
+    ...base,
+    getOrCreateUser: (isGuest, id) => base.getOrCreateUser(true, !isGuest && id === CLERK ? PLAYER : id),
+    lockUserPackProgress: theirs(base.lockUserPackProgress),
+    getStoryEntries: theirs(base.getStoryEntries),
+    getExploring: theirs(base.getExploring),
+    getWaitingLook: theirs(base.getWaitingLook),
+    saveExploring: theirs(base.saveExploring),
+    atomically: (work) => work(store),
+  };
+  return store;
+}
 
 describe("choosing where to explore", () => {
   it("needs all six alliances", async () => {
@@ -104,6 +129,16 @@ describe("choosing where to explore", () => {
     expect(await saved(store)).toBeNull();
   });
 
+  it("works for a player who signed in", async () => {
+    const base = await ally();
+    const store = signedIn(base);
+    expect(await chooseRegion(false, CLERK, "ga", store)).toBe("ga");
+    expect(await saved(base)).toBe("ga");
+    await base.saveWaitingLook(PLAYER, PACK, ["7", "3"]);
+    await expect(chooseRegion(false, CLERK, null, store)).rejects.toMatchObject(lookWaiting);
+    expect(await saved(base)).toBe("ga");
+  });
+
   it("checks everything under the lock", async () => {
     const base = await ally();
     let locked = false;
@@ -130,6 +165,7 @@ describe("choosing where to explore", () => {
 describe("PATCH /api/me/exploring", () => {
   beforeEach(async () => {
     who.userId = PLAYER;
+    who.isGuest = true;
     who.store = await ally();
   });
   const send = async (body: string) => {
@@ -143,6 +179,13 @@ describe("PATCH /api/me/exploring", () => {
       expect([status, body]).toEqual([200, expect.objectContaining({ exploring: region })]);
       expect(await saved(who.store as GameStore)).toBe(region);
     }
+  });
+
+  it("saves it for a player who signed in", async () => {
+    const base = who.store as GameStore;
+    Object.assign(who, { userId: CLERK, isGuest: false, store: signedIn(base) });
+    expect(await send('{"region":"ga"}')).toMatchObject({ status: 200, body: { exploring: "ga" } });
+    expect(await saved(base)).toBe("ga");
   });
 
   it("says why it can't be done, and never what a look promised", async () => {

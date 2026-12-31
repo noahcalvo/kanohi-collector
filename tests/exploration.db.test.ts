@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { LOOK_WAITING, PACK_UNITS_PER_PACK, PACK_UNIT_SECONDS } from "../lib/constants";
 import type { RegionKey } from "../lib/exploration/regions";
+import type { PackActor } from "../lib/packs/service";
 import type { PackAnswer } from "../lib/types";
 import { TEST_DATABASE_URL, together } from "./overlap";
 
@@ -35,12 +36,19 @@ describe.skipIf(!TEST_DATABASE_URL)("exploring, with a real database", () => {
 
   type Row = Partial<Prisma.UserPackProgressUncheckedCreateInput>;
 
-  /** A guest in Ga-Wahi who only misses the blue Miru, with three packs. An ally of everyone. */
-  async function player(row: Row = {}, wears: "13" | "5" = "13") {
+  /** Who asks, by the id their data has. */
+  const actors = new Map<string, PackActor>();
+
+  /** Someone in Ga-Wahi who only misses the blue Miru, with three packs. An ally of everyone. */
+  async function player(row: Row = {}, { wears = "13", isGuest = true } = {}) {
     const id = `exploring-${randomUUID()}`;
+    // The id an account signs in with isn't the one its data has.
+    const clerkId = isGuest ? null : `clerk-${id}`;
+    actors.set(id, { isGuest, userId: clerkId ?? id });
     await prisma.user.create({
       data: {
         id,
+        clerkId,
         packs: {
           create: {
             packId: PACK_ID,
@@ -79,9 +87,9 @@ describe.skipIf(!TEST_DATABASE_URL)("exploring, with a real database", () => {
 
   type Send = (tx: Prisma.TransactionClient, userId: string, clientRequestId: string) => Promise<PackAnswer>;
   const open: Send = (tx, userId, clientRequestId) =>
-    service.openPackPayload(tx, { isGuest: true, userId }, { packId: PACK_ID, clientRequestId });
+    service.openPackPayload(tx, actors.get(userId)!, { packId: PACK_ID, clientRequestId });
   const call: Send = (tx, userId, clientRequestId) =>
-    service.openTimePayload(tx, { isGuest: true, userId }, { clientRequestId });
+    service.openTimePayload(tx, actors.get(userId)!, { clientRequestId });
   const FLOWS: [string, Send, number][] = [
     ["a stored pack", open, 2],
     ["a pack called forward", call, 3],
@@ -186,8 +194,14 @@ describe.skipIf(!TEST_DATABASE_URL)("exploring, with a real database", () => {
     expect(row).toMatchObject(kept);
   });
 
-  describe("traveling while something else happens", () => {
-    const travel = (userId: string, region: RegionKey | null) => chooseRegion(true, userId, region);
+  describe.each([
+    ["a guest", true],
+    ["a signed-in player", false],
+  ])("traveling while something else happens, by %s", (_who, isGuest) => {
+    const travel = (id: string, region: RegionKey | null) => {
+      const { userId } = actors.get(id)!;
+      return chooseRegion(isGuest, userId, region);
+    };
     const colorsIn = {
       ga: ["perriwinkle", "blue", "standard", "gold"],
       ta: ["orange", "red", "standard", "gold"],
@@ -196,7 +210,10 @@ describe.skipIf(!TEST_DATABASE_URL)("exploring, with a real database", () => {
     it.each(FLOWS)("finds %s wholly in the region that came first", async (_, send, left) => {
       const found = { ga: [] as string[], ta: [] as string[] };
       for (let i = 0; i < 8; i += 1) {
-        const userId = await player();
+        const userId = await player({}, { isGuest });
+        // What a first visit writes down takes the lock too, and the open mustn't wait there.
+        const actor = actors.get(userId)!;
+        await engine.mePayload(actor.isGuest, actor.userId);
         const opening = () => prisma.$transaction((tx) => send(tx, userId, randomUUID()));
         const traveling = () => travel(userId, "ta");
         const first = i % 2 === 0 ? "ga" : "ta";
@@ -214,7 +231,7 @@ describe.skipIf(!TEST_DATABASE_URL)("exploring, with a real database", () => {
     });
 
     it("ends where the second of two goes", async () => {
-      const userId = await player();
+      const userId = await player({}, { isGuest });
       const answers = await together(
         prisma,
         userId,
@@ -228,12 +245,12 @@ describe.skipIf(!TEST_DATABASE_URL)("exploring, with a real database", () => {
     it("has to wait when the open before it turned into a look", async () => {
       // Half of all packs do.
       for (let i = 0; i < 40; i += 1) {
-        const userId = await player({}, "5");
+        const userId = await player({}, { wears: "5", isGuest });
         const looking = () =>
           prisma.$transaction((tx) =>
             service.openPackPayload(
               tx,
-              { isGuest: true, userId },
+              actors.get(userId)!,
               { packId: PACK_ID, clientRequestId: randomUUID(), canLook: true },
             ),
           );

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 14, React 18, TypeScript, Tailwind, Prisma with Postgres, zod, Vitest. Nothing new.
 
-**Spec:** [2026-12-31-mata-nui-exploration-proposal.md](../specs/2026-12-31-mata-nui-exploration-proposal.md). **On 31 December 2026 Noah approved its direction, without promotion and with the 800 limit (gates 0 to 2). No wording or art is approved yet.** This plan covers steps 2 to 4 of its work order. Step 1, the pacing simulation, is separate work (`docs/superpowers/specs/2026-12-31-mata-nui-exploration/pacing.md` and `scripts/simulate-exploration.ts`): read its result before gates 1 and 2, and don't edit those files.
+**Spec:** [2026-12-31-mata-nui-exploration-proposal.md](../specs/2026-12-31-mata-nui-exploration-proposal.md). **On 31 December 2026 Noah approved its direction, without promotion and with the 800 limit (gates 0 to 2). Of the wording and art, only W10 and W11 are approved.** This plan covers steps 2 to 4 of its work order. Step 1, the pacing simulation, is separate work (`docs/superpowers/specs/2026-12-31-mata-nui-exploration/pacing.md` and `scripts/simulate-exploration.ts`): read its result before gates 1 and 2, and don't edit those files.
 
 ## Global Constraints
 
@@ -65,7 +65,7 @@ One more thing to know, not a gate: exploring brings the first six-Rare set soon
 
 ## What Noah has to approve
 
-Nothing here is wording, and no line has been approved. Task 9 drafts the lines for Noah to change or approve, and Tasks 10 to 12 copy what was approved.
+Nothing here is wording. Only W10 and W11 have been approved, on 31 December 2026, and they're under Decisions. Task 9 drafts the lines for Noah to change or approve, and Tasks 10 to 12 copy what was approved.
 
 **Words**
 

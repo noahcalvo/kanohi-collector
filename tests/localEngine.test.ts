@@ -1,11 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
+import { companyPowers } from "../lib/buffs";
 import { wearMask } from "../lib/company/wear";
+import { seededRandom } from "../lib/draw";
 import {
   openGiftForUser,
   openPackForUser,
   openTimePackForUser,
   openTutorialCommonsOnlyPack,
 } from "../lib/engine";
+import { pickLocalMasks } from "../lib/exploration/pick";
+import { regionOf } from "../lib/exploration/regions";
+import { favoriteLift, readFavorites } from "../lib/favorites";
 import { friendPackKey } from "../lib/friends/packs";
 import { isLook } from "../lib/packs/look";
 import type { GameStore } from "../lib/store/gameStore";
@@ -26,7 +31,8 @@ vi.mock("../lib/logger", () => {
   return { log: { debug: keep, info: keep, warn: keep, error: keep } };
 });
 
-const [HAU, KAUKAU, MIRU, AKAKU, HUNA, RAU, MAHIKI, VAHI] = ["1", "2", "3", "5", "7", "8", "9", "13"];
+const [HAU, KAUKAU, MIRU, AKAKU, HUNA, RAU] = ["1", "2", "3", "5", "7", "8"];
+const [MAHIKI, KOMAU, MATATU, VAHI] = ["9", "10", "12", "13"];
 const LOCAL = { COMMON: "perriwinkle", RARE: "blue" };
 const seeds = (count: number) => Array.from({ length: count }, (_, i) => `s${i}`);
 const colorsOf = (masks: DrawResultItem[], id: string) =>
@@ -166,6 +172,85 @@ describe.each([
       row.maskIds = [HUNA, MIRU];
       expect(await store.getPromisedColors(PLAYER, PACK)).toEqual([null, null]);
     }
+  });
+});
+
+describe.each([
+  ["a stored pack", stored, false],
+  ["the pack a look is swapped for", (store, seed) => choose(store, "swap", seed), true],
+  ["a pack called forward", calledForward, false],
+] as [string, Open, boolean][])("%s", (_, open, looked) => {
+  /** Opens one, and draws the same one by the rules, from the same seed and the same moment. */
+  async function drawn(setup: Setup, seed: string, prepare: (store: GameStore) => Promise<void> = async () => {}) {
+    const store = await player(setup);
+    await prepare(store);
+    if (looked) await store.saveWaitingLook(PLAYER, PACK, [HUNA, MIRU], [null, "blue"]);
+    const masks = await store.getUserMasks(PLAYER);
+    const company = await store.getCompany(PLAYER);
+    const found = pickLocalMasks(
+      ["normal", "normal"],
+      companyPowers(company, masks),
+      masks,
+      seededRandom(seed),
+      regionOf("ga")!,
+      {
+        favorites: readFavorites(await store.getFavoriteMasks(PLAYER, PACK)),
+        lift: favoriteLift(company, masks),
+      },
+    );
+    return { found, opened: (await open(store, seed)).masks };
+  }
+  const ids = (masks: { mask_id: string }[]) => masks.map((m) => m.mask_id);
+
+  it("gives the region's color to every mask its search found", async () => {
+    let searched = 0;
+    for (const seed of seeds(80)) {
+      const { found, opened: masks } = await drawn({ masks: villager("ga", [MIRU, HUNA, RAU]) }, seed);
+      expect(ids(masks)).toEqual(ids(found.map(({ mask }) => mask)));
+      found.forEach(({ promised }, i) => {
+        if (promised === null) return;
+        searched += 1;
+        expect(masks[i].color).toBe(promised);
+      });
+    }
+    // Without the promise each would be gray half of the time.
+    expect(searched).toBeGreaterThan(20);
+  });
+
+  it("uses the favorites, Rarity odds and Discovery of the company", async () => {
+    // Two types were never found, so Discovery has something to find.
+    const masks = villager("ga", [MAHIKI])
+      .filter((m) => m.mask_id !== HAU && m.mask_id !== MATATU)
+      .map((m) => ({ ...m, level: m.mask_id === KOMAU ? 10 : 5 }));
+    const prepare = async (store: GameStore) => {
+      await store.saveCompanyMember(PLAYER, { character: "gali", worn: { mask_id: KAUKAU, color: "blue" } });
+      await store.saveCompanyMember(PLAYER, { character: "nokama", worn: { mask_id: KOMAU, color: "perriwinkle" } });
+      await store.saveFavoriteMasks(PLAYER, PACK, [HUNA, MIRU]);
+    };
+    for (const seed of seeds(200)) {
+      const { found, opened: opening } = await drawn({ masks }, seed, prepare);
+      expect(ids(opening)).toEqual(ids(found.map(({ mask }) => mask)));
+    }
+  });
+
+  it("is found where the player is once it has the lock, not where they were when they asked", async () => {
+    const colors: string[] = [];
+    for (const seed of seeds(40)) {
+      const store = await player();
+      if (looked) await store.saveWaitingLook(PLAYER, PACK, [HUNA, MIRU]);
+      // Another tab had the lock, and traveled.
+      const waited: GameStore = {
+        ...store,
+        async lockUserPackProgress(userId, packId) {
+          await store.saveExploring(PLAYER, PACK, "ta");
+          return store.lockUserPackProgress(userId, packId);
+        },
+      };
+      const { masks } = await open(waited, seed);
+      colors.push(...masks.filter((m) => m.rarity !== "MYTHIC").map((m) => m.color));
+    }
+    const { COMMON, RARE } = regionOf("ta")!.colors;
+    expect(Array.from(new Set(colors)).sort()).toEqual([COMMON, RARE, "standard"].sort());
   });
 });
 

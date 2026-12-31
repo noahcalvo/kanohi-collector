@@ -237,7 +237,7 @@ A newer version may have saved characters, keys or colors this one doesn't know.
 - `waiting_look` (array) — ids of the two masks a look has found, until the player keeps or swaps that pack. Only a look or an open may write it.
 - `favorite_masks` (array) — ids of the masks the player has marked as favorites, at most one Common and one Rare. Only choosing favorites may write it.
 - `exploring` (string or null) — key of the region the player explores (`lib/exploration/regions.ts`), or null for the whole island. Only choosing a region may write it.
-- `waiting_colors` (array) — the colors promised to the masks of `waiting_look`, each with its mask: `"3:blue"`, or `"3:"` if none is. They only count if every id matches the look, in order (`lib/packs/promises.ts`). Written with the look, never apart from it.
+- `waiting_colors` (array) — the colors promised to the masks of `waiting_look`, each with its mask: `"3:blue"`, or `"3:"` if none is. They only count if every id matches the look, in order (`lib/packs/promises.ts`). Written with the look. Opening a stored or called pack also clears any that no look is waiting for.
 
 #### `events` (telemetry)
 
@@ -288,7 +288,7 @@ A companion's color can turn up on their mask once two things have been seen (`l
 
 ### Exploring a region
 
-After the sixth village alliance a player can explore one of the six regions, until they pick another or go back to the whole island. Their packs then favor its two colors. The design is in [Mata Nui exploration](superpowers/specs/2026-12-31-mata-nui-exploration-proposal.md), and the rules are in `lib/exploration/`.
+After the sixth village alliance a player can explore one of the six regions, until they pick another or go back to the whole island. Their packs then favor its two colors. No screen offers it yet: the map comes later. The design is in [Mata Nui exploration](superpowers/specs/2026-12-31-mata-nui-exploration-proposal.md), and the rules are in `lib/exploration/`.
 
 | Pack | While exploring |
 |---|---|
@@ -482,7 +482,7 @@ Each pack takes five units of 4,320 seconds by default. Divide the base time by 
 ### Account
 
 - `PATCH /api/me/eye-color` {color} -> saves one of the nine classic colors or `default` for the current player and returns `eye_color`
-- `PATCH /api/me/exploring` {region} -> saves the region the player explores (`ta`, `ga`, `le`, `po`, `ko` or `onu`), or null for the whole island, and returns `exploring`. Every refusal is a 409 with a `code`: `CANT_EXPLORE` before the sixth alliance, `LOOK_WAITING` while a pack that was looked into waits, unless it's where they already are, and `BAD_REQUEST` for anything it doesn't know. It takes the same lock as an open, so each pack is found wholly in one place.
+- `PATCH /api/me/exploring` {region} -> saves the region the player explores (`ta`, `ga`, `le`, `po`, `ko` or `onu`), or null for the whole island, and returns `exploring`. Every refusal is a 409 with a `code`: `CANT_EXPLORE` before the sixth alliance, `LOOK_WAITING` while a pack that was looked into waits, unless it's where they already are, and `BAD_REQUEST` for anything it doesn't know. Choosing the whole island leaves a saved region that this version doesn't know in place, as it already counts as the whole island here, so that region comes back once the game is updated. It takes the same lock as an open, so each pack is found wholly in one place.
 - `GET /api/me` -> user payload + `eye_color` + company + scenes still to be shown + `chronicle` (written moments, newest first) + `gifts` (`waiting`, next one first, and how many were `opened`) + `appointed` (how the player became the Chronicler, or null) + `lessons` (the ones they haven't seen) + `friend_packs` (the same for packs from friends, oldest first) + `favorites` (`common` and `rare`, each an id or null, and null altogether until the memory of the little shop has been seen) + `exploration` (`region`, a key or null for the whole island, and null altogether until all six alliances are reached) + collection summary
 
 ### Packs
