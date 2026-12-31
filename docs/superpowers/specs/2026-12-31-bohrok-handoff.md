@@ -14,7 +14,7 @@ Keep the island a peaceful place to return to. Tell the invasion through missing
 
 ## Copy to carry forward
 
-Preserve these selections verbatim, including the capitalization and punctuation of the action. Keep the benefit plain. Leave the release condition a mystery until the twelfth wearer. The action is a statement.
+Preserve the approved selections verbatim, including the capitalization and punctuation of the action. Keep the benefit plain. Leave the release condition a mystery until the twelfth wearer. The action is a statement.
 
 ### First equip
 
@@ -23,6 +23,8 @@ Preserve these selections verbatim, including the capitalization and punctuation
 > Unlike a Kanohi, a Krana cannot simply be taken off.
 >
 > Each Krana worn makes all the others stronger.
+>
+> When one takes hold, Kanohi of that hero's original color disappear from your collection. You will no longer find them in packs.
 
 **Button** · `It takes hold`
 
@@ -76,19 +78,19 @@ Guarantee a Krana in the next ordinary pack the player opens after the memory. W
 >
 > It's considerably softer than you expected.
 >
-> And you're fairly certain it just moved.
+> Did it just move?
 
-Model a bonus third item alongside the usual two Kanohi. Preserve the original two draws, rarity protection and pack cadence. Start with eight shapes in six active swarm colors, 48 collectible combinations. No Krana levels in the first model. The full collection is an optional pursuit. Check lore, colors and powers before writing entries.
+Model a bonus third item alongside the usual two Kanohi. Preserve the original two Kanohi slots, subject to the invasion color restrictions, rarity protection and pack cadence. After the guaranteed introduction, the chance of a bonus Krana per ordinary pack is min(100%, 10% + 11.25 percentage points × number of equipped Krana). At 0 through 8 wearers this is 10%, 21.25%, 32.5%, 43.75%, 55%, 66.25%, 77.5%, 88.75%, 100%; it remains 100% at 9–12. Tunneling may increase the effective rate but never above 100%. The formula is a design target pending simulation. Start with eight shapes in six active swarm colors, 48 collectible combinations. No Krana levels in the first model. The full collection is an optional pursuit. Check lore, colors and powers before writing entries.
 
 | Shape | Power | Gameplay idea to test |
 | --- | --- | --- |
-| Xa | Strategy | Choice between two pack offerings |
-| Za | Telepathy | Improved favorite odds |
-| Ca | Shielding | Avoid gray draws |
+| Xa | Strategy | Redirect protodermis into a different mask |
+| Za | Telepathy | X-ray preview showing color only, not mask type |
+| Ca | Shielding | Increase pack stacking capacity |
 | Vu | Flight | Faster pack generation |
 | Su | Strength | More protodermis |
-| Yo | Tunneling | Better odds of an undiscovered color |
-| Ja | Radar | See inside a pack |
+| Yo | Tunneling | Multiply Krana pack drop rates and Krana buff rates |
+| Ja | Radar | Regular X-ray vision (full mask preview) |
 | Bo | Night vision | Improved rarity odds |
 
 These are ideas for game effects. Check interactions with Akaku previews, storage, rarity limits and Vahi before committing to a power list.
@@ -96,6 +98,8 @@ These are ideas for game effects. Check interactions with Akaku previews, storag
 ### 3 · Draw everyone into the swarm
 
 Only the six Toa and six Turaga participate. The player and hidden companions stay outside the swarm. Allow either group to wear any Krana color. During the invasion, a committed Krana stays in place. Nobody can be freed before all twelve are wearing one at the same time.
+
+On each binding, suppress the hero's original Kanohi color across all mask types: e.g. binding Gali removes blue from ordinary draws and temporarily hides all owned blue Kanohi. Preserve ownership, levels and progression in underlying data. Any equipment using that color must switch to an eligible owned gray equivalent if available, otherwise become unequipped. Apply this atomically with binding. Do not suppress Krana colors. Restore the color and hidden collection entries when its hero is freed. During rescue, qualifying original-mask draws explicitly bypass color suppression; ordinary draws remain restricted until the corresponding rescue. Test shared color IDs, gray fallback availability and protected rewards so no state can strand the player.
 
 **Make the power obvious on every equip.** Show twelve positions in Company. In the Krana detail, show how many are worn, current strength and the actual change the next equip will produce. Every worn Krana lights up together and its displayed power changes as the new one takes hold. Show the increase in text too. Never promise a boost that a cap silently cancels. Do not put the cure condition in the confirmation, hints, collection labels or accessible descriptions before the reveal.
 
@@ -111,7 +115,7 @@ Only the six Toa and six Turaga participate. The player and hidden companions st
 >
 > *You are all that remains.*
 
-All twelve faces light together. The player is the last of this group wearing a Kanohi. Reveal how the original masks can now bring people back. Save this change of phase permanently so the first rescue cannot accidentally lock the remaining eleven again.
+Show a cutscene of all twelve characters wearing Krana, then fade to black. The player appears in darkness. Use brief dialogue that conveys darkness and aloneness, followed by a short demonstration of how an original Kanohi frees its hero. Return to dashboard Home. Dialogue and demo staging require Noah's approval; the demo must not silently consume a real rescue or reward. Save the rescue phase permanently before the sequence so interruptions or the first rescue cannot lock the remaining eleven again. Rescue draws must be possible even if all ordinary colors are suppressed; explicitly test the transition and fallback draw pool.
 
 ### 4 · Bring them home
 
@@ -126,49 +130,26 @@ Only draws after the twelfth equip count. On the first qualifying draw of each t
 | White Akaku | Kopaka | Light gray Matatu | Nuju |
 | Black Pakari | Onua | Dark gray Ruru | Whenua |
 
-Use the existing catalogue and character IDs. The stored spelling for Nokama's color is `perriwinkle`. Preserve it. If the player already wears the exact mask and color, preserve their equipment and resolve the conflict before auto-equipping a rescued character. Never take a mask from the player silently.
+Use the existing catalogue and character IDs. The stored spelling for Nokama's color is `perriwinkle`. Preserve it. Each rescue animation shows the Krana coming off and the hero equipping their original Kanohi. The rescue must leave that original mask equipped on the hero. Resolve any unique-equipment conflict explicitly without silently taking the player's mask; test how the newly awarded copy and existing equipment interact.
 
 Give each rescue its own passage. Turaga speak about village life under threat. The Toa share what they witnessed beyond the Chronicler's sight. Let the player encounter the twelve in any order. Reserve revelations requiring a fixed sequence for the ending. Possible subjects include the voices Lewa heard, the nests Onua found, Gali's evacuation, Pohatu and the Matoran builders, Kopaka watching the formations, and Tahu's descent. Ten liberation passages still need approval.
 
-### 5 · The descent and the first Nuva pack
-
-After all twelve return, the Chronicle follows the Toa into the nests, through the Exo-Toa encounter and the imprisonment of the Bahrag. Energized protodermis transforms all six Toa together. Give the moment the same quiet space as becoming the Chronicler. A Kanohi Nuva pack becomes available alongside the original pack. Keep existing masks, colors, levels, stored packs and gifts. No extra max-level requirement in this design.
-
-**Draft transformation**
-
-> You've spent a great deal of time drawing these six faces.
->
-> You could draw any one of them with your eyes closed.
->
-> You'll have to learn them all over again.
->
-> *The Toa Nuva.*
-
-Krana remain equippable and freely removable. Reverse the incentive after the Bahrag fall. A lone Krana is powerful. Each additional one weakens all the others, leaving room for the Kanohi the player spent weeks leveling. The possession warning and lock retire permanently.
-
-**Draft Vakama passage**
-
-> "They're quiet now."
->
-> He turns the little Krana over in his hands.
->
-> "I wonder what they'll do with the silence."
+**End of scope.** The arc concludes when all twelve heroes are freed. Toa Nuva, energized protodermis transformation, Nuva packs and any post-Bahrag Krana power reversal are deferred to a separate proposal. The completion scene and post-rescue equipment rules still need approval.
 
 ## Balance tests and open decisions
 
-All numbers below are **unvalidated**. Noah likes the reversal. The curves, drop rates, caps and exact rescue safeguards still need a decision.
+All numbers below are **unvalidated**. The invasion power curve, effective drop rates, caps and exact rescue safeguards require simulation. The proposed drop-rate formula and gameplay power directions above supersede the earlier ideas.
 
 | Phase | Basis | Starting values in order of wearers |
 | --- | --- | --- |
 | Invasion | Percentage of each Krana's base effect, 1 through 12 | 100, 110, 125, 150, 175, 200, 225, 250, 275, 300, 350, 400% |
-| After Nuva | Percentage of a comparable max-level Kanohi, 1 through 6+ | 150, 125, 100, 90, 80, 70% |
 
 - **Access to all twelve.** Meeting every Toa does not guarantee every Turaga has arrived. Let collecting begin early. Test requiring all twelve arrivals before the first binding, with no advance spoilers. Compare that delay with guaranteeing access to missing wearers through normal draws. Make sure twelve usable Krana are attainable with bounded bad luck. Start by allowing separately owned duplicates to count.
-- **Time under the swarm.** Test a bonus drop guarantee after a run of misses and protection against a prolonged final rescue. Measure median and 90th-percentile packs and active days from shop to memory, first equip to twelfth, and twelfth to last rescue. Compare casual play, active play and old saves that already meet the gates. Include someone without favorites equipped. Nothing expires.
-- **Favorites and caps.** Favorites currently depend on worn Kaukau or Ruru. Once all twelve are bound, the player's own mask may be the only source. Test Za or preserving favorite lift during rescue. Compare actual marginal benefits at each count, including caps, pack storage and the loss of displaced Kanohi effects. Do not raise global caps without measuring the original game too.
-- **Power during rescue.** Try retaining the earned peak effects as the swarm recedes, with silver energized protodermis taking their place in the story. At 0, 3, 6, 9 and 12 rescues the proposed share transferred is 0, 25, 50, 75 and 100%. Avoid double-counting restored Kanohi. Compare the last rescue to the first Nuva pack for a sudden drop. This is an open game interpretation, with no additional spendable currency.
-- **Which draws count.** Start with ordinary opened packs. Decide Vahi, gifts, previews, companion colors and any future Nuva draws explicitly. A protected reward must survive. Process slots in order, allowing two different rescues in one pack and one rescue for two identical draws. Queue both scenes if necessary. Keep freed characters clear of another binding until the finale. Confirm how the previous loadout returns and how the first Nuva pack works.
-- **Narrative review.** Confirm the remaining ten rescues, the opening, reveal, first discovery, twelfth wearer, explanation of the cure, finale, Vakama and interface text with Noah. Keep the protagonist's record distinct from witnesses' experiences. Possession of all twelve, rescue by drawing their masks, and the transfer of power are game inventions. Keep those separate from historical lore.
+- **Time under the swarm.** Test the specified escalating bonus drop rate, with a possible guarantee after a run of misses and protection against a prolonged final rescue. Measure median and 90th-percentile packs and active days from shop to memory, first equip to twelfth, and twelfth to last rescue. Compare casual play, active play and old saves that already meet the gates. Include someone without favorites equipped. Nothing expires.
+- **Favorites and caps.** Favorites currently depend on worn Kaukau or Ruru. Once all twelve are bound, the player's own mask may be the only source. Test preserving favorite lift during rescue. Compare actual marginal benefits at each count, including caps, pack storage and the loss of displaced Kanohi effects. Do not raise global caps without measuring the original game too.
+- **Power during rescue.** Test how remaining Krana effects decline or persist as heroes are freed, and how restored Kanohi effects interact. Avoid double-counting and abrupt loss of progression. Post-rescue balance is open; do not implement Nuva or energized protodermis in this scope.
+- **Which draws count.** Start with ordinary opened packs. Decide Vahi, gifts, previews, companion colors explicitly. A protected reward must survive. Process slots in order, allowing two different rescues in one pack and one rescue for two identical draws. Queue both scenes if necessary. Keep freed characters clear of another binding until the finale. Confirm how previous loadouts return, color suppression is lifted, and original masks are equipped during rescue.
+- **Narrative review.** Confirm the remaining ten rescues, the opening, reveal, first discovery, twelfth wearer, explanation of the cure, finale and interface text with Noah. Keep the protagonist's record distinct from witnesses' experiences. Possession of all twelve, rescue by drawing their masks, and color suppression are game inventions. Keep those separate from historical lore.
 
 ## Where to resume
 
@@ -180,4 +161,4 @@ Read `AGENTS.md` and only the relevant sections of `docs/IDENTITY.md` and `docs/
 
 **Next session** · First simulate pacing and power offline. Then show Noah the tradeoffs and review the remaining prose in small batches. Record decisions here before implementation. Work without subagents. Stop before live data, schema, application changes or replacement art. For any future implementation, read `docs/features/player-data.md` first. Preview and production share a database.
 
-**Acceptance checks for the design pass** · Reproducible seeds and stated assumptions. Separate shop and memory moments. No impossible twelfth equip, including old saves. A bound on unlucky rescue waits. Every original color guaranteed once per rescue. No duplicate rescues on retries. No loss of earned items or stored packs. A visible reason to add each Krana before the finale and a reason to mix equipment afterward. Report gaps honestly and leave the next prompt per `docs/HANDOFF.md`.
+**Acceptance checks for the design pass** · Reproducible seeds and stated assumptions. Separate shop and memory moments. No impossible twelfth equip, including old saves. A bound on unlucky rescue waits. Every original color guaranteed once per rescue. No duplicate rescues on retries. No loss of earned items or stored packs. A visible reason to add each Krana before the finale; all twelve heroes freed and original masks equipped, with all suppressed collection entries restored. Report gaps honestly and leave the next prompt per `docs/HANDOFF.md`.
