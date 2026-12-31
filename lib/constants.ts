@@ -15,6 +15,8 @@ export const FAVORITE_SHARE_LIMIT = 0.8;
 export const PACK_LUCK_CAP = 1; // Double both Rare and Mythic odds.
 export const PACK_CD_CAP = 2; // +200% speed earns a pack in one third of the usual time.
 export const COLOR_BUFF_CAP = 1.5; // 150%
+/** While exploring, the chance of the region's color without Color variants. COLOR_BUFF_CAP makes it certain. */
+export const LOCAL_COLOR_CHANCE = 0.5;
 // The most each power can add up to across the whole company.
 export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
   RARITY_ODDS: PACK_LUCK_CAP,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { REGIONS, canExplore, regionOf } from "../lib/exploration/regions";
-import { isFinished, missingIn } from "../lib/exploration/rules";
+import { isFinished, localColor, localColorChance, missingIn } from "../lib/exploration/rules";
 import { ALLIES } from "../lib/story/milestones";
 import { villager } from "./explorers";
 import { owned } from "./fakePlayer";
@@ -63,5 +63,32 @@ describe("what's missing in a region", () => {
       owned("7", { unlocked_colors: ["blue"], equipped_color: "perriwinkle" }),
     ];
     expect(missingIn(regionOf("ga")!, extra)).toEqual({ COMMON: COMMONS, RARE: RARES });
+  });
+});
+
+describe("a region's color", () => {
+  const ga = regionOf("ga")!;
+  const never = () => {
+    throw new Error("Asked for a number");
+  };
+
+  it.each([[0, 1 / 2], [0.5, 2 / 3], [1, 5 / 6], [1.5, 1]])("at +%d the local color has %d", (bonus, chance) => {
+    expect(localColorChance(bonus)).toBeCloseTo(chance, 10);
+  });
+
+  it("is certain at the limit, and never more than certain", () => {
+    expect(localColorChance(1.5)).toBe(1);
+    expect(localColorChance(3)).toBe(1);
+    expect(localColor(ga, "RARE", 1.5, () => 0.999999)).toBe("blue");
+  });
+
+  it("belongs to the rarity, and gray has the rest", () => {
+    expect(localColor(ga, "COMMON", 0, () => 0.49)).toBe("perriwinkle");
+    expect(localColor(ga, "RARE", 0, () => 0.49)).toBe("blue");
+    expect(localColor(ga, "RARE", 0, () => 0.5)).toBe("standard");
+  });
+
+  it("is nothing for a Mythic, without a number", () => {
+    expect(localColor(ga, "MYTHIC", 0, never)).toBeNull();
   });
 });

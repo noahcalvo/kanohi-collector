@@ -6,6 +6,7 @@ import {
   DUPLICATE_ESSENCE,
   RARITY_BASE_PROBS,
 } from "./constants";
+import { localColor, type Visit } from "./exploration/rules";
 import { favoriteChance, favoriteOf, type Favorites } from "./favorites";
 import { applyLeveling } from "./levelGain";
 import { getAvailableColors } from "./maskColors";
@@ -77,6 +78,8 @@ export async function openMasks(
     allies,
     hidden,
     favorites,
+    visit,
+    promised,
   }: {
     userId: string;
     masks: UserMask[];
@@ -90,6 +93,10 @@ export async function openMasks(
     hidden?: HiddenColor[];
     /** One at its highest level passes its protodermis on. */
     favorites?: Favorites;
+    /** The region this pack is found in. Without one, it's from the whole island. */
+    visit?: Visit;
+    /** The colors already settled when the masks were chosen, by their place in `inside`. */
+    promised?: (string | null)[];
   },
 ): Promise<DrawResultItem[]> {
   const byId = new Map(masks.map((m) => [m.mask_id, m] as const));
@@ -100,7 +107,10 @@ export async function openMasks(
     const before = byId.get(def.mask_id) ?? newUserMask(userId, def.mask_id);
     const color =
       (allies && allyColor(allies, rarity)) ??
+      // Each mask before this one has its result.
+      promised?.[results.length] ??
       tryHidden(before, rand, hidden) ??
+      (visit && localColor(visit.region, rarity, powers.color_variants, rand)) ??
       sampleColor(def, before.unlocked_colors, rand, powers.color_variants);
     const isNew = before.owned_count === 0;
     const wasColorNew = !before.unlocked_colors.includes(color);

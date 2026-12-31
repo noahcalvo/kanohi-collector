@@ -291,7 +291,7 @@ visit?: Visit;
 promised?: (string | null)[];            // by position in `inside`
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it.each([[0, 1 / 2], [0.5, 2 / 3], [1, 5 / 6], [1.5, 1]])("at +%d the local color has %d", (bonus, chance) => {
@@ -318,10 +318,12 @@ In `tests/localPacks.test.ts`, with `openMasks` and a `rand` that throws when as
 | keeps Vahi gold | Vahi in Ga-Wahi | `gold`, no number |
 | changes nothing without a visit | the seeds of `tests/draw.test.ts` | its snapshots, untouched |
 
-- [ ] **Step 2:** Run both. Expected: FAIL.
-- [ ] **Step 3: Implement.** The order in `openMasks` is alliance color, promise, `tryHidden`, `localColor` if there is a visit, `sampleColor`. `LOCAL_COLOR_CHANCE * (1 + C / COLOR_BUFF_CAP)`, at most 1, and `rand() < chance` is the local color.
-- [ ] **Step 4:** Run both, then `tests/draw.test.ts`, `tests/hiddenColors.test.ts` and `tests/favorites.test.ts`. All pass.
-- [ ] **Step 5:** Commit: `Draw local colors and keep promised ones`.
+- [x] **Step 2:** Run both. Expected: FAIL.
+- [x] **Step 3: Implement.** The order in `openMasks` is alliance color, promise, `tryHidden`, `localColor` if there is a visit, `sampleColor`. `LOCAL_COLOR_CHANCE * (1 + C / COLOR_BUFF_CAP)`, at most 1, and `rand() < chance` is the local color.
+- [x] **Step 4:** Run both, then `tests/draw.test.ts`, `tests/hiddenColors.test.ts` and `tests/favorites.test.ts`. All pass.
+- [x] **Step 5:** Commit: `Draw local colors and keep promised ones`.
+
+**As built:** `tests/drawSequence.test.ts` is extra. It was recorded before `lib/draw.ts` changed, and holds the results and the count of random numbers of 600 packs each of six kinds outside exploration. If it fails, everyone's packs have changed. `tests/tape.ts` came with this task, as its tests need it too. A promise counts without a `visit` as well, for a look kept after going back to the whole island.
 
 ### Task 3: Choosing the masks
 
