@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ChronicleClient } from "../app/chronicle/components/ChronicleClient";
+import { CAST } from "../lib/company/cast";
 import { masks as defs } from "../lib/staticData";
 import { nextGoals } from "../lib/story/chronicle";
 import { APPOINTED, PAGE, entryText, entryTitle } from "../lib/story/chronicleText";
@@ -157,6 +158,37 @@ describe("the Chronicle's page", () => {
     expect(html).toContain("/masks/3/red.png");
     expect(html).toContain("/masks/7/tan.png");
     expect(html).not.toContain("/masks/7/orange.png");
+  });
+
+  it("draws a Turaga's full power in their original mask, whatever they wear now", () => {
+    CAST.filter(({ kind }) => kind === "turaga").forEach(({ id, color, ownMaskId }) => {
+      const other = ownMaskId === "9" ? "10" : "9";
+      const company = [you, wears(id, other, color!)];
+      const look = color!.replace(/ /g, "-");
+      const drawn = (key: string) => {
+        const html = page({ company, chronicle: [on(key, null)] });
+        const entry = html.slice(html.indexOf(PAGE.before));
+        // The plain mask is only the shape its light is cut to.
+        const files = entry.match(/\/masks\/\d+\/[^"]+?\.png/g) ?? [];
+        return files.filter((file) => !file.endsWith("/standard.png"));
+      };
+      expect(drawn(`full:${id}`)).toEqual([`/masks/${ownMaskId}/${look}.png`]);
+      expect(drawn(`joined:${id}`)).toEqual([`/masks/${other}/${look}.png`]);
+    });
+  });
+
+  it("draws a Toa's full power, and a Turaga's still to come, in what they wear now", () => {
+    const toa = page({ company: [you, wears("tahu", "3", "red")], chronicle: [on("full:tahu", null)] });
+    expect(toa).toContain("/masks/3/red.png");
+    expect(toa).not.toContain("/masks/1/red.png");
+
+    const goal = page({
+      company: [you, wears("vakama", "9", "orange")],
+      collection: [own("9", ["orange"])],
+    });
+    expect(words(goal)).toContain(entryTitle("full:vakama"));
+    expect(goal).toContain("/masks/9/orange.png");
+    expect(goal).not.toContain("/masks/7/orange.png");
   });
 
   it("tells a memory under its title and day, with your head in the old mask", () => {
