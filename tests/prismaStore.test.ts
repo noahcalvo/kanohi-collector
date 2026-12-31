@@ -210,3 +210,58 @@ describe("favorite masks", () => {
     expect(await store.getFavoriteMasks("ann", "daily")).toEqual([]);
   });
 });
+
+describe("where a player explores, and what a look promised", () => {
+  const where = { userId_packId: { userId: "ann", packId: "daily" } };
+  const storeWith = (row: object | null) => {
+    const updates: unknown[] = [];
+    const client = {
+      userPackProgress: {
+        findUnique: async () => row,
+        update: async (args: unknown) => void updates.push(args),
+      },
+    } as unknown as Parameters<typeof createPrismaStore>[0];
+    return { store: createPrismaStore(client), updates };
+  };
+
+  // Every other column of that row belongs to a pack open.
+  it("saves only the destination's own column", async () => {
+    const { store, updates } = storeWith(null);
+    await store.saveExploring("ann", "daily", "ga");
+    await store.saveExploring("ann", "daily", null);
+    expect(updates).toEqual([
+      { where, data: { exploring: "ga" } },
+      { where, data: { exploring: null } },
+    ]);
+  });
+
+  it("reads the destination as it was saved, and the whole island without one", async () => {
+    const read = (row: object | null) => storeWith(row).store.getExploring("ann", "daily");
+    expect(await read({ exploring: "a-newer-region" })).toBe("a-newer-region");
+    expect(await read({ exploring: null })).toBeNull();
+    expect(await read(null)).toBeNull();
+  });
+
+  it("saves a look and its promises in one update, and always both", async () => {
+    const { store, updates } = storeWith(null);
+    await store.saveWaitingLook("ann", "daily", ["3", "7"], ["blue", null]);
+    await store.saveWaitingLook("ann", "daily", ["3", "7"]);
+    await store.saveWaitingLook("ann", "daily", []);
+    expect(updates).toEqual([
+      { where, data: { waitingLook: ["3", "7"], waitingColors: ["3:blue", "7:"] } },
+      { where, data: { waitingLook: ["3", "7"], waitingColors: [] } },
+      { where, data: { waitingLook: [], waitingColors: [] } },
+    ]);
+  });
+
+  it("reads promises only for the look they were made for", async () => {
+    const read = (row: object | null) => storeWith(row).store.getPromisedColors("ann", "daily");
+    const waitingLook = ["3", "7"];
+    expect(await read({ waitingLook, waitingColors: ["3:blue", "7:"] })).toEqual(["blue", null]);
+    // Left by a version that doesn't know the column.
+    expect(await read({ waitingLook, waitingColors: ["3:blue", "8:"] })).toEqual([null, null]);
+    expect(await read({ waitingLook: [], waitingColors: ["3:blue", "7:"] })).toEqual([]);
+    expect(await read({ waitingLook, waitingColors: null })).toEqual([null, null]);
+    expect(await read(null)).toEqual([]);
+  });
+});

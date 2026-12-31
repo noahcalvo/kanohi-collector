@@ -235,6 +235,8 @@ A newer version may have saved characters, keys or colors this one doesn't know.
 - `pity_counter` (int) — packs opened since last rare+
 - `waiting_look` (array) — ids of the two masks a look has found, until the player keeps or swaps that pack. Only a look or an open may write it.
 - `favorite_masks` (array) — ids of the masks the player has marked as favorites, at most one Common and one Rare. Only choosing favorites may write it.
+- `exploring` (string or null) — key of the region the player explores (`lib/exploration/regions.ts`), or null for the whole island. Nothing sets it yet.
+- `waiting_colors` (array) — the colors promised to the masks of `waiting_look`, each with its mask: `"3:blue"`, or `"3:"` if none is. They only count if every id matches the look, in order (`lib/packs/promises.ts`). Written with the look, never apart from it.
 
 #### `events` (telemetry)
 

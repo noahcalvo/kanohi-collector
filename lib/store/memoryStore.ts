@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { inCastOrder, isCharacter } from "../company/cast";
 import { PACK_UNITS_PER_PACK } from "../constants";
+import { readPromises, savedPromises } from "../packs/promises";
 import type {
   CompanyMember,
   EventRow,
@@ -62,6 +63,8 @@ export function createMemoryStore(opts?: {
 
   const events: EventRow[] = [];
   const looks = new Map<string, string[]>();
+  const promises = new Map<string, string[]>();
+  const destinations = new Map<string, string | null>();
   const favorites = new Map<string, string[]>();
   const companies = new Map<string, CompanyMember[]>();
   const friendPacks = (opts?.seedFriendPacks ?? []).map((pack) => ({ ...pack, opened: false }));
@@ -147,8 +150,21 @@ export function createMemoryStore(opts?: {
       return [...(looks.get(`${uid} ${pid}`) ?? [])];
     },
 
-    async saveWaitingLook(uid, pid, maskIds) {
+    async saveWaitingLook(uid, pid, maskIds, promised) {
       looks.set(`${uid} ${pid}`, [...maskIds]);
+      promises.set(`${uid} ${pid}`, promised ? savedPromises(maskIds, promised) : []);
+    },
+
+    async getPromisedColors(uid, pid) {
+      return readPromises(looks.get(`${uid} ${pid}`) ?? [], promises.get(`${uid} ${pid}`) ?? []);
+    },
+
+    async getExploring(uid, pid) {
+      return destinations.get(`${uid} ${pid}`) ?? null;
+    },
+
+    async saveExploring(uid, pid, region) {
+      destinations.set(`${uid} ${pid}`, region);
     },
 
     async getFavoriteMasks(uid, pid) {
