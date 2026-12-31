@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import HomeLoading from "../(home)/loading";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { unmet } from "../../lib/company/choices";
 import { NO_FAVORITES, knowsFavorites } from "../../lib/favorites";
 import { CROSSING } from "../../lib/story/ferry";
@@ -14,6 +13,7 @@ import { Company } from "../components/Company";
 import { CrabCard } from "../components/CrabCard";
 import { FriendPackCard } from "../components/FriendPackCard";
 import { FullPowerCard } from "../components/FullPowerCard";
+import { HomePlaceholder } from "../components/HomePlaceholder";
 import { InlineNotice } from "../components/InlineNotice";
 import { LessonsContext } from "../components/Lesson";
 import { PackArea } from "../components/PackArea";
@@ -48,12 +48,12 @@ const NO_FRIEND_PACKS: MePayload["friend_packs"] = { waiting: [], opened: 0 };
 // The gift is still waiting on the server until the player finishes the tear.
 const SEALED_GIFT: PackReveal = { ...CLOSED, stage: "sealed" };
 
-interface HomeClientProps {
+export interface HomeClientProps {
   initialStatus: StatusPayload;
   initialMe: MePayload;
   /** The change id that came with the server data, see savedChanges.ts. */
   requestedAfter?: string;
-  isGuest?: boolean;
+  isGuest: boolean;
   tutorialCta?: "start" | "resume" | null;
   /** Whom to ask about, after a friend's link and the tutorial. */
   invite?: FriendInvite | null;
@@ -185,7 +185,9 @@ export function HomeClient({
   const scenes = useScenes(waitingScenes);
   // The sound scene is the sealed pack itself. Keep the same dialog through the reveal.
   const nextGift = sceneGift(scenes.current, crabPacks);
-  const soundGift = !packOverlayOpen && scenes.current?.kind === "sound" ? nextGift : null;
+  // Newer data can bring a scene while a sheet is open. It plays once that closes.
+  const [covered, setCovered] = useState(false);
+  const soundGift = !packOverlayOpen && !covered && scenes.current?.kind === "sound" ? nextGift : null;
   const finishScene = () => {
     scenes.done();
     if (nextGift) void openFrom("crab", soundGift ? { ...soundGift, torn: true } : nextGift);
@@ -237,7 +239,7 @@ export function HomeClient({
 
   // A scene takes over the whole page, including an open sound sheet.
   const header = <PageHeader title="Kanohi Collector" action={<SoundButton key={scenes.current?.kind} />} />;
-  if (meOutdated || statusOutdated) return <>{header}<HomeLoading /></>;
+  if (meOutdated || statusOutdated) return <>{header}<HomePlaceholder /></>;
 
   return (
     <LessonsContext.Provider value={lessons}>
@@ -268,7 +270,7 @@ export function HomeClient({
 
         {/* They wait for the pack dialog, and show the moment it closes. */}
         <SceneQueue
-          scene={packOverlayOpen || soundGift ? null : scenes.current}
+          scene={packOverlayOpen || covered || soundGift ? null : scenes.current}
           more={scenes.more}
           company={currentMe.company}
           appoints={currentMe.appointed !== "earlier"}
@@ -388,6 +390,7 @@ export function HomeClient({
             error={wearError}
             refreshError={meError}
             onDismissError={clearWearError}
+            onCover={setCovered}
           />
 
           {isGuest && quiet && !teaching && (

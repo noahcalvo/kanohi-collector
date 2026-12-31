@@ -16,17 +16,15 @@ import { FriendRow } from "./FriendRow";
 import { NameField } from "./NameField";
 import { YourCode } from "./YourCode";
 
-export function FriendsClient({
-  initialFriends,
-  requestedAfter,
-  invite,
-}: {
+export interface FriendsClientProps {
   initialFriends: FriendsPayload;
   /** The change id that came with the server data, see savedChanges.ts. */
   requestedAfter?: string;
   /** Whom the link belongs to that opened the page, or null if its code doesn't work. */
   invite?: FriendInvite | null;
-}) {
+}
+
+export function FriendsClient({ initialFriends, requestedAfter, invite }: FriendsClientProps) {
   const {
     friends: { name, code, can_add, friends },
     outdated,

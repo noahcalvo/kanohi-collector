@@ -221,7 +221,7 @@ export function ClaimGreatMaskSection(props: {
                       setClosing(false);
                       setSelectedMaskId(maskId);
                     }}
-                    className={`flex flex-col items-center gap-2 rounded-3xl p-3 transition duration-500 ease-out enabled:hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 motion-reduce:transform-none motion-reduce:transition-none ${
+                    className={`press flex flex-col items-center gap-2 rounded-3xl p-3 duration-500 enabled:hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 motion-reduce:transform-none motion-reduce:transition-none ${
                       busy ? "opacity-60" : ""
                     }`}
                   >

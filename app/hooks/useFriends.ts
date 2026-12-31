@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FriendsPayload } from "../../lib/types";
 import { formatApiErrorMessage } from "../lib/errors";
 import { fetchJson } from "../lib/fetchJson";
+import { holdFriends } from "../lib/heldData";
 import { knownFriends } from "../lib/knownFriends";
-import { isOutdated, trackPage } from "../lib/savedChanges";
+import { isOutdated, latestChange, trackPage } from "../lib/savedChanges";
 import { useChange } from "./useChange";
 
 export function useFriends(options: {
@@ -21,11 +22,14 @@ export function useFriends(options: {
   const [loading, setLoading] = useState(outdated);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const askingRef = useRef(false);
 
   const refreshFriends = useCallback(async () => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    askingRef.current = true;
+    const requestedAfter = latestChange();
 
     setLoading(true);
     setError(null);
@@ -35,6 +39,7 @@ export function useFriends(options: {
       });
       // A newer request may have superseded this one.
       if (controller.signal.aborted) return;
+      holdFriends(data, requestedAfter);
       setFriends(knownFriends(data));
       setOutdated(false);
     } catch (err) {
@@ -44,15 +49,28 @@ export function useFriends(options: {
       setOutdated(false);
     } finally {
       // The newer request says when it's done.
-      if (!controller.signal.aborted) setLoading(false);
+      if (!controller.signal.aborted) {
+        askingRef.current = false;
+        setLoading(false);
+      }
     }
   }, []);
 
+  // The page may have opened with what this tab had, and get the server's data later.
+  const givenRef = useRef(initialFriends);
   useEffect(() => {
-    // Asked again here, as a change may have been saved since the first render.
-    if (isOutdated(requestedAfter)) refreshFriends();
-    return trackPage(refreshFriends);
-  }, [requestedAfter, refreshFriends]);
+    const arrived = givenRef.current !== initialFriends;
+    givenRef.current = initialFriends;
+    if (isOutdated(requestedAfter)) {
+      // Asked again here, as a change may have been saved since the first render. Whoever
+      // saved one on this page is already asking.
+      if (!(arrived && askingRef.current)) refreshFriends();
+    } else if (arrived) {
+      setFriends(initialFriends);
+      setOutdated(false);
+    }
+  }, [initialFriends, requestedAfter, refreshFriends]);
+  useEffect(() => trackPage(refreshFriends), [refreshFriends]);
 
   const change = useChange(refreshFriends);
 

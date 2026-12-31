@@ -60,7 +60,7 @@ function Power({ row, open, onToggle }: { row: PowerRow; open: boolean; onToggle
         aria-expanded={open}
         aria-controls={open ? partsId : undefined}
         onClick={onToggle}
-        className="w-full rounded-2xl py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+        className="press w-full rounded-2xl py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
       >
         <span className="flex items-center gap-3">
           <span className="min-w-0 flex-1">

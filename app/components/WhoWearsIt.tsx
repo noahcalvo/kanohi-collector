@@ -79,7 +79,7 @@ export function WearChoiceList({
             onClick={() => {
               if (!choice.wearingIt) onChoose(choice);
             }}
-            className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors ease-out hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 aria-disabled:cursor-default aria-disabled:hover:bg-transparent"
+            className="press flex w-full items-center gap-3 rounded-2xl p-2 text-left hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 aria-disabled:cursor-default aria-disabled:hover:bg-transparent"
           >
             <CharacterHead character={choice.character} worn={choice.now} size="xs" />
             <span className="min-w-0 flex-1">

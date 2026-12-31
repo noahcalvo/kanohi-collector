@@ -1,9 +1,10 @@
+import { WhileLoading } from "../components/createScreen";
 import { ShimmerBox } from "../components/ShimmerBox";
 
 // The same boxes as the page, so little jumps.
 export default function FriendsLoading() {
   return (
-    <>
+    <WhileLoading>
       <div className="card space-y-4 p-4 md:p-5">
         <ShimmerBox className="h-10 rounded-xl" />
         <ShimmerBox className="h-10 rounded-xl" />
@@ -20,6 +21,6 @@ export default function FriendsLoading() {
           </div>
         ))}
       </div>
-    </>
+    </WhileLoading>
   );
 }

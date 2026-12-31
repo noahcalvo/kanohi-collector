@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import { getUserId } from "../../lib/auth";
 import { prisma } from "../../lib/db/prisma";
 import { mePayload, packStatus } from "../../lib/engine";
@@ -8,32 +7,14 @@ import { FRIEND_CODE_COOKIE } from "../../lib/friends/codeCookie";
 import { friendInvite } from "../../lib/friends/service";
 import { prismaStore } from "../../lib/store/prismaStore";
 import { TUTORIAL_KEY } from "../../lib/tutorial/constants";
-import { HomeClient } from "../components/HomeClient";
-import { PageHeader } from "../components/PageHeader";
+import { PageData } from "../components/createScreen";
+import type { HomeClientProps } from "../components/HomeClient";
 import { LAST_CHANGE_COOKIE } from "../lib/savedChanges";
-import HomeLoading from "./loading";
 
 // Revalidate every 60 seconds for dynamic data
 export const revalidate = 60;
 
-export default function Home() {
-  return (
-    <div className="space-y-6">
-      <Suspense
-        fallback={
-          <>
-            <PageHeader title="Kanohi Collector" />
-            <HomeLoading />
-          </>
-        }
-      >
-        <MainContent />
-      </Suspense>
-    </div>
-  );
-}
-
-async function MainContent() {
+export default async function Home() {
   const { userId, isGuest } = await getUserId();
   if (!userId) {
     redirect("/splash");
@@ -86,13 +67,15 @@ async function MainContent() {
     friendCode && !tutorialCta ? await friendInvite({ isGuest, userId }, friendCode) : null;
 
   return (
-    <HomeClient
-      initialStatus={initialStatus}
-      initialMe={initialMe}
-      requestedAfter={cookies().get(LAST_CHANGE_COOKIE)?.value}
-      isGuest={isGuest}
-      tutorialCta={tutorialCta}
-      invite={invite}
+    <PageData<HomeClientProps>
+      data={{
+        initialStatus,
+        initialMe,
+        requestedAfter: cookies().get(LAST_CHANGE_COOKIE)?.value,
+        isGuest,
+        tutorialCta,
+        invite,
+      }}
     />
   );
 }

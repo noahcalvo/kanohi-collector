@@ -93,7 +93,7 @@ export function SheetClose({ onClose }: { onClose: () => void }) {
       type="button"
       aria-label="Close"
       onClick={onClose}
-      className="absolute -right-1 -top-1 z-10 flex size-11 items-center justify-center rounded-full bg-white shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+      className="press absolute -right-1 -top-1 z-10 flex size-11 items-center justify-center rounded-full bg-white shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
     >
       <X aria-hidden="true" size={18} />
     </button>

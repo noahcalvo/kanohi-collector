@@ -13,12 +13,19 @@ const playerPages = (readdirSync(APP, { recursive: true }) as string[])
 // A link answers at once only if the router already has the next page's placeholders.
 describe("the placeholders a link shows first", () => {
   it("finds the pages with player data", () => {
-    expect(playerPages).toEqual(expect.arrayContaining(["(home)", "collection", "chronicle"]));
+    expect(playerPages).toEqual(expect.arrayContaining(["(home)", "collection", "chronicle", "settings"]));
   });
 
   // Without one, a prefetch brings the player's data, which could then be shown long after.
   it.each(playerPages)("exist for %s", (page) => {
     expect(existsSync(path.join(APP, page, "loading.tsx"))).toBe(true);
+  });
+
+  // The layout comes with the placeholders, so it can open the page before its data is there.
+  it.each(playerPages)("give way to a page that opens at once, for %s", (page) => {
+    const read = (file: string) => readFileSync(path.join(APP, page, file), "utf8");
+    expect(read("layout.tsx")).toMatch(/<\w+Screen>\{children\}<\/\w+Screen>/);
+    expect(read("loading.tsx")).toContain("<WhileLoading>");
   });
 
   it("aren't shared by the whole app, as a prefetch would stop there", () => {

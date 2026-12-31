@@ -52,7 +52,7 @@ export function YourCode({
                 type="button"
                 aria-label={FRIENDS.editName}
                 onClick={() => setEditing(true)}
-                className="-my-2 flex size-11 shrink-0 items-center justify-center rounded-full text-slate-600 transition-colors ease-out hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+                className="press -my-2 flex size-11 shrink-0 items-center justify-center rounded-full text-slate-600 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
               >
                 <Pencil aria-hidden="true" size={16} />
               </button>

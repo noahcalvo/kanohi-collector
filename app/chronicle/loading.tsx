@@ -1,9 +1,10 @@
+import { WhileLoading } from "../components/createScreen";
 import { ShimmerBox } from "../components/ShimmerBox";
 
 // The same boxes as the page, so little jumps.
 export default function ChronicleLoading() {
   return (
-    <>
+    <WhileLoading>
       <ShimmerBox className="mt-2 h-6 w-72 max-w-full rounded" />
 
       <ShimmerBox className="mt-8 h-5 w-32 rounded" />
@@ -42,6 +43,6 @@ export default function ChronicleLoading() {
           ))}
         </div>
       </div>
-    </>
+    </WhileLoading>
   );
 }

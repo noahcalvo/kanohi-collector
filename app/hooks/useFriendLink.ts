@@ -6,10 +6,13 @@ import { isAnswered, putAway } from "../lib/friendLink";
 
 /** Whom to ask about after opening a friend's link, until there's an answer. */
 export function useFriendLink(invite: FriendInvite | null | undefined) {
-  const [done, setDone] = useState(() => !invite || isAnswered(invite.code));
+  // The page can be open before the server says whose link it was.
+  const [answered, setAnswered] = useState<string | null>(null);
   const answer = () => {
-    if (invite) putAway(invite.code);
-    setDone(true);
+    if (!invite) return;
+    putAway(invite.code);
+    setAnswered(invite.code);
   };
-  return { invite: invite && !done ? invite : null, answer };
+  const asking = invite && invite.code !== answered && !isAnswered(invite.code);
+  return { invite: asking ? invite : null, answer };
 }
