@@ -42,11 +42,14 @@
 
 ## Decisions for Noah
 
-Gates 0, 1 and 2 were answered on 31 December 2026. **Gates 3 and 4 are still open.** Record each answer here, with its date, before building what it blocks.
+Gates 0, 1 and 2 were answered on 31 December 2026. **Gate 3 is open, and so is gate 4 except for W10 and W11.** Record each answer here, with its date, before building what it blocks.
 
 - **Gate 0: yes.** The direction, with the 50% search and the color curve.
 - **Gate 1: no promotion.** Skip Task 5.
 - **Gate 2: 800.** A full favorite can pass its 800 on to another mask, so the limit reaches beyond the pair itself.
+- **Gate 4, W10 and W11 only: approved on 31 December 2026.** Copy them word for word.
+  - W10: "There's a pack you've already looked into. Open it first, then you can travel."
+  - W11: "Become an ally of all six villages first. Then you can explore the island."
 
 Tasks 1, 2, 3 and 6 don't depend on gates 1 to 4. They add dormant code and a column file that isn't run. Task 9 is design work and can be made at any time.
 
