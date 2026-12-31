@@ -52,6 +52,17 @@ describe("the player's data from a newer server", () => {
     });
   });
 
+  it("shows a region it doesn't know as the whole island", () => {
+    const explores = (region: string | null) =>
+      knownMe(newer<Partial<MePayload>>({ exploration: { region } }));
+    expect(explores("ga")).toEqual({ exploration: { region: "ga" } });
+    expect(explores(null)).toEqual({ exploration: { region: null } });
+    expect(explores("a-newer-region")).toEqual({ exploration: { region: null } });
+    // Before the sixth alliance it's null, and an older server leaves it out.
+    expect(knownMe({ exploration: null })).toEqual({ exploration: null });
+    expect(knownMe({ lessons: [] })).not.toHaveProperty("exploration");
+  });
+
   it("leaves a friend's pack of a kind it doesn't know with the crab", () => {
     const lenas = { key: "friend:1", kind: "pack", from: "Lena" };
     const waiting = [lenas, { ...lenas, key: "friend:2", kind: "box" }, { key: "newer:1", kind: "pack" }];

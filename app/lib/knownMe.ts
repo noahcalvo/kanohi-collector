@@ -1,4 +1,5 @@
 import { isCharacter } from "../../lib/company/cast";
+import { regionOf } from "../../lib/exploration/regions";
 import { friendPackId } from "../../lib/friends/packs";
 import { isReadable } from "../../lib/story/chronicle";
 import { MOMENTS, giftOf } from "../../lib/story/entries";
@@ -6,7 +7,10 @@ import { LESSONS } from "../../lib/story/lessons";
 import type { MePayload, Scene } from "../../lib/types";
 
 type Told = Partial<
-  Pick<MePayload, "company" | "scenes" | "chronicle" | "gifts" | "friend_packs" | "lessons">
+  Pick<
+    MePayload,
+    "company" | "scenes" | "chronicle" | "gifts" | "friend_packs" | "lessons" | "exploration"
+  >
 >;
 
 // Every kind of scene. One added to the type and not here fails to compile.
@@ -40,6 +44,9 @@ export function knownMe<T extends Told>(me: T): T {
         ...me.friend_packs,
         waiting: me.friend_packs.waiting.filter((g) => friendPackId(g.key) && g.kind === "pack"),
       },
+    }),
+    ...(me.exploration && {
+      exploration: { ...me.exploration, region: regionOf(me.exploration.region)?.key ?? null },
     }),
     ...(me.lessons && { lessons: me.lessons.filter((id) => LESSONS.includes(id)) }),
   };

@@ -94,6 +94,9 @@ export const PACK_NOT_READY = "PACK_NOT_READY";
 // Its error code and words when the pack someone chose about isn't waiting anymore.
 export const LOOK_GONE = "LOOK_GONE";
 export const LOOK_GONE_LINE = "This pack was already opened.";
+// Error codes of /api/me/exploring: before the sixth alliance, and while a look waits.
+export const CANT_EXPLORE = "CANT_EXPLORE";
+export const LOOK_WAITING = "LOOK_WAITING";
 // Error code of /api/packs/gift when there is no such gift for this player, or not anymore.
 export const NO_GIFT = "NO_GIFT";
 // Pack stacking: maximum number of full packs a player can store without opening.

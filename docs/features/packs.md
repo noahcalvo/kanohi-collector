@@ -14,7 +14,7 @@ Two masks per pack, one free pack every 6 hours, three stored at most before pow
 
 - `lib/engine.ts`: each kind of open, from odds to saved masks. `lib/draw.ts`: the draw itself, pure.
 - `lib/packs/service.ts`: the transaction's steps. `reserve.ts` and `replay.ts`: sending an open twice. `look.ts`: what a look tells.
-- `lib/exploration/`: packs found in a region. `regions.ts` has the six, `rules.ts` what's missing, the colors and the pair's protodermis, and `pick.ts` the masks. `lib/packs/promises.ts`: the colors a look has settled.
+- `lib/exploration/`: packs found in a region. `regions.ts` has the six, `rules.ts` what's missing, the colors and the pair's protodermis, and `pick.ts` the masks. `chooseRegion.ts` saves the choice, and `words.ts` has the approved lines. `lib/packs/promises.ts`: the colors a look has settled.
 - `lib/packTimer.ts`, `lib/timeCalls.ts`: storage and Vahi's uses. `lib/constants.ts`: every number.
 - Page: `app/hooks/usePackOpening.ts`, `app/lib/packRequest.ts`, `app/lib/crabPacks.ts`.
 - Tests: `draw`, `engine`, `discovery`, `gift`, `packLook`, `timePack`, `hiddenColorPacks`, `favorites`, `saveFavorites`, `exploration`, `localPick`, `localPacks`, `localEngine`, `exploration.db`. `drawSequence` and `engineSequence` hold what packs outside a region bring: if one changes, so have everyone's packs.
@@ -25,7 +25,7 @@ Two masks per pack, one free pack every 6 hours, three stored at most before pow
 - Nothing tells the browser that a companion's hidden color is possible.
 - Every open can be sent twice and gives the same masks. A gift opens once per moment, and a friend's pack once.
 - A favorite mask can take the place of a duplicate (`lib/favorites.ts`), while someone wears a Kaukau or a Ruru. Never in a region's pack or the starter pack. At its highest level it passes its protodermis on to another mask (`openMasks`). Without favorites the same random numbers are drawn in the same order.
-- Exploring only changes stored packs and packs called forward. Never a gift or the starter pack. Players can't choose a region yet: the map comes later.
+- Exploring only changes stored packs and packs called forward. Never a gift or the starter pack. No screen offers it yet: the map comes later.
 - Pity counts packs, not masks: after 20 without a Rare or better, the next one has one.
 
 ## Details

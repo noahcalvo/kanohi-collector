@@ -26,7 +26,7 @@ import {
   type Search,
 } from "./draw";
 import { pickLocalMasks, type Found } from "./exploration/pick";
-import { regionOf } from "./exploration/regions";
+import { canExplore, regionOf } from "./exploration/regions";
 import { isFinished, missingIn, type Visit } from "./exploration/rules";
 import { LITTLE_SHOP, favoriteLift, readFavorites } from "./favorites";
 import { friendPackId, friendPackKey } from "./friends/packs";
@@ -631,6 +631,10 @@ export async function mePayload(
     ? readFavorites(await store.getFavoriteMasks(user.id, DAILY_PACK_ID))
     : null;
 
+  const exploration = canExplore(entries)
+    ? { region: regionOf(await store.getExploring(user.id, DAILY_PACK_ID))?.key ?? null }
+    : null;
+
   // Ensure MYTHIC masks are never exposed in a colorless/"standard" state.
   const defById = new Map(db.masks.map((m) => [m.mask_id, m] as const));
   const normalizedUserMasks = userMasks.map((um) => {
@@ -693,6 +697,7 @@ export async function mePayload(
       opened: friendPacks.opened,
     },
     favorites,
+    exploration,
     // A page opened before the company arrived still reads this.
     equipped: [],
     total_buffs: buffs,

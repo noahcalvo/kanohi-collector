@@ -1,26 +1,33 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { PACK_UNITS_PER_PACK, PACK_UNIT_SECONDS } from "../lib/constants";
-import { isLook } from "../lib/packs/look";
+import { LOOK_WAITING, PACK_UNITS_PER_PACK, PACK_UNIT_SECONDS } from "../lib/constants";
+import type { RegionKey } from "../lib/exploration/regions";
 import type { PackAnswer } from "../lib/types";
-import { villager } from "./explorers";
-import { TEST_DATABASE_URL } from "./overlap";
+import { TEST_DATABASE_URL, together } from "./overlap";
 
 const PACK_ID = "free_daily_v1";
 const [MIRU, HUNA] = ["3", "7"];
 
 describe.skipIf(!TEST_DATABASE_URL)("exploring, with a real database", () => {
   let prisma: PrismaClient;
+  let isLook: (typeof import("../lib/packs/look"))["isLook"];
+  let allies: (typeof import("../lib/story/milestones"))["ALLIES"];
+  let villager: (typeof import("./explorers"))["villager"];
   let engine: typeof import("../lib/engine");
   let service: typeof import("../lib/packs/service");
+  let chooseRegion: (typeof import("../lib/exploration/chooseRegion"))["chooseRegion"];
   let createPrismaStore: (typeof import("../lib/store/prismaStore"))["createPrismaStore"];
 
   beforeAll(async () => {
     process.env.DATABASE_URL = TEST_DATABASE_URL;
     ({ prisma } = await import("../lib/db/prisma"));
+    ({ isLook } = await import("../lib/packs/look"));
+    ({ ALLIES: allies } = await import("../lib/story/milestones"));
+    ({ villager } = await import("./explorers"));
     engine = await import("../lib/engine");
     service = await import("../lib/packs/service");
+    ({ chooseRegion } = await import("../lib/exploration/chooseRegion"));
     ({ createPrismaStore } = await import("../lib/store/prismaStore"));
   });
 
@@ -28,8 +35,8 @@ describe.skipIf(!TEST_DATABASE_URL)("exploring, with a real database", () => {
 
   type Row = Partial<Prisma.UserPackProgressUncheckedCreateInput>;
 
-  /** A guest in Ga-Wahi who only misses the blue Miru, wearing Vahi, with three packs. */
-  async function player(row: Row = {}) {
+  /** A guest in Ga-Wahi who only misses the blue Miru, with three packs. An ally of everyone. */
+  async function player(row: Row = {}, wears: "13" | "5" = "13") {
     const id = `exploring-${randomUUID()}`;
     await prisma.user.create({
       data: {
@@ -47,12 +54,16 @@ describe.skipIf(!TEST_DATABASE_URL)("exploring, with a real database", () => {
             ...villager("ga", [MIRU]).map(({ mask_id, unlocked_colors }) => ({
               maskId: mask_id,
               ownedCount: 1,
+              level: 5,
               unlockedColors: unlocked_colors,
             })),
             { maskId: "13", ownedCount: 1, unlockedColors: ["gold"] },
           ],
         },
-        company: { create: [{ character: "you", maskId: "13", color: "gold" }] },
+        company: {
+          create: [{ character: "you", maskId: wears, color: wears === "13" ? "gold" : "blue" }],
+        },
+        story: { create: allies.map(({ key }) => ({ key, reachedAt: new Date() })) },
       },
     });
     return id;
@@ -173,5 +184,69 @@ describe.skipIf(!TEST_DATABASE_URL)("exploring, with a real database", () => {
     const row = await rowOf(userId);
     expect(row.fractionalUnits).toBeGreaterThan(0);
     expect(row).toMatchObject(kept);
+  });
+
+  describe("traveling while something else happens", () => {
+    const travel = (userId: string, region: RegionKey | null) => chooseRegion(true, userId, region);
+    const colorsIn = {
+      ga: ["perriwinkle", "blue", "standard", "gold"],
+      ta: ["orange", "red", "standard", "gold"],
+    };
+
+    it.each(FLOWS)("finds %s wholly in the region that came first", async (_, send, left) => {
+      const found = { ga: [] as string[], ta: [] as string[] };
+      for (let i = 0; i < 8; i += 1) {
+        const userId = await player();
+        const opening = () => prisma.$transaction((tx) => send(tx, userId, randomUUID()));
+        const traveling = () => travel(userId, "ta");
+        const first = i % 2 === 0 ? "ga" : "ta";
+        const answer =
+          first === "ga"
+            ? (await together(prisma, userId, opening, traveling))[0]
+            : (await together(prisma, userId, traveling, opening))[1];
+        const colors = shown(answer).map(([, color]) => String(color));
+        colors.forEach((color) => expect(colorsIn[first]).toContain(color));
+        found[first].push(...colors);
+        const row = await rowOf(userId);
+        expect([row.exploring, row.fractionalUnits]).toEqual(["ta", left * PACK_UNITS_PER_PACK]);
+      }
+      expect([found.ga.length, found.ta.length]).toEqual([8, 8]);
+    });
+
+    it("ends where the second of two goes", async () => {
+      const userId = await player();
+      const answers = await together(
+        prisma,
+        userId,
+        () => travel(userId, "ta"),
+        () => travel(userId, null),
+      );
+      expect(answers).toEqual(["ta", null]);
+      expect((await rowOf(userId)).exploring).toBeNull();
+    });
+
+    it("has to wait when the open before it turned into a look", async () => {
+      // Half of all packs do.
+      for (let i = 0; i < 40; i += 1) {
+        const userId = await player({}, "5");
+        const looking = () =>
+          prisma.$transaction((tx) =>
+            service.openPackPayload(
+              tx,
+              { isGuest: true, userId },
+              { packId: PACK_ID, clientRequestId: randomUUID(), canLook: true },
+            ),
+          );
+        const traveling = () => travel(userId, "ta").catch((err: unknown) => err);
+        const [answer, traveled] = await together(prisma, userId, looking, traveling);
+        if (!isLook(answer)) continue;
+        expect(traveled).toMatchObject({ statusCode: 409, extra: { code: LOOK_WAITING } });
+        const row = await rowOf(userId);
+        expect(row.exploring).toBe("ga");
+        expect(row.waitingLook).toEqual(answer.look.masks.map((m) => m.mask_id));
+        return;
+      }
+      throw new Error("no look came");
+    });
   });
 });

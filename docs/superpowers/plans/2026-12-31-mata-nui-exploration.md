@@ -611,7 +611,7 @@ exploration: { region: RegionKey | null } | null;
 // PATCH /api/me/exploring { region: RegionKey | null } -> { exploring: RegionKey | null }
 ```
 
-- [ ] **Step 1: Write the failing tests** in `tests/chooseRegion.test.ts`
+- [x] **Step 1: Write the failing tests** in `tests/chooseRegion.test.ts`
 
 | Test | Expect |
 |---|---|
@@ -627,9 +627,12 @@ exploration: { region: RegionKey | null } | null;
 
 `tests/exploration.db.test.ts`, with `together`: an open and a switch from Ga-Wahi to Ta-Wahi in either order end with both done, every color from the region that came first, and `exploring` `ta`; two switches at once leave the second one; a switch that waits for an open that turns into a look gets `LOOK_WAITING`.
 
-- [ ] **Step 2:** FAIL. **Step 3:** implement, inside `store.atomically`, after `lockUserPackProgress(user.id, DAILY_PACK_ID)`, as `lib/saveFavorites.ts` does: moments first, then the same region, then the look. `mePayload` reads the destination only if `canExplore(entries)`.
-- [ ] **Step 4:** All pass, with the database ones. Update the API and `/api/me` in `docs/spec.md`, and the summary. Full check.
-- [ ] **Step 5:** Commit: `Let a player choose where to explore`. Then open PR 1, and say in it that Noah has to run `prisma/add-exploration.sql` before merging and before opening the preview.
+- [x] **Step 2:** FAIL. **Step 3:** implement, inside `store.atomically`, after `lockUserPackProgress(user.id, DAILY_PACK_ID)`, as `lib/saveFavorites.ts` does: moments first, then the same region, then the look. `mePayload` reads the destination only if `canExplore(entries)`.
+- [x] **Step 4:** All pass, with the database ones. Update the API and `/api/me` in `docs/spec.md`, and the summary. Full check.
+- [x] **Step 5:** Commit: `Let a player choose where to explore`.
+- [ ] **Step 6:** Open PR 1, and say in it that Noah has to run `prisma/add-exploration.sql` before merging and before opening the preview.
+
+Settled while building, on 31 December 2026: for a player whose saved region only a newer version knows, choosing the whole island saves nothing, as this version already shows that. Their region stays saved until they choose another. Step 6 was left to the orchestrating session.
 
 ### Task 9: The sheet for Noah
 
