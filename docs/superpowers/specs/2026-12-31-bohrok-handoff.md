@@ -70,7 +70,7 @@ For the first simulation, require the Chronicler title, both earlier memories se
 
 ### 2 · The other half of the pack
 
-Guarantee a Krana in the next ordinary pack the player opens after the memory. Whenever a pack contains one, gently trace the Krana half of the existing pixel art as the pack opens. Let players discover the sign. Keep the outline visible with reduced motion and sound off. A soft hollow click is an option. A preview, swap, retry or interrupted reveal must never consume the guarantee twice or lose it.
+Guarantee at least one Krana within the two slots of the next ordinary pack the player opens after the memory. Whenever a pack contains one, gently trace the Krana half of the existing pixel art as the pack opens. Let players discover the sign. Keep the outline visible with reduced motion and sound off. A soft hollow click is an option. A preview, swap, retry or interrupted reveal must never consume the guarantee twice or lose it.
 
 **Draft first discovery**
 
@@ -80,7 +80,7 @@ Guarantee a Krana in the next ordinary pack the player opens after the memory. W
 >
 > Did it just move?
 
-Model a bonus third item alongside the usual two Kanohi. Preserve the original two Kanohi slots, subject to the invasion color restrictions, rarity protection and pack cadence. After the guaranteed introduction, the chance of a bonus Krana per ordinary pack is min(100%, 10% + 11.25 percentage points × number of equipped Krana). At 0 through 8 wearers this is 10%, 21.25%, 32.5%, 43.75%, 55%, 66.25%, 77.5%, 88.75%, 100%; it remains 100% at 9–12. Tunneling may increase the effective rate but never above 100%. The formula is a design target pending simulation. Start with eight shapes in six active swarm colors, 48 collectible combinations. No Krana levels in the first model. The full collection is an optional pursuit. Check lore, colors and powers before writing entries.
+Every pack contains exactly two items total, including Krana; never add a third item. During invasion, each slot independently rolls for Krana, otherwise yielding a Kanohi subject to color restrictions and rarity protection. After the guaranteed introduction, the probability of Krana per slot is min(100%, 10% + 11.25 percentage points × number of equipped Krana). At 0 through 8 wearers this is 10%, 21.25%, 32.5%, 43.75%, 55%, 66.25%, 77.5%, 88.75%, 100%; it remains 100% at 9–12. At eight or more wearers, both slots yield Krana during invasion. Tunneling may increase the effective rate but never above 100%. The formula is a design target pending simulation. Start with eight shapes in six active swarm colors, 48 collectible combinations. No Krana levels in the first model. The full collection is an optional pursuit. Check lore, colors and powers before writing entries.
 
 | Shape | Power | Gameplay idea to test |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ Model a bonus third item alongside the usual two Kanohi. Preserve the original t
 | Ca | Shielding | Increase pack stacking capacity |
 | Vu | Flight | Faster pack generation |
 | Su | Strength | More protodermis |
-| Yo | Tunneling | Multiply Krana pack drop rates and Krana buff rates |
+| Yo | Tunneling | Multiply Krana per-slot drop rates and Krana buff rates |
 | Ja | Radar | Regular X-ray vision (full mask preview) |
 | Bo | Night vision | Improved rarity odds |
 
@@ -115,7 +115,7 @@ On each binding, suppress the hero's original Kanohi color across all mask types
 >
 > *You are all that remains.*
 
-Show a cutscene of all twelve characters wearing Krana, then fade to black. The player appears in darkness. Use brief dialogue that conveys darkness and aloneness, followed by a short demonstration of how an original Kanohi frees its hero. Return to dashboard Home. Dialogue and demo staging require Noah's approval; the demo must not silently consume a real rescue or reward. Save the rescue phase permanently before the sequence so interruptions or the first rescue cannot lock the remaining eleven again. Rescue draws must be possible even if all ordinary colors are suppressed; explicitly test the transition and fallback draw pool.
+Show a cutscene of all twelve characters wearing Krana, then fade to black. The player appears in darkness. Use brief dialogue that conveys darkness and aloneness, followed by a short demonstration of how an original Kanohi frees its hero. Return to dashboard Home. Dialogue and demo staging require Noah's approval; the demo must not silently consume a real rescue or reward. Save the rescue phase permanently before the sequence so interruptions or the first rescue cannot lock the remaining eleven again. Rescue-phase slot odds override the invasion formula, including the 100% Krana guarantee, so original Kanohi can be drawn again. Exact rescue odds remain open for simulation. Rescue draws must be possible even if all ordinary colors are suppressed; explicitly test the transition and fallback draw pool.
 
 ### 4 · Bring them home
 
@@ -145,7 +145,7 @@ All numbers below are **unvalidated**. The invasion power curve, effective drop 
 | Invasion | Percentage of each Krana's base effect, 1 through 12 | 100, 110, 125, 150, 175, 200, 225, 250, 275, 300, 350, 400% |
 
 - **Access to all twelve.** Meeting every Toa does not guarantee every Turaga has arrived. Let collecting begin early. Test requiring all twelve arrivals before the first binding, with no advance spoilers. Compare that delay with guaranteeing access to missing wearers through normal draws. Make sure twelve usable Krana are attainable with bounded bad luck. Start by allowing separately owned duplicates to count.
-- **Time under the swarm.** Test the specified escalating bonus drop rate, with a possible guarantee after a run of misses and protection against a prolonged final rescue. Measure median and 90th-percentile packs and active days from shop to memory, first equip to twelfth, and twelfth to last rescue. Compare casual play, active play and old saves that already meet the gates. Include someone without favorites equipped. Nothing expires.
+- **Time under the swarm.** Test the specified escalating independent per-slot drop rate, with a possible guarantee after a run of misses and protection against a prolonged final rescue. Measure median and 90th-percentile packs and active days from shop to memory, first equip to twelfth, and twelfth to last rescue. Compare casual play, active play and old saves that already meet the gates. Include someone without favorites equipped. Nothing expires.
 - **Favorites and caps.** Favorites currently depend on worn Kaukau or Ruru. Once all twelve are bound, the player's own mask may be the only source. Test preserving favorite lift during rescue. Compare actual marginal benefits at each count, including caps, pack storage and the loss of displaced Kanohi effects. Do not raise global caps without measuring the original game too.
 - **Power during rescue.** Test how remaining Krana effects decline or persist as heroes are freed, and how restored Kanohi effects interact. Avoid double-counting and abrupt loss of progression. Post-rescue balance is open; do not implement Nuva or energized protodermis in this scope.
 - **Which draws count.** Start with ordinary opened packs. Decide Vahi, gifts, previews, companion colors explicitly. A protected reward must survive. Process slots in order, allowing two different rescues in one pack and one rescue for two identical draws. Queue both scenes if necessary. Keep freed characters clear of another binding until the finale. Confirm how previous loadouts return, color suppression is lifted, and original masks are equipped during rescue.
@@ -161,4 +161,4 @@ Read `AGENTS.md` and only the relevant sections of `docs/IDENTITY.md` and `docs/
 
 **Next session** · First simulate pacing and power offline. Then show Noah the tradeoffs and review the remaining prose in small batches. Record decisions here before implementation. Work without subagents. Stop before live data, schema, application changes or replacement art. For any future implementation, read `docs/features/player-data.md` first. Preview and production share a database.
 
-**Acceptance checks for the design pass** · Reproducible seeds and stated assumptions. Separate shop and memory moments. No impossible twelfth equip, including old saves. A bound on unlucky rescue waits. Every original color guaranteed once per rescue. No duplicate rescues on retries. No loss of earned items or stored packs. A visible reason to add each Krana before the finale; all twelve heroes freed and original masks equipped, with all suppressed collection entries restored. Report gaps honestly and leave the next prompt per `docs/HANDOFF.md`.
+**Acceptance checks for the design pass** · Reproducible seeds and stated assumptions. Separate shop and memory moments. Exactly two items per pack; independent invasion slot rolls; two Krana guaranteed at eight or more wearers during invasion; Kanohi draws possible immediately upon rescue-phase entry. No impossible twelfth equip, including old saves. A bound on unlucky rescue waits. Every original color guaranteed once per rescue. No duplicate rescues on retries. No loss of earned items or stored packs. A visible reason to add each Krana before the finale; all twelve heroes freed and original masks equipped, with all suppressed collection entries restored. Report gaps honestly and leave the next prompt per `docs/HANDOFF.md`.
