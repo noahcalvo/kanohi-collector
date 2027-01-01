@@ -2,11 +2,11 @@
 
 import { Check } from "lucide-react";
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { Fragment, useCallback, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import type { CompanyView } from "../../lib/company/choices";
-import { REGIONS, regionOf, type RegionKey } from "../../lib/exploration/regions";
-import { regionView } from "../../lib/exploration/view";
-import { MAP_TITLE, WHOLE_ISLAND } from "../../lib/exploration/words";
+import { REGIONS, type RegionKey } from "../../lib/exploration/regions";
+import { regionView, type RegionView } from "../../lib/exploration/view";
+import { MAP_TITLE, WHOLE_ISLAND, changedLine } from "../../lib/exploration/words";
 import type { CollectionMask } from "../../lib/types";
 import type { ExploringState } from "../hooks/useExploring";
 import { useFocusTrap } from "../hooks/useFocusTrap";
@@ -92,6 +92,7 @@ export function IslandPlaces({
   open: Place | null;
   onOpen: (place: Place | null) => void;
 }) {
+  const id = useId();
   const choices = useRef<Partial<Record<Place, HTMLButtonElement | null>>>({});
   // A card takes the focused button with it. The choice it was about is there again.
   const lastOpen = useRef<Place | null>(null);
@@ -106,7 +107,8 @@ export function IslandPlaces({
     if ((await exploring.save(region)) && lastOpen.current === asked) onOpen(null);
   };
   const card = { exploring, onSave: choose, onClose: () => onOpen(null) };
-  const region = open === "island" ? null : regionOf(open);
+  const regions = REGIONS.map((region) => regionView(region, view));
+  const opened = regions.find(({ region }) => region.key === open);
   const choice = (place: Place, chosen: boolean, className: string) => ({
     ref: (button: HTMLButtonElement | null) => {
       choices.current[place] = button;
@@ -121,7 +123,7 @@ export function IslandPlaces({
 
   return (
     <div className="mx-auto max-w-md pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:grid lg:max-w-none lg:grid-cols-[auto_24rem] lg:items-center lg:justify-center lg:gap-12">
-      <IslandPicture open={open} chosen={exploring.shown} onTouch={onOpen} />
+      <IslandPicture regions={regions} open={open} chosen={exploring.shown} onTouch={onOpen} />
       <div className="px-5 pt-2 lg:grid lg:items-center lg:p-0">
         {/* It keeps its place under a card, so nothing moves when that closes. */}
         <ul className={`grid grid-cols-2 gap-2 lg:[grid-area:1/1] ${open ? "invisible" : ""}`}>
@@ -143,19 +145,33 @@ export function IslandPlaces({
               {exploring.shown === null && <ExploringNow />}
             </button>
           </li>
-          {REGIONS.map(({ key, allies }) => (
-            <li key={key}>
-              <button {...choice(key, exploring.shown === key, "gap-2")}>
-                <RegionSign region={allies.region} />
-                <span className="leading-tight">
-                  <span className="block text-sm font-semibold">{allies.region}</span>{" "}
-                  {exploring.shown === key && <ExploringNow />}
-                </span>
-              </button>
-            </li>
-          ))}
+          {regions.map((seen) => {
+            const { key, allies } = seen.region;
+            const changed = changedLine(seen);
+            const changedId = `${id}-${key}`;
+            return (
+              <li key={key}>
+                <button
+                  {...choice(key, exploring.shown === key, "gap-2")}
+                  aria-describedby={changed ? changedId : undefined}
+                >
+                  <RegionSign region={allies.region} />
+                  <span className="leading-tight">
+                    <span className="block text-sm font-semibold">{allies.region}</span>{" "}
+                    {exploring.shown === key && <ExploringNow />}
+                  </span>
+                </button>
+                {/* Everyone else sees it in the picture. */}
+                {changed && (
+                  <span id={changedId} hidden>
+                    {changed}
+                  </span>
+                )}
+              </li>
+            );
+          })}
         </ul>
-        {region && <RegionCard key={region.key} region={regionView(region, view)} {...card} />}
+        {opened && <RegionCard key={opened.region.key} region={opened} {...card} />}
         {open === "island" && <WholeIslandCard {...card} />}
       </div>
     </div>
@@ -167,10 +183,12 @@ export function IslandPlaces({
  * keyboard pass it by.
  */
 function IslandPicture({
+  regions,
   open,
   chosen,
   onTouch,
 }: {
+  regions: RegionView[];
   open: Place | null;
   chosen: RegionKey | null;
   onTouch: (region: RegionKey) => void;
@@ -217,6 +235,13 @@ function IslandPicture({
         style={{ transform: slide ? `translateY(${slide}px)` : undefined }}
       >
         <Layer name="island" />
+        {regions.map(({ region: { key }, residents: [toa, turaga], lit }) => (
+          <Fragment key={key}>
+            {lit && <Layer name={`${key}-lit`} />}
+            {toa.complete && <Layer name={`${key}-toa`} />}
+            {turaga.complete && <Layer name={`${key}-turaga`} />}
+          </Fragment>
+        ))}
         {outlined && <Layer key={outlined} name={`${outlined}-edge`} fades />}
         {REGIONS.map(({ key, allies }) => (
           <span

@@ -773,9 +773,16 @@ With `renderToStaticMarkup`: the list has seven choices, the whole island and si
 
 **Interfaces:** Consumes `complete` and `lit` of `RegionView`. Produces nothing new. Nothing is saved, so old saves show it at once.
 
-- [ ] **Step 1: Write the failing tests:** at five finds a resident's detail isn't in the markup, at six it is; with both it's the lit village and W13; with all six villages finished every one is lit; a finished card says W6 and an unfinished one doesn't hint that there is one.
-- [ ] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS, then the full check, then open PR 2.
-- [ ] **Step 5:** Commit: `Change a village on the map as its people get their masks`.
+- [x] **Step 1: Write the failing tests:** at five finds a resident's detail isn't in the markup, at six it is; with both it's the lit village and W13; with all six villages finished every one is lit; a finished card says W6 and an unfinished one doesn't hint that there is one.
+- [x] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS, then the full check.
+- [x] **Step 5:** Commit: `Change a village on the map as its people get their masks`.
+- [ ] Open PR 2.
+
+**As built**, on 1 January 2027:
+
+- The art is in `<region>-toa.png`, `-turaga.png` and `-lit.png`, in layers over `island.png`.
+- W13 is the description of a region's button in the list, as the picture itself is passed by. A lit village says both people's lines and then the one about the lights.
+- A test on the new art found that touching one end of Po-Wahi's village opened Onu-Wahi. Each village now has its own box in `islandLayout.ts`, tried before the closest region.
 
 ---
 

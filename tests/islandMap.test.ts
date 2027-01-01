@@ -355,6 +355,16 @@ describe("the picture of the island", () => {
     expect(regionAt(112, 148)).toBeNull();
   });
 
+  it.each(REGIONS.map(({ key }) => key))("keeps what changes in %s inside that region", (key) => {
+    const changed = ["toa", "turaga", "lit"].reduce<[number, number][]>(
+      (cells, name) => [...cells, ...drawn(`${key}-${name}`)],
+      [],
+    );
+    const elsewhere = changed.filter(([x, y]) => regionAt(x + 0.5, y + 0.5) !== key);
+    // Here and there a light or a footprint reaches over the edge.
+    expect(elsewhere.length / changed.length).toBeLessThan(0.05);
+  });
+
   it("slides only as far as a card would cover the region", () => {
     const free = { top: 64, bottom: 400 };
     expect(slideFor({ top: 70, bottom: 200 }, free)).toBe(0);
@@ -461,5 +471,69 @@ describe("what's still missing in the region you explore", () => {
     expect(colorVariants(true)).toBe("Missing masks in this region's colors turn up more often.");
     expect(colorVariants(false)).toBe("New colors turn up more often.");
     expect(colorVariants()).toBe("New colors turn up more often.");
+  });
+});
+
+describe("a village that changes for good", () => {
+  const layers = (html: string) =>
+    (html.match(/\/map\/\w+-(toa|turaga|lit)\.png/g) ?? []).map((src) => src.slice(5, -4));
+  /** What a screen reader adds to a region's name. */
+  const told = (html: string, name: string) => {
+    const choice = list(html).find((button) => words(button).startsWith(name))!;
+    const id = choice.match(/aria-describedby="([^"]*)"/)?.[1];
+    return id ? words(html.slice(html.indexOf(`id="${id}"`)).match(/>([^<]*)</)![1]) : null;
+  };
+  const GALI = "Gali is holding a wave still in the bay.";
+  const NOKAMA = "Nokama's wall stands by the houses.";
+  const LIT = "Every light in the village is on.";
+
+  it("is as it always was at five masks each", () => {
+    const html = map(view(gaWahi(5, 5), EVERYONE));
+    expect(layers(html)).toEqual([]);
+    expect(told(html, "Ga-Wahi")).toBeNull();
+  });
+
+  it("gets something of each person's at six", () => {
+    const gali = map(view(gaWahi(6, 5), EVERYONE));
+    expect(layers(gali)).toEqual(["ga-toa"]);
+    expect(told(gali, "Ga-Wahi")).toBe(GALI);
+    const nokama = map(view(gaWahi(5, 6), EVERYONE));
+    expect(layers(nokama)).toEqual(["ga-turaga"]);
+    expect(told(nokama, "Ga-Wahi")).toBe(NOKAMA);
+  });
+
+  it("is lit with both, and keeps what was there", () => {
+    const html = map(view(gaWahi(6, 6), EVERYONE));
+    expect(layers(html)).toEqual(["ga-lit", "ga-toa", "ga-turaga"]);
+    expect(told(html, "Ga-Wahi")).toBe(`${GALI} ${NOKAMA} ${LIT}`);
+    expect(told(html, "Ta-Wahi")).toBeNull();
+    // The name of the button stays the region's.
+    expect(list(html).map(words)).toContain("Ga-Wahi");
+  });
+
+  it("has words for everyone, and every village can be lit at once", () => {
+    const everything = [...RARES, ...COMMONS].map((id) =>
+      own(id, ["standard", ...REGIONS.map(({ colors }) => colors[RARES.includes(id) ? "RARE" : "COMMON"])]),
+    );
+    const html = map(view(everything, EVERYONE));
+    expect(layers(html)).toHaveLength(18);
+    REGIONS.forEach(({ allies: { region, toa, turaga } }) => {
+      const text = told(html, region)!;
+      expect(text.endsWith(LIT)).toBe(true);
+      // Kopaka's footprints and the star name nobody, or only one of the two.
+      expect(text.length).toBeGreaterThan(LIT.length + 40);
+      expect([toa.name, turaga.name].some((name) => text.includes(name))).toBe(true);
+    });
+  });
+
+  it("says on its card what its two masks give, only once it's finished", () => {
+    const PAIR = "Rau and Kaukau give more protodermis when you find them again here.";
+    const SEARCH = "Masks you haven't found in these colors turn up more often here.";
+    const finished = words(card("ga", view(gaWahi(6, 6), EVERYONE)));
+    expect(finished).toContain(PAIR);
+    expect(finished).not.toContain(SEARCH);
+    const unfinished = words(card("ga", view(gaWahi(6, 5), EVERYONE)));
+    expect(unfinished).toContain(SEARCH);
+    expect(unfinished).not.toMatch(/protodermis|again/);
   });
 });

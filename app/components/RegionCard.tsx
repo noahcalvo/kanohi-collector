@@ -14,6 +14,7 @@ import {
   discoverLine,
   exploreRegion,
   foundHeading,
+  pairLine,
 } from "../../lib/exploration/words";
 import { colorLabel, elementOf, yourMask } from "../../lib/labels";
 import { masks as maskDefs } from "../../lib/staticData";
@@ -36,7 +37,7 @@ interface CardActions {
 
 /** A region on the map: who lives there, what exploring does, and what was found in its colors. */
 export function RegionCard({ region: seen, ...actions }: { region: RegionView } & CardActions) {
-  const { region, residents } = seen;
+  const { region, residents, lit } = seen;
   const name = region.allies.region;
   const found = residents.reduce<Worn[]>((all, resident) => [...all, ...resident.found], []);
   const foundId = useId();
@@ -59,7 +60,7 @@ export function RegionCard({ region: seen, ...actions }: { region: RegionView } 
         ))}
       </div>
       <p className="mt-3 text-center text-sm text-slate-700 text-pretty">
-        {discoverLine(region)} {SEARCH_LINE}
+        {discoverLine(region)} {lit ? pairLine(region) : SEARCH_LINE}
       </p>
       {found.length > 0 && (
         <div data-part="found">

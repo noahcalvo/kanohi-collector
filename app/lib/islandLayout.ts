@@ -25,6 +25,16 @@ export const EXTENT: Record<RegionKey, { top: number; bottom: number }> = {
   onu: { top: 13, bottom: 53 },
 };
 
+// Each village with everything that changes in it: left, top, right, bottom. Where two boxes meet,
+// the first one listed wins.
+const VILLAGES: [RegionKey, number, number, number, number][] = [
+  ["po", 40, 26, 74, 43],
+  ["ga", 71, 32, 105, 52],
+  ["onu", 11, 39, 44, 50],
+  ["ko", 21, 68, 51, 86],
+  ["ta", 69, 81, 100, 100],
+  ["le", 39, 102, 72, 124],
+];
 // What the regions grew from as they were drawn: a place belongs to whichever is closest.
 const SEEDS: [RegionKey, number, number][] = [
   ["po", 60, 24],
@@ -48,6 +58,10 @@ const REACH = 26;
 
 /** The region at a cell of the picture, or null out at sea. */
 export function regionAt(x: number, y: number): RegionKey | null {
+  const village = VILLAGES.find(
+    ([, left, top, right, bottom]) => x >= left && x < right && y >= top && y < bottom,
+  );
+  if (village) return village[0];
   const [closest] = SEEDS.map(([key, a, b]) => ({ key, far: Math.hypot(x - a, (y - b) * 1.05) })).sort(
     (one, other) => one.far - other.far,
   );

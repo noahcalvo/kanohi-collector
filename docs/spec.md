@@ -311,7 +311,7 @@ A companion's color can turn up on their mask once two things have been seen (`l
 
 ### Exploring a region
 
-After the sixth village alliance a player can explore one of the six regions, until they pick another or go back to the whole island. Their packs then favor its two colors. No screen offers it yet: the map comes later. The design is in [Mata Nui exploration](superpowers/specs/2026-12-31-mata-nui-exploration-proposal.md), and the rules are in `lib/exploration/`.
+After the sixth village alliance a player can explore one of the six regions, until they pick another or go back to the whole island. Their packs then favor its two colors. They choose it on [the map](UI.md#shared-vocabulary), which Home opens. The design is in [Mata Nui exploration](superpowers/specs/2026-12-31-mata-nui-exploration-proposal.md), and the rules are in `lib/exploration/`.
 
 | Pack | While exploring |
 |---|---|
@@ -338,6 +338,8 @@ Vahi is always gold.
 **Promises.** A look saves its promised colors with its masks (`waiting_colors`). They're kept when that pack is opened, even if the player is somewhere else by then or has found that color since. The page is never told: not in a look, an error or `/api/me`. They only count for the look they were made for, and every stored or called pack clears any that no look is waiting for.
 
 **A finished village.** Once all twelve are found, six Commons in the Turaga's color and six Rares in the Toa's, a duplicate of the village's own two masks gives more in a pack found there, in any color: `round(200 × (1 + company bonus))`, up to 800. A first copy still gives nothing, and a full favorite passes the whole amount on. What counts is how things were just before the pack was opened, so the pack that finishes a village still gives the usual amount, and a look is settled when it opens.
+
+On the map, a Toa or a Turaga leaves one thing in their region for good once all six of their masks are found in their color, and with both the village lights up. Nothing is saved: the map works it out from what was found, so an old save shows it at once.
 
 ### For 2 masks per pack
 

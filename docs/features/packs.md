@@ -25,7 +25,7 @@ Two masks per pack, one free pack every 6 hours, three stored at most before pow
 - Nothing tells the browser that a companion's hidden color is possible.
 - Every open can be sent twice and gives the same masks. A gift opens once per moment, and a friend's pack once.
 - A favorite mask can take the place of a duplicate (`lib/favorites.ts`), while someone wears a Kaukau or a Ruru. Never in a region's pack or the starter pack. At its highest level it passes its protodermis on to another mask (`openMasks`). Without favorites the same random numbers are drawn in the same order.
-- Exploring only changes stored packs and packs called forward. Never a gift or the starter pack. No screen offers it yet: the map comes later.
+- Exploring only changes stored packs and packs called forward. Never a gift or the starter pack. The player chooses a region on the map: see [home](home.md).
 - Pity counts packs, not masks: after 20 without a Rare or better, the next one has one.
 
 ## Details
