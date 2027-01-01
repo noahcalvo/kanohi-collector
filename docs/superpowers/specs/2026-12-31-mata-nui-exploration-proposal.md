@@ -2,6 +2,8 @@
 
 **Noah approved this direction on 31 December 2026, with two decisions: no Common-to-Rare promotion, and up to 800 Protodermis for the completed local pair.** Where the text below still offers promotion or a 400 cap, these decisions win. The island illustration and every player-facing word still need approval, apart from W10 and W11 in [the plan](../plans/2026-12-31-mata-nui-exploration.md), approved the same day.
 
+**On 1 January 2027 Noah chose the art and words,** and decided against the small scenes to linger over in each region. The [plan](../plans/2026-12-31-mata-nui-exploration.md) has the choices.
+
 Design proposal for review, 31 December 2026. Based on `origin/main` at `c933f0e`. The rolls and payout limits have since been built, without promotion, and no screen offers exploration yet.
 
 ## The experience

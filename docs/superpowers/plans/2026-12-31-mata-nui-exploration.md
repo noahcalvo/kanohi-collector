@@ -42,7 +42,7 @@
 
 ## Decisions for Noah
 
-Gates 0, 1 and 2 were answered on 31 December 2026. **Gate 3 is open, and so is gate 4 except for W10 and W11.** Record each answer here, with its date, before building what it blocks.
+Gates 0, 1 and 2 were answered on 31 December 2026. Gates 3 and 4 were answered on 1 January 2027, **except for the wording of E2**. Record each answer here, with its date, before building what it blocks.
 
 - **Gate 0: yes.** The direction, with the 50% search and the color curve.
 - **Gate 1: no promotion.** Skip Task 5.
@@ -50,6 +50,45 @@ Gates 0, 1 and 2 were answered on 31 December 2026. **Gate 3 is open, and so is 
 - **Gate 4, W10 and W11 only: approved on 31 December 2026.** Copy them word for word.
   - W10: "There's a pack you've already looked into. Open it first, then you can travel."
   - W11: "Become an ally of all six villages first. Then you can explore the island."
+
+- **Gate 3, from the sheet, on 1 January 2027:** A1-a, the island from above. **M-b**, only an outline and a check mark the region chosen now, without the player's head. A2 and A3 as drawn. **P-b**, the map button goes below the village rows. A4-a, small, in the line under the timer. **A5 no:** there are no scenes to linger over, so Task 14 and W14 are dropped.
+- **Gate 4, on 1 January 2027:** Noah read the sheet and changed W3, W4, E1 and E2. The other lines stand as drafted there. All of them are under "Approved words", which wins over the sheet.
+
+### Approved words
+
+Copy them exactly. Names and colors in *italics* change with the region. W1 to W13, E1 and E2 are as numbered on the sheet.
+
+| # | Words |
+|---|---|
+| W1 | Explore Mata Nui |
+| W2 | Mata Nui |
+| W3 | The whole island / Discover masks of all colors |
+| W4 | Discover *periwinkle* Commons, and *blue* Rares. Gray masks can still be found. |
+| W5 | Masks you haven't found in these colors turn up more often here. |
+| W6 | *Huna* and *Hau* give more protodermis when you find them again here. |
+| W7 | Explore *Ga-Wahi* / Back to the whole island |
+| W8 | Exploring now |
+| W9 | Exploring *Ga-Wahi*. For screen readers: Exploring *Ga-Wahi*. Open the map of Mata Nui |
+| W12 | Found in *blue* and *periwinkle* |
+| W13 | Tahu: Tahu's board lies ready beside the lava. |
+| | Vakama: Vakama's fire burns by the gate, without smoke. |
+| | Gali: Gali is holding a wave still in the bay. |
+| | Nokama: Nokama's wall stands by the houses. |
+| | Lewa: Lewa has hung a swing between the treehouses. |
+| | Matau: There's a lookout at the top of Matau's tree. |
+| | Pohatu: Pohatu's boulder has rolled to a stop. |
+| | Onewa: Onewa's carving stands by the gate. |
+| | Kopaka: Two sets of footprints cross the snow, side by side. |
+| | Nuju: A star shines over Nuju's tower. |
+| | Onua: Onua's tunnel is open. It's wide enough for two. |
+| | Whenua: Old things stand on Whenua's shelf. |
+| | Any village fully lit: Every light in the village is on. |
+| E1 | Missing masks in this region's colors turn up more often. |
+| E2 | **Not approved yet.** After an X-ray look in a region, say so plainly if the mask's regional color is still missing. |
+
+**Where E1 shows:** under Color variants in Your powers, only while the player explores a region that isn't finished, as a finished one has nothing missing. Everywhere else "New colors turn up more often." stays.
+
+**E2 must not give away a promise:** it depends only on what the player has found, and reads the same whether or not the look holds a promised color. A new mask still says only that it's new.
 
 Tasks 1, 2, 3 and 6 don't depend on gates 1 to 4. They add dormant code and a column file that isn't run. Task 9 is design work and can be made at any time.
 
@@ -65,7 +104,7 @@ One more thing to know, not a gate: exploring brings the first six-Rare set soon
 
 ## What Noah has to approve
 
-Nothing here is wording. Only W10 and W11 have been approved, on 31 December 2026, and they're under Decisions. Task 9 drafts the lines for Noah to change or approve, and Tasks 10 to 12 copy what was approved.
+Nothing here is wording. The approved lines are under Decisions, and Tasks 10 to 12 copy them.
 
 **Words**
 
@@ -84,9 +123,9 @@ Nothing here is wording. Only W10 and W11 have been approved, on 31 December 202
 | W11 | The refusal before the sixth alliance (409) | Only an outdated page can see it |
 | W12 | Above the row of masks | These were found in this village's colors. No number, no "missing" |
 | W13 | A village whose resident has six, and one fully lit, for screen readers | What changed in the picture |
-| W14 | The name of each lingering scene, for screen readers | Task 14, six of them |
+| W14 | **Dropped.** The name of each lingering scene, for screen readers | Task 14, six of them |
 
-Existing words that stay true but say less than they could while exploring: "New colors turn up more often." for Color variants (`lib/powers.ts`, `meaningOf`), and "3 colors to find" in an X-ray look (`lib/lookCopy.ts:37`), which counts colors that can't come in this region. The plan leaves both alone. Ask Noah on the sheet.
+Existing words that stay true but say less than they could while exploring: "New colors turn up more often." for Color variants (`lib/powers.ts`, `meaningOf`), and "3 colors to find" in an X-ray look (`lib/lookCopy.ts:37`), which counts colors that can't come in this region. Noah wants both changed while exploring: see E1 and E2 under Decisions. They're part of Task 11.
 
 **Art**
 
@@ -96,7 +135,7 @@ Existing words that stay true but say less than they could while exploring: "New
 | A2 | A lasting detail for each of the twelve residents | Shown at six finds |
 | A3 | Each village fully lit | Six, shown when both have six |
 | A4 | A small local detail beside the pack for each region | Six. Ga-Wahi: reeds moving by the water. A still for reduced motion |
-| A5 | A scene to linger over in each region | Six, after the playtest. Ga-Wahi: a tap ripples past the reflection of Gali's mask. A still for reduced motion |
+| A5 | **Dropped.** A scene to linger over in each region | Six, after the playtest. Ga-Wahi: a tap ripples past the reflection of Gali's mask. A still for reduced motion |
 
 ## Database and release
 
@@ -120,7 +159,7 @@ Existing words that stay true but say less than they could while exploring: "New
 3. **Noah** runs `prisma/add-exploration.sql` on the live database, before merging and before opening PR 1's preview, whose Home can't load without the columns.
 4. **Noah** merges PR 1. If the file wasn't run, the production build stops and the old version stays live.
 5. PR 2 has Tasks 10 to 12. **Noah** approves words and art first, plays the preview, knowing that it changes the real account used, and merges.
-6. PR 3 has Task 14, after the playtest.
+6. There is no PR 3, as Task 14 is dropped. Changes after the playtest get their own pull request.
 
 Rolling back from any of these is safe for saved data. Never roll back past pull request 57.
 
@@ -186,7 +225,7 @@ The numbers I could check hold: the Commons and Rares of each region and their p
 | B | 4, 5, 6 | 6 as session A. 4 needs gate 2, 5 needs gate 1 | Rules complete, columns and SQL file ready |
 | C | 7, 8, 9 | 9 now. 7 and 8 need gate 0, and 8 needs W10 and W11 | PR 1, and the sheet for Noah |
 | D | 10, 11, 12 | Gates 3 and 4, and PR 1 merged | PR 2 |
-| E | 13, 14 | PR 2 live. 14 needs A5 and W14 | Playtest notes, PR 3 |
+| E | 13 | PR 2 live | Playtest notes |
 
 Each session ends as [docs/HANDOFF.md](../../HANDOFF.md) describes.
 
@@ -704,6 +743,8 @@ With `renderToStaticMarkup`: the list has seven choices, the whole island and si
 
 ### Task 11: The destination beside the pack
 
+**Added on 1 January 2027:** E1 (`meaningOf` in `lib/powers.ts`) and E2 (`lookFacts` in `lib/lookCopy.ts`) change while exploring, as Decisions says. Test both in a region, in a finished region and on the whole island. E2 is its own commit, and waits for Noah's approved line.
+
 **Files:** Create `app/components/Destination.tsx`, the art of A4 in `public/map/`. Modify `app/components/HomeClient.tsx`, `docs/UI.md`. Test: `tests/islandMap.test.ts`, `tests/packArea.test.ts`.
 
 **Interfaces:** Consumes `exploring.shown` and the map's `show`. Produces `<Destination region={Region} onOpen={() => void} />`, a child of `<PackArea>` before `<TimeCall>`.
@@ -735,6 +776,8 @@ With `renderToStaticMarkup`: the list has seven choices, the whole island and si
 - [ ] **Step 3:** List the changes worth making, each with a recommendation, for Noah. Commit: `Record how exploring plays`.
 
 ### Task 14: Somewhere to linger (A5, W14)
+
+**Noah said no on 1 January 2027: skip this task.**
 
 **Files:** Create `app/components/RegionScene.tsx`, `RegionScene.module.css`, the art of A5 in `public/map/`. Modify `app/components/RegionCard.tsx`, `docs/UI.md`. Test: `tests/islandMap.test.ts`.
 
