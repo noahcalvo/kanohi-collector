@@ -17,6 +17,19 @@ export const BACK_TO_ISLAND = "Back to the whole island";
 /** While something is still missing in a region. */
 export const SEARCH_LINE = "Masks you haven't found in these colors turn up more often here.";
 
+/** What Color variants does while something is still missing in the region they explore. */
+export const LOCAL_COLORS_MEANING = "Missing masks in this region's colors turn up more often.";
+
+/** Beside the pack, where the next one comes from. */
+export function exploringLine({ allies }: Region): string {
+  return `Exploring ${allies.region}`;
+}
+
+/** The same for screen readers, which can't see that it opens something. */
+export function exploringLabel(region: Region): string {
+  return `${exploringLine(region)}. Open the map of Mata Nui`;
+}
+
 export function exploreRegion({ allies }: Region): string {
   return `Explore ${allies.region}`;
 }

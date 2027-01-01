@@ -1,18 +1,21 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
-import { createElement } from "react";
+import { createElement, createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Destination } from "../app/components/Destination";
 import { IslandButton } from "../app/components/IslandButton";
 import { IslandPlaces } from "../app/components/IslandMap";
+import { PackArea } from "../app/components/PackArea";
 import { RegionCard, WholeIslandCard } from "../app/components/RegionCard";
 import type { ExploringState } from "../app/hooks/useExploring";
 import { EXTENT, ISLAND_SIZE, NAME_SPOT, regionAt, slideFor } from "../app/lib/islandLayout";
 import { CAST } from "../lib/company/cast";
 import type { CompanyView } from "../lib/company/choices";
 import { REGIONS, regionOf, type RegionKey } from "../lib/exploration/regions";
-import { regionView, showsIsland } from "../lib/exploration/view";
+import { lacksColor, lacksSomething, regionView, showsIsland } from "../lib/exploration/view";
+import { powerRows } from "../lib/powers";
 import { masks as maskDefs } from "../lib/staticData";
 import type { CharacterId, CollectionMask, CompanyMember, Scene, Worn } from "../lib/types";
 
@@ -372,5 +375,91 @@ describe("Ta-Wahi", () => {
     expect(words(card("ta", view([], EVERYONE)))).toContain(
       "Discover orange Commons, and red Rares.",
     );
+  });
+});
+
+describe("the destination beside the pack", () => {
+  const line = (key: RegionKey | null) =>
+    renderToStaticMarkup(
+      createElement(PackArea, {
+        areaRef: createRef<HTMLElement>(),
+        stored: 1,
+        capacity: 3,
+        teach: false,
+        earningPaused: false,
+        secondsToNext: 100,
+        syncKey: null,
+        onCountdownReady: () => {},
+        canOpen: true,
+        onOpen: () => {},
+        children: createElement(Destination, { region: regionOf(key), onOpen: () => {} }),
+      }),
+    );
+
+  it("says where you explore, and opens the map", () => {
+    const [pack, destination, ...others] = buttons(line("ga"));
+    expect(others).toEqual([]);
+    expect(pack).toContain('aria-label="Open pack"');
+    expect(words(destination)).toBe("Exploring Ga-Wahi");
+    expect(destination).toContain('aria-label="Exploring Ga-Wahi. Open the map of Mata Nui"');
+    expect(destination).toContain('aria-haspopup="dialog"');
+  });
+
+  it("has a picture of the place that only the eye gets", () => {
+    const html = line("onu");
+    expect(html).toMatch(/<span aria-hidden="true" data-part="place"/);
+    expect(html.match(/\/map\/[\w-]+\.png/g)).toEqual([
+      "/map/onu-place.png",
+      "/map/onu-place-moves.png",
+    ]);
+  });
+
+  it("isn't there on the whole island", () => {
+    expect(buttons(line(null))).toHaveLength(1);
+    expect(line(null)).not.toMatch(/Exploring|\/map\//);
+  });
+});
+
+describe("what's still missing in the region you explore", () => {
+  const some = gaWahi(5, 6);
+  const all = gaWahi(6, 6);
+
+  it("is nothing on the whole island, or in a finished region", () => {
+    expect(lacksSomething("ga", some)).toBe(true);
+    expect(lacksSomething("ga", all)).toBe(false);
+    expect(lacksSomething("ta", all)).toBe(true);
+    expect(lacksSomething(null, some)).toBe(false);
+  });
+
+  it("can be the color of a mask you have", () => {
+    // The sixth Rare is the one that's only gray.
+    expect(lacksColor("ga", "6", some)).toBe(true);
+    expect(lacksColor("ga", "5", some)).toBe(false);
+    expect(lacksColor("ga", HUNA, some)).toBe(false);
+    expect(lacksColor("ta", HUNA, some)).toBe(true);
+    expect(lacksColor("ga", "6", all)).toBe(false);
+    expect(lacksColor(null, "6", some)).toBe(false);
+  });
+
+  it("is never said of a new mask, of Vahi, or of a hidden color", () => {
+    const without = some.filter(({ mask_id }) => mask_id !== "6");
+    expect(lacksColor("ga", "6", without)).toBe(false);
+    expect(lacksColor("ga", "13", [...some, own("13", ["gold"])])).toBe(false);
+    // Blue is the color of Rares there, so a blue Huna still misses periwinkle.
+    expect(lacksColor("ga", HUNA, [own(HUNA, ["standard", "blue"])])).toBe(true);
+  });
+
+  const colorVariants = (lacking?: boolean) => {
+    const company = [wears("lewa", "3", "green"), wears("matau", "7", "lime")];
+    const masks = [own("3", ["green"]), own("7", ["lime"])];
+    return powerRows({ ...view(masks, company), lacking }).given.find(
+      ({ power }) => power === "COLOR_VARIANTS",
+    )?.meaning;
+  };
+
+  it("changes what Color variants says it does, only while there is something", () => {
+    expect(colorVariants(true)).toBe("Missing masks in this region's colors turn up more often.");
+    expect(colorVariants(false)).toBe("New colors turn up more often.");
+    expect(colorVariants()).toBe("New colors turn up more often.");
   });
 });

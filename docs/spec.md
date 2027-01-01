@@ -20,7 +20,8 @@
 
 - Top: timers / pack progress (1 free pack every 6 hours baseline).
 - Large center: the pack. Pressing it opens it, and it's faded while none are ready. It has no button beside it, only its name, "Open pack", for screen readers. With more than one ready it's a stack, with the number on the front pack. At most four show behind the first; after that only the number goes up.
-- Under the timer, only while you wear Vahi: **Call time forward**, or when you can next use it. See [Vahi](#vahi-calls-time-forward).
+- Under the timer, only while you explore a region: which one. It opens the map.
+- Under that, only while you wear Vahi: **Call time forward**, or when you can next use it. See [Vahi](#vahi-calls-time-forward).
 - Below it: the crab, when it has a gift pack for you.
 - Middle: your company. You above your reflection, with **Change mask**, then six villages with their Toa and Turaga. A Toa or Turaga you haven't met is a shape in the mist. A village can also hold a companion, once you've met them: its row of heads scrolls sideways to show them.
 - Under **Change mask**, **Your powers** opens a sheet with everything the company's masks give, added up to their limits: each total, who gives it, and how much of it is theirs (`lib/powers.ts`). It's only for reading. The button is there once someone you've met gives a power.

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { unmet } from "../../lib/company/choices";
 import { SAVED_SETS } from "../../lib/constants";
-import { showsIsland } from "../../lib/exploration/view";
+import { regionOf } from "../../lib/exploration/regions";
+import { lacksSomething, showsIsland } from "../../lib/exploration/view";
 import { NO_FAVORITES, knowsFavorites } from "../../lib/favorites";
 import { CROSSING } from "../../lib/story/ferry";
 import { isSceneGift } from "../../lib/story/milestones";
@@ -14,6 +15,7 @@ import { AddFriend } from "../components/AddFriend";
 import { Button, buttonClasses } from "../components/Button";
 import { Company } from "../components/Company";
 import { CrabCard } from "../components/CrabCard";
+import { Destination } from "../components/Destination";
 import { FriendPackCard } from "../components/FriendPackCard";
 import { FullPowerCard } from "../components/FullPowerCard";
 import { HomePlaceholder } from "../components/HomePlaceholder";
@@ -224,6 +226,7 @@ export function HomeClient({
     island.close();
   };
   const exploresIsland = showsIsland(currentMe.exploration, scenes.waiting);
+  const exploringIn = exploresIsland ? exploring.shown : null;
   const lessons = useLessons(currentMe.lessons);
   const view = useMemo(
     () => ({
@@ -232,8 +235,9 @@ export function HomeClient({
       // Everyone stays a shape in the mist until their own scene is over.
       unmet: unmet(scenes.waiting),
       hasFavorites: knowsFavorites(currentMe.favorites, scenes.over),
+      lacking: lacksSomething(exploringIn, currentMe.collection),
     }),
-    [currentMe, scenes.waiting, scenes.over],
+    [currentMe, exploringIn, scenes.waiting, scenes.over],
   );
 
   // Cards wait for whatever covers the page, so that they're seen from their start.
@@ -378,6 +382,7 @@ export function HomeClient({
             canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
             onOpen={() => openFrom("daily")}
           >
+            <Destination region={regionOf(exploringIn)} onOpen={island.show} />
             <TimeCall
               calls={timeCalls}
               lost={timePackLost}

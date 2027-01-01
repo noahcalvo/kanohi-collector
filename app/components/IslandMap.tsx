@@ -58,7 +58,7 @@ export function IslandMap({ onClose, ...places }: PlacesProps & { onClose: () =>
       aria-modal="true"
       aria-label={MAP_TITLE}
       tabIndex={-1}
-      className="fixed inset-0 z-dialog h-[100dvh] animate-reveal-fade overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 text-slate-900 [animation-duration:300ms] focus:outline-none"
+      className="fixed inset-0 z-dialog h-[100dvh] animate-reveal-fade overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 text-slate-900 [animation-duration:200ms] focus:outline-none"
     >
       <div
         data-part="top"

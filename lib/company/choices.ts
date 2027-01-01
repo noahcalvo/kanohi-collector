@@ -17,6 +17,8 @@ export interface CompanyView<M extends OwnedMask = OwnedMask> {
   unmet: CharacterId[];
   /** The player can have favorite masks, so Discovery is told as those. */
   hasFavorites?: boolean;
+  /** They explore a region where something is still missing, see lib/exploration/view.ts. */
+  lacking?: boolean;
 }
 
 export interface WearChoice {

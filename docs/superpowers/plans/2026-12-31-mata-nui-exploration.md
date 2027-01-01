@@ -757,9 +757,15 @@ With `renderToStaticMarkup`: the list has seven choices, the whole island and si
 
 **Interfaces:** Consumes `exploring.shown` and the map's `show`. Produces `<Destination region={Region} onOpen={() => void} />`, a child of `<PackArea>` before `<TimeCall>`.
 
-- [ ] **Step 1: Write the failing tests:** W9 with the region's name is in the markup, and so is its button; its picture is hidden from screen readers; on the whole island there's nothing at all, and `PackArea` has one button as today.
-- [ ] **Step 2:** FAIL. **Step 3:** implement. The picture moves transforms and opacity only, and stands still with reduced motion. No prompt before a pack: pressing the pack still opens it. The pack stays the biggest thing on the page.
-- [ ] **Step 4:** PASS, and in the browser the line follows a switch at once. **Step 5:** `docs/UI.md`. Commit: `Show where the next pack comes from`.
+- [x] **Step 1: Write the failing tests:** W9 with the region's name is in the markup, and so is its button; its picture is hidden from screen readers; on the whole island there's nothing at all, and `PackArea` has one button as today.
+- [x] **Step 2:** FAIL. **Step 3:** implement. The picture moves transforms and opacity only, and stands still with reduced motion. No prompt before a pack: pressing the pack still opens it. The pack stays the biggest thing on the page.
+- [x] **Step 4:** PASS, and in the browser the line follows a switch at once. **Step 5:** `docs/UI.md`. Commit: `Show where the next pack comes from`.
+
+**As built**, on 1 January 2027:
+
+- E1 depends on `lacksSomething` and E2 on `lacksColor`, both in `lib/exploration/view.ts`. They ask only what the player has found.
+- [ ] **E2's words.** `lacksColor` is tested and says when they apply, but no page uses it until Noah approves the line.
+- `usePopup`'s `show` can be given the button that opened something, as the map has two. Focus goes to the other one if the line is gone by then.
 
 ### Task 12: Villages that change for good
 
