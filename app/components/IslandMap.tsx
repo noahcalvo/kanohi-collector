@@ -12,7 +12,7 @@ import type { ExploringState } from "../hooks/useExploring";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useFullScreen } from "../hooks/useFullScreen";
 import { EXTENT, ISLAND_SIZE, NAME_SPOT, regionAt, slideFor } from "../lib/islandLayout";
-import { ExploringNow, RegionCard, WholeIslandCard } from "./RegionCard";
+import { ExploringNow, NotSaved, RegionCard, WholeIslandCard } from "./RegionCard";
 import { RegionSign } from "./RegionSign";
 import { SheetClose } from "./Sheet";
 
@@ -125,6 +125,8 @@ export function IslandPlaces({
     <div className="mx-auto max-w-md pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:grid lg:max-w-none lg:grid-cols-[auto_24rem] lg:items-center lg:justify-center lg:gap-12">
       <IslandPicture regions={regions} open={open} chosen={exploring.shown} onTouch={onOpen} />
       <div className="px-5 pt-2 lg:grid lg:items-center lg:p-0">
+        {/* A card says it itself, but may be closed before the answer is there. */}
+        {!open && <NotSaved exploring={exploring} className="mb-3 lg:mb-0 lg:mt-3 lg:[grid-area:2/1]" />}
         {/* It keeps its place under a card, so nothing moves when that closes. */}
         <ul className={`grid grid-cols-2 gap-2 lg:[grid-area:1/1] ${open ? "invisible" : ""}`}>
           <li className="col-span-2">

@@ -376,6 +376,15 @@ describe("the picture of the island", () => {
   });
 });
 
+describe("a choice that couldn't be saved", () => {
+  const error = "There's a pack you've already looked into. Open it first, then you can travel.";
+
+  it("says why on the map too, as its card may be closed by then", () => {
+    expect(words(map(view([]), { error }))).toContain(error);
+    expect(map(view([]), { error })).toContain('role="status"');
+  });
+});
+
 describe("Ta-Wahi", () => {
   it("names its own two colors", () => {
     expect(regionView(TA, view([], EVERYONE)).residents.map((r) => r.character)).toEqual([

@@ -105,6 +105,21 @@ export function ExploringNow() {
   );
 }
 
+/** Why a choice wasn't saved. */
+export function NotSaved({ exploring, className }: { exploring: ExploringState; className: string }) {
+  if (!exploring.error) return null;
+  return (
+    <div className={className}>
+      <InlineNotice
+        tone="error"
+        message={exploring.error}
+        actionLabel="Dismiss"
+        onAction={exploring.clearError}
+      />
+    </div>
+  );
+}
+
 function Person({ resident: { character: id, worn } }: { resident: Resident }) {
   const { name, color } = character(id);
   return (
@@ -168,16 +183,7 @@ function PlaceCard({
           {title}
         </h3>
         {children}
-        {exploring.error && (
-          <div className="mt-4">
-            <InlineNotice
-              tone="error"
-              message={exploring.error}
-              actionLabel="Dismiss"
-              onAction={exploring.clearError}
-            />
-          </div>
-        )}
+        <NotSaved exploring={exploring} className="mt-4" />
         <div className="mt-4 flex flex-col items-center gap-2">
           {here && <ExploringNow />}
           {action && (
