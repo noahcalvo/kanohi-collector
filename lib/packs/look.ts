@@ -47,6 +47,9 @@ function facts(maskId: string, masks: OwnedMask[], region: Region | null): LookM
     level: mine?.level ?? null,
     colors_to_find: colors.length,
     ...(region && { missing_color: missingColor(maskId, def.base_rarity, masks, region) }),
+    ...(region && def.base_rarity !== "MYTHIC" && mine?.unlocked_colors.includes(region.colors[def.base_rarity])
+      ? { found_color: region.colors[def.base_rarity] }
+      : {}),
   };
 }
 
