@@ -263,6 +263,8 @@ export interface LookMask {
   // Only while exploring: the region's color for its rarity, if they have the mask but not in
   // it. Null otherwise. It's about what was found, and never tells what the pack will bring.
   missing_color?: string | null;
+  /** Regional color already owned, not the color promised by this pack. */
+  found_color?: string;
 }
 
 export interface PackLook {
