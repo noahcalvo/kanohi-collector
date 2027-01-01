@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { inCastOrder, isCharacter } from "../company/cast";
+import { readSets } from "../company/sets";
 import { PACK_UNITS_PER_PACK } from "../constants";
 import { readPromises, savedPromises } from "../packs/promises";
 import type {
@@ -77,6 +78,8 @@ export function createMemoryStore(opts?: {
   const destinations = new Map<string, string | null>();
   const favorites = new Map<string, string[]>();
   const companies = new Map<string, CompanyMember[]>();
+  // As text, like the database, so that nobody can change what's saved from outside.
+  const savedSets = new Map<string, Map<number, string>>();
   const friendPacks = (opts?.seedFriendPacks ?? []).map((pack) => ({ ...pack, opened: false }));
   const stories = new Map<string, StoryEntry[]>();
   const copy = (member: CompanyMember): CompanyMember => ({
@@ -214,6 +217,20 @@ export function createMemoryStore(opts?: {
       companies.set(uid, inCastOrder([...others, copy(member)]));
     },
 
+    async getSavedSets(uid) {
+      return readSets(
+        Array.from(savedSets.get(uid) ?? []).map(([place, worn]) => ({
+          place,
+          worn: JSON.parse(worn),
+        })),
+      );
+    },
+
+    async saveSavedSet(uid, place, set) {
+      const places = savedSets.get(uid) ?? new Map<number, string>();
+      savedSets.set(uid, places.set(place, JSON.stringify(set)));
+    },
+
     async getStoryEntries(uid) {
       return (stories.get(uid) ?? []).map((entry) => ({ ...entry }));
     },
@@ -273,6 +290,10 @@ export function createMemoryStore(opts?: {
       return events
         .filter((evt) => evt.user_id === uid && evt.type === type && evt.timestamp > since)
         .map((evt) => evt.timestamp);
+    },
+
+    async countEvents(uid, type) {
+      return events.filter((evt) => evt.user_id === uid && evt.type === type).length;
     },
   };
   return store;

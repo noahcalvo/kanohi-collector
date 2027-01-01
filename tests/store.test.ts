@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { GameStore } from "../lib/store/gameStore";
 import { createMemoryStore } from "../lib/store/memoryStore";
+import type { CompanyMember } from "../lib/types";
 
 const ANN = "ann";
 const BEN = "ben";
@@ -224,5 +225,61 @@ describe("the colors promised to a waiting look", () => {
     await store.saveExploring(ANN, PACK, "ta");
     await store.saveFavoriteMasks(ANN, PACK, ["7"]);
     expect(await store.getPromisedColors(ANN, PACK)).toEqual([null, "blue"]);
+  });
+});
+
+describe("saved sets", () => {
+  const RED: CompanyMember[] = [
+    { character: "you", worn: null },
+    { character: "tahu", worn: { mask_id: "1", color: "red" } },
+  ];
+  const GRAY: CompanyMember[] = [{ character: "you", worn: { mask_id: "1", color: "standard" } }];
+  let store: GameStore;
+
+  beforeEach(async () => {
+    store = createMemoryStore({ seedUserId: ANN });
+    await store.getOrCreateUser(true, BEN);
+  });
+
+  it("starts with three empty places", async () => {
+    expect(await store.getSavedSets(ANN)).toEqual([null, null, null]);
+  });
+
+  it("keeps one in its place, for that player only, until it's replaced", async () => {
+    await store.saveSavedSet(ANN, 1, RED);
+    expect(await store.getSavedSets(ANN)).toEqual([null, RED, null]);
+    expect(await store.getSavedSets(BEN)).toEqual([null, null, null]);
+    await store.saveSavedSet(ANN, 1, GRAY);
+    expect(await store.getSavedSets(ANN)).toEqual([null, GRAY, null]);
+  });
+
+  it("ignores a place there isn't", async () => {
+    await store.saveSavedSet(ANN, 3, RED);
+    await store.saveSavedSet(ANN, -1, RED);
+    expect(await store.getSavedSets(ANN)).toEqual([null, null, null]);
+  });
+
+  it("hands out copies, so a change isn't saved by accident", async () => {
+    const given = GRAY.map((member) => ({ ...member, worn: { ...member.worn! } }));
+    await store.saveSavedSet(ANN, 0, given);
+    given[0].worn.color = "blue";
+    const [read] = await store.getSavedSets(ANN);
+    read![0].worn!.color = "blue";
+    read!.push(RED[1]);
+    expect(await store.getSavedSets(ANN)).toEqual([GRAY, null, null]);
+  });
+});
+
+describe("counting events", () => {
+  it("counts one player's events of one type", async () => {
+    const store = createMemoryStore({ seedUserId: ANN });
+    const event = (user_id: string, type: string) =>
+      store.appendEvent({ event_id: `${Math.random()}`, user_id, type, payload: {}, timestamp: first });
+    expect(await store.countEvents(ANN, "equip")).toBe(0);
+    await event(ANN, "equip");
+    await event(ANN, "equip");
+    await event(ANN, "wear_set");
+    await event(BEN, "equip");
+    expect(await store.countEvents(ANN, "equip")).toBe(2);
   });
 });

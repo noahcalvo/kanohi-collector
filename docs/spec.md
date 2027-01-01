@@ -24,6 +24,7 @@
 - Below it: the crab, when it has a gift pack for you.
 - Middle: your company. You above your reflection, with **Change mask**, then six villages with their Toa and Turaga. A Toa or Turaga you haven't met is a shape in the mist. A village can also hold a companion, once you've met them: its row of heads scrolls sideways to show them.
 - Under **Change mask**, **Your powers** opens a sheet with everything the company's masks give, added up to their limits: each total, who gives it, and how much of it is theirs (`lib/powers.ts`). It's only for reading. The button is there once someone you've met gives a power.
+- Under the villages, once you've found the shrine: **Save or switch masks**. See [saved sets](#saved-sets).
 - Bottom nav: Home, Collection, Chronicle, Friends, Settings.
 
 ### 3. Pack opening
@@ -75,6 +76,20 @@ Up to sixteen characters each wear one mask (`lib/company/`):
 - Nuju originally wore a light gray Matatu. Like every Common, it comes in gray, orange, periwinkle, lime, tan, light gray and dark gray.
 - Powers add up, each to a limit: see "Buff scaling by level".
 - A change that lowers pack storage costs only the packs in the room it takes away, and only after the player confirms.
+
+#### Saved sets
+
+The shrine keeps three sets of what the whole company wears, and puts one on everyone at once (`lib/company/sets.ts`, `savedSets.ts`).
+
+- It's found with the 30th change of masks (`SHRINE_AFTER`), for anyone in the company. Every `equip` event counts, also from before the shrine existed, and those are counted on a visit to Home. A short scene then plays once, after the ferry and before a memory, never in the tutorial. Until it's over, nothing hints at the shrine. It isn't in the Chronicle.
+- The three places have no names or numbers. A set shows your head and the one or two powers closest to their limits, by today's levels. Opening it shows everyone else.
+- A set only says who wears what, in which color. Nothing leaves the collection, and saving or replacing a set never costs a mask.
+- What you wear can be saved in any place while it isn't saved in one yet. On a full place, the player is asked first.
+- Whoever joined after a set was saved keeps what they're wearing, and so does anyone whose saved mask can't be worn anymore. If someone else has your mask in that color, you wear it in gray, or your old mask.
+- "Wearing now" means that putting the set on would change nothing.
+- A switch is all or nothing. If it would cost stored packs, it asks once, about the end result.
+- Nobody whose arrival hasn't been shown is in the popup, named, or counted in a set's powers.
+- A switch is a `wear_set` event and not an `equip`.
 
 Whoever joins gets a short scene, shown once. Every moment of the story is saved the first time it's reached (`lib/story/entries.ts`).
 
@@ -194,11 +209,17 @@ Use relational DB (Postgres) or document store with equivalent fields.
 
 A newer version may have saved characters, keys or colors this one doesn't know. They're ignored, and never deleted or changed.
 
+#### `saved_sets`
+
+- `user_id`
+- `place` (0 to 2) — one row per player and place
+- `worn` (JSON) — who wears what, as `[{ character, worn: { mask_id, color } | null }]`. Characters this version doesn't know stay in it and are ignored.
+
 #### `story_entries`
 
 - `id`
 - `user_id`
-- `key` (string) — such as `joined:tahu`; one row per player and key. Besides the moments, `ferry:asked` marks that Nokama's arrival ended without giving the title, `wore:pakari` that you have worn a Pakari from your collection, `lessons:begin` that the player gets lessons, and `lesson:packs` and the like that one was shown.
+- `key` (string) — such as `joined:tahu`; one row per player and key. Besides the moments, `ferry:asked` marks that Nokama's arrival ended without giving the title, `wore:pakari` that you have worn a Pakari from your collection, `shrine:found` that the shrine's scene was reached, `lessons:begin` that the player gets lessons, and `lesson:packs` and the like that one was shown.
 - `reached_at` — null if it was reached before the story was saved
 - `seen_at` — null until its scene has been shown
 - `gift_opened_at` — null until its gift pack is opened. Set once, in the same transaction that saves the masks.
@@ -505,6 +526,8 @@ Each pack takes five units of 4,320 seconds by default. Divide the base time by 
 ### Company and story
 
 - `POST /api/company/{character}/wear` {mask_id, color?, confirm_pack_trim?} -> puts a mask on someone and returns the company. `mask_id: null` takes yours off. 409 if it would cost stored packs and `confirm_pack_trim` isn't set.
+- `POST /api/company/sets/{place}` -> saves what everyone wears in one of the shrine's places, 0 to 2, over what was there. An error if the shrine hasn't been found.
+- `POST /api/company/sets/{place}/wear` {confirm_pack_trim?} -> puts that set on everyone and returns the company. 409 as above if it would cost stored packs. What's saved comes with `GET /api/me` as `saved_sets`, null until the scene has been seen.
 - `POST /api/story/sound` accepts `{ music: true, effects: true }` from the device and returns `{ awarded }`. Only the first request per player earns the gift.
 - `POST /api/story/seen` {keys} -> marks scenes and lessons as shown
 

@@ -4,7 +4,7 @@ import { ChevronRight, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { HOME_VILLAGES, character, isCompanion } from "../../lib/company/cast";
 import type { CompanyView } from "../../lib/company/choices";
-import { colorLabel, elementOf, listNames, maskName, someoneIn } from "../../lib/labels";
+import { elementOf, listNames, maskName, someoneIn, yourMask } from "../../lib/labels";
 import { powerRows } from "../../lib/powers";
 import { CHRONICLER } from "../../lib/story/chronicleText";
 import type { CharacterId, CollectionMask, CompanyMember } from "../../lib/types";
@@ -189,9 +189,9 @@ function memberLabel({ character: id, worn }: CompanyMember, view: CompanyView):
 }
 
 function yourLine({ worn }: CompanyMember, view: CompanyView): string {
-  if (!worn) return "Your old mask";
+  if (!worn) return yourMask(null);
   const { value } = powerOf("you", worn, view.masks, view.hasFavorites);
-  return `${colorLabel(worn.color)} ${maskName(worn.mask_id)} · ${value}`;
+  return `${yourMask(worn)} · ${value}`;
 }
 
 function isMember(member: CompanyMember | undefined): member is CompanyMember {

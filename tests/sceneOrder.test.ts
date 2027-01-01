@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sceneOrder } from "../app/lib/sceneOrder";
+import { pendingScenes } from "../lib/story/scenes";
 import type { CharacterId, Scene } from "../lib/types";
 
 const scene = (kind: Scene["kind"], key: string, ...characters: CharacterId[]): Scene => ({
@@ -13,6 +14,7 @@ const ally = scene("ally", "ally:tahu");
 const trust = scene("full-power", "full:tahu", "tahu");
 const ferry = scene("ferry", "ferry:request");
 const memory = scene("memory", "memory:starfish");
+const shrine = scene("shrine", "shrine:found");
 
 describe("what waits to be shown", () => {
   it("plays arrivals one after another, and keeps cards for after them", () => {
@@ -37,5 +39,25 @@ describe("what waits to be shown", () => {
     expect(sceneOrder([trust, memory])).toEqual({ arrivals: [], card: trust });
     expect(sceneOrder([ferry, memory]).arrivals).toEqual([ferry]);
     expect(sceneOrder([memory]).arrivals).toEqual([memory]);
+  });
+
+  it("shows the shrine after the ferry and before a memory, once nobody else waits", () => {
+    expect(sceneOrder([ferry, shrine, memory]).arrivals).toEqual([ferry]);
+    expect(sceneOrder([shrine, memory]).arrivals).toEqual([shrine]);
+    expect(sceneOrder([tahu, shrine]).arrivals).toEqual([tahu]);
+    expect(sceneOrder([trust, shrine])).toEqual({ arrivals: [], card: trust });
+  });
+
+  it("gets them from the server in that order", () => {
+    const reached_at = new Date("2026-12-31T12:00:00.000Z");
+    const keys = ["memory:starfish", "shrine:found", "ferry:request", "full:tahu", "joined:tahu"];
+    const entries = keys.map((key) => ({ key, reached_at, seen_at: null, gift_opened_at: null }));
+    expect(pendingScenes(entries).map(({ kind }) => kind)).toEqual([
+      "arrival",
+      "full-power",
+      "ferry",
+      "shrine",
+      "memory",
+    ]);
   });
 });

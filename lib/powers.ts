@@ -66,6 +66,11 @@ export function powerRows(all: CompanyView): { given: PowerRow[]; missing: strin
   };
 }
 
+/** The powers closest to their limits, at most two. */
+export function bestPowers(view: CompanyView): PowerRow[] {
+  return [...powerRows(view).given].sort((a, b) => b.filled - a.filled).slice(0, 2);
+}
+
 function rowOf(power: Power, totals: BuffTotals, view: CompanyView): PowerRow {
   // Discovery is told as favorite masks once the player can have them.
   const favorites = Boolean(view.hasFavorites) && power === "DISCOVERY";

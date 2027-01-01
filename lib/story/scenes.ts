@@ -3,14 +3,15 @@ import type { CharacterId, Scene, StoryEntry } from "../types";
 import { FERRY } from "./ferry";
 import { MEMORIES } from "./memories";
 import { ALLIES, SOUND } from "./milestones";
+import { SHRINE } from "./shrine";
 
 const has = (entries: StoryEntry[], key: string) => entries.some((entry) => entry.key === key);
 
 /**
  * What still has to be shown, in order. Moments without a date were reached
  * before the story was saved: their friends share one scene, and the rest is
- * only for the Chronicle. The ferry lets everyone else go first, and a memory comes after it,
- * one at a time.
+ * only for the Chronicle. The ferry lets everyone else go first. The shrine comes after it,
+ * and then a memory, one at a time.
  */
 export function pendingScenes(entries: StoryEntry[]): Scene[] {
   const unseen = entries.filter((entry) => entry.seen_at === null);
@@ -48,6 +49,9 @@ export function pendingScenes(entries: StoryEntry[]): Scene[] {
   const ferry = FERRY.filter((key) => has(unseen, key)).map(
     (key): Scene => ({ kind: "ferry", keys: [key], characters: [] }),
   );
+  const shrine: Scene[] = has(unseen, SHRINE)
+    ? [{ kind: "shrine", keys: [SHRINE], characters: [] }]
+    : [];
   const memories = MEMORIES.filter((key) => has(unseen, key))
     .slice(0, 1)
     .map((key): Scene => ({ kind: "memory", keys: [key], characters: [] }));
@@ -55,7 +59,7 @@ export function pendingScenes(entries: StoryEntry[]): Scene[] {
   const sound: Scene[] = unseen.some(({ key, gift_opened_at }) => key === SOUND && !gift_opened_at)
     ? [{ kind: "sound", keys: [SOUND], characters: [] }]
     : [];
-  return [...people, ...allies, ...ferry, ...memories, ...sound];
+  return [...people, ...allies, ...ferry, ...shrine, ...memories, ...sound];
 }
 
 function arrival(id: CharacterId): Scene {

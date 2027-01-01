@@ -1,15 +1,17 @@
 import { isCharacter } from "../../lib/company/cast";
+import { readSet } from "../../lib/company/sets";
 import { regionOf } from "../../lib/exploration/regions";
 import { friendPackId } from "../../lib/friends/packs";
 import { isReadable } from "../../lib/story/chronicle";
 import { MOMENTS, giftOf } from "../../lib/story/entries";
 import { LESSONS } from "../../lib/story/lessons";
+import { SHRINE } from "../../lib/story/shrine";
 import type { MePayload, Scene } from "../../lib/types";
 
 type Told = Partial<
   Pick<
     MePayload,
-    "company" | "scenes" | "chronicle" | "gifts" | "friend_packs" | "lessons" | "exploration"
+    "company" | "scenes" | "chronicle" | "gifts" | "friend_packs" | "lessons" | "exploration" | "saved_sets"
   >
 >;
 
@@ -20,6 +22,7 @@ const SCENE_KINDS: Record<Scene["kind"], true> = {
   ally: true,
   "full-power": true,
   ferry: true,
+  shrine: true,
   memory: true,
   sound: true,
 };
@@ -49,15 +52,19 @@ export function knownMe<T extends Told>(me: T): T {
       exploration: { ...me.exploration, region: regionOf(me.exploration.region)?.key ?? null },
     }),
     ...(me.lessons && { lessons: me.lessons.filter((id) => LESSONS.includes(id)) }),
+    ...(me.saved_sets && { saved_sets: me.saved_sets.map(readSet) }),
   };
 }
+
+/** The shrine has a scene, but isn't one of the moments the Chronicle and the crab know. */
+const isShown = (key: string) => key === SHRINE || MOMENTS.some((m) => m.key === key);
 
 /** A scene keeps who and what it can still show, and is dropped if that's nothing. */
 function knownScenes(scenes: Scene[]): Scene[] {
   return scenes.reduce<Scene[]>((list, scene) => {
     if (!SCENE_KINDS.hasOwnProperty(scene.kind)) return list;
     const characters = scene.characters.filter(isCharacter);
-    const keys = scene.keys.filter((key) => MOMENTS.some((m) => m.key === key));
+    const keys = scene.keys.filter(isShown);
     const lost = keys.length === 0 || (scene.characters.length > 0 && characters.length === 0);
     return lost ? list : [...list, { ...scene, keys, characters }];
   }, []);

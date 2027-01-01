@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import type { CharacterId } from "../../lib/types";
 import { formatApiErrorMessage } from "../lib/errors";
 import { ApiError, fetchJson } from "../lib/fetchJson";
+import { askingAboutPacks } from "../lib/packLoss";
 import { latestChange, saveChange } from "../lib/savedChanges";
 
 /**
@@ -33,29 +34,20 @@ export function useWear({ refreshMe }: { refreshMe: () => Promise<void> | void }
       let saved = false;
       let refused = false;
 
-      const save = async (confirmPackTrim: boolean) => {
-        await saveChange(() =>
-          fetchJson(`/api/company/${character}/wear`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              mask_id: maskId,
-              color,
-              ...(confirmPackTrim ? { confirm_pack_trim: true } : {}),
-            }),
-          }),
-        );
-        saved = true;
-      };
-
       try {
-        try {
-          await save(false);
-        } catch (err) {
-          const question = packLossQuestion(err);
-          if (question === null) throw err;
-          if (window.confirm(question)) await save(true);
-        }
+        saved = await askingAboutPacks(async (confirmed) => {
+          await saveChange(() =>
+            fetchJson(`/api/company/${character}/wear`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                mask_id: maskId,
+                color,
+                ...(confirmed ? { confirm_pack_trim: true } : {}),
+              }),
+            }),
+          );
+        });
       } catch (err) {
         refused = err instanceof ApiError;
         setWearError(formatApiErrorMessage(err));
@@ -78,13 +70,4 @@ export function useWear({ refreshMe }: { refreshMe: () => Promise<void> | void }
   );
 
   return { wear, wearing, wearError, clearWearError };
-}
-
-/** What to ask before a change that would cost stored packs, or null for any other error. */
-function packLossQuestion(err: unknown): string | null {
-  if (!(err instanceof ApiError) || err.status !== 409) return null;
-  const body = err.body as Record<string, unknown> | null;
-  if (body?.code !== "PACK_STORAGE_TRIM_CONFIRM") return null;
-  const excess = Number(body.excess_packs);
-  return `This will reduce your pack storage to ${body.next_pack_cap}. You currently have ${body.stored_packs} packs saved.\n\nIf you continue, you'll lose ${excess} pack${excess === 1 ? "" : "s"}.`;
 }

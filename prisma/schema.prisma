@@ -44,6 +44,7 @@ model User {
   packOpens PackOpen[]
   company   CompanyMember[]
   story     StoryEntry[]
+  savedSets SavedSet[]
 
   friendshipsA        Friendship[] @relation("FriendshipA")
   friendshipsB        Friendship[] @relation("FriendshipB")
@@ -153,6 +154,18 @@ model StoryEntry {
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, key])
+}
+
+// What the whole company wears, kept to put on again. See lib/company/sets.ts.
+model SavedSet {
+  id     String @id @default(cuid())
+  userId String
+  place  Int
+  worn   Json
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, place])
 }
 
 // Two players who are or were friends. One row for each pair, whoever added whom.

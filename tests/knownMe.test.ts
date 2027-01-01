@@ -63,6 +63,17 @@ describe("the player's data from a newer server", () => {
     expect(knownMe({ lessons: [] })).not.toHaveProperty("exploration");
   });
 
+  it("keeps the shrine, and leaves characters it doesn't know out of its sets", () => {
+    const shrine: Scene = { kind: "shrine", keys: ["shrine:found"], characters: [] };
+    const you = { character: "you", worn: { mask_id: "1", color: "red" } };
+    const saved_sets = [[{ character: "someone-new", worn: null }, you], null, null];
+    expect(knownMe(newer<Partial<MePayload>>({ scenes: [shrine], saved_sets }))).toEqual({
+      scenes: [shrine],
+      saved_sets: [[you], null, null],
+    });
+    expect(knownMe({ saved_sets: null })).toEqual({ saved_sets: null });
+  });
+
   it("leaves a friend's pack of a kind it doesn't know with the crab", () => {
     const lenas = { key: "friend:1", kind: "pack", from: "Lena" };
     const waiting = [lenas, { ...lenas, key: "friend:2", kind: "box" }, { key: "newer:1", kind: "pack" }];

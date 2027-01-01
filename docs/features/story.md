@@ -9,6 +9,7 @@ The Chronicle writes the player's story down as they go. Each moment is saved th
 | Sounds of Mata Nui | [Sound](sound.md) | `app/components/SoundScene.tsx` |
 | The ferry | `lib/story/ferry.ts` | `lib/story/chronicleText.ts` |
 | Memories, Naming day, The little shop | `lib/story/memories.ts`, `memoryTurns.ts` | `memories.ts`, `naming.ts`, `littleShop.ts` |
+| Finding the shrine, which isn't in the Chronicle | `lib/story/shrine.ts` | The same file |
 | Lessons | `lib/story/lessons.ts` | The same file |
 | A story for each mask | `lib/story/maskStories.ts` | The same file |
 
@@ -16,7 +17,7 @@ The Chronicle writes the player's story down as they go. Each moment is saved th
 
 - `lib/story/sync.ts` brings a player up to date. `scenes.ts` lists scenes still to show. `seen.ts` marks them. `chronicle.ts` decides what the page may show.
 - Scenes: `app/components/SceneQueue.tsx`, and `<ScenePage>` for a new one. Page: `app/chronicle/`.
-- Tests: `story`, `storyText`, `chronicle`, `ferry`, `memories`, `memoryTurns`, `memoryWords`, `naming`, `littleShop`, `lessons`, `milestones`, `maskStories`.
+- Tests: `story`, `storyText`, `chronicle`, `ferry`, `memories`, `memoryTurns`, `memoryWords`, `naming`, `littleShop`, `lessons`, `milestones`, `maskStories`, `shrine`.
 
 ## Watch out
 
@@ -26,6 +27,7 @@ The Chronicle writes the player's story down as they go. Each moment is saved th
 - A memory is never announced beforehand, brings no gift, and rests 20 hours before the next. The little shop alone doesn't wait for that rest: it comes straight after the pack that completes the twelve.
 - The name typed on Naming day never leaves the page.
 - Naming day also unlocks sending packs to [friends](friends.md). Their packs don't count toward it, and neither does the one for a first friend.
+- A new kind of scene also needs a place in `sceneOrder`, `knownMe` and `tutorialStory`.
 - Saved keys this version doesn't know are ignored, never deleted.
 
 ## Details
