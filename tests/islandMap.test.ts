@@ -343,6 +343,13 @@ describe("the picture of the island", () => {
     expect(NAME_SPOT[key]).toBeDefined();
   });
 
+  it("keeps the beach between Ga-Koro and the mainland inside Ga-Wahi’s outline", () => {
+    const acrossBeach = drawn("ga-edge").filter(
+      ([x, y]) => x >= 68 && x <= 76 && y >= 38 && y <= 50,
+    );
+    expect(acrossBeach).toEqual([]);
+  });
+
   it("opens the region that was touched, and none out at sea", () => {
     // In the middle of each village.
     expect(regionAt(57, 34)).toBe("po");

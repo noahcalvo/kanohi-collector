@@ -513,6 +513,9 @@ def island():
         mine = {p for p, k in land.items() if owner.get(p, k) == r}
         if r == "ga":
             mine |= {(x, y) for y in range(H) for x in range(W) if ((x - 91) / 21) ** 2 + ((y - 37) / 17) ** 2 < 1 and land.get((x, y), "ga") == "ga"}
+            # Include the shallows between the oval bay and the beach west of Ga-Koro.
+            vx, vy = VILLAGES["ga"]
+            mine.update((x, y) for y in range(vy, 50) for x in range(67, vx) if (x, y) not in land)
         for x, y in mine:
             if any(q not in mine for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))):
                 E.put(x, y, "#ffffff")
