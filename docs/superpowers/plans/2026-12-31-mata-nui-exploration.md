@@ -782,7 +782,7 @@ With `renderToStaticMarkup`: the list has seven choices, the whole island and si
 - [x] **Step 1: Write the failing tests:** at five finds a resident's detail isn't in the markup, at six it is; with both it's the lit village and W13; with all six villages finished every one is lit; a finished card says W6 and an unfinished one doesn't hint that there is one.
 - [x] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS, then the full check.
 - [x] **Step 5:** Commit: `Change a village on the map as its people get their masks`.
-- [ ] Open PR 2.
+- [x] Open PR 2.
 
 **As built**, on 1 January 2027:
 
