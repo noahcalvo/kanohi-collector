@@ -86,7 +86,10 @@ describe("the words of a look", () => {
       ["Missing in light gray", "Missing in white"],
       ["Missing in dark gray", "Missing in black"],
     ]);
-    // Nothing is missing there, whatever else is left to find.
+    expect(lookFacts({ ...miru3, missing_color: null, found_color: "blue" })).toEqual({
+      title: "Miru, level 3", colors: "Found in blue",
+    });
+    // Older responses without a found color remain silent.
     expect(lookFacts({ ...miru3, missing_color: null })).toEqual({ title: "Miru, level 3", colors: null });
     expect(lookFacts({ ...miru, missing_color: null })).toEqual({ title: "Miru, new", colors: null });
   });
@@ -108,10 +111,10 @@ describe("the words of a look", () => {
     );
     const local = [
       { ...miru, level: 3, missing_color: "blue" },
-      { ...huna, missing_color: null },
+      { ...huna, missing_color: null, found_color: "periwinkle" },
     ];
     expect(foundAnnouncement({ by: "tahu", masks: local })).toBe(
-      "Miru, level 3, missing in blue. Huna, level 4. Keep this pack?",
+      "Miru, level 3, missing in blue. Huna, level 4, found in periwinkle. Keep this pack?",
     );
   });
 });
