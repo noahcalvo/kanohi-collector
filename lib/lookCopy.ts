@@ -1,6 +1,6 @@
 import { character, isCharacter } from "./company/cast";
 import type { Known } from "./company/choices";
-import { missingLine } from "./exploration/words";
+import { foundLine, missingLine } from "./exploration/words";
 import { GUESS_LINE } from "./revealCopy";
 import type { CharacterId, LookAction, LookMask, PackLook, Rarity } from "./types";
 
@@ -36,7 +36,7 @@ export function lookFacts(mask: LookMask): { title: string; colors: string | nul
   const { name, level, colors_to_find: left, missing_color: missing } = mask;
   if (level === null) return { title: `${name}, new`, colors: null };
   if (missing !== undefined) {
-    return { title: `${name}, level ${level}`, colors: missing && missingLine(missing) };
+    return { title: `${name}, level ${level}`, colors: missing ? missingLine(missing) : mask.found_color ? foundLine(mask.found_color) : null };
   }
   const colors = left > 0 ? `${left} ${left === 1 ? "color" : "colors"} to find` : null;
   return { title: `${name}, level ${level}`, colors };

@@ -29,6 +29,10 @@ export function missingLine(color: string): string {
   return `Missing in ${colorName(color)}`;
 }
 
+export function foundLine(color: string): string {
+  return `Found in ${colorName(color)}`;
+}
+
 /** What someone leaves on the map for good, for screen readers. */
 const LEFT_BEHIND: Partial<Record<CharacterId, string>> = {
   tahu: "Tahu's board lies ready beside the lava.",
