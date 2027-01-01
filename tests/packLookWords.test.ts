@@ -14,9 +14,9 @@ const look: PackLook = {
   ],
 };
 
-const render = (found: number, by: Known | null = "tahu") =>
+const render = (found: number, by: Known | null = "tahu", seen = look) =>
   renderToStaticMarkup(
-    createElement(PackLookWords, { look, by, found, onLook: () => {}, onChoose: () => {} }),
+    createElement(PackLookWords, { look: seen, by, found, onLook: () => {}, onChoose: () => {} }),
   );
 /** What the player reads, one piece per element. */
 const words = (markup: string) =>
@@ -44,6 +44,22 @@ describe("PackLookWords", () => {
       "Huna, level 4",
       "3 colors to find",
       "Miru, new",
+      "Keep it",
+      "Swap it",
+    ]);
+  });
+
+  it("says in a region which mask misses its color, and counts nothing", () => {
+    const [huna, miru] = look.masks;
+    const local: PackLook = {
+      by: "tahu",
+      masks: [{ ...huna, missing_color: null }, { ...miru, level: 3, missing_color: "blue" }],
+    };
+    expect(words(render(2, "tahu", local))).toEqual([
+      "Keep this pack?",
+      "Huna, level 4",
+      "Miru, level 3",
+      "Missing in blue",
       "Keep it",
       "Swap it",
     ]);

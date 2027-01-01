@@ -370,7 +370,7 @@ Every power has a limit for all of a player's masks together (`POWER_LIMITS` in 
 
 An Akaku sees into 10% of packs per level, at its wearer's full or half power. It's pure chance. The server rolls it when a pack is opened:
 
-1. A look draws which masks are in the pack, saves them, and shows them to the player with their rarity, level and how many colors are left to find. The pack isn't spent, and its colors aren't drawn yet, so a look can't give them away. While [exploring](#exploring-a-region), one can already be promised, which the player isn't told.
+1. A look draws which masks are in the pack, saves them, and shows them to the player with their rarity, level and how many colors are left to find. While exploring there's no count: a mask the player has, but not in the region's color for its rarity, says that color is missing, and any other says nothing. The pack isn't spent, and its colors aren't drawn yet, so a look can't give them away. While [exploring](#exploring-a-region), one can already be promised, which the player isn't told.
 2. The player keeps the pack, or swaps it for a new one with the normal odds, which can't be looked into.
 3. Until then the same look comes back, whatever else happens: at most one waits per player.
 
@@ -514,7 +514,7 @@ Each pack takes five units of 4,320 seconds by default. Divide the base time by 
 
 - `GET /api/packs/status` -> {pack_ready: bool, time_to_ready: seconds, fractional_units}
 - `POST /api/packs/open` -> server validates eligibility, deducts units, runs draw algorithm, returns open_result with mask details, essence awarded, level changes, updated collection. Persists events.
-  - With `can_look: true` it may answer `{look: {by, masks}}` instead, and nothing is opened. The page then sends the same `client_request_id` with `choice: {action: "keep" | "swap", mask_ids}`, where `mask_ids` are the ones it was shown.
+  - With `can_look: true` it may answer `{look: {by, masks}}` instead, and nothing is opened. The page then sends the same `client_request_id` with `choice: {action: "keep" | "swap", mask_ids}`, where `mask_ids` are the ones it was shown. While exploring, each mask has `missing_color`: the region's color for its rarity if they have the mask but not in it, or null. It comes only from what they've found, so it's the same whether or not that color was promised.
   - If that pack isn't waiting anymore, it answers 409 with the code `LOOK_GONE`, and opens nothing.
   - Without `can_look`, a waiting pack is opened as if it was kept.
 - `POST /api/packs/gift` {key} -> opens the gift pack of a moment such as `level:7:5`, and returns the same as `open`. A friend's pack has a key of its own, `friend:` and the pack's id. Asking again returns the same masks, so a lost answer can be asked for again. An error if the moment hasn't been reached or has no gift.

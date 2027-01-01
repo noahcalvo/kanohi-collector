@@ -1,5 +1,6 @@
 import { character, isCharacter } from "./company/cast";
 import type { Known } from "./company/choices";
+import { missingLine } from "./exploration/words";
 import { GUESS_LINE } from "./revealCopy";
 import type { CharacterId, LookAction, LookMask, PackLook, Rarity } from "./types";
 
@@ -30,9 +31,13 @@ export function lookLine(by: Known | null): string | null {
   return `${name}'s Akaku can see into this pack.`;
 }
 
+/** What's left to find of a mask: in a region only its color there, and elsewhere all of them. */
 export function lookFacts(mask: LookMask): { title: string; colors: string | null } {
-  const { name, level, colors_to_find: left } = mask;
+  const { name, level, colors_to_find: left, missing_color: missing } = mask;
   if (level === null) return { title: `${name}, new`, colors: null };
+  if (missing !== undefined) {
+    return { title: `${name}, level ${level}`, colors: missing && missingLine(missing) };
+  }
   const colors = left > 0 ? `${left} ${left === 1 ? "color" : "colors"} to find` : null;
   return { title: `${name}, level ${level}`, colors };
 }
@@ -52,7 +57,8 @@ export function lookAnnouncement(by: Known | null): string {
 
 export function foundAnnouncement(look: PackLook): string {
   const found = look.masks.map(lookFacts).map(({ title, colors }) =>
-    colors ? `${title}, ${colors}.` : `${title}.`,
+    // In the middle of a sentence here.
+    colors ? `${title}, ${colors[0].toLowerCase()}${colors.slice(1)}.` : `${title}.`,
   );
   return [...found, KEEP_QUESTION].join(" ");
 }

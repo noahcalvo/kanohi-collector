@@ -288,16 +288,40 @@ describe("a look while exploring", () => {
       expect(Object.keys(answer)).toEqual(["look"]);
       expect(Object.keys(answer.look).sort()).toEqual(["by", "masks"]);
       answer.look.masks.forEach((mask) =>
-        expect(Object.keys(mask).sort()).toEqual(["colors_to_find", "level", "mask_id", "name", "rarity"]),
+        expect(Object.keys(mask).sort()).toEqual([
+          "colors_to_find", "level", "mask_id", "missing_color", "name", "rarity",
+        ]),
       );
+      expect(answer.look.masks.find((m) => m.mask_id === MIRU)?.missing_color).toBe(LOCAL.RARE);
       // Asked for again, it's the same, and what it says of the Miru doesn't depend on the promise.
       expect(await ask(store, { seed: "again", canLook: true })).toEqual(answer);
       await store.saveWaitingLook(PLAYER, PACK, await store.getWaitingLook(PLAYER, PACK));
       expect(await ask(store, { seed: "again", canLook: true })).toEqual(answer);
-      expect(JSON.stringify([answer, logged])).not.toMatch(/blue|perriwinkle|promise/);
+      // Apart from what's missing, which is about what was found, no color is named.
+      const others = answer.look.masks.map((mask) => ({ ...mask, missing_color: null }));
+      expect(JSON.stringify([others, logged])).not.toMatch(/blue|perriwinkle|promise/);
       return;
     }
     throw new Error("no look promises anything");
+  });
+
+  it("says a color is missing only where they explore, and as things are when it's asked", async () => {
+    const missing = async (store: GameStore) => {
+      const answer = await ask(store, { seed: "s0", canLook: true });
+      if (!isLook(answer)) throw new Error("no look came");
+      return answer.look.masks.map((mask) => mask.missing_color);
+    };
+    const masks = villager("ga", [MIRU]);
+    const local = await player({ masks });
+    await local.saveWaitingLook(PLAYER, PACK, [HUNA, MIRU], [null, LOCAL.RARE]);
+    expect(await missing(local)).toEqual([null, LOCAL.RARE]);
+    const miru = (await local.getUserMask(PLAYER, MIRU))!;
+    await local.upsertUserMask({ ...miru, unlocked_colors: [...miru.unlocked_colors, LOCAL.RARE] });
+    expect(await missing(local)).toEqual([null, null]);
+
+    const island = await player({ masks, region: null });
+    await island.saveWaitingLook(PLAYER, PACK, [HUNA, MIRU]);
+    expect(await missing(island)).toEqual([undefined, undefined]);
   });
 
   it("is settled when it opens, so a village finished meanwhile counts", async () => {

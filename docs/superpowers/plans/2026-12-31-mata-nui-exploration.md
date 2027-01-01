@@ -42,7 +42,7 @@
 
 ## Decisions for Noah
 
-Gates 0, 1 and 2 were answered on 31 December 2026. Gates 3 and 4 were answered on 1 January 2027, **except for the wording of E2**. Record each answer here, with its date, before building what it blocks.
+Gates 0, 1 and 2 were answered on 31 December 2026. Gates 3 and 4 were answered on 1 January 2027. Record each answer here, with its date, before building what it blocks.
 
 - **Gate 0: yes.** The direction, with the 50% search and the color curve.
 - **Gate 1: no promotion.** Skip Task 5.
@@ -84,11 +84,17 @@ Copy them exactly. Names and colors in *italics* change with the region. W1 to W
 | | Whenua: Old things stand on Whenua's shelf. |
 | | Any village fully lit: Every light in the village is on. |
 | E1 | Missing masks in this region's colors turn up more often. |
-| E2 | **Not approved yet.** After an X-ray look in a region, say so plainly if the mask's regional color is still missing. |
+| E2 | Missing in *blue* |
 
 **Where E1 shows:** under Color variants in Your powers, only while the player explores a region that isn't finished, as a finished one has nothing missing. Everywhere else "New colors turn up more often." stays.
 
-**E2 must not give away a promise:** it depends only on what the player has found, and reads the same whether or not the look holds a promised color. A new mask still says only that it's new.
+**E2**, approved on 1 January 2027 ("E2 should just state if the regional color is missing", then "Approve the line"). After an X-ray look:
+
+- While exploring a region, "3 colors to find" isn't shown. A mask they have, but not in the region's color for its rarity, says *Missing in blue*. One they have in that color says nothing.
+- A new mask still says only that it's new, and Vahi says nothing about a region's color.
+- On the whole island the count stays as it is.
+- For screen readers it's lower case inside the sentence: "Miru, level 3, missing in blue."
+- It must not give away a promise: it depends only on what the player has found, and reads the same whether or not the look holds a promised color.
 
 Tasks 1, 2, 3 and 6 don't depend on gates 1 to 4. They add dormant code and a column file that isn't run. Task 9 is design work and can be made at any time.
 
@@ -751,7 +757,7 @@ With `renderToStaticMarkup`: the list has seven choices, the whole island and si
 
 ### Task 11: The destination beside the pack
 
-**Added on 1 January 2027:** E1 (`meaningOf` in `lib/powers.ts`) and E2 (`lookFacts` in `lib/lookCopy.ts`) change while exploring, as Decisions says. Test both in a region, in a finished region and on the whole island. E2 is its own commit, and waits for Noah's approved line.
+**Added on 1 January 2027:** E1 (`meaningOf` in `lib/powers.ts`) and E2 (`lookFacts` in `lib/lookCopy.ts`) change while exploring, as Decisions says. Test both in a region, in a finished region and on the whole island. E2 is its own commit.
 
 **Files:** Create `app/components/Destination.tsx`, the art of A4 in `public/map/`. Modify `app/components/HomeClient.tsx`, `docs/UI.md`. Test: `tests/islandMap.test.ts`, `tests/packArea.test.ts`.
 
@@ -764,7 +770,7 @@ With `renderToStaticMarkup`: the list has seven choices, the whole island and si
 **As built**, on 1 January 2027:
 
 - E1 depends on `lacksSomething` and E2 on `lacksColor`, both in `lib/exploration/view.ts`. They ask only what the player has found.
-- [ ] **E2's words.** `lacksColor` is tested and says when they apply, but no page uses it until Noah approves the line.
+- [x] **E2's words.** The server works out `missing_color` for each mask of a look (`lib/packs/look.ts`), from the masks it has just read. The page's own list can be a moment behind after a pack, and would then call a color missing that was just found. `lookFacts` turns it into the line, and the words are in `missingLine`.
 - `usePopup`'s `show` can be given the button that opened something, as the map has two. Focus goes to the other one if the line is gone by then.
 
 ### Task 12: Villages that change for good

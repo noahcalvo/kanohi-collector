@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { REGIONS } from "../lib/exploration/regions";
 import {
   FRESH_LINE,
   KEEP_BUTTON,
@@ -67,6 +68,29 @@ describe("the words of a look", () => {
     expect(lookFacts(miru)).toEqual({ title: "Miru, new", colors: null });
   });
 
+  // Noah approved "Missing in blue" on 1 January 2027, in the plan for exploring Mata Nui.
+  it("only say in a region whether its color is missing", () => {
+    const miru3 = { ...miru, level: 3 };
+    expect(lookFacts({ ...miru3, missing_color: "blue" })).toEqual({
+      title: "Miru, level 3",
+      colors: "Missing in blue",
+    });
+    const inEvery = REGIONS.map(({ colors }) =>
+      [colors.COMMON, colors.RARE].map((color) => lookFacts({ ...miru3, missing_color: color }).colors),
+    );
+    expect(inEvery).toEqual([
+      ["Missing in orange", "Missing in red"],
+      ["Missing in periwinkle", "Missing in blue"],
+      ["Missing in lime", "Missing in green"],
+      ["Missing in tan", "Missing in brown"],
+      ["Missing in light gray", "Missing in white"],
+      ["Missing in dark gray", "Missing in black"],
+    ]);
+    // Nothing is missing there, whatever else is left to find.
+    expect(lookFacts({ ...miru3, missing_color: null })).toEqual({ title: "Miru, level 3", colors: null });
+    expect(lookFacts({ ...miru, missing_color: null })).toEqual({ title: "Miru, new", colors: null });
+  });
+
   it("ask about the color once the mask is known, except for Vahi, which is always gold", () => {
     expect(guessLine(null, "RARE")).toBe("Which mask is it?");
     expect(guessLine("keep", "RARE")).toBe("What color is it?");
@@ -81,6 +105,13 @@ describe("the words of a look", () => {
     expect(lookAnnouncement(null)).toBe("Press Look for me to find out which masks are inside.");
     expect(foundAnnouncement(look("tahu"))).toBe(
       "Huna, level 4, 3 colors to find. Miru, new. Keep this pack?",
+    );
+    const local = [
+      { ...miru, level: 3, missing_color: "blue" },
+      { ...huna, missing_color: null },
+    ];
+    expect(foundAnnouncement({ by: "tahu", masks: local })).toBe(
+      "Miru, level 3, missing in blue. Huna, level 4. Keep this pack?",
     );
   });
 });

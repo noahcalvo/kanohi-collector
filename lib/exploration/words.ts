@@ -24,6 +24,11 @@ export function pairLine({ pair }: Region): string {
   return `${pair.map(maskName).join(" and ")} give more protodermis when you find them again here.`;
 }
 
+/** After a look into a pack, of a mask they have but not in the region's color. */
+export function missingLine(color: string): string {
+  return `Missing in ${colorName(color)}`;
+}
+
 /** What someone leaves on the map for good, for screen readers. */
 const LEFT_BEHIND: Partial<Record<CharacterId, string>> = {
   tahu: "Tahu's board lies ready beside the lava.",
