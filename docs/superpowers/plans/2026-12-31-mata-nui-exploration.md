@@ -42,7 +42,7 @@
 
 ## Decisions for Noah
 
-Gates 0, 1 and 2 were answered on 31 December 2026. **Gate 3 is open, and so is gate 4 except for W10 and W11.** Record each answer here, with its date, before building what it blocks.
+Gates 0, 1 and 2 were answered on 31 December 2026. Gates 3 and 4 were answered on 1 January 2027. Record each answer here, with its date, before building what it blocks.
 
 - **Gate 0: yes.** The direction, with the 50% search and the color curve.
 - **Gate 1: no promotion.** Skip Task 5.
@@ -50,6 +50,51 @@ Gates 0, 1 and 2 were answered on 31 December 2026. **Gate 3 is open, and so is 
 - **Gate 4, W10 and W11 only: approved on 31 December 2026.** Copy them word for word.
   - W10: "There's a pack you've already looked into. Open it first, then you can travel."
   - W11: "Become an ally of all six villages first. Then you can explore the island."
+
+- **Gate 3, from the sheet, on 1 January 2027:** A1-a, the island from above. **M-b**, only an outline and a check mark the region chosen now, without the player's head. A2 and A3 as drawn. **P-b**, the map button goes below the village rows. A4-a, small, in the line under the timer. **A5 no:** there are no scenes to linger over, so Task 14 and W14 are dropped.
+- **Gate 4, on 1 January 2027:** Noah read the sheet and changed W3, W4, E1 and E2. The other lines stand as drafted there. All of them are under "Approved words", which wins over the sheet.
+
+### Approved words
+
+Copy them exactly. Names and colors in *italics* change with the region. W1 to W13, E1 and E2 are as numbered on the sheet.
+
+| # | Words |
+|---|---|
+| W1 | Explore Mata Nui |
+| W2 | Mata Nui |
+| W3 | The whole island / Discover masks of all colors |
+| W4 | Discover *periwinkle* Commons, and *blue* Rares. Gray masks can still be found. |
+| W5 | Masks you haven't found in these colors turn up more often here. |
+| W6 | *Huna* and *Hau* give more protodermis when you find them again here. |
+| W7 | Explore *Ga-Wahi* / Back to the whole island |
+| W8 | Exploring now |
+| W9 | Exploring *Ga-Wahi*. For screen readers: Exploring *Ga-Wahi*. Open the map of Mata Nui |
+| W12 | Found in *blue* and *periwinkle* |
+| W13 | Tahu: Tahu's board lies ready beside the lava. |
+| | Vakama: Vakama's fire burns by the gate, without smoke. |
+| | Gali: Gali is holding a wave still in the bay. |
+| | Nokama: Nokama's wall stands by the houses. |
+| | Lewa: Lewa has hung a swing between the treehouses. |
+| | Matau: There's a lookout at the top of Matau's tree. |
+| | Pohatu: Pohatu's boulder has rolled to a stop. |
+| | Onewa: Onewa's carving stands by the gate. |
+| | Kopaka: Two sets of footprints cross the snow, side by side. |
+| | Nuju: A star shines over Nuju's tower. |
+| | Onua: Onua's tunnel is open. It's wide enough for two. |
+| | Whenua: Old things stand on Whenua's shelf. |
+| | Any village fully lit: Every light in the village is on. |
+| E1 | Missing masks in this region's colors turn up more often. |
+| E2 | Missing in *blue* |
+
+**Where E1 shows:** under Color variants in Your powers, only while the player explores a region that isn't finished, as a finished one has nothing missing. Everywhere else "New colors turn up more often." stays.
+
+**E2**, approved on 1 January 2027 ("E2 should just state if the regional color is missing", then "Approve the line"). After an X-ray look:
+
+- While exploring a region, "3 colors to find" isn't shown. A mask they have, but not in the region's color for its rarity, says *Missing in blue*. One they have in that color says nothing.
+- A new mask still says only that it's new, and Vahi says nothing about a region's color.
+- On the whole island the count stays as it is.
+- For screen readers it's lower case inside the sentence: "Miru, level 3, missing in blue."
+- It must not give away a promise: it depends only on what the player has found, and reads the same whether or not the look holds a promised color.
 
 Tasks 1, 2, 3 and 6 don't depend on gates 1 to 4. They add dormant code and a column file that isn't run. Task 9 is design work and can be made at any time.
 
@@ -65,7 +110,7 @@ One more thing to know, not a gate: exploring brings the first six-Rare set soon
 
 ## What Noah has to approve
 
-Nothing here is wording. Only W10 and W11 have been approved, on 31 December 2026, and they're under Decisions. Task 9 drafts the lines for Noah to change or approve, and Tasks 10 to 12 copy what was approved.
+Nothing here is wording. The approved lines are under Decisions, and Tasks 10 to 12 copy them.
 
 **Words**
 
@@ -84,9 +129,9 @@ Nothing here is wording. Only W10 and W11 have been approved, on 31 December 202
 | W11 | The refusal before the sixth alliance (409) | Only an outdated page can see it |
 | W12 | Above the row of masks | These were found in this village's colors. No number, no "missing" |
 | W13 | A village whose resident has six, and one fully lit, for screen readers | What changed in the picture |
-| W14 | The name of each lingering scene, for screen readers | Task 14, six of them |
+| W14 | **Dropped.** The name of each lingering scene, for screen readers | Task 14, six of them |
 
-Existing words that stay true but say less than they could while exploring: "New colors turn up more often." for Color variants (`lib/powers.ts`, `meaningOf`), and "3 colors to find" in an X-ray look (`lib/lookCopy.ts:37`), which counts colors that can't come in this region. The plan leaves both alone. Ask Noah on the sheet.
+Existing words that stay true but say less than they could while exploring: "New colors turn up more often." for Color variants (`lib/powers.ts`, `meaningOf`), and "3 colors to find" in an X-ray look (`lib/lookCopy.ts:37`), which counts colors that can't come in this region. Noah wants both changed while exploring: see E1 and E2 under Decisions. They're part of Task 11.
 
 **Art**
 
@@ -96,7 +141,7 @@ Existing words that stay true but say less than they could while exploring: "New
 | A2 | A lasting detail for each of the twelve residents | Shown at six finds |
 | A3 | Each village fully lit | Six, shown when both have six |
 | A4 | A small local detail beside the pack for each region | Six. Ga-Wahi: reeds moving by the water. A still for reduced motion |
-| A5 | A scene to linger over in each region | Six, after the playtest. Ga-Wahi: a tap ripples past the reflection of Gali's mask. A still for reduced motion |
+| A5 | **Dropped.** A scene to linger over in each region | Six, after the playtest. Ga-Wahi: a tap ripples past the reflection of Gali's mask. A still for reduced motion |
 
 ## Database and release
 
@@ -120,7 +165,7 @@ Existing words that stay true but say less than they could while exploring: "New
 3. **Noah** runs `prisma/add-exploration.sql` on the live database, before merging and before opening PR 1's preview, whose Home can't load without the columns.
 4. **Noah** merges PR 1. If the file wasn't run, the production build stops and the old version stays live.
 5. PR 2 has Tasks 10 to 12. **Noah** approves words and art first, plays the preview, knowing that it changes the real account used, and merges.
-6. PR 3 has Task 14, after the playtest.
+6. There is no PR 3, as Task 14 is dropped. Changes after the playtest get their own pull request.
 
 Rolling back from any of these is safe for saved data. Never roll back past pull request 57.
 
@@ -186,7 +231,7 @@ The numbers I could check hold: the Commons and Rares of each region and their p
 | B | 4, 5, 6 | 6 as session A. 4 needs gate 2, 5 needs gate 1 | Rules complete, columns and SQL file ready |
 | C | 7, 8, 9 | 9 now. 7 and 8 need gate 0, and 8 needs W10 and W11 | PR 1, and the sheet for Noah |
 | D | 10, 11, 12 | Gates 3 and 4, and PR 1 merged | PR 2 |
-| E | 13, 14 | PR 2 live. 14 needs A5 and W14 | Playtest notes, PR 3 |
+| E | 13 | PR 2 live | Playtest notes |
 
 Each session ends as [docs/HANDOFF.md](../../HANDOFF.md) describes.
 
@@ -680,7 +725,7 @@ export function useExploring(args: { region: RegionKey | null; refreshMe: () => 
 { view: CompanyView<CollectionMask>; exploring: ReturnType<typeof useExploring>; onClose: () => void }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it("waits for the last alliance scene, and for nothing else", () => {
@@ -697,20 +742,36 @@ it("waits for the last alliance scene, and for nothing else", () => {
 
 With `renderToStaticMarkup`: the list has seven choices, the whole island and six regions, each a button with its name in text; the one chosen has `aria-pressed="true"` and W8 in words; a card has both swatches with their color names and `<MaskThumb>`s only for found masks; no `%`, no "of 6", no name of a mask not found and no companion's name anywhere in the markup, for a player with a hidden color too; the illustration has an empty `alt` and its regions aren't in the tab order twice.
 
-- [ ] **Step 2:** FAIL.
-- [ ] **Step 3: Implement.** The map fills the screen: `useFullScreen`, `useFocusTrap`, `usePopup` for the button, Escape and `<SheetClose>` to close, as in "Dialogs" in `docs/UI.md`. Touching a region, in the picture or the list, only opens its card. Only the confirm button saves, with `busy` while it does. `useExploring` uses `saveChange`, shows the choice at once and goes back if it's refused, with the server's words for `LOOK_WAITING` and `CANT_EXPLORE` and no reference number (`PLAIN` in `app/lib/errors.ts`). `HomeClient` passes the button to `<Company>`, and the open map counts as covered (`onCover`), so no scene plays over it. The sixth alliance's gift opens in a dialog over the page, so nothing more is needed to leave it alone. Reduced motion: the map fades in whole.
-- [ ] **Step 4:** Tests pass. In the browser, on a phone's size and a desktop's: a keyboard alone can open, choose, confirm and close, and focus comes back to the button; a refused save (a waiting look) goes back and says W10; a second tab shows the new destination after it's reloaded; with reduced motion nothing moves; nothing on Home jumps for a player without six alliances.
-- [ ] **Step 5:** `docs/UI.md`: "The map" under "Shared vocabulary", and that it's silent and why. `docs/spec.md`, "Main screen". The two summaries, with the new files and tests. **Step 6:** Commit: `Open a map of the island from Home`.
+- [x] **Step 2:** FAIL.
+- [x] **Step 3: Implement.** The map fills the screen: `useFullScreen`, `useFocusTrap`, `usePopup` for the button, Escape and `<SheetClose>` to close, as in "Dialogs" in `docs/UI.md`. Touching a region, in the picture or the list, only opens its card. Only the confirm button saves, with `busy` while it does. `useExploring` uses `saveChange`, shows the choice at once and goes back if it's refused, with the server's words for `LOOK_WAITING` and `CANT_EXPLORE` and no reference number (`PLAIN` in `app/lib/errors.ts`). `HomeClient` passes the button to `<Company>`, and the open map counts as covered (`onCover`), so no scene plays over it. The sixth alliance's gift opens in a dialog over the page, so nothing more is needed to leave it alone. Reduced motion: the map fades in whole.
+- [x] **Step 4:** Tests pass. In the browser, on a phone's size and a desktop's: a keyboard alone can open, choose, confirm and close, and focus comes back to the button; a refused save (a waiting look) goes back and says W10; a second tab shows the new destination after it's reloaded; with reduced motion nothing moves; nothing on Home jumps for a player without six alliances.
+- [x] **Step 5:** `docs/UI.md`: "The map" under "Shared vocabulary", and that it's silent and why. `docs/spec.md`, "Main screen". The two summaries, with the new files and tests. **Step 6:** Commit: `Open a map of the island from Home`.
+
+**As built**, on 1 January 2027:
+
+- As Noah chose P-b, `HomeClient` puts the button right under `<Company>` and above the shrine's, so `Company.tsx` and `docs/features/company.md` didn't change.
+- "The whole island" has a small card too, with W3 and W7's second button, so that only a card's button ever saves.
+- The found masks are plain pictures with their names for screen readers, as on the sheet. `<MaskThumb>` is a button, and there's nothing to pick.
+- `useExploring` also gives `saved`, the region that counts, so a card's button doesn't change under a finger while it's being saved. It takes the whole `exploration` of `/api/me`, as a newer answer can name an earlier region again.
+- `app/lib/islandLayout.ts` has where things are in the picture. A region is found by what's closest, as `map-art.py` drew it.
 
 ### Task 11: The destination beside the pack
+
+**Added on 1 January 2027:** E1 (`meaningOf` in `lib/powers.ts`) and E2 (`lookFacts` in `lib/lookCopy.ts`) change while exploring, as Decisions says. Test both in a region, in a finished region and on the whole island. E2 is its own commit.
 
 **Files:** Create `app/components/Destination.tsx`, the art of A4 in `public/map/`. Modify `app/components/HomeClient.tsx`, `docs/UI.md`. Test: `tests/islandMap.test.ts`, `tests/packArea.test.ts`.
 
 **Interfaces:** Consumes `exploring.shown` and the map's `show`. Produces `<Destination region={Region} onOpen={() => void} />`, a child of `<PackArea>` before `<TimeCall>`.
 
-- [ ] **Step 1: Write the failing tests:** W9 with the region's name is in the markup, and so is its button; its picture is hidden from screen readers; on the whole island there's nothing at all, and `PackArea` has one button as today.
-- [ ] **Step 2:** FAIL. **Step 3:** implement. The picture moves transforms and opacity only, and stands still with reduced motion. No prompt before a pack: pressing the pack still opens it. The pack stays the biggest thing on the page.
-- [ ] **Step 4:** PASS, and in the browser the line follows a switch at once. **Step 5:** `docs/UI.md`. Commit: `Show where the next pack comes from`.
+- [x] **Step 1: Write the failing tests:** W9 with the region's name is in the markup, and so is its button; its picture is hidden from screen readers; on the whole island there's nothing at all, and `PackArea` has one button as today.
+- [x] **Step 2:** FAIL. **Step 3:** implement. The picture moves transforms and opacity only, and stands still with reduced motion. No prompt before a pack: pressing the pack still opens it. The pack stays the biggest thing on the page.
+- [x] **Step 4:** PASS, and in the browser the line follows a switch at once. **Step 5:** `docs/UI.md`. Commit: `Show where the next pack comes from`.
+
+**As built**, on 1 January 2027:
+
+- E1 depends on `lacksSomething` and E2 on `lacksColor`, both in `lib/exploration/view.ts`. They ask only what the player has found.
+- [x] **E2's words.** The server works out `missing_color` for each mask of a look (`lib/packs/look.ts`), from the masks it has just read. The page's own list can be a moment behind after a pack, and would then call a color missing that was just found. `lookFacts` turns it into the line, and the words are in `missingLine`.
+- `usePopup`'s `show` can be given the button that opened something, as the map has two. Focus goes to the other one if the line is gone by then.
 
 ### Task 12: Villages that change for good
 
@@ -718,9 +779,17 @@ With `renderToStaticMarkup`: the list has seven choices, the whole island and si
 
 **Interfaces:** Consumes `complete` and `lit` of `RegionView`. Produces nothing new. Nothing is saved, so old saves show it at once.
 
-- [ ] **Step 1: Write the failing tests:** at five finds a resident's detail isn't in the markup, at six it is; with both it's the lit village and W13; with all six villages finished every one is lit; a finished card says W6 and an unfinished one doesn't hint that there is one.
-- [ ] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS, then the full check, then open PR 2.
-- [ ] **Step 5:** Commit: `Change a village on the map as its people get their masks`.
+- [x] **Step 1: Write the failing tests:** at five finds a resident's detail isn't in the markup, at six it is; with both it's the lit village and W13; with all six villages finished every one is lit; a finished card says W6 and an unfinished one doesn't hint that there is one.
+- [x] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS, then the full check.
+- [x] **Step 5:** Commit: `Change a village on the map as its people get their masks`.
+- [x] Open PR 2.
+
+**As built**, on 1 January 2027:
+
+- The art is in `<region>-toa.png`, `-turaga.png` and `-lit.png`, in layers over `island.png`.
+- W13 is the description of a region's button in the list, as the picture itself is passed by. A lit village says both people's lines and then the one about the lights.
+- After a review: a refusal that comes once the map is closed floats above the navigation bar, and the map closes by itself if exploring isn't possible anymore. `tests/homeMap.test.ts` runs Home with its real hooks, with the help of `tests/runComponent.ts`.
+- A test on the new art found that touching one end of Po-Wahi's village opened Onu-Wahi. Each village now has its own box in `islandLayout.ts`, tried before the closest region.
 
 ---
 
@@ -735,6 +804,8 @@ With `renderToStaticMarkup`: the list has seven choices, the whole island and si
 - [ ] **Step 3:** List the changes worth making, each with a recommendation, for Noah. Commit: `Record how exploring plays`.
 
 ### Task 14: Somewhere to linger (A5, W14)
+
+**Noah said no on 1 January 2027: skip this task.**
 
 **Files:** Create `app/components/RegionScene.tsx`, `RegionScene.module.css`, the art of A5 in `public/map/`. Modify `app/components/RegionCard.tsx`, `docs/UI.md`. Test: `tests/islandMap.test.ts`.
 

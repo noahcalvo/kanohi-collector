@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatApiErrorMessage, friendErrorMessage } from "../app/lib/errors";
 import { ApiError, fetchJson } from "../app/lib/fetchJson";
+import { CANT_EXPLORE, LOOK_WAITING } from "../lib/clientConstants";
+import { CANT_EXPLORE_LINE, LOOK_WAITING_LINE } from "../lib/exploration/words";
 
 const COULD_NOT_CONNECT = "Couldn't connect. Check your connection and try again.";
 
@@ -26,6 +28,13 @@ describe("formatApiErrorMessage", () => {
       "This code doesn't work.",
     );
     expect(formatApiErrorMessage(answer("NO_GIFT", "No gift"))).toBe("No gift (ref r1)");
+  });
+
+  it.each([
+    [LOOK_WAITING, LOOK_WAITING_LINE],
+    [CANT_EXPLORE, CANT_EXPLORE_LINE],
+  ])("leaves it out of why they can't travel, too: %s", (code, line) => {
+    expect(formatApiErrorMessage(new ApiError(line, 409, { code }, "r1"))).toBe(line);
   });
 
   it("never shows a player the words that are for developers", () => {

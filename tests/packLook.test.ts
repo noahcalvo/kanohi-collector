@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LOOK_GONE, LOOK_GONE_LINE } from "../lib/constants";
 import { openPackForUser, openTutorialCommonsOnlyPack } from "../lib/engine";
+import { regionOf } from "../lib/exploration/regions";
 import { describeLook, isLook } from "../lib/packs/look";
 import type { GameStore } from "../lib/store/gameStore";
 import { syncStory } from "../lib/story/sync";
@@ -154,6 +155,33 @@ describe("what a look says", () => {
     expect(describe2([VAHI], [owned(VAHI, { unlocked_colors: ["gold"] })]).masks).toEqual([
       { ...facts, level: 1 },
     ]);
+  });
+
+  describe("in a region", () => {
+    const missing = (maskId: string, masks: UserMask[], key: string | null = "ga") =>
+      describeLook([maskId], [], masks, regionOf(key)).masks[0].missing_color;
+    const miru = (...unlocked_colors: string[]) => [owned("3", { unlocked_colors })];
+    const huna = (...unlocked_colors: string[]) => [owned("7", { unlocked_colors })];
+
+    it("names the color of its rarity there, while a mask you own misses it", () => {
+      expect(missing("3", miru("standard", "red"))).toBe("blue");
+      expect(missing("7", huna("standard"))).toBe("perriwinkle");
+      // Blue is for the Rares there.
+      expect(missing("7", huna("blue"))).toBe("perriwinkle");
+      expect(missing("3", miru("standard"), "ta")).toBe("red");
+    });
+
+    it("says nothing of a mask you have in it, of a new one, or of Vahi", () => {
+      expect(missing("3", miru("blue"))).toBeNull();
+      expect(missing("7", huna("standard", "perriwinkle"))).toBeNull();
+      expect(missing("3", [])).toBeNull();
+      expect(missing(VAHI, [])).toBeNull();
+      expect(missing(VAHI, [owned(VAHI, { unlocked_colors: ["gold"] })])).toBeNull();
+    });
+
+    it("isn't there at all on the whole island", () => {
+      expect(describeLook(["3"], [], miru("standard"), null).masks[0]).not.toHaveProperty("missing_color");
+    });
   });
 
   describe("about who gave it", () => {

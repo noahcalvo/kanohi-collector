@@ -1,7 +1,17 @@
+import { CANT_EXPLORE, LOOK_WAITING } from "../../lib/clientConstants";
 import { ApiError } from "./fetchJson";
 
-/** What a player can put right themselves, about a friend. They have no use for a reference. */
-const PLAIN = ["BAD_CODE", "OWN_CODE", "ALREADY_FRIENDS", "NO_ROOM", "NO_MASK", "NO_NAME"];
+/** What a player can put right themselves. They have no use for a reference. */
+const PLAIN = [
+  "BAD_CODE",
+  "OWN_CODE",
+  "ALREADY_FRIENDS",
+  "NO_ROOM",
+  "NO_MASK",
+  "NO_NAME",
+  LOOK_WAITING,
+  CANT_EXPLORE,
+];
 /** Their messages are for developers. The page shows how things are now instead. */
 const UNSPOKEN = ["NO_FRIEND", "CANT_SEND", "BAD_REQUEST"];
 

@@ -4,6 +4,7 @@ import { isCompanion } from "./company/cast";
 import type { CompanyView, Known } from "./company/choices";
 import { powerGiven, powerShare } from "./company/rules";
 import { COMPANION_POWER, POWER_LIMITS, TIME_RETURNS_HOURS } from "./constants";
+import { LOCAL_COLORS_MEANING } from "./exploration/words";
 import { FAVORITE_LIFT_LIMIT, favoriteLift, liftOf } from "./favorites";
 import { FAVORITE_POWER } from "./favoriteWords";
 import { buffLabel, maskName, shareLabel } from "./labels";
@@ -84,7 +85,7 @@ function rowOf(power: Power, totals: BuffTotals, view: CompanyView): PowerRow {
     power,
     name: buffLabel(power, view.hasFavorites),
     total: favorites ? wholePercent(total) : totalLine(power, total, companion),
-    meaning: favorites ? FAVORITE_POWER.meaning : meaningOf(power, totals),
+    meaning: favorites ? FAVORITE_POWER.meaning : meaningOf(power, totals, view.lacking),
     filled: Math.min(total / limit, 1),
     // Adding up tenths can fall just short.
     atLimit: total >= limit - 1e-9,
@@ -171,7 +172,7 @@ function partLine(power: Power, value: number, companion = false): string {
   }
 }
 
-function meaningOf(power: Power, totals: BuffTotals): string {
+function meaningOf(power: Power, totals: BuffTotals, lacking = false): string {
   switch (power) {
     case "PACK_STACKING":
       return `You can store ${packCap(totals)} packs.`;
@@ -182,7 +183,7 @@ function meaningOf(power: Power, totals: BuffTotals): string {
     case "DISCOVERY":
       return "How often a mask you have gets another chance to be a new one.";
     case "COLOR_VARIANTS":
-      return "New colors turn up more often.";
+      return lacking ? LOCAL_COLORS_MEANING : "New colors turn up more often.";
     case "PROTODERMIS":
       return "More from every mask you find again.";
     case "INSPECTION":

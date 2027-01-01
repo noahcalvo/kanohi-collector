@@ -1,0 +1,40 @@
+/* What moves in each small picture of a place, slowly and for as long as it's on screen. */
+.ga { animation: sway 5s ease-in-out infinite; transform-origin: 50% 80%; }
+.ta { animation: rise 4.5s ease-out infinite; }
+.le { animation: hang 6s ease-in-out infinite; transform-origin: 50% 15%; }
+.po { animation: blow 5s linear infinite; }
+.ko { animation: fall 6s linear infinite; }
+.onu { animation: glow 5s ease-in-out infinite; }
+
+@keyframes sway {
+  0%, 100% { transform: skewX(-4deg); }
+  50% { transform: skewX(5deg); }
+}
+@keyframes hang {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+@keyframes rise {
+  0% { transform: translateY(30%); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(-22%); opacity: 0; }
+}
+@keyframes blow {
+  0% { transform: translateX(-25%); opacity: 0; }
+  30%, 65% { opacity: 1; }
+  100% { transform: translateX(25%); opacity: 0; }
+}
+@keyframes fall {
+  0% { transform: translateY(-25%); opacity: 0; }
+  25%, 70% { opacity: 1; }
+  100% { transform: translateY(30%); opacity: 0; }
+}
+@keyframes glow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* A picture that's complete by itself. */
+@media (prefers-reduced-motion: reduce) {
+  .ga, .ta, .le, .po, .ko, .onu { animation: none; }
+}

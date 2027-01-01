@@ -1,4 +1,6 @@
 import { powerShare } from "../company/rules";
+import type { Region } from "../exploration/regions";
+import { lacksColor } from "../exploration/view";
 import { getAvailableColors } from "../maskColors";
 import { masks as maskDefs } from "../staticData";
 import type {
@@ -8,6 +10,7 @@ import type {
   OwnedMask,
   PackAnswer,
   PackLook,
+  Rarity,
 } from "../types";
 
 const AKAKU = "5";
@@ -21,11 +24,13 @@ export function describeLook(
   maskIds: string[],
   company: CompanyMember[],
   masks: OwnedMask[],
+  /** The one they explore. */
+  region: Region | null = null,
 ): PackLook {
-  return { by: giver(company, masks), masks: maskIds.map((id) => facts(id, masks)) };
+  return { by: giver(company, masks), masks: maskIds.map((id) => facts(id, masks, region)) };
 }
 
-function facts(maskId: string, masks: OwnedMask[]): LookMask {
+function facts(maskId: string, masks: OwnedMask[], region: Region | null): LookMask {
   const def = maskDefs.find((m) => m.mask_id === maskId)!;
   const mine = masks.find((m) => m.mask_id === maskId && m.owned_count > 0);
   // A Mythic comes in its only color.
@@ -41,7 +46,12 @@ function facts(maskId: string, masks: OwnedMask[]): LookMask {
     rarity: def.base_rarity,
     level: mine?.level ?? null,
     colors_to_find: colors.length,
+    ...(region && { missing_color: missingColor(maskId, def.base_rarity, masks, region) }),
   };
+}
+
+function missingColor(maskId: string, rarity: Rarity, masks: OwnedMask[], { key, colors }: Region) {
+  return rarity !== "MYTHIC" && lacksColor(key, maskId, masks) ? colors[rarity] : null;
 }
 
 /** Whoever gets the most out of their Akaku. On a tie Kopaka, whose mask it is. */

@@ -260,6 +260,9 @@ export interface LookMask {
   // Null: new to the player.
   level: number | null;
   colors_to_find: number;
+  // Only while exploring: the region's color for its rarity, if they have the mask but not in
+  // it. Null otherwise. It's about what was found, and never tells what the pack will bring.
+  missing_color?: string | null;
 }
 
 export interface PackLook {

@@ -20,11 +20,13 @@
 
 - Top: timers / pack progress (1 free pack every 6 hours baseline).
 - Large center: the pack. Pressing it opens it, and it's faded while none are ready. It has no button beside it, only its name, "Open pack", for screen readers. With more than one ready it's a stack, with the number on the front pack. At most four show behind the first; after that only the number goes up.
-- Under the timer, only while you wear Vahi: **Call time forward**, or when you can next use it. See [Vahi](#vahi-calls-time-forward).
+- Under the timer, only while you explore a region: which one. It opens the map.
+- Under that, only while you wear Vahi: **Call time forward**, or when you can next use it. See [Vahi](#vahi-calls-time-forward).
 - Below it: the crab, when it has a gift pack for you.
 - Middle: your company. You above your reflection, with **Change mask**, then six villages with their Toa and Turaga. A Toa or Turaga you haven't met is a shape in the mist. A village can also hold a companion, once you've met them: its row of heads scrolls sideways to show them.
 - Under **Change mask**, **Your powers** opens a sheet with everything the company's masks give, added up to their limits: each total, who gives it, and how much of it is theirs (`lib/powers.ts`). It's only for reading. The button is there once someone you've met gives a power.
-- Under the villages, once you've found the shrine: **Save or switch masks**. See [saved sets](#saved-sets).
+- Under the villages, once all six have called you their ally and the last of those scenes is over: **Explore Mata Nui**. It opens the map over the whole screen, where you choose a region or go back to the whole island. See [exploring a region](#exploring-a-region). A choice shows at once, and goes back if the server refuses it, with the reason.
+- Under that, once you've found the shrine: **Save or switch masks**. See [saved sets](#saved-sets).
 - Bottom nav: Home, Collection, Chronicle, Friends, Settings.
 
 ### 3. Pack opening
@@ -309,7 +311,7 @@ A companion's color can turn up on their mask once two things have been seen (`l
 
 ### Exploring a region
 
-After the sixth village alliance a player can explore one of the six regions, until they pick another or go back to the whole island. Their packs then favor its two colors. No screen offers it yet: the map comes later. The design is in [Mata Nui exploration](superpowers/specs/2026-12-31-mata-nui-exploration-proposal.md), and the rules are in `lib/exploration/`.
+After the sixth village alliance a player can explore one of the six regions, until they pick another or go back to the whole island. Their packs then favor its two colors. They choose it on [the map](UI.md#shared-vocabulary), which Home opens. The design is in [Mata Nui exploration](superpowers/specs/2026-12-31-mata-nui-exploration-proposal.md), and the rules are in `lib/exploration/`.
 
 | Pack | While exploring |
 |---|---|
@@ -336,6 +338,8 @@ Vahi is always gold.
 **Promises.** A look saves its promised colors with its masks (`waiting_colors`). They're kept when that pack is opened, even if the player is somewhere else by then or has found that color since. The page is never told: not in a look, an error or `/api/me`. They only count for the look they were made for, and every stored or called pack clears any that no look is waiting for.
 
 **A finished village.** Once all twelve are found, six Commons in the Turaga's color and six Rares in the Toa's, a duplicate of the village's own two masks gives more in a pack found there, in any color: `round(200 × (1 + company bonus))`, up to 800. A first copy still gives nothing, and a full favorite passes the whole amount on. What counts is how things were just before the pack was opened, so the pack that finishes a village still gives the usual amount, and a look is settled when it opens.
+
+On the map, a Toa or a Turaga leaves one thing in their region for good once all six of their masks are found in their color, and with both the village lights up. Nothing is saved: the map works it out from what was found, so an old save shows it at once.
 
 ### For 2 masks per pack
 
@@ -366,7 +370,7 @@ Every power has a limit for all of a player's masks together (`POWER_LIMITS` in 
 
 An Akaku sees into 10% of packs per level, at its wearer's full or half power. It's pure chance. The server rolls it when a pack is opened:
 
-1. A look draws which masks are in the pack, saves them, and shows them to the player with their rarity, level and how many colors are left to find. The pack isn't spent, and its colors aren't drawn yet, so a look can't give them away. While [exploring](#exploring-a-region), one can already be promised, which the player isn't told.
+1. A look draws which masks are in the pack, saves them, and shows them to the player with their rarity, level and how many colors are left to find. While exploring there's no count: a mask the player has, but not in the region's color for its rarity, says that color is missing, and any other says nothing. The pack isn't spent, and its colors aren't drawn yet, so a look can't give them away. While [exploring](#exploring-a-region), one can already be promised, which the player isn't told.
 2. The player keeps the pack, or swaps it for a new one with the normal odds, which can't be looked into.
 3. Until then the same look comes back, whatever else happens: at most one waits per player.
 
@@ -510,7 +514,7 @@ Each pack takes five units of 4,320 seconds by default. Divide the base time by 
 
 - `GET /api/packs/status` -> {pack_ready: bool, time_to_ready: seconds, fractional_units}
 - `POST /api/packs/open` -> server validates eligibility, deducts units, runs draw algorithm, returns open_result with mask details, essence awarded, level changes, updated collection. Persists events.
-  - With `can_look: true` it may answer `{look: {by, masks}}` instead, and nothing is opened. The page then sends the same `client_request_id` with `choice: {action: "keep" | "swap", mask_ids}`, where `mask_ids` are the ones it was shown.
+  - With `can_look: true` it may answer `{look: {by, masks}}` instead, and nothing is opened. The page then sends the same `client_request_id` with `choice: {action: "keep" | "swap", mask_ids}`, where `mask_ids` are the ones it was shown. While exploring, each mask has `missing_color`: the region's color for its rarity if they have the mask but not in it, or null. It comes only from what they've found, so it's the same whether or not that color was promised.
   - If that pack isn't waiting anymore, it answers 409 with the code `LOOK_GONE`, and opens nothing.
   - Without `can_look`, a waiting pack is opened as if it was kept.
 - `POST /api/packs/gift` {key} -> opens the gift pack of a moment such as `level:7:5`, and returns the same as `open`. A friend's pack has a key of its own, `friend:` and the pack's id. Asking again returns the same masks, so a lost answer can be asked for again. An error if the moment hasn't been reached or has no gift.

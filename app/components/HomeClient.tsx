@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { unmet } from "../../lib/company/choices";
 import { SAVED_SETS } from "../../lib/constants";
+import { regionOf } from "../../lib/exploration/regions";
+import { lacksSomething, showsIsland } from "../../lib/exploration/view";
 import { NO_FAVORITES, knowsFavorites } from "../../lib/favorites";
 import { CROSSING } from "../../lib/story/ferry";
 import { isSceneGift } from "../../lib/story/milestones";
@@ -13,20 +15,25 @@ import { AddFriend } from "../components/AddFriend";
 import { Button, buttonClasses } from "../components/Button";
 import { Company } from "../components/Company";
 import { CrabCard } from "../components/CrabCard";
+import { Destination } from "../components/Destination";
 import { FriendPackCard } from "../components/FriendPackCard";
 import { FullPowerCard } from "../components/FullPowerCard";
 import { HomePlaceholder } from "../components/HomePlaceholder";
 import { InlineNotice } from "../components/InlineNotice";
+import { IslandButton } from "../components/IslandButton";
+import { IslandMap } from "../components/IslandMap";
 import { LessonsContext } from "../components/Lesson";
 import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy, preloadPackDialog } from "../components/PackOpeningModalLazy";
 import { PageHeader } from "../components/PageHeader";
 import { PlayerEyes } from "../components/PlayerEyes";
+import { NotSaved } from "../components/RegionCard";
 import { SavedSets } from "../components/SavedSets";
 import { SceneQueue } from "../components/SceneQueue";
 import { SoundButton } from "../components/SoundControls";
 import { TimeCall } from "../components/TimeCall";
 import { useChange } from "../hooks/useChange";
+import { useExploring } from "../hooks/useExploring";
 import { useFavorites } from "../hooks/useFavorites";
 import { useFriendLink } from "../hooks/useFriendLink";
 import { useLessons } from "../hooks/useLessons";
@@ -150,19 +157,23 @@ export function HomeClient({
   const favorites = useFavorites({ favorites: currentMe.favorites ?? NO_FAVORITES, refreshMe });
   const savedSets = useSavedSets({ refreshMe: refreshAfterWear });
   const shrine = usePopup();
+  const exploring = useExploring({ exploration: currentMe.exploration, refreshMe });
+  const island = usePopup(packAreaRef);
   const combinedError = packOverlayOpen ? null : error ?? wearError;
   const modalActionError = packOverlayOpen ? wearError : null;
 
+  const { clearError: clearTravelError } = exploring;
   const openFrom = useCallback(
     async (from: typeof source, requested?: GiftOpening) => {
       // Preserve prior behavior: opening a pack clears any existing error.
       clearPackError();
       clearWearError();
+      clearTravelError();
       if (from === "crab") await openCrabPack(requested);
       else if (from === "time") await openTimePack();
       else await openDailyPack();
     },
-    [clearPackError, clearWearError, openCrabPack, openDailyPack, openTimePack],
+    [clearPackError, clearTravelError, clearWearError, openCrabPack, openDailyPack, openTimePack],
   );
   // The dialog goes on with packs from wherever its first one came from.
   const openAnother = useCallback(() => openFrom(source), [openFrom, source]);
@@ -198,7 +209,9 @@ export function HomeClient({
   const nextGift = sceneGift(scenes.current, crabPacks);
   // Newer data can bring a scene while a sheet is open. It plays once that closes.
   const [companyCovers, setCompanyCovers] = useState(false);
-  const covered = companyCovers || shrine.open;
+  const exploresIsland = showsIsland(currentMe.exploration, scenes.waiting);
+  const mapOpen = exploresIsland && island.open;
+  const covered = companyCovers || shrine.open || mapOpen;
   const soundGift = !packOverlayOpen && !covered && scenes.current?.kind === "sound" ? nextGift : null;
   const finishScene = () => {
     scenes.done();
@@ -211,6 +224,17 @@ export function HomeClient({
   // Null until its scene has been seen, which newer data may not know yet. An older server
   // leaves it out.
   const sets = currentMe.saved_sets ?? (scenes.over.includes(SHRINE) ? NO_SETS : null);
+  const closeIsland = () => {
+    exploring.clearError();
+    island.close();
+  };
+  // Newer data can say they can't explore anymore. The map doesn't come back by itself after that,
+  // and why their choice was refused is still to be read.
+  const { open: islandOpen, close: shutIsland } = island;
+  useEffect(() => {
+    if (islandOpen && !exploresIsland) shutIsland();
+  }, [exploresIsland, islandOpen, shutIsland]);
+  const exploringIn = exploresIsland ? exploring.shown : null;
   const lessons = useLessons(currentMe.lessons);
   const view = useMemo(
     () => ({
@@ -219,8 +243,9 @@ export function HomeClient({
       // Everyone stays a shape in the mist until their own scene is over.
       unmet: unmet(scenes.waiting),
       hasFavorites: knowsFavorites(currentMe.favorites, scenes.over),
+      lacking: lacksSomething(exploringIn, currentMe.collection),
     }),
-    [currentMe, scenes.waiting, scenes.over],
+    [currentMe, exploringIn, scenes.waiting, scenes.over],
   );
 
   // Cards wait for whatever covers the page, so that they're seen from their start.
@@ -295,6 +320,10 @@ export function HomeClient({
           focusAfterRef={packAreaRef}
         />
 
+        {mapOpen && (
+          <IslandMap view={view} exploring={exploring} onClose={closeIsland} />
+        )}
+
         <div className="space-y-6">
           {combinedError && (
             <InlineNotice
@@ -360,6 +389,7 @@ export function HomeClient({
             canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
             onOpen={() => openFrom("daily")}
           >
+            <Destination region={regionOf(exploringIn)} onOpen={island.show} />
             <TimeCall
               calls={timeCalls}
               lost={timePackLost}
@@ -409,6 +439,8 @@ export function HomeClient({
             onCover={setCompanyCovers}
           />
 
+          {exploresIsland && <IslandButton ref={island.triggerRef} onClick={island.show} />}
+
           {sets && (
             <div className="text-center">
               <Button
@@ -449,6 +481,13 @@ export function HomeClient({
             </div>
           )}
         </div>
+
+        {/* The open map says it itself. Floats above the nav, as they may be far down the page. */}
+        {!mapOpen && !packOverlayOpen && exploring.error && (
+          <div className="fixed inset-x-4 bottom-28 z-nav mx-auto max-w-md">
+            <NotSaved exploring={exploring} className="rounded-2xl shadow-float" />
+          </div>
+        )}
       </div>
     </LessonsContext.Provider>
   );

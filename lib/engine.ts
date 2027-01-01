@@ -198,21 +198,22 @@ export async function openPackForUser(
     });
   }
 
+  const visit = await visitOf(user.id, userMasks, store);
+  const describe = (ids: string[]) => describeLook(ids, company, userMasks, visit?.region);
   if (waiting.length > 0 && opts?.canLook && !choice) {
-    return { look: describeLook(waiting, company, userMasks) };
+    return { look: describe(waiting) };
   }
 
   const rand = seededRandom(opts?.seed ?? `${user.id}-${Date.now()}-${GLOBAL_SEED_SALT}`);
   const odds = oddsOf(pack.masks_per_pack, refreshed.pity_counter);
   const search = await searchOf(user.id, company, userMasks, store);
-  const visit = await visitOf(user.id, userMasks, store);
   const pick = () => pickFor(visit, odds, buffs, userMasks, rand, search);
 
   if (waiting.length === 0 && opts?.canLook && rand() < buffs.inspection) {
     const found = pick();
     const ids = found.map(({ mask }) => mask.mask_id);
     await store.saveWaitingLook(user.id, packId, ids, found.map(({ promised }) => promised));
-    return { look: describeLook(ids, company, userMasks) };
+    return { look: describe(ids) };
   }
 
   const inside =
