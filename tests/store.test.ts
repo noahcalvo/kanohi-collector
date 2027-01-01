@@ -159,6 +159,75 @@ describe("favorite masks", () => {
   });
 });
 
+describe("where a player explores", () => {
+  const PACK = "free_daily_v1";
+  let store: GameStore;
+
+  beforeEach(async () => {
+    store = createMemoryStore({ seedUserId: ANN, seedPackId: PACK });
+    await store.getOrCreateUser(true, BEN);
+  });
+
+  it("is the whole island at first", async () => {
+    expect(await store.getExploring(ANN, PACK)).toBeNull();
+  });
+
+  it("is kept for that player only, as it was saved, until they go back", async () => {
+    await store.saveExploring(ANN, PACK, "a-newer-region");
+    expect(await store.getExploring(ANN, PACK)).toBe("a-newer-region");
+    expect(await store.getExploring(BEN, PACK)).toBeNull();
+    await store.saveExploring(ANN, PACK, null);
+    expect(await store.getExploring(ANN, PACK)).toBeNull();
+  });
+
+  it("survives the timer being saved with what was read before it", async () => {
+    const before = { ...(await store.getUserPackProgress(ANN, PACK))! };
+    await store.saveExploring(ANN, PACK, "ga");
+    await store.upsertUserPackProgress({ ...before, fractional_units: 5 });
+    expect(await store.getExploring(ANN, PACK)).toBe("ga");
+  });
+});
+
+describe("the colors promised to a waiting look", () => {
+  const PACK = "free_daily_v1";
+  let store: GameStore;
+
+  beforeEach(async () => {
+    store = createMemoryStore({ seedUserId: ANN, seedPackId: PACK });
+    await store.getOrCreateUser(true, BEN);
+  });
+
+  it("aren't there without a look", async () => {
+    expect(await store.getPromisedColors(ANN, PACK)).toEqual([]);
+  });
+
+  it("are kept with their look, for that player only", async () => {
+    await store.saveWaitingLook(BEN, PACK, ["7", "3"]);
+    await store.saveWaitingLook(ANN, PACK, ["7", "3"], [null, "blue"]);
+    expect(await store.getWaitingLook(ANN, PACK)).toEqual(["7", "3"]);
+    expect(await store.getPromisedColors(ANN, PACK)).toEqual([null, "blue"]);
+    expect(await store.getPromisedColors(BEN, PACK)).toEqual([null, null]);
+  });
+
+  it("are gone once the look is, or another one is saved without any", async () => {
+    await store.saveWaitingLook(ANN, PACK, ["7", "3"], [null, "blue"]);
+    await store.saveWaitingLook(ANN, PACK, []);
+    expect(await store.getPromisedColors(ANN, PACK)).toEqual([]);
+    await store.saveWaitingLook(ANN, PACK, ["7", "3"], [null, "blue"]);
+    await store.saveWaitingLook(ANN, PACK, ["7", "3"]);
+    expect(await store.getPromisedColors(ANN, PACK)).toEqual([null, null]);
+  });
+
+  it("survive the timer, a destination and favorites being saved", async () => {
+    const before = { ...(await store.getUserPackProgress(ANN, PACK))! };
+    await store.saveWaitingLook(ANN, PACK, ["7", "3"], [null, "blue"]);
+    await store.upsertUserPackProgress({ ...before, fractional_units: 5 });
+    await store.saveExploring(ANN, PACK, "ta");
+    await store.saveFavoriteMasks(ANN, PACK, ["7"]);
+    expect(await store.getPromisedColors(ANN, PACK)).toEqual([null, "blue"]);
+  });
+});
+
 describe("saved sets", () => {
   const RED: CompanyMember[] = [
     { character: "you", worn: null },

@@ -1,4 +1,5 @@
 import type { EyeColor } from "./company/eyeColors";
+import type { RegionKey } from "./exploration/regions";
 import type { Favorites } from "./favorites";
 
 export type Rarity = "COMMON" | "RARE" | "MYTHIC";
@@ -310,6 +311,8 @@ export interface MePayload {
   friend_packs: { waiting: Gift[]; opened: number };
   // Null until the memory of the little shop has been seen.
   favorites: Favorites | null;
+  // Null until all six alliances are reached. No region is the whole island.
+  exploration: { region: RegionKey | null } | null;
   // What the shrine keeps in each of its places. Null until its scene has been seen.
   saved_sets: (CompanyMember[] | null)[] | null;
   // Always empty. Pages opened before the company arrived still read it.

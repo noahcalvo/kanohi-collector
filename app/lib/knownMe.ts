@@ -1,5 +1,6 @@
 import { isCharacter } from "../../lib/company/cast";
 import { readSet } from "../../lib/company/sets";
+import { regionOf } from "../../lib/exploration/regions";
 import { friendPackId } from "../../lib/friends/packs";
 import { isReadable } from "../../lib/story/chronicle";
 import { MOMENTS, giftOf } from "../../lib/story/entries";
@@ -10,7 +11,7 @@ import type { MePayload, Scene } from "../../lib/types";
 type Told = Partial<
   Pick<
     MePayload,
-    "company" | "scenes" | "chronicle" | "gifts" | "friend_packs" | "lessons" | "saved_sets"
+    "company" | "scenes" | "chronicle" | "gifts" | "friend_packs" | "lessons" | "exploration" | "saved_sets"
   >
 >;
 
@@ -46,6 +47,9 @@ export function knownMe<T extends Told>(me: T): T {
         ...me.friend_packs,
         waiting: me.friend_packs.waiting.filter((g) => friendPackId(g.key) && g.kind === "pack"),
       },
+    }),
+    ...(me.exploration && {
+      exploration: { ...me.exploration, region: regionOf(me.exploration.region)?.key ?? null },
     }),
     ...(me.lessons && { lessons: me.lessons.filter((id) => LESSONS.includes(id)) }),
     ...(me.saved_sets && { saved_sets: me.saved_sets.map(readSet) }),

@@ -14,8 +14,10 @@ import { FAVORITE_POWER } from "./favoriteWords";
 import type { BuffType } from "./types";
 
 export {
+  CANT_EXPLORE,
   LOOK_GONE,
   LOOK_GONE_LINE,
+  LOOK_WAITING,
   NO_GIFT,
   NO_TIME,
   PACK_NOT_READY,

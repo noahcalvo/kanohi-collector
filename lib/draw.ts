@@ -6,6 +6,7 @@ import {
   DUPLICATE_ESSENCE,
   RARITY_BASE_PROBS,
 } from "./constants";
+import { localColor, localWorth, type Visit } from "./exploration/rules";
 import { favoriteChance, favoriteOf, type Favorites } from "./favorites";
 import { applyLeveling } from "./levelGain";
 import { getAvailableColors } from "./maskColors";
@@ -77,6 +78,8 @@ export async function openMasks(
     allies,
     hidden,
     favorites,
+    visit,
+    promised,
   }: {
     userId: string;
     masks: UserMask[];
@@ -90,6 +93,10 @@ export async function openMasks(
     hidden?: HiddenColor[];
     /** One at its highest level passes its protodermis on. */
     favorites?: Favorites;
+    /** The region this pack is found in. Without one, it's from the whole island. */
+    visit?: Visit;
+    /** The colors already settled when the masks were chosen, by their place in `inside`. */
+    promised?: (string | null)[];
   },
 ): Promise<DrawResultItem[]> {
   const byId = new Map(masks.map((m) => [m.mask_id, m] as const));
@@ -100,12 +107,16 @@ export async function openMasks(
     const before = byId.get(def.mask_id) ?? newUserMask(userId, def.mask_id);
     const color =
       (allies && allyColor(allies, rarity)) ??
+      // Each mask before this one has its result.
+      promised?.[results.length] ??
       tryHidden(before, rand, hidden) ??
+      (visit && localColor(visit.region, rarity, powers.color_variants, rand)) ??
       sampleColor(def, before.unlocked_colors, rand, powers.color_variants);
     const isNew = before.owned_count === 0;
     const wasColorNew = !before.unlocked_colors.includes(color);
     // Half-power Miru and Rau can sum to 127.49999999999999 instead of 127.5.
-    const worth = isNew ? 0 : Math.round(DUPLICATE_ESSENCE * (1 + powers.protodermis) + 1e-9);
+    const usual = Math.round(DUPLICATE_ESSENCE * (1 + powers.protodermis) + 1e-9);
+    const worth = isNew ? 0 : localWorth(def.mask_id, powers.protodermis, visit) ?? usual;
     const isFullFavorite =
       favorites !== undefined &&
       favoriteOf(favorites, rarity) === def.mask_id &&
@@ -268,7 +279,7 @@ function weightedSample<T>(
   return items[items.length - 1];
 }
 
-function sampleRarity(odds: Odds, bonus: number, rand: () => number): Rarity {
+export function sampleRarity(odds: Odds, bonus: number, rand: () => number): Rarity {
   if (odds === "common") return "COMMON";
   if (odds === "rare") return "RARE";
   const scale = 1 + bonus;
@@ -325,7 +336,7 @@ function sampleColor(
   return weightedSample(colors, weights, rand);
 }
 
-function sampleMask(
+export function sampleMask(
   candidates: Mask[],
   rand: () => number,
   ownedMaskIds: ReadonlySet<string>,
@@ -336,7 +347,7 @@ function sampleMask(
 }
 
 /** Gives a duplicate a few chances to become a mask the player doesn't own. A new mask is kept. */
-function discoveryReroll(
+export function discoveryReroll(
   candidates: Mask[],
   rand: () => number,
   discoveryBonus: number,
@@ -359,7 +370,7 @@ function discoveryReroll(
  * Gives a duplicate a chance to become the favorite of its rarity. A new mask is kept.
  * Without a favorite to look for, no number is asked for, so the draw is the same as before.
  */
-function favoriteInstead(
+export function favoriteInstead(
   candidates: Mask[],
   rand: () => number,
   drawn: Mask,

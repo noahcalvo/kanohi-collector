@@ -114,6 +114,10 @@ model UserPackProgress {
   waitingLook    String[] @default([])
   // One Common and one Rare the player would never sell.
   favoriteMasks  String[] @default([])
+  // Where the player explores, see lib/exploration/regions.ts. Null: the whole island.
+  exploring      String?
+  // The colors promised to waitingLook's masks, see lib/packs/promises.ts.
+  waitingColors  String[] @default([])
 
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

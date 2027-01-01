@@ -15,6 +15,10 @@ export const FAVORITE_SHARE_LIMIT = 0.8;
 export const PACK_LUCK_CAP = 1; // Double both Rare and Mythic odds.
 export const PACK_CD_CAP = 2; // +200% speed earns a pack in one third of the usual time.
 export const COLOR_BUFF_CAP = 1.5; // 150%
+/** While exploring, the chance of the region's color without Color variants. COLOR_BUFF_CAP makes it certain. */
+export const LOCAL_COLOR_CHANCE = 0.5;
+/** While exploring, the chance that a repeat becomes a mask the region still misses. */
+export const LOCAL_SEARCH_CHANCE = 0.5;
 // The most each power can add up to across the whole company.
 export const POWER_LIMITS: Partial<Record<BuffType, number>> = {
   RARITY_ODDS: PACK_LUCK_CAP,
@@ -36,6 +40,10 @@ export const PITY_THRESHOLD = 20;
 export const GLOBAL_SEED_SALT = "kanohi-server-salt";
 
 export const DUPLICATE_ESSENCE = 100;
+/** The same for a finished village's two original masks, for a pack found there. */
+export const LOCAL_PAIR_BASE = 200;
+/** The most one of them gives, with the company's bonus. */
+export const LOCAL_PAIR_LIMIT = 800;
 
 /** The chance that a companion's mask comes in their color, each time it's drawn once it can. */
 export const HIDDEN_COLOR_CHANCE: Record<CompanionId, number> = {
@@ -86,6 +94,9 @@ export const PACK_NOT_READY = "PACK_NOT_READY";
 // Its error code and words when the pack someone chose about isn't waiting anymore.
 export const LOOK_GONE = "LOOK_GONE";
 export const LOOK_GONE_LINE = "This pack was already opened.";
+// Error codes of /api/me/exploring: before the sixth alliance, and while a look waits.
+export const CANT_EXPLORE = "CANT_EXPLORE";
+export const LOOK_WAITING = "LOOK_WAITING";
 // Error code of /api/packs/gift when there is no such gift for this player, or not anymore.
 export const NO_GIFT = "NO_GIFT";
 // Pack stacking: maximum number of full packs a player can store without opening.

@@ -14,6 +14,7 @@ import { wearMask } from "../lib/company/wear";
 import { masks as maskDefs } from "../lib/staticData";
 import type { GameStore } from "../lib/store/gameStore";
 import { createMemoryStore } from "../lib/store/memoryStore";
+import { ALLIES } from "../lib/story/milestones";
 import { PLAYER, owned, playerWith, setPacks, storedPacks, withLocks } from "./fakePlayer";
 
 const USER_ID = "user-1";
@@ -526,5 +527,45 @@ describe("the company in the game", () => {
     expect(keys).toContain("joined:vakama");
     expect(await companyOf(base)).toMatchObject({ you: "1", vakama: "7" });
     expect(await storedPacks(base)).toBe(7);
+  });
+});
+
+describe("where a player explores, in their data", () => {
+  const ally = async (villages: number) => {
+    const store = await playerWith([owned("7")]);
+    const keys = ALLIES.slice(0, villages).map(({ key }) => key);
+    await store.addStoryEntries(PLAYER, keys, new Date());
+    return store;
+  };
+  const explorationOf = async (store: GameStore) => (await mePayload(true, PLAYER, store)).exploration;
+
+  it("isn't there before all six alliances, whatever is saved", async () => {
+    const store = await ally(5);
+    expect(await explorationOf(store)).toBeNull();
+    await store.saveExploring(PLAYER, PACK_ID, "ga");
+    expect(await explorationOf(store)).toBeNull();
+  });
+
+  it("is the region they chose, or the whole island", async () => {
+    const store = await ally(6);
+    expect(await explorationOf(store)).toEqual({ region: null });
+    await store.saveExploring(PLAYER, PACK_ID, "ga");
+    expect(await explorationOf(store)).toEqual({ region: "ga" });
+  });
+
+  it("shows a region this version doesn't know as the whole island, and keeps it", async () => {
+    const store = await ally(6);
+    await store.saveExploring(PLAYER, PACK_ID, "a-newer-region");
+    expect(await explorationOf(store)).toEqual({ region: null });
+    expect(await store.getExploring(PLAYER, PACK_ID)).toBe("a-newer-region");
+  });
+
+  it("never comes with what a waiting look promised", async () => {
+    const store = await ally(6);
+    await store.saveExploring(PLAYER, PACK_ID, "ga");
+    // A color that can't be in the payload for any other reason.
+    await store.saveWaitingLook(PLAYER, PACK_ID, ["7", "3"], [null, "a-promised-color"]);
+    expect(JSON.stringify(await mePayload(true, PLAYER, store))).not.toMatch(/promise|waiting_?(look|colors)/i);
+    expect(JSON.stringify(await packStatus(true, PLAYER, PACK_ID, store))).not.toMatch(/promise/i);
   });
 });

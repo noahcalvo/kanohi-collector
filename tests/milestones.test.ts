@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { NO_GIFT } from "../lib/constants";
 import { mePayload, openGiftForUser } from "../lib/engine";
+import { canExplore } from "../lib/exploration/regions";
 import type { GameStore } from "../lib/store/gameStore";
 import { giftFor } from "../lib/story/chronicleText";
 import { isReadable, writtenEntries } from "../lib/story/chronicle";
 import { giftOf } from "../lib/story/entries";
-import { crabPacksOpened } from "../lib/story/milestones";
+import { ALLIES, crabPacksOpened } from "../lib/story/milestones";
 import { finishScenes } from "../lib/story/seen";
+import { syncStory } from "../lib/story/sync";
 import { PACK, PLAYER, owned, playerWith, withLocks } from "./fakePlayer";
 
 const me = (store: GameStore) => mePayload(true, PLAYER, store);
@@ -61,6 +63,20 @@ describe("regional allies", () => {
     expect(scenes.map((s) => s.kind)).toEqual(["gathering", "ally", "ally"]);
     expect(gifts.waiting.map((g) => g.key)).toEqual(["ally:tahu", "ally:kopaka"]);
     await expect(open(store, "ally:gali")).rejects.toMatchObject(noGift);
+  });
+
+  it("lets a player who found all twelve residents before their story was saved explore", async () => {
+    const store = await playerWith(regions.flatMap(([, rare, common], i) => [
+      owned(String(i + 1), { unlocked_colors: [rare] }),
+      owned(String(i + 7), { unlocked_colors: [common] }),
+    ]));
+    expect(await store.getStoryEntries(PLAYER)).toEqual([]);
+    const { entries } = await syncStory(PLAYER, store);
+    const allies = entries.filter(({ key }) => key.startsWith("ally:"));
+    expect(allies.map(({ key }) => key).sort()).toEqual(ALLIES.map(({ key }) => key).sort());
+    // Undated and unseen, and that's enough.
+    expect(allies.every(({ reached_at, seen_at }) => reached_at === null && seen_at === null)).toBe(true);
+    expect(canExplore(entries)).toBe(true);
   });
 
   it("always brings a Rare its Toa doesn't have yet, even one you own in other colors", async () => {

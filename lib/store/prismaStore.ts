@@ -5,6 +5,7 @@ import { EYE_COLOR_NAMES, eyeColorOf } from "../company/eyeColors";
 import { readSets } from "../company/sets";
 import { PACK_UNITS_PER_PACK } from "../constants";
 import { prisma } from "../db/prisma";
+import { readPromises, savedPromises } from "../packs/promises";
 import { masks } from "../staticData";
 import type {
   CharacterId,
@@ -262,10 +263,50 @@ export function createPrismaStore(
     return row?.waitingLook ?? [];
   },
 
-  async saveWaitingLook(userId: string, packId: string, maskIds: string[]): Promise<void> {
+  async saveWaitingLook(
+    userId: string,
+    packId: string,
+    maskIds: string[],
+    promised?: (string | null)[],
+  ): Promise<void> {
     await client.userPackProgress.update({
       where: { userId_packId: { userId, packId } },
-      data: { waitingLook: maskIds },
+      data: { waitingLook: maskIds, waitingColors: promised ? savedPromises(maskIds, promised) : [] },
+    });
+  },
+
+  async getPromisedColors(userId: string, packId: string): Promise<(string | null)[]> {
+    const row = await client.userPackProgress.findUnique({
+      where: { userId_packId: { userId, packId } },
+      select: { waitingLook: true, waitingColors: true },
+    });
+    return readPromises(row?.waitingLook ?? [], row?.waitingColors ?? []);
+  },
+
+  async clearStrayPromises(userId: string, packId: string): Promise<void> {
+    await client.userPackProgress.updateMany({
+      where: {
+        userId,
+        packId,
+        waitingLook: { isEmpty: true },
+        waitingColors: { isEmpty: false },
+      },
+      data: { waitingColors: [] },
+    });
+  },
+
+  async getExploring(userId: string, packId: string): Promise<string | null> {
+    const row = await client.userPackProgress.findUnique({
+      where: { userId_packId: { userId, packId } },
+      select: { exploring: true },
+    });
+    return row?.exploring ?? null;
+  },
+
+  async saveExploring(userId: string, packId: string, region: string | null): Promise<void> {
+    await client.userPackProgress.update({
+      where: { userId_packId: { userId, packId } },
+      data: { exploring: region },
     });
   },
 

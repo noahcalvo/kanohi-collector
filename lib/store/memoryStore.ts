@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { inCastOrder, isCharacter } from "../company/cast";
 import { readSets } from "../company/sets";
 import { PACK_UNITS_PER_PACK } from "../constants";
+import { readPromises, savedPromises } from "../packs/promises";
 import type {
   CompanyMember,
   EventRow,
@@ -13,11 +14,20 @@ import type {
 } from "../types";
 import type { GameStore } from "./gameStore";
 
+/** The two columns of a waiting look. */
+export interface WaitingLook {
+  maskIds: string[];
+  /** See lib/packs/promises.ts. */
+  colors: string[];
+}
+
 export function createMemoryStore(opts?: {
   seedUserId?: string;
   seedPackId?: string;
   /** Oldest first. */
   seedFriendPacks?: { id: string; from: string; to: string }[];
+  /** Kept as they are, so a test can change one as a version from before exploring does. */
+  seedLooks?: { to: string; look: WaitingLook }[];
 }): GameStore {
   const userId = opts?.seedUserId ?? "user-1";
   const packId = opts?.seedPackId ?? "free_daily_v1";
@@ -62,7 +72,10 @@ export function createMemoryStore(opts?: {
   ];
 
   const events: EventRow[] = [];
-  const looks = new Map<string, string[]>();
+  const looks = new Map<string, WaitingLook>(
+    (opts?.seedLooks ?? []).map(({ to, look }) => [`${to} ${packId}`, look] as const),
+  );
+  const destinations = new Map<string, string | null>();
   const favorites = new Map<string, string[]>();
   const companies = new Map<string, CompanyMember[]>();
   // As text, like the database, so that nobody can change what's saved from outside.
@@ -147,11 +160,32 @@ export function createMemoryStore(opts?: {
     },
 
     async getWaitingLook(uid, pid) {
-      return [...(looks.get(`${uid} ${pid}`) ?? [])];
+      return [...(looks.get(`${uid} ${pid}`)?.maskIds ?? [])];
     },
 
-    async saveWaitingLook(uid, pid, maskIds) {
-      looks.set(`${uid} ${pid}`, [...maskIds]);
+    async saveWaitingLook(uid, pid, maskIds, promised) {
+      const colors = promised ? savedPromises(maskIds, promised) : [];
+      const look = looks.get(`${uid} ${pid}`);
+      if (look) Object.assign(look, { maskIds: [...maskIds], colors });
+      else looks.set(`${uid} ${pid}`, { maskIds: [...maskIds], colors });
+    },
+
+    async getPromisedColors(uid, pid) {
+      const look = looks.get(`${uid} ${pid}`);
+      return readPromises(look?.maskIds ?? [], look?.colors ?? []);
+    },
+
+    async clearStrayPromises(uid, pid) {
+      const look = looks.get(`${uid} ${pid}`);
+      if (look && look.maskIds.length === 0) look.colors = [];
+    },
+
+    async getExploring(uid, pid) {
+      return destinations.get(`${uid} ${pid}`) ?? null;
+    },
+
+    async saveExploring(uid, pid, region) {
+      destinations.set(`${uid} ${pid}`, region);
     },
 
     async getFavoriteMasks(uid, pid) {
