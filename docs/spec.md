@@ -24,7 +24,8 @@
 - Below it: the crab, when it has a gift pack for you.
 - Middle: your company. You above your reflection, with **Change mask**, then six villages with their Toa and Turaga. A Toa or Turaga you haven't met is a shape in the mist. A village can also hold a companion, once you've met them: its row of heads scrolls sideways to show them.
 - Under **Change mask**, **Your powers** opens a sheet with everything the company's masks give, added up to their limits: each total, who gives it, and how much of it is theirs (`lib/powers.ts`). It's only for reading. The button is there once someone you've met gives a power.
-- Under the villages, once you've found the shrine: **Save or switch masks**. See [saved sets](#saved-sets).
+- Under the villages, once all six have called you their ally and the last of those scenes is over: **Explore Mata Nui**. It opens the map over the whole screen, where you choose a region or go back to the whole island. See [exploring a region](#exploring-a-region). A choice shows at once, and goes back if the server refuses it, with the reason.
+- Under that, once you've found the shrine: **Save or switch masks**. See [saved sets](#saved-sets).
 - Bottom nav: Home, Collection, Chronicle, Friends, Settings.
 
 ### 3. Pack opening

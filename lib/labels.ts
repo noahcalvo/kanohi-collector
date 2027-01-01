@@ -152,6 +152,6 @@ export function yourMask(worn: Worn | null): string {
 }
 
 /** A color in the middle of a sentence. */
-function colorName(color: string): string {
+export function colorName(color: string): string {
   return colorLabel(color).toLowerCase();
 }

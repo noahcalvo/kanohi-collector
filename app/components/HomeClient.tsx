@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { unmet } from "../../lib/company/choices";
 import { SAVED_SETS } from "../../lib/constants";
+import { showsIsland } from "../../lib/exploration/view";
 import { NO_FAVORITES, knowsFavorites } from "../../lib/favorites";
 import { CROSSING } from "../../lib/story/ferry";
 import { isSceneGift } from "../../lib/story/milestones";
@@ -17,6 +18,8 @@ import { FriendPackCard } from "../components/FriendPackCard";
 import { FullPowerCard } from "../components/FullPowerCard";
 import { HomePlaceholder } from "../components/HomePlaceholder";
 import { InlineNotice } from "../components/InlineNotice";
+import { IslandButton } from "../components/IslandButton";
+import { IslandMap } from "../components/IslandMap";
 import { LessonsContext } from "../components/Lesson";
 import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy, preloadPackDialog } from "../components/PackOpeningModalLazy";
@@ -27,6 +30,7 @@ import { SceneQueue } from "../components/SceneQueue";
 import { SoundButton } from "../components/SoundControls";
 import { TimeCall } from "../components/TimeCall";
 import { useChange } from "../hooks/useChange";
+import { useExploring } from "../hooks/useExploring";
 import { useFavorites } from "../hooks/useFavorites";
 import { useFriendLink } from "../hooks/useFriendLink";
 import { useLessons } from "../hooks/useLessons";
@@ -150,7 +154,11 @@ export function HomeClient({
   const favorites = useFavorites({ favorites: currentMe.favorites ?? NO_FAVORITES, refreshMe });
   const savedSets = useSavedSets({ refreshMe: refreshAfterWear });
   const shrine = usePopup();
-  const combinedError = packOverlayOpen ? null : error ?? wearError;
+  const exploring = useExploring({ exploration: currentMe.exploration, refreshMe });
+  const island = usePopup();
+  // The open map says itself why a choice wasn't saved.
+  const travelError = island.open ? null : exploring.error;
+  const combinedError = packOverlayOpen ? null : error ?? wearError ?? travelError;
   const modalActionError = packOverlayOpen ? wearError : null;
 
   const openFrom = useCallback(
@@ -198,7 +206,7 @@ export function HomeClient({
   const nextGift = sceneGift(scenes.current, crabPacks);
   // Newer data can bring a scene while a sheet is open. It plays once that closes.
   const [companyCovers, setCompanyCovers] = useState(false);
-  const covered = companyCovers || shrine.open;
+  const covered = companyCovers || shrine.open || island.open;
   const soundGift = !packOverlayOpen && !covered && scenes.current?.kind === "sound" ? nextGift : null;
   const finishScene = () => {
     scenes.done();
@@ -211,6 +219,11 @@ export function HomeClient({
   // Null until its scene has been seen, which newer data may not know yet. An older server
   // leaves it out.
   const sets = currentMe.saved_sets ?? (scenes.over.includes(SHRINE) ? NO_SETS : null);
+  const closeIsland = () => {
+    exploring.clearError();
+    island.close();
+  };
+  const exploresIsland = showsIsland(currentMe.exploration, scenes.waiting);
   const lessons = useLessons(currentMe.lessons);
   const view = useMemo(
     () => ({
@@ -295,6 +308,10 @@ export function HomeClient({
           focusAfterRef={packAreaRef}
         />
 
+        {exploresIsland && island.open && (
+          <IslandMap view={view} exploring={exploring} onClose={closeIsland} />
+        )}
+
         <div className="space-y-6">
           {combinedError && (
             <InlineNotice
@@ -304,6 +321,7 @@ export function HomeClient({
               onAction={() => {
                 clearPackError();
                 clearWearError();
+                exploring.clearError();
               }}
             />
           )}
@@ -408,6 +426,8 @@ export function HomeClient({
             onDismissError={clearWearError}
             onCover={setCompanyCovers}
           />
+
+          {exploresIsland && <IslandButton ref={island.triggerRef} onClick={island.show} />}
 
           {sets && (
             <div className="text-center">

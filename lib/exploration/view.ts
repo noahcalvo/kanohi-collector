@@ -1,0 +1,43 @@
+import type { CompanyView } from "../company/choices";
+import { wearable } from "../company/rules";
+import { masks as maskDefs } from "../staticData";
+import type { CharacterId, MePayload, Scene, Worn } from "../types";
+import type { LocalRarity, Region } from "./regions";
+
+export interface Resident {
+  character: CharacterId;
+  worn: Worn | null;
+  /** The masks found in their color, in mask order. */
+  found: Worn[];
+  /** Every mask they can wear has been found. */
+  complete: boolean;
+}
+
+/** What the map shows of a region. */
+export interface RegionView {
+  region: Region;
+  /** The Toa, then the Turaga. */
+  residents: [Resident, Resident];
+  /** Both are complete. */
+  lit: boolean;
+}
+
+export function regionView(region: Region, view: CompanyView): RegionView {
+  const resident = (character: CharacterId, rarity: LocalRarity): Resident => {
+    const found = wearable(character, view.masks);
+    return {
+      character,
+      worn: view.company.find((member) => member.character === character)?.worn ?? null,
+      found,
+      complete: found.length === maskDefs.filter((def) => def.base_rarity === rarity).length,
+    };
+  };
+  const { toa, turaga } = region.allies;
+  const residents: RegionView["residents"] = [resident(toa.id, "RARE"), resident(turaga.id, "COMMON")];
+  return { region, residents, lit: residents.every(({ complete }) => complete) };
+}
+
+/** Not before the last alliance scene is over. An older server leaves `exploration` out. */
+export function showsIsland(exploration: MePayload["exploration"] | undefined, waiting: Scene[]): boolean {
+  return Boolean(exploration) && !waiting.some(({ kind }) => kind === "ally");
+}

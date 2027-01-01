@@ -719,7 +719,7 @@ export function useExploring(args: { region: RegionKey | null; refreshMe: () => 
 { view: CompanyView<CollectionMask>; exploring: ReturnType<typeof useExploring>; onClose: () => void }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it("waits for the last alliance scene, and for nothing else", () => {
@@ -736,10 +736,18 @@ it("waits for the last alliance scene, and for nothing else", () => {
 
 With `renderToStaticMarkup`: the list has seven choices, the whole island and six regions, each a button with its name in text; the one chosen has `aria-pressed="true"` and W8 in words; a card has both swatches with their color names and `<MaskThumb>`s only for found masks; no `%`, no "of 6", no name of a mask not found and no companion's name anywhere in the markup, for a player with a hidden color too; the illustration has an empty `alt` and its regions aren't in the tab order twice.
 
-- [ ] **Step 2:** FAIL.
-- [ ] **Step 3: Implement.** The map fills the screen: `useFullScreen`, `useFocusTrap`, `usePopup` for the button, Escape and `<SheetClose>` to close, as in "Dialogs" in `docs/UI.md`. Touching a region, in the picture or the list, only opens its card. Only the confirm button saves, with `busy` while it does. `useExploring` uses `saveChange`, shows the choice at once and goes back if it's refused, with the server's words for `LOOK_WAITING` and `CANT_EXPLORE` and no reference number (`PLAIN` in `app/lib/errors.ts`). `HomeClient` passes the button to `<Company>`, and the open map counts as covered (`onCover`), so no scene plays over it. The sixth alliance's gift opens in a dialog over the page, so nothing more is needed to leave it alone. Reduced motion: the map fades in whole.
-- [ ] **Step 4:** Tests pass. In the browser, on a phone's size and a desktop's: a keyboard alone can open, choose, confirm and close, and focus comes back to the button; a refused save (a waiting look) goes back and says W10; a second tab shows the new destination after it's reloaded; with reduced motion nothing moves; nothing on Home jumps for a player without six alliances.
-- [ ] **Step 5:** `docs/UI.md`: "The map" under "Shared vocabulary", and that it's silent and why. `docs/spec.md`, "Main screen". The two summaries, with the new files and tests. **Step 6:** Commit: `Open a map of the island from Home`.
+- [x] **Step 2:** FAIL.
+- [x] **Step 3: Implement.** The map fills the screen: `useFullScreen`, `useFocusTrap`, `usePopup` for the button, Escape and `<SheetClose>` to close, as in "Dialogs" in `docs/UI.md`. Touching a region, in the picture or the list, only opens its card. Only the confirm button saves, with `busy` while it does. `useExploring` uses `saveChange`, shows the choice at once and goes back if it's refused, with the server's words for `LOOK_WAITING` and `CANT_EXPLORE` and no reference number (`PLAIN` in `app/lib/errors.ts`). `HomeClient` passes the button to `<Company>`, and the open map counts as covered (`onCover`), so no scene plays over it. The sixth alliance's gift opens in a dialog over the page, so nothing more is needed to leave it alone. Reduced motion: the map fades in whole.
+- [x] **Step 4:** Tests pass. In the browser, on a phone's size and a desktop's: a keyboard alone can open, choose, confirm and close, and focus comes back to the button; a refused save (a waiting look) goes back and says W10; a second tab shows the new destination after it's reloaded; with reduced motion nothing moves; nothing on Home jumps for a player without six alliances.
+- [x] **Step 5:** `docs/UI.md`: "The map" under "Shared vocabulary", and that it's silent and why. `docs/spec.md`, "Main screen". The two summaries, with the new files and tests. **Step 6:** Commit: `Open a map of the island from Home`.
+
+**As built**, on 1 January 2027:
+
+- As Noah chose P-b, `HomeClient` puts the button right under `<Company>` and above the shrine's, so `Company.tsx` and `docs/features/company.md` didn't change.
+- "The whole island" has a small card too, with W3 and W7's second button, so that only a card's button ever saves.
+- The found masks are plain pictures with their names for screen readers, as on the sheet. `<MaskThumb>` is a button, and there's nothing to pick.
+- `useExploring` also gives `saved`, the region that counts, so a card's button doesn't change under a finger while it's being saved. It takes the whole `exploration` of `/api/me`, as a newer answer can name an earlier region again.
+- `app/lib/islandLayout.ts` has where things are in the picture. A region is found by what's closest, as `map-art.py` drew it.
 
 ### Task 11: The destination beside the pack
 
