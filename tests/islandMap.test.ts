@@ -526,13 +526,15 @@ describe("a village that changes for good", () => {
     );
     const html = map(view(everything, EVERYONE));
     expect(layers(html)).toHaveLength(18);
-    REGIONS.forEach(({ allies: { region, toa, turaga } }) => {
-      const text = told(html, region)!;
-      expect(text.endsWith(LIT)).toBe(true);
-      // Kopaka's footprints and the star name nobody, or only one of the two.
-      expect(text.length).toBeGreaterThan(LIT.length + 40);
-      expect([toa.name, turaga.name].some((name) => text.includes(name))).toBe(true);
-    });
+    // Word for word, as Noah approved them: the Toa's line, the Turaga's, then the lights'.
+    expect(REGIONS.map(({ allies: { region } }) => [region, told(html, region)])).toEqual([
+      ["Ta-Wahi", `Tahu's board lies ready beside the lava. Vakama's fire burns by the gate, without smoke. ${LIT}`],
+      ["Ga-Wahi", `${GALI} ${NOKAMA} ${LIT}`],
+      ["Le-Wahi", `Lewa has hung a swing between the treehouses. There's a lookout at the top of Matau's tree. ${LIT}`],
+      ["Po-Wahi", `Pohatu's boulder has rolled to a stop. Onewa's carving stands by the gate. ${LIT}`],
+      ["Ko-Wahi", `Two sets of footprints cross the snow, side by side. A star shines over Nuju's tower. ${LIT}`],
+      ["Onu-Wahi", `Onua's tunnel is open. It's wide enough for two. Old things stand on Whenua's shelf. ${LIT}`],
+    ]);
   });
 
   it("says on its card what its two masks give, only once it's finished", () => {
