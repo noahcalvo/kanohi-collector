@@ -788,6 +788,7 @@ With `renderToStaticMarkup`: the list has seven choices, the whole island and si
 
 - The art is in `<region>-toa.png`, `-turaga.png` and `-lit.png`, in layers over `island.png`.
 - W13 is the description of a region's button in the list, as the picture itself is passed by. A lit village says both people's lines and then the one about the lights.
+- After a review: a refusal that comes once the map is closed floats above the navigation bar, and the map closes by itself if exploring isn't possible anymore. `tests/homeMap.test.ts` runs Home with its real hooks, with the help of `tests/runComponent.ts`.
 - A test on the new art found that touching one end of Po-Wahi's village opened Onu-Wahi. Each village now has its own box in `islandLayout.ts`, tried before the closest region.
 
 ---

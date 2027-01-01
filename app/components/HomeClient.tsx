@@ -27,6 +27,7 @@ import { PackArea } from "../components/PackArea";
 import { PackOpeningModalLazy, preloadPackDialog } from "../components/PackOpeningModalLazy";
 import { PageHeader } from "../components/PageHeader";
 import { PlayerEyes } from "../components/PlayerEyes";
+import { NotSaved } from "../components/RegionCard";
 import { SavedSets } from "../components/SavedSets";
 import { SceneQueue } from "../components/SceneQueue";
 import { SoundButton } from "../components/SoundControls";
@@ -157,22 +158,22 @@ export function HomeClient({
   const savedSets = useSavedSets({ refreshMe: refreshAfterWear });
   const shrine = usePopup();
   const exploring = useExploring({ exploration: currentMe.exploration, refreshMe });
-  const island = usePopup();
-  // The open map says itself why a choice wasn't saved.
-  const travelError = island.open ? null : exploring.error;
-  const combinedError = packOverlayOpen ? null : error ?? wearError ?? travelError;
+  const island = usePopup(packAreaRef);
+  const combinedError = packOverlayOpen ? null : error ?? wearError;
   const modalActionError = packOverlayOpen ? wearError : null;
 
+  const { clearError: clearTravelError } = exploring;
   const openFrom = useCallback(
     async (from: typeof source, requested?: GiftOpening) => {
       // Preserve prior behavior: opening a pack clears any existing error.
       clearPackError();
       clearWearError();
+      clearTravelError();
       if (from === "crab") await openCrabPack(requested);
       else if (from === "time") await openTimePack();
       else await openDailyPack();
     },
-    [clearPackError, clearWearError, openCrabPack, openDailyPack, openTimePack],
+    [clearPackError, clearTravelError, clearWearError, openCrabPack, openDailyPack, openTimePack],
   );
   // The dialog goes on with packs from wherever its first one came from.
   const openAnother = useCallback(() => openFrom(source), [openFrom, source]);
@@ -208,7 +209,9 @@ export function HomeClient({
   const nextGift = sceneGift(scenes.current, crabPacks);
   // Newer data can bring a scene while a sheet is open. It plays once that closes.
   const [companyCovers, setCompanyCovers] = useState(false);
-  const covered = companyCovers || shrine.open || island.open;
+  const exploresIsland = showsIsland(currentMe.exploration, scenes.waiting);
+  const mapOpen = exploresIsland && island.open;
+  const covered = companyCovers || shrine.open || mapOpen;
   const soundGift = !packOverlayOpen && !covered && scenes.current?.kind === "sound" ? nextGift : null;
   const finishScene = () => {
     scenes.done();
@@ -225,7 +228,12 @@ export function HomeClient({
     exploring.clearError();
     island.close();
   };
-  const exploresIsland = showsIsland(currentMe.exploration, scenes.waiting);
+  // Newer data can say they can't explore anymore. The map doesn't come back by itself after that,
+  // and why their choice was refused is still to be read.
+  const { open: islandOpen, close: shutIsland } = island;
+  useEffect(() => {
+    if (islandOpen && !exploresIsland) shutIsland();
+  }, [exploresIsland, islandOpen, shutIsland]);
   const exploringIn = exploresIsland ? exploring.shown : null;
   const lessons = useLessons(currentMe.lessons);
   const view = useMemo(
@@ -312,7 +320,7 @@ export function HomeClient({
           focusAfterRef={packAreaRef}
         />
 
-        {exploresIsland && island.open && (
+        {mapOpen && (
           <IslandMap view={view} exploring={exploring} onClose={closeIsland} />
         )}
 
@@ -325,7 +333,6 @@ export function HomeClient({
               onAction={() => {
                 clearPackError();
                 clearWearError();
-                exploring.clearError();
               }}
             />
           )}
@@ -474,6 +481,13 @@ export function HomeClient({
             </div>
           )}
         </div>
+
+        {/* The open map says it itself. Floats above the nav, as they may be far down the page. */}
+        {!mapOpen && !packOverlayOpen && exploring.error && (
+          <div className="fixed inset-x-4 bottom-28 z-nav mx-auto max-w-md">
+            <NotSaved exploring={exploring} className="rounded-2xl shadow-float" />
+          </div>
+        )}
       </div>
     </LessonsContext.Provider>
   );
