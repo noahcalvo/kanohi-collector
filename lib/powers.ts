@@ -9,6 +9,7 @@ import { FAVORITE_LIFT_LIMIT, favoriteLift, liftOf } from "./favorites";
 import { FAVORITE_POWER } from "./favoriteWords";
 import { buffLabel, maskName, shareLabel } from "./labels";
 import { packCap } from "./packTimer";
+import { portraitMask } from "./portraits";
 import { masks as maskDefs } from "./staticData";
 import type { BuffTotals, BuffType, CharacterId, CompanionId, OwnedMask, Worn } from "./types";
 
@@ -124,7 +125,7 @@ function giversOf(
     const share = shareLabel(power, fraction);
     // A companion's part doesn't come from a level or a share.
     const detail = companion ? name : `${name} level ${mask.level} · ${share}`;
-    return [...list, { who: character, worn, detail, part }];
+    return [...list, { who: character, worn: portraitMask({ character, worn }, masks), detail, part }];
   }, []);
   // Anyone you haven't met comes last, as their place in the order would say who it is.
   return [...givers.filter((g) => g.who !== "someone"), ...givers.filter((g) => g.who === "someone")];

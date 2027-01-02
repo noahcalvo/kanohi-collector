@@ -5,6 +5,7 @@ import { buildAlbum, openingMask } from "../../../lib/album";
 import { bearerUnmet, unmet, wearersOf } from "../../../lib/company/choices";
 import { NO_FAVORITES, favoriteOf, someoneSearches, type Favorites } from "../../../lib/favorites";
 import { foundLine, wornByLine } from "../../../lib/labels";
+import { displayColor } from "../../../lib/portraits";
 import type { CollectionMask, Mask, MePayload } from "../../../lib/types";
 import { InlineNotice } from "../../components/InlineNotice";
 import { LessonsContext } from "../../components/Lesson";
@@ -40,9 +41,13 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
   const { company, collection, scenes, lessons: unseen } = me;
   const lessons = useLessons(unseen);
 
+  const [picks, setPicks] = useState<Record<string, string>>({});
   const { changeColor, changing, pending, changeError, clearChangeError } = useColorPicker({
     refreshMe,
-    onSaved: applyColor,
+    onSaved: (id, color) => {
+      setPicks((previous) => ({ ...previous, [id]: color }));
+      applyColor(id, color);
+    },
   });
 
   // Null until the little shop has been seen, and an older server leaves it out.
@@ -60,8 +65,8 @@ export function CollectionClient({ initialMe, requestedAfter, allMasks }: Collec
   const mask =
     found.find(({ mask_id }) => mask_id === pickedId) ?? openingMask(found, company);
   // A color shows as soon as it's picked, and goes back if it can't be saved.
-  const colorOf = ({ mask_id, equipped_color }: CollectionMask) =>
-    pending?.maskId === mask_id ? pending.color : equipped_color;
+  const colorOf = (item: CollectionMask) =>
+    pending?.maskId === item.mask_id ? pending.color : picks[item.mask_id] ?? displayColor(item);
 
   const changeFavorite = async (next: Favorites, { rarity }: CollectionMask) => {
     const favorite = favoriteOf(next, rarity);

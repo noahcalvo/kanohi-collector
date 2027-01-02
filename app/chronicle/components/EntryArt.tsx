@@ -1,4 +1,4 @@
-import { character } from "../../../lib/company/cast";
+import { displayColor, portraitMask } from "../../../lib/portraits";
 import { masks as maskDefs } from "../../../lib/staticData";
 import { CROSSING } from "../../../lib/story/ferry";
 import { NAMING_DAY } from "../../../lib/story/memories";
@@ -11,10 +11,6 @@ import { MaskAct } from "../../components/MaskAct";
 
 type Owned = Pick<MePayload, "company" | "collection">;
 
-/**
- * Who or what an entry is about, as it looks now. The words next to it say the same.
- * Only a Turaga whose full power is written wears the mask they first had.
- */
 export function EntryArt({
   entryKey,
   owned,
@@ -39,19 +35,7 @@ export function EntryArt({
         </div>
       );
     }
-    case "full": {
-      const { kind: who, ownMaskId, color } = character(id as CharacterId);
-      // A goal keeps to what they wear now: their own mask may still be missing.
-      return written && who === "turaga" && ownMaskId && color ? (
-        <CharacterHead
-          character={id as CharacterId}
-          worn={{ mask_id: ownMaskId, color }}
-          size="fill"
-        />
-      ) : (
-        <HeadNow id={id as CharacterId} owned={owned} />
-      );
-    }
+    case "full":
     case "joined":
       return <HeadNow id={id as CharacterId} owned={owned} />;
     case "ferry":
@@ -71,7 +55,7 @@ export function EntryArt({
     case "colors": {
       const mask = owned.collection.find(({ mask_id }) => mask_id === id);
       return written && mask ? (
-        <MaskAct maskId={id} color={mask.equipped_color} />
+        <MaskAct maskId={id} color={displayColor(mask)} />
       ) : (
         <MaskNow maskId={id} owned={owned} />
       );
@@ -82,11 +66,12 @@ export function EntryArt({
 }
 
 function HeadNow({ id, owned }: { id: CharacterId; owned: Owned }) {
-  const worn = owned.company.find(({ character }) => character === id)?.worn ?? null;
+  const member = owned.company.find(({ character }) => character === id);
+  const worn = member ? portraitMask(member, owned.collection) : null;
   return <CharacterHead character={id} worn={worn} size="fill" />;
 }
 
-/** A mask in the color the player picked for it, or only its shape if it's still missing. */
+/** A mask in its preferred color, or only its shape if it's still missing. */
 function MaskNow({ maskId, owned }: { maskId: string; owned: Owned }) {
   const mask = owned.collection.find((m) => m.mask_id === maskId && m.owned_count > 0);
   if (!mask) {
@@ -100,7 +85,7 @@ function MaskNow({ maskId, owned }: { maskId: string; owned: Owned }) {
   return (
     <ColoredMask
       maskId={maskId}
-      color={mask.equipped_color}
+      color={displayColor(mask)}
       transparent={mask.transparent}
       alt=""
       className="aspect-square w-full"

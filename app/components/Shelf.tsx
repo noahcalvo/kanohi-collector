@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { favoriteOf, type Favorites } from "../../lib/favorites";
+import { displayColor } from "../../lib/portraits";
 import { masks as maskDefs } from "../../lib/staticData";
 import type { CollectionMask, Rarity } from "../../lib/types";
 import { ColoredMask } from "./ColoredMask";
@@ -75,7 +76,7 @@ function Shelf({
     <span className={`block transform-gpu ${loaded ? "drop-shadow-art" : ""}`}>
       <ColoredMask
         maskId={mask.mask_id}
-        color={mask.equipped_color}
+        color={displayColor(mask)}
         transparent={mask.transparent}
         alt=""
         priority
