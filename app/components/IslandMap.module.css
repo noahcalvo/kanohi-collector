@@ -52,6 +52,11 @@
 @media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
   .layout {
     grid-template-rows: minmax(15rem, 1fr);
+  }
+
+  /* Keep the title in the same column as the island at every window size. */
+  .heading,
+  .layout {
     grid-template-columns: minmax(0, 80dvh) clamp(20rem, 26vw, 25rem);
     justify-content: center;
     column-gap: 4vw;
