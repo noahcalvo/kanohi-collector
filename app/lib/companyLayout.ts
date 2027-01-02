@@ -1,6 +1,6 @@
 // Home's company and its loading placeholder use the same boxes, so nothing jumps.
 
-export const YOU_BOX = "pt-3 flex flex-col items-center text-center";
+export const YOU_BOX = "mx-auto flex max-w-xs flex-col items-center pt-3 text-center";
 /** The size of `<Reflection>` on Home. */
 export const YOU_HEAD = "h-[11.68rem] w-[14.8rem] max-w-full";
 /** The button under the portrait. */

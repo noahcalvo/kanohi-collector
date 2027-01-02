@@ -59,14 +59,15 @@ export function changedLine({ residents, lit }: RegionView): string | null {
 /** What Color variants does while something is still missing in the region they explore. */
 export const LOCAL_COLORS_MEANING = "Missing masks in this region's colors turn up more often.";
 
-/** Beside the pack, where the next one comes from. */
-export function exploringLine({ allies }: Region): string {
-  return `Exploring ${allies.region}`;
+/** On your portrait, where you're exploring. */
+export const EXPLORING = "Exploring";
+export function exploringPlace(region: Region | null): string {
+  return region?.allies.region ?? MAP_TITLE;
 }
 
 /** The same for screen readers, which can't see that it opens something. */
-export function exploringLabel(region: Region): string {
-  return `${exploringLine(region)}. Open the map of Mata Nui`;
+export function exploringLabel(region: Region | null): string {
+  return `${EXPLORING} ${exploringPlace(region)}. Open the map of Mata Nui`;
 }
 
 export function exploreRegion({ allies }: Region): string {
