@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import type { CompanyView } from "../../lib/company/choices";
@@ -12,6 +12,7 @@ import type { ExploringState } from "../hooks/useExploring";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useFullScreen } from "../hooks/useFullScreen";
 import { EXTENT, ISLAND_SIZE, NAME_SPOT, regionAt, slideFor } from "../lib/islandLayout";
+import styles from "./IslandMap.module.css";
 import { ExploringNow, NotSaved, RegionCard, WholeIslandCard } from "./RegionCard";
 import { RegionSign } from "./RegionSign";
 import { SheetClose } from "./Sheet";
@@ -58,15 +59,15 @@ export function IslandMap({ onClose, ...places }: PlacesProps & { onClose: () =>
       aria-modal="true"
       aria-label={MAP_TITLE}
       tabIndex={-1}
-      className="fixed inset-0 z-dialog h-[100dvh] animate-reveal-fade overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 text-slate-900 [animation-duration:200ms] focus:outline-none"
+      className="fixed inset-0 z-dialog grid h-[100dvh] animate-reveal-fade grid-rows-[auto_1fr] overflow-y-auto overflow-x-hidden overscroll-contain bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 text-slate-900 [animation-duration:200ms] focus:outline-none"
     >
       <div
         data-part="top"
         className="sticky top-0 z-10 bg-gradient-to-b from-slate-50 from-70% to-slate-50/0 pt-[env(safe-area-inset-top)]"
       >
-        <div className="relative mx-auto flex h-16 max-w-4xl items-center justify-center">
-          <h2 className="text-lg font-semibold">{MAP_TITLE}</h2>
-          <div className="absolute right-5 top-3.5 size-11">
+        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-center">
+          <h2 className="text-lg font-semibold lg:text-2xl">{MAP_TITLE}</h2>
+          <div className="absolute right-[max(1.25rem,env(safe-area-inset-right))] top-3.5 size-11">
             <SheetClose onClose={onClose} />
           </div>
         </div>
@@ -116,20 +117,22 @@ export function IslandPlaces({
     type: "button" as const,
     "aria-pressed": chosen,
     onClick: () => onOpen(place),
-    className: `press flex min-h-11 w-full items-center rounded-2xl border bg-white/80 px-3 text-left shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+    className: `${styles.choice} press flex min-h-11 w-full items-center rounded-2xl border bg-white/80 px-3 text-left shadow-soft hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
       chosen ? "border-sky-400 ring-2 ring-sky-300" : "border-slate-200/70"
     } ${className}`,
   });
 
   return (
-    <div className="mx-auto max-w-md pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:grid lg:max-w-none lg:grid-cols-[auto_24rem] lg:items-center lg:justify-center lg:gap-12">
-      <IslandPicture regions={regions} open={open} chosen={exploring.shown} onTouch={onOpen} />
-      <div className="px-5 pt-2 lg:grid lg:items-center lg:p-0">
+    <div className={styles.layout}>
+      <div className={styles.stage}>
+        <IslandPicture regions={regions} open={open} chosen={exploring.shown} onTouch={onOpen} />
+      </div>
+      <div className={styles.choices}>
         {/* A card says it itself, but may be closed before the answer is there. */}
         {!open && <NotSaved exploring={exploring} className="mb-3 lg:mb-0 lg:mt-3 lg:[grid-area:2/1]" />}
         {/* It keeps its place under a card, so nothing moves when that closes. */}
-        <ul className={`grid grid-cols-2 gap-2 lg:[grid-area:1/1] ${open ? "invisible" : ""}`}>
-          <li className="col-span-2">
+        <ul className={`grid grid-cols-2 gap-2 ${open ? "invisible" : ""}`}>
+          <li className="col-span-full">
             <button {...choice("island", exploring.shown === null, "gap-3 py-1.5")}>
               <Image
                 src="/story/island.png"
@@ -141,10 +144,11 @@ export function IslandPlaces({
                 className="size-9"
               />
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block text-sm font-semibold">{WHOLE_ISLAND.name}</span>{" "}
+                <span className="block text-sm font-semibold lg:text-base">{WHOLE_ISLAND.name}</span>{" "}
                 <span className="block text-xs text-slate-600">{WHOLE_ISLAND.line}</span>
+                {exploring.shown === null && <ExploringNow />}
               </span>{" "}
-              {exploring.shown === null && <ExploringNow />}
+              <ChevronRight aria-hidden="true" className={`${styles.arrow} hidden size-5 text-slate-400`} />
             </button>
           </li>
           {regions.map((seen) => {
@@ -157,11 +161,12 @@ export function IslandPlaces({
                   {...choice(key, exploring.shown === key, "gap-2")}
                   aria-describedby={changed ? changedId : undefined}
                 >
-                  <RegionSign region={allies.region} />
-                  <span className="leading-tight">
-                    <span className="block text-sm font-semibold">{allies.region}</span>{" "}
+                  <RegionSign region={allies.region} className={`${styles.sign} size-[18px]`} />
+                  <span className="flex-1 leading-tight">
+                    <span className="block text-sm font-semibold lg:text-base">{allies.region}</span>{" "}
                     {exploring.shown === key && <ExploringNow />}
                   </span>
+                  <ChevronRight aria-hidden="true" className={`${styles.arrow} hidden size-5 text-slate-400`} />
                 </button>
                 {/* Everyone else sees it in the picture. */}
                 {changed && (
@@ -228,7 +233,7 @@ function IslandPicture({
   };
 
   return (
-    <div ref={boxRef} className="mx-auto w-[348px] max-w-full lg:mx-0 lg:w-[464px]">
+    <div ref={boxRef} className={styles.island}>
       <div
         aria-hidden="true"
         data-part="island"
@@ -236,6 +241,16 @@ function IslandPicture({
         className="relative aspect-[116/152] cursor-pointer select-none transition-transform duration-500 ease-out motion-reduce:transition-none"
         style={{ transform: slide ? `translateY(${slide}px)` : undefined }}
       >
+        <Image
+          src="/map/sea.png"
+          alt=""
+          width={144}
+          height={180}
+          unoptimized
+          draggable={false}
+          loading="eager"
+          className={styles.sea}
+        />
         <Layer name="island" />
         {regions.map(({ region: { key }, residents: [toa, turaga], lit }) => (
           <Fragment key={key}>
@@ -250,7 +265,7 @@ function IslandPicture({
             key={key}
             data-region={key}
             data-chosen={chosen === key || undefined}
-            className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold shadow-soft ${
+            className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold shadow-soft lg:px-2.5 lg:py-1 lg:text-sm ${
               chosen === key ? "bg-slate-900 text-white" : "bg-white/90"
             }`}
             style={{

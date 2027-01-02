@@ -423,12 +423,16 @@ def island():
         nxt = []
         for x, y in ring:
             for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if q not in dist and 0 <= q[0] < W and 0 <= q[1] < H:
+                if q not in dist:
                     dist[q] = d; nxt.append(q)
         ring = nxt
     B = Layer(W, H)
+    # Keep the island and its overlays in their original coordinates. The outer
+    # water continues underneath for a few cells so scaled layers meet cleanly.
+    pad = 14
+    sea = Layer(W + 2 * pad, H + 2 * pad)
     # The bay is wide enough for a village.
-    for x in range(W):
+    for x in range(W + pad):
         for y in range(H):
             far = math.hypot((x - 90) / 22, (y - 40) / 16)
             if (x, y) not in land and far < 1.35:
@@ -437,10 +441,15 @@ def island():
         if d == 0:
             continue
         d2 = d + (fine(x, y) - .5) * 2
-        if d2 < 2: B.put(x, y, "#c9f0f3")
-        elif d2 < 5: B.put(x, y, "#9fdaec")
-        elif d2 < 9: B.put(x, y, "#84c8e8")
-        elif d2 < 12 or (x + y) % 2 == 0 and d2 < 14: B.put(x, y, "#a9d9ef")
+        if d2 < 2: color = "#c9f0f3"
+        elif d2 < 5: color = "#9fdaec"
+        elif d2 < 9: color = "#84c8e8"
+        elif d2 < 12 or (x + y) % 2 == 0 and d2 < 14: color = "#a9d9ef"
+        else: continue
+        B.put(x, y, color)
+        if x < 2 or x >= W - 2 or y < 2 or y >= H - 2:
+            sea.put(x + pad, y + pad, color)
+    sea.save("sea")
     for (x, y), r in land.items():
         t = tone(x, y) * .7 + fine(x, y) * .3
         B.put(x, y, GROUND[r][0 if t < .42 else 1 if t < .62 else 2])

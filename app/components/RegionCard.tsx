@@ -25,6 +25,7 @@ import { Button } from "./Button";
 import { CharacterHead } from "./CharacterHead";
 import { ColoredMask } from "./ColoredMask";
 import { InlineNotice } from "./InlineNotice";
+import styles from "./IslandMap.module.css";
 import { RegionSign } from "./RegionSign";
 import { SheetClose } from "./Sheet";
 
@@ -172,7 +173,7 @@ function PlaceCard({
       aria-modal="true"
       aria-labelledby={titleId}
       tabIndex={-1}
-      className="fixed inset-x-2.5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 mx-auto max-h-[calc(100dvh-9rem)] max-w-md animate-reveal-fade overflow-y-auto overscroll-contain rounded-3xl bg-gradient-to-b from-sky-50 to-white to-60% p-5 shadow-float [animation-duration:200ms] focus:outline-none lg:static lg:mx-0 lg:max-h-none lg:w-full lg:[grid-area:1/1]"
+      className={`${styles.card} fixed inset-x-2.5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 mx-auto max-h-[calc(100dvh-9rem)] max-w-md animate-reveal-fade overflow-y-auto overscroll-contain rounded-3xl bg-gradient-to-b from-sky-50 to-white to-60% p-5 shadow-float [animation-duration:200ms] focus:outline-none`}
     >
       <div className="relative">
         <SheetClose onClose={onClose} />

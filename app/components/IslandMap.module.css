@@ -1,0 +1,102 @@
+.layout {
+  display: grid;
+  grid-template-rows: minmax(15rem, 1fr) auto;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+
+.stage {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse closest-side, #bae6fd99, transparent);
+}
+
+/* Fit the complete 144 × 180 drawing in the available space. Only the
+   original 116 × 152 island is interactive, with 14 cells of sea around it. */
+.island {
+  width: min(100cqw * 116 / 144, 100cqh * 116 / 180);
+}
+
+.sea {
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
+  max-width: none;
+  width: calc(100% * 144 / 116);
+  left: calc(-100% * 14 / 116);
+  top: calc(-100% * 14 / 152);
+}
+
+.choices {
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: 0.5rem clamp(0.75rem, 5vw, 1.25rem) 0;
+}
+
+@media (max-width: 359px) {
+  .choices {
+    padding-inline: 0.75rem;
+  }
+
+  .choices .choice {
+    padding-inline: 0.5rem;
+    gap: 0.25rem;
+  }
+}
+
+/* A landscape phone has room beside the map for the compact two-column list. */
+@media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
+  .layout {
+    grid-template-rows: minmax(15rem, 1fr);
+    grid-template-columns: minmax(0, 80dvh) clamp(20rem, 26vw, 25rem);
+    justify-content: center;
+    column-gap: 4vw;
+    max-width: none;
+    padding-inline: max(4vw, env(safe-area-inset-left)) max(4vw, env(safe-area-inset-right));
+  }
+
+  .choices {
+    display: grid;
+    align-items: center;
+    align-self: center;
+    padding: 0;
+  }
+
+  .choices > ul,
+  .choices > .card {
+    grid-area: 1 / 1;
+  }
+
+  .choices > .card {
+    position: static;
+    width: 100%;
+    max-height: calc(100dvh - 4rem - env(safe-area-inset-top) - max(1.5rem, env(safe-area-inset-bottom)));
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 540px) {
+  .choices > ul {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .choices .choice {
+    min-height: clamp(3rem, 8dvh, 5rem);
+    padding-inline: 1.25rem;
+    gap: 1rem;
+  }
+
+  .choice .sign {
+    width: 2.25rem;
+    height: 2.25rem;
+    image-rendering: pixelated;
+  }
+
+  .choice .arrow {
+    display: block;
+  }
+}
