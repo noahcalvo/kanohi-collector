@@ -214,6 +214,7 @@ describe("the map", () => {
     const html = map(ALL, { shown: "ga" });
     const picture = html.match(/<div aria-hidden="true" data-part="island"[\s\S]*?<\/div>/)![0];
     expect(picture).toContain("/map/island.png");
+    expect(picture).toContain("/map/sea.png");
     expect(picture).not.toMatch(/<button|<a |tabindex/i);
     (picture.match(/<img[^>]*>/g) ?? []).forEach((img) => expect(img).toContain('alt=""'));
     expect(buttons(html)).toHaveLength(7);
@@ -335,6 +336,21 @@ describe("the picture of the island", () => {
   it("has the size the page counts on", () => {
     const { width, height } = art("island");
     expect({ width, height }).toEqual(ISLAND_SIZE);
+  });
+
+  it("continues the water past every edge of the island and leaves clear space around it", () => {
+    const { width, height } = art("sea");
+    const pad = 14;
+    expect(width).toBe(ISLAND_SIZE.width + 2 * pad);
+    expect(height).toBe(ISLAND_SIZE.height + 2 * pad);
+    const sea = drawn("sea");
+    [width, height].forEach((size, axis) => {
+      const cells = sea.map((cell) => cell[axis]);
+      expect(Math.min(...cells)).toBeGreaterThan(0);
+      expect(Math.min(...cells)).toBeLessThan(pad);
+      expect(Math.max(...cells)).toBeGreaterThanOrEqual(size - pad);
+      expect(Math.max(...cells)).toBeLessThan(size - 1);
+    });
   });
 
   it.each(REGIONS.map(({ key }) => key))("knows where %s is", (key) => {
