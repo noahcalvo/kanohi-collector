@@ -28,9 +28,7 @@ export function HomePlaceholder() {
       <section>
         <div className={YOU_BOX}>
           <ShimmerBox className={`${YOU_HEAD} rounded-full`} />
-          <ShimmerBox className="h-6 w-12 rounded" />
-          <ShimmerBox className="mt-1 h-5 w-40 rounded" />
-          <ShimmerBox className="mt-3 h-9 w-36 rounded-full" />
+          <ShimmerBox className="h-4 w-16 rounded" />
           <ShimmerBox className={`${YOUR_POWERS} h-9 w-32 rounded-full`} />
         </div>
         <div className={VILLAGES}>

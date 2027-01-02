@@ -87,16 +87,16 @@ describe("Home", () => {
   it("places one reflection and one change action on Home", () => {
     const html = home({});
     expect(names(html)[0]).toBe("Change mask, You, in your old mask");
-    expect(words(html)).toContain("You Your old mask Change mask");
+    expect(words(html)).not.toMatch(/\bYou\b|Your old mask|Change mask/);
     expect(words(html)).not.toMatch(/No power|Chronicler/);
     expect(html.match(/data-part="reflection"/g)).toHaveLength(1);
     expect(html.match(/data-part="eyes"/g)).toHaveLength(1);
   });
 
-  it("has your title next to your name, once you have it", () => {
+  it("shows only your title below the portrait, once you have it", () => {
     const html = renderToStaticMarkup(createElement(Company, { view: view(), ...saving, chronicler: true }));
     expect(names(html)[0]).toBe("Change mask, You, in your old mask, Chronicler");
-    expect(words(html)).toContain("You Chronicler Your old mask");
+    expect(words(html)).toContain("Chronicler Ta-Wahi");
   });
 
   it("says what Vahi gives", () => {
@@ -178,7 +178,7 @@ describe("your powers", () => {
   const tahu = { company: [you(), wears("tahu", "1", "red")], masks: [own("1", ["red"], 2)] };
 
   it("has a button on Home once someone you've met gives a power", () => {
-    expect(words(home(tahu))).toContain("Change mask Your powers Ta-Wahi");
+    expect(words(home(tahu))).toContain("Your powers Ta-Wahi");
     expect(words(home({}))).not.toContain("Your powers");
     // Your old mask gives none, and someone you haven't met stays a secret.
     const vahi = { company: [wears("you", "13", "gold")], masks: [own("13", ["gold"])] };
@@ -400,7 +400,6 @@ describe("once the player can have favorite masks", () => {
       const now = { ...over, hasFavorites };
       const choices = wearChoices({ ...view(now), maskId: "11", look: "standard" });
       return [
-        home(now),
         card("you", now),
         card("gali", now),
         renderToStaticMarkup(
@@ -408,8 +407,9 @@ describe("once the player can have favorite masks", () => {
         ),
       ].map(words);
     };
+    expect(words(home(over))).not.toMatch(/% (favorites|discovery)/);
     // Half of two levels of a Ruru, and all of a Kaukau.
-    ["+25% favorites", "+25% favorites", "+67% favorites", "+25% favorites"].forEach((line, index) => {
+    ["+25% favorites", "+67% favorites", "+25% favorites"].forEach((line, index) => {
       expect(places(true)[index]).toContain(line);
       expect(places(true)[index]).not.toMatch(/discover/i);
       expect(places(false)[index]).toMatch(/% discovery/);

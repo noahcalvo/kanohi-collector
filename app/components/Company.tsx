@@ -1,10 +1,10 @@
 "use client";
 
-import { ChevronRight, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { HOME_VILLAGES, character, isCompanion } from "../../lib/company/cast";
 import type { CompanyView } from "../../lib/company/choices";
-import { elementOf, listNames, maskName, someoneIn, yourMask } from "../../lib/labels";
+import { elementOf, listNames, maskName, someoneIn } from "../../lib/labels";
 import { powerRows } from "../../lib/powers";
 import { CHRONICLER } from "../../lib/story/chronicleText";
 import type { CharacterId, CollectionMask, CompanyMember } from "../../lib/types";
@@ -97,21 +97,15 @@ export function Company(props: CompanyProps) {
           aria-label={["Change mask", memberLabel(you, view), props.chronicler && CHRONICLER]
             .filter(Boolean)
             .join(", ")}
+          aria-haspopup="dialog"
+          title="Change mask"
           onClick={show("you")}
-          className={`group/you flex max-w-full flex-col items-center rounded-3xl ${FOCUS}`}
+          className={`flex max-w-full flex-col items-center rounded-3xl ${FOCUS}`}
         >
           <Reflection worn={you.worn} lights />
-          <span className="text-xl font-semibold leading-6">
-            You
-            {props.chronicler && (
-              <span className="ml-2 text-xs text-slate-600">{CHRONICLER}</span>
-            )}
-          </span>
-          <span className="mt-1 text-sm text-slate-600">{yourLine(you, view)}</span>
-          {/* Only the pill gives way: the picture would lose its glow. */}
-          <span className="mt-3 rounded-full bg-white px-5 py-2 text-sm font-semibold shadow-soft transition ease-out group-active/you:scale-[0.96] group-active/you:opacity-75 group-active/you:duration-0 motion-reduce:transform-none">
-            Change mask <ChevronRight aria-hidden="true" className="inline size-4" />
-          </span>
+          {props.chronicler && (
+            <span className="text-xs font-semibold text-slate-500">{CHRONICLER}</span>
+          )}
         </button>
         {hasPowers && (
           <Button
@@ -186,12 +180,6 @@ function memberLabel({ character: id, worn }: CompanyMember, view: CompanyView):
   if (!worn) return `${name}, in your old mask`;
   const { value, share } = powerOf(id, worn, view.masks, view.hasFavorites);
   return `${name}, wearing ${maskName(worn.mask_id)}, ${(share ?? value).toLowerCase()}`;
-}
-
-function yourLine({ worn }: CompanyMember, view: CompanyView): string {
-  if (!worn) return yourMask(null);
-  const { value } = powerOf("you", worn, view.masks, view.hasFavorites);
-  return `${yourMask(worn)} · ${value}`;
 }
 
 function isMember(member: CompanyMember | undefined): member is CompanyMember {
