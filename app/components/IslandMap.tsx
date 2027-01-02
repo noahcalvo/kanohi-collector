@@ -65,11 +65,13 @@ export function IslandMap({ onClose, ...places }: PlacesProps & { onClose: () =>
         data-part="top"
         className="sticky top-0 z-10 bg-gradient-to-b from-slate-50 from-70% to-slate-50/0 pt-[env(safe-area-inset-top)]"
       >
-        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-center">
-          <h2 className="text-lg font-semibold lg:text-2xl">{MAP_TITLE}</h2>
+        <div className="relative mx-auto max-w-7xl">
           <div className="absolute right-[max(1.25rem,env(safe-area-inset-right))] top-3.5 size-11">
             <SheetClose onClose={onClose} />
           </div>
+        </div>
+        <div className={`${styles.heading} grid h-16 place-items-center`}>
+          <h2 className="text-lg font-semibold lg:text-2xl">{MAP_TITLE}</h2>
         </div>
       </div>
       <IslandPlaces {...places} open={open} onOpen={show} />
