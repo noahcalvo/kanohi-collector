@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
-import { createElement, createRef } from "react";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Company } from "../app/components/Company";
 import { Destination } from "../app/components/Destination";
 import { IslandButton } from "../app/components/IslandButton";
 import { IslandPlaces } from "../app/components/IslandMap";
-import { PackArea } from "../app/components/PackArea";
 import { RegionCard, WholeIslandCard } from "../app/components/RegionCard";
 import type { ExploringState } from "../app/hooks/useExploring";
 import { EXTENT, ISLAND_SIZE, NAME_SPOT, regionAt, slideFor } from "../app/lib/islandLayout";
@@ -420,45 +420,43 @@ describe("Ta-Wahi", () => {
   });
 });
 
-describe("the destination beside the pack", () => {
+describe("the destination by your reflection", () => {
   const line = (key: RegionKey | null) =>
     renderToStaticMarkup(
-      createElement(PackArea, {
-        areaRef: createRef<HTMLElement>(),
-        stored: 1,
-        capacity: 3,
-        teach: false,
-        earningPaused: false,
-        secondsToNext: 100,
-        syncKey: null,
-        onCountdownReady: () => {},
-        canOpen: true,
-        onOpen: () => {},
+      createElement(Company, {
+        view: view([]),
+        chronicler: true,
+        wearing: null,
+        error: null,
+        onWear: async () => true,
+        onDismissError: () => {},
         children: createElement(Destination, { region: regionOf(key), onOpen: () => {} }),
       }),
     );
 
-  it("says where you explore, and opens the map", () => {
-    const [pack, destination, ...others] = buttons(line("ga"));
-    expect(others).toEqual([]);
-    expect(pack).toContain('aria-label="Open pack"');
+  it("opens the map separately from the button that changes your mask", () => {
+    const [destination = "", portrait] = buttons(line("ga"));
+    expect(portrait).toContain('aria-label="Change mask, You, in your old mask, Chronicler"');
+    expect(portrait).toContain('data-part="reflection"');
     expect(words(destination)).toBe("Exploring Ga-Wahi");
     expect(destination).toContain('aria-label="Exploring Ga-Wahi. Open the map of Mata Nui"');
     expect(destination).toContain('aria-haspopup="dialog"');
   });
 
-  it("has a picture of the place that only the eye gets", () => {
-    const html = line("onu");
-    expect(html).toMatch(/<span aria-hidden="true" data-part="place"/);
-    expect(html.match(/\/map\/[\w-]+\.png/g)).toEqual([
-      "/map/onu-place.png",
-      "/map/onu-place-moves.png",
-    ]);
+  it("shows just the elemental sign for each region", () => {
+    for (const { key } of REGIONS) {
+      const [destination = ""] = buttons(line(key));
+      expect(destination.match(/src="[^"]+"/g)).toEqual([`src="/story/signs/${key}.png"`]);
+      expect(destination).toContain('alt=""');
+    }
   });
 
-  it("isn't there on the whole island", () => {
-    expect(buttons(line(null))).toHaveLength(1);
-    expect(line(null)).not.toMatch(/Exploring|\/map\//);
+  it("still offers the map when exploring the whole island", () => {
+    const [destination = ""] = buttons(line(null));
+    expect(words(destination)).toBe("Exploring Mata Nui");
+    expect(destination).toContain('aria-label="Exploring Mata Nui. Open the map of Mata Nui"');
+    expect(destination).toContain('aria-haspopup="dialog"');
+    expect(destination).toContain("/story/island.png");
   });
 });
 

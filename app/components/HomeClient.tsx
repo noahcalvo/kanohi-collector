@@ -394,7 +394,6 @@ export function HomeClient({
             canOpen={packsToOpen > 0 && !opening && !packOverlayOpen}
             onOpen={() => openFrom("daily")}
           >
-            <Destination region={regionOf(exploringIn)} onOpen={island.show} />
             <TimeCall
               calls={timeCalls}
               lost={timePackLost}
@@ -442,7 +441,9 @@ export function HomeClient({
             refreshError={meError}
             onDismissError={clearWearError}
             onCover={setCompanyCovers}
-          />
+          >
+            {exploresIsland && <Destination region={regionOf(exploringIn)} onOpen={island.show} />}
+          </Company>
 
           {exploresIsland && <IslandButton ref={island.triggerRef} onClick={island.show} />}
 

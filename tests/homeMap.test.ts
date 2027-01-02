@@ -111,7 +111,7 @@ describe("the map on Home", () => {
     const shown = home({ scenes: [ally] });
     expect(shown.find(SceneQueue)!.scene).toEqual(ally);
     expect(shown.find(IslandButton)).toBeNull();
-    expect(shown.region()).toBeNull();
+    expect(shown.find(Destination)).toBeNull();
     shown.find(SceneQueue)!.onDone();
     expect(shown.find(IslandButton)).not.toBeNull();
     expect(shown.region()).toBe("ga");
@@ -120,7 +120,16 @@ describe("the map on Home", () => {
   it("isn't there without six alliances", () => {
     const shown = home({ exploration: null });
     expect(shown.find(IslandButton)).toBeNull();
-    expect(shown.region()).toBeNull();
+    expect(shown.find(Destination)).toBeNull();
+  });
+
+  it("opens the map from your portrait before a region has been chosen", () => {
+    const shown = home({ exploration: { region: null } });
+    expect(shown.find(Company)!.children.type).toBe(Destination);
+    const destination = shown.find(Destination)!;
+    expect(destination.region).toBeNull();
+    destination.onOpen(new Control("destination"));
+    expect(shown.find(IslandMap)).not.toBeNull();
   });
 
   it("opens, and keeps scenes and the crab waiting until it closes", () => {
@@ -223,6 +232,7 @@ describe("a choice on the map", () => {
     await shown.wait();
     expect(shown.find(IslandMap)).toBeNull();
     expect(shown.find(IslandButton)).toBeNull();
+    expect(shown.find(Destination)).toBeNull();
     expect(notice(shown)).toBe(CANT_EXPLORE_LINE);
     expect(page.activeElement.name).toBe("pack");
     // What waited behind the map plays.
@@ -261,8 +271,8 @@ describe("the open map", () => {
 describe("with reduced motion", () => {
   const read = (name: string) => readFileSync(new URL(`../app/components/${name}`, import.meta.url), "utf8");
 
-  it("keeps each small picture of a place still", () => {
-    const css = read("Destination.module.css");
+  it("keeps the elemental signs still", () => {
+    const css = read("RegionSign.module.css");
     const [moving, calm] = css.split("@media (prefers-reduced-motion: reduce)");
     const names = (moving.match(/^\.\w+(?= \{ animation)/gm) ?? []).sort();
     expect(names).toEqual(REGIONS.map(({ key }) => `.${key}`).sort());

@@ -1,7 +1,7 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { HOME_VILLAGES, character, isCompanion } from "../../lib/company/cast";
 import type { CompanyView } from "../../lib/company/choices";
 import { elementOf, listNames, maskName, someoneIn } from "../../lib/labels";
@@ -52,7 +52,7 @@ export interface CompanyProps {
 }
 
 /** You, and the six villages with whoever has joined you from each. */
-export function Company(props: CompanyProps) {
+export function Company({ children, ...props }: CompanyProps & { children?: ReactNode }) {
   const { view } = props;
   const [open, setOpen] = useState<CharacterId | null>(null);
   // The village whose shape in the mist was tapped last.
@@ -92,6 +92,7 @@ export function Company(props: CompanyProps) {
   return (
     <section aria-label="Your company">
       <div className={YOU_BOX}>
+        {children}
         <button
           type="button"
           aria-label={["Change mask", memberLabel(you, view), props.chronicler && CHRONICLER]
