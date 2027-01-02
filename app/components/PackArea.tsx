@@ -35,7 +35,7 @@ export function PackArea({
   onCountdownReady: () => void;
   canOpen: boolean;
   onOpen: () => void;
-  /** Another way to a pack, under the timer. */
+  /** The destination overlay and the time call under the timer. */
   children?: ReactNode;
 }) {
   return (
@@ -43,7 +43,7 @@ export function PackArea({
       ref={areaRef}
       tabIndex={-1}
       aria-labelledby="pack-headline"
-      className="flex flex-col items-center rounded-3xl py-2 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+      className="relative flex flex-col items-center rounded-3xl py-2 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
     >
       {/* The pack is the button. Keyboards and screen readers get it by its name. */}
       <button
