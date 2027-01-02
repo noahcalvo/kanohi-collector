@@ -7,6 +7,7 @@ import { SAVED_SETS } from "../../lib/constants";
 import { regionOf } from "../../lib/exploration/regions";
 import { lacksSomething, showsIsland } from "../../lib/exploration/view";
 import { NO_FAVORITES, knowsFavorites } from "../../lib/favorites";
+import { portraitMask } from "../../lib/portraits";
 import { CROSSING } from "../../lib/story/ferry";
 import { isSceneGift } from "../../lib/story/milestones";
 import { SHRINE, SHRINE_WORDS } from "../../lib/story/shrine";
@@ -208,6 +209,10 @@ export function HomeClient({
   // The sound scene is the sealed pack itself. Keep the same dialog through the reveal.
   const nextGift = sceneGift(scenes.current, crabPacks);
   // Newer data can bring a scene while a sheet is open. It plays once that closes.
+  const portraits = useMemo(() => currentMe.company.map((member) => ({
+    ...member,
+    worn: portraitMask(member, currentMe.collection),
+  })), [currentMe.company, currentMe.collection]);
   const [companyCovers, setCompanyCovers] = useState(false);
   const exploresIsland = showsIsland(currentMe.exploration, scenes.waiting);
   const mapOpen = exploresIsland && island.open;
@@ -312,7 +317,7 @@ export function HomeClient({
         <SceneQueue
           scene={packOverlayOpen || covered || soundGift ? null : scenes.current}
           more={scenes.more}
-          company={currentMe.company}
+          company={portraits}
           appoints={currentMe.appointed !== "earlier"}
           shop={{ masks: currentMe.collection, view, onWear: wear, wearing, wearError, favorites }}
           onDone={finishScene}
@@ -404,7 +409,7 @@ export function HomeClient({
             <FullPowerCard
               key={card.keys.join()}
               scene={card}
-              company={currentMe.company}
+              company={portraits}
               onDismiss={dismissCard}
             />
           )}

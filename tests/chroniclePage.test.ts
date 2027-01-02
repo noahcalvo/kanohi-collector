@@ -149,15 +149,15 @@ describe("the Chronicle's page", () => {
     expect(words(read("earlier"))).toContain(`${lastLine} The first ferry`);
   });
 
-  it("draws friends in what they wear now, and masks in the color you picked", () => {
+  it("prefers original portraits and colors over equipment and saved picks", () => {
     const html = page({
       ...tahu,
       company: [you, wears("tahu", "3", "red")],
       chronicle: [on("joined:tahu", null), on("level:7:5", null)],
     });
-    expect(html).toContain("/masks/3/red.png");
-    expect(html).toContain("/masks/7/tan.png");
-    expect(html).not.toContain("/masks/7/orange.png");
+    expect(html).toContain("/masks/1/red.png");
+    expect(html).not.toContain("/masks/7/tan.png");
+    expect(html).toContain("/masks/7/orange.png");
   });
 
   it("draws a Turaga's full power in their original mask, whatever they wear now", () => {
@@ -166,18 +166,22 @@ describe("the Chronicle's page", () => {
       const company = [you, wears(id, other, color!)];
       const look = color!.replace(/ /g, "-");
       const drawn = (key: string) => {
-        const html = page({ company, chronicle: [on(key, null)] });
+        const html = page({
+          company,
+          collection: [own(other, [color!]), own(ownMaskId!, [color!])],
+          chronicle: [on(key, null)],
+        });
         const entry = html.slice(html.indexOf(PAGE.before));
         // The plain mask is only the shape its light is cut to.
         const files = entry.match(/\/masks\/\d+\/[^"]+?\.png/g) ?? [];
         return files.filter((file) => !file.endsWith("/standard.png"));
       };
       expect(drawn(`full:${id}`)).toEqual([`/masks/${ownMaskId}/${look}.png`]);
-      expect(drawn(`joined:${id}`)).toEqual([`/masks/${other}/${look}.png`]);
+      expect(drawn(`joined:${id}`)).toEqual([`/masks/${ownMaskId}/${look}.png`]);
     });
   });
 
-  it("draws a Toa's full power, and a Turaga's still to come, in what they wear now", () => {
+  it("falls back when the original is missing for full power entries and goals", () => {
     const toa = page({ company: [you, wears("tahu", "3", "red")], chronicle: [on("full:tahu", null)] });
     expect(toa).toContain("/masks/3/red.png");
     expect(toa).not.toContain("/masks/1/red.png");

@@ -1,10 +1,18 @@
+import { HOME_VILLAGES } from "./company/cast";
 import type { MePayload, Rarity } from "./types";
+
+const tribalColors = HOME_VILLAGES.flatMap(({ residents }) => residents.map(({ color }) => color));
+
+function rank(color: string) {
+  const index = tribalColors.indexOf(color);
+  return index < 0 ? tribalColors.length : index;
+}
 
 /** Only colors found for this mask, with gray first when owned. */
 export function selectableColors(mask: { rarity: Rarity; unlocked_colors: string[] }): string[] {
   const unlocked = new Set(mask.unlocked_colors);
   const hasGray = unlocked.delete("standard");
-  const colors = Array.from(unlocked);
+  const colors = Array.from(unlocked).sort((a, b) => rank(a) - rank(b));
   return hasGray && mask.rarity !== "MYTHIC" ? ["standard", ...colors] : colors;
 }
 

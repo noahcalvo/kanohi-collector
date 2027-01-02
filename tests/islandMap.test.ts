@@ -121,12 +121,12 @@ describe("when the island can be explored", () => {
 });
 
 describe("what the map knows of a region", () => {
-  it("is its Toa, then its Turaga, in what they wear", () => {
+  it("shows the first available tribal mask for each resident", () => {
     const { residents } = regionView(GA, view(gaWahi(1, 1), EVERYONE));
     expect(residents.map(({ character }) => character)).toEqual(["gali", "nokama"]);
     expect(residents.map(({ worn }) => worn)).toEqual([
-      { mask_id: KAUKAU, color: "blue" },
-      { mask_id: RAU, color: "perriwinkle" },
+      { mask_id: HAU, color: "blue" },
+      { mask_id: HUNA, color: "perriwinkle" },
     ]);
   });
 

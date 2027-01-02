@@ -1,5 +1,6 @@
 import type { CompanyView } from "../company/choices";
 import { wearable } from "../company/rules";
+import { portraitMask } from "../portraits";
 import { masks as maskDefs } from "../staticData";
 import type { CharacterId, MePayload, OwnedMask, Scene, Worn } from "../types";
 import { regionOf, type LocalRarity, type Region, type RegionKey } from "./regions";
@@ -25,10 +26,11 @@ export interface RegionView {
 
 export function regionView(region: Region, view: CompanyView): RegionView {
   const resident = (character: CharacterId, rarity: LocalRarity): Resident => {
+    const member = view.company.find((m) => m.character === character);
     const found = wearable(character, view.masks);
     return {
       character,
-      worn: view.company.find((member) => member.character === character)?.worn ?? null,
+      worn: member ? portraitMask(member, view.masks) : null,
       found,
       complete: found.length === maskDefs.filter((def) => def.base_rarity === rarity).length,
     };

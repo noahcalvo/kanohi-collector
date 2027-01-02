@@ -11,6 +11,7 @@ import {
   togglePick,
   type Favorites,
 } from "../../lib/favorites";
+import { displayColor } from "../../lib/portraits";
 import { entryTitle } from "../../lib/story/chronicleText";
 import { SHOP, notForSale, nowFavorites, whoWears } from "../../lib/story/littleShop";
 import type { CharacterId, CollectionMask } from "../../lib/types";
@@ -125,7 +126,7 @@ export function LittleShop({
 /** Loads every mask in its color while the words are typed. True once they're there. */
 function usePictures(masks: CollectionMask[]): boolean {
   const [loaded, setLoaded] = useState(false);
-  const urls = masks.map((mask) => maskImageUrl(mask.mask_id, mask.equipped_color)).join(" ");
+  const urls = masks.map((mask) => maskImageUrl(mask.mask_id, displayColor(mask))).join(" ");
   useEffect(() => {
     let gone = false;
     void preloadImages(urls.split(" "), { timeoutMs: PICTURES_MS }).then(() => {
@@ -338,7 +339,7 @@ export function Kept({
             <div key={mask.mask_id} className="relative w-28 sm:w-36">
               <ColoredMask
                 maskId={mask.mask_id}
-                color={mask.equipped_color}
+                color={displayColor(mask)}
                 transparent={mask.transparent}
                 alt={mask.name}
                 priority
@@ -367,7 +368,7 @@ export function Kept({
                 <WearMaskButton
                   key={mask.mask_id}
                   maskId={mask.mask_id}
-                  look={mask.equipped_color}
+                  look={displayColor(mask)}
                   view={knowing}
                   busy={wearing !== null}
                   label={whoWears(mask.name)}
